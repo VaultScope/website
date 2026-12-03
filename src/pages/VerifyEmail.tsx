@@ -95,8 +95,8 @@ export function VerifyEmail() {
   };
 
   return (
-    <div className="flex flex-col w-full min-h-[70vh] justify-center items-center px-6 pt-32 pb-24 bg-[var(--bg-primary)] text-[var(--text)]">
-      <div className="max-w-md w-full border-t-2 border-[var(--accent)] border-x border-b border-[var(--line)] p-8 bg-[var(--bg-surface)]/50 backdrop-blur-md">
+    <div className="flex-1 flex flex-col w-full min-h-[calc(100dvh-4rem)] justify-center items-center px-6 py-16 bg-[var(--bg)] text-[var(--fg)]">
+      <div className="max-w-md w-full rounded-[8px] border border-[var(--line)] p-8 bg-[var(--bg-secondary)]">
         {loading ? (
           <div className="py-10 space-y-4 text-center">
             <Loader2 className="w-8 h-8 text-[var(--accent-bright)] mx-auto animate-spin" />
@@ -107,7 +107,7 @@ export function VerifyEmail() {
           </div>
         ) : success ? (
           <div className="space-y-5">
-            <div className="w-10 h-10 border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg border border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok)] flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
@@ -156,13 +156,13 @@ export function VerifyEmail() {
                   value={resendEmail}
                   onChange={(e) => setResendEmail(e.target.value)}
                   placeholder="your@email.com"
-                  className="w-full border border-[var(--line)] bg-[var(--bg-primary)] text-[var(--text)] px-3.5 py-2 text-sm focus:outline-none focus:border-[var(--accent-bright)]"
+                  className="vs-input"
                 />
                 <Button type="submit" disabled={resending} className="w-full text-xs py-2">
                   {resending ? 'Sending...' : 'Resend Verification Email'}
                 </Button>
                 {resendMessage && (
-                  <p className="text-xs text-emerald-400 mt-2">{resendMessage}</p>
+                  <p className="text-xs text-[var(--ok)] mt-2">{resendMessage}</p>
                 )}
               </form>
             </div>

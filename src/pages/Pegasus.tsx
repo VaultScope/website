@@ -155,7 +155,7 @@ export const Pegasus = () => {
   const [activeDeployment, setActiveDeployment] = useState<DeployMethod>('docker');
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg-primary)] text-[var(--text)]">
+    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
       <SeoHead
         title="Pegasus — Discord Community Management Platform"
         description="Full-featured Discord community management platform built by VaultScope with eight modular subsystems, a Next.js web dashboard, and a complete REST API."
@@ -172,32 +172,32 @@ export const Pegasus = () => {
         secondaryLink="https://github.com/semi-constructor/pegasus"
       />
 
-      {/* Platform Modules — Open Architectural Grid */}
-      <section className="py-12 lg:py-16">
+      {/* Platform Modules — Flush 4x2 Structural Hairline Grid */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="mb-10 max-w-2xl">
-            <p className="text-eyebrow mb-2">Subsystem Architecture</p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-2.5">
+          <div className="mb-12 max-w-2xl">
+            <p className="vs-eyebrow mb-2">Subsystem Architecture</p>
+            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
               Eight modular subsystems.
             </h2>
-            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+            <p className="text-body-m text-[var(--fg-muted)]">
               Enable only the modules your community requires. Every subsystem is configurable at the guild level via slash commands or the web control plane.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-t border-l border-[var(--line)]">
             {MODULES.map((mod) => {
               const Icon = mod.icon;
               return (
-                <div key={mod.title} className="flex flex-col">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <Icon className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                    <h3 className="text-base font-semibold text-[var(--text)] tracking-tight">{mod.title}</h3>
+                <div key={mod.title} className="p-7 border-r border-b border-[var(--line)] flex flex-col">
+                  <div className="flex items-center gap-2.5 mb-2.5">
+                    <Icon className="w-4 h-4 text-[var(--fg)] shrink-0" />
+                    <h3 className="text-base font-semibold text-[var(--fg)] tracking-tight">{mod.title}</h3>
                   </div>
-                  <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-3">{mod.description}</p>
+                  <p className="text-sm text-[var(--fg-muted)] leading-relaxed mb-4">{mod.description}</p>
                   <ul className="space-y-1.5 pl-3 border-l border-[var(--line)]">
                     {mod.features.map((f, fi) => (
-                      <li key={fi} className="text-xs text-[var(--text-muted)] leading-relaxed">
+                      <li key={fi} className="text-xs text-[var(--fg-muted)] leading-relaxed">
                         {f}
                       </li>
                     ))}
@@ -210,15 +210,15 @@ export const Pegasus = () => {
       </section>
 
       {/* Architecture & Web Dashboard */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="grid lg:grid-cols-12 gap-12 items-start">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-6">
-              <p className="text-eyebrow mb-2">Web Interface</p>
-              <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-2.5">
+              <p className="vs-eyebrow mb-2">Web Interface</p>
+              <h2 className="text-display-m text-[var(--fg)] mb-2.5">
                 Next.js management dashboard.
               </h2>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-6">
+              <p className="text-body-m text-[var(--fg-muted)] mb-8">
                 The Pegasus Dashboard connects directly to the bot over its Bearer-authenticated REST API. Manage guild configurations, inspect moderation logs, and publish read-only leaderboards from the browser.
               </p>
 
@@ -242,19 +242,19 @@ export const Pegasus = () => {
                   },
                 ].map((item) => (
                   <div key={item.label} className="py-4">
-                    <h3 className="text-sm font-semibold text-[var(--text)] mb-1">{item.label}</h3>
-                    <p className="text-xs text-[var(--text-muted)] leading-relaxed">{item.desc}</p>
+                    <h3 className="text-sm font-semibold text-[var(--fg)] mb-1">{item.label}</h3>
+                    <p className="text-xs text-[var(--fg-muted)] leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="lg:col-span-6">
-              <p className="text-eyebrow mb-2">Technical Stack</p>
-              <h3 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-2.5">
+              <p className="vs-eyebrow mb-2">Technical Stack</p>
+              <h3 className="text-display-m text-[var(--fg)] mb-2.5">
                 Runtime & persistence specifications.
               </h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-6">
+              <p className="text-body-m text-[var(--fg-muted)] mb-8">
                 Pegasus separates the Discord event runtime, the HTTP API layer, and the Next.js web interface so each component can be deployed and scaled independently.
               </p>
 
@@ -276,8 +276,8 @@ export const Pegasus = () => {
                       { label: 'License', value: 'PolyForm Noncommercial License 1.0.0' },
                     ].map((row) => (
                       <tr key={row.label}>
-                        <td className="pl-0 font-medium text-[var(--text)] w-48">{row.label}</td>
-                        <td className="pr-0 font-mono text-xs text-[var(--text-muted)]">{row.value}</td>
+                        <td className="pl-0 font-medium text-[var(--fg)] w-48">{row.label}</td>
+                        <td className="pr-0 font-mono text-xs text-[var(--fg-muted)]">{row.value}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -298,12 +298,12 @@ export const Pegasus = () => {
       </section>
 
       {/* REST API Reference & System Architecture */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
             <div>
-              <p className="text-eyebrow mb-2">REST Interface</p>
-              <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)]">
+              <p className="vs-eyebrow mb-2">REST Interface</p>
+              <h2 className="text-display-m text-[var(--fg)]">
                 Built-in Express HTTP API on port 2000.
               </h2>
             </div>
@@ -311,7 +311,7 @@ export const Pegasus = () => {
               href="https://github.com/semi-constructor/pegasus-dashboard/blob/main/API_DOC.md"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-medium text-[var(--accent-bright)] hover:text-[var(--text)] transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
             >
               Full API Documentation <ArrowRight className="w-3.5 h-3.5" />
             </a>
@@ -330,17 +330,17 @@ export const Pegasus = () => {
               <tbody>
                 {API_ENDPOINTS.map((ep) => (
                   <tr key={ep.path}>
-                    <td className="pl-0 font-mono text-xs font-semibold text-[var(--accent-bright)] w-24">{ep.method}</td>
-                    <td className="font-mono text-xs text-[var(--text)]">{ep.path}</td>
-                    <td className="text-xs text-[var(--text-muted)]">{ep.desc}</td>
-                    <td className="pr-0 font-mono text-xs text-[var(--text-faint)] w-24">{ep.auth}</td>
+                    <td className="pl-0 font-mono text-xs font-semibold text-[var(--fg)] w-24">{ep.method}</td>
+                    <td className="font-mono text-xs text-[var(--fg-secondary)]">{ep.path}</td>
+                    <td className="text-xs text-[var(--fg-muted)]">{ep.desc}</td>
+                    <td className="pr-0 font-mono text-xs text-[var(--fg-faint)] w-24">{ep.auth}</td>
                   </tr>
                 ))}
               </tbody>
             </RuledTable>
           </div>
 
-          <div className="mt-12 grid lg:grid-cols-3 gap-10 lg:gap-12">
+          <div className="mt-14 grid lg:grid-cols-3 border-t border-b border-[var(--line)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
             {[
               {
                 label: 'Clients',
@@ -369,19 +369,24 @@ export const Pegasus = () => {
                   { name: 'Multi-Tier Rate Limits', desc: 'Global IP limits, stats throttling, and per-guild write rate limits.' },
                 ],
               },
-            ].map((col) => {
+            ].map((col, idx) => {
               const Icon = col.icon;
               return (
-                <div key={col.label}>
+                <div
+                  key={col.label}
+                  className={`py-8 ${
+                    idx === 0 ? 'lg:pr-8' : idx === 2 ? 'lg:pl-8' : 'lg:px-8'
+                  }`}
+                >
                   <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--line)]">
-                    <span className="text-sm font-semibold text-[var(--text)]">{col.label}</span>
-                    <Icon className="w-4 h-4 text-[var(--accent-bright)]" />
+                    <span className="text-sm font-semibold text-[var(--fg)]">{col.label}</span>
+                    <Icon className="w-4 h-4 text-[var(--fg-secondary)]" />
                   </div>
                   <div className="space-y-4">
                     {col.items.map((item) => (
                       <div key={item.name}>
-                        <div className="text-sm font-semibold text-[var(--text)] mb-1">{item.name}</div>
-                        <div className="text-xs text-[var(--text-muted)] leading-relaxed">{item.desc}</div>
+                        <div className="text-sm font-semibold text-[var(--fg)] mb-1">{item.name}</div>
+                        <div className="text-xs text-[var(--fg-muted)] leading-relaxed">{item.desc}</div>
                       </div>
                     ))}
                   </div>
@@ -390,7 +395,7 @@ export const Pegasus = () => {
             })}
           </div>
 
-          <div className="mt-12 pt-8 border-t border-[var(--line)] grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
               { icon: Lock, label: 'Zod Schema Validation', desc: 'Runtime payload validation across all API routes.' },
               { icon: Shield, label: 'Developer-Gated Admin', desc: 'System commands restricted to explicit DEVELOPER_IDS.' },
@@ -401,10 +406,10 @@ export const Pegasus = () => {
               return (
                 <div key={item.label}>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <Icon className="w-3.5 h-3.5 text-[var(--accent-bright)]" />
-                    <span className="text-xs font-semibold text-[var(--text)]">{item.label}</span>
+                    <Icon className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
+                    <span className="text-xs font-semibold text-[var(--fg)]">{item.label}</span>
                   </div>
-                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-[var(--fg-muted)] leading-relaxed">{item.desc}</p>
                 </div>
               );
             })}
@@ -413,19 +418,19 @@ export const Pegasus = () => {
       </section>
 
       {/* Self-Hosting & Deployment Options — Open Layout */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24">
         <div className="vs-container">
-          <div className="mb-8 max-w-2xl">
-            <p className="text-eyebrow mb-2">Self-Hosting & Managed Options</p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-2">
+          <div className="mb-10 max-w-2xl">
+            <p className="vs-eyebrow mb-2">Self-Hosting & Managed Options</p>
+            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
               Deploy Pegasus on your own infrastructure.
             </h2>
-            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+            <p className="text-body-m text-[var(--fg-muted)]">
               Pegasus source code is available for permitted noncommercial self-hosting via Docker Compose, PM2, Pterodactyl, or Coolify.
             </p>
           </div>
 
-          <div className="mb-12">
+          <div className="mb-14">
             <div className="flex border-b border-[var(--line)] overflow-x-auto gap-6">
               {(Object.keys(DEPLOY_LABELS) as DeployMethod[]).map((key) => (
                 <button
@@ -434,8 +439,8 @@ export const Pegasus = () => {
                   onClick={() => setActiveDeployment(key)}
                   className={`py-2.5 text-xs font-medium border-b-2 -mb-px whitespace-nowrap transition-colors cursor-pointer ${
                     activeDeployment === key
-                      ? 'border-[var(--accent-bright)] text-[var(--text)] font-semibold'
-                      : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                      ? 'border-[var(--fg)] text-[var(--fg)] font-semibold'
+                      : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]'
                   }`}
                 >
                   {DEPLOY_LABELS[key]}
@@ -447,10 +452,10 @@ export const Pegasus = () => {
               {DEPLOY_STEPS[activeDeployment].map((step, si) => (
                 <div key={si} className="flex flex-col md:flex-row gap-4 md:items-center py-4">
                   <div className="md:w-64 shrink-0">
-                    <span className="font-mono text-xs text-[var(--accent-bright)] mr-2">0{si + 1}</span>
-                    <span className="text-sm font-medium text-[var(--text)]">{step.title}</span>
+                    <span className="font-mono text-xs text-[var(--fg-faint)] mr-2.5">0{si + 1}</span>
+                    <span className="text-sm font-medium text-[var(--fg)]">{step.title}</span>
                   </div>
-                  <pre className="flex-1 bg-[var(--bg-subtle)] rounded-[4px] px-4 py-2.5 font-mono text-xs text-[var(--text-muted)] overflow-x-auto">
+                  <pre className="flex-1 bg-[var(--bg-surface)] border border-[var(--line)] rounded-md px-4 py-2.5 font-mono text-xs text-[var(--fg-secondary)] overflow-x-auto">
                     {step.cmd}
                   </pre>
                 </div>
@@ -458,10 +463,10 @@ export const Pegasus = () => {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-10 lg:gap-12">
-            <div className="flex flex-col">
-              <h3 className="text-base font-semibold text-[var(--text)] mb-2">Run it yourself</h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-5 flex-1">
+          <div className="grid md:grid-cols-3 border-t border-b border-[var(--line)] divide-y md:divide-y-0 md:divide-x divide-[var(--line)]">
+            <div className="py-8 md:pr-8 flex flex-col">
+              <h3 className="text-base font-semibold text-[var(--fg)] mb-2">Run it yourself</h3>
+              <p className="text-sm text-[var(--fg-muted)] leading-relaxed mb-5 flex-1">
                 Deploy Pegasus on your own server using Docker, PM2, Pterodactyl, or Coolify. Full source access under the PolyForm Noncommercial license.
               </p>
               <div>
@@ -474,9 +479,9 @@ export const Pegasus = () => {
               </div>
             </div>
 
-            <div className="flex flex-col">
-              <h3 className="text-base font-semibold text-[var(--text)] mb-2">Pegasus Cloud</h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-5 flex-1">
+            <div className="py-8 md:px-8 flex flex-col">
+              <h3 className="text-base font-semibold text-[var(--fg)] mb-2">Pegasus Cloud</h3>
+              <p className="text-sm text-[var(--fg-muted)] leading-relaxed mb-5 flex-1">
                 A managed Pegasus deployment operated by VaultScope with automated updates, database backups, and infrastructure support.
               </p>
               <div>
@@ -486,9 +491,9 @@ export const Pegasus = () => {
               </div>
             </div>
 
-            <div className="flex flex-col">
-              <h3 className="text-base font-semibold text-[var(--text)] mb-2">Custom Deployment</h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-5 flex-1">
+            <div className="py-8 md:pl-8 flex flex-col">
+              <h3 className="text-base font-semibold text-[var(--fg)] mb-2">Custom Deployment</h3>
+              <p className="text-sm text-[var(--fg-muted)] leading-relaxed mb-5 flex-1">
                 Dedicated single-tenant deployments, custom module development, and bespoke Discord infrastructure integrations.
               </p>
               <div>

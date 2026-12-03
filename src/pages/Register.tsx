@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   ArrowRight,
   RefreshCw,
-  Building2,
 } from 'lucide-react';
 import { Button, CustomSelect } from '../components/Shared';
 import { useLanguage } from '../i18n';
@@ -404,535 +403,493 @@ export function Register() {
   };
 
   const inputCls =
-    'w-full rounded-[6px] border border-[var(--line)] bg-[var(--bg-subtle)] text-[var(--fg)] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]/30 transition-colors placeholder:text-[var(--fg-faint)]';
+    'w-full rounded-[6px] border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] px-3.5 py-2 text-sm focus:outline-none focus:border-[var(--fg)] transition-colors placeholder:text-[var(--fg-faint)]';
   const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-muted)] mb-1.5';
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
-      <div className="vs-container w-full pt-28 pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column: Account Context & Provisioning Structure */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-8">
-            <div>
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent-bright)] mb-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-bright)]" />
-                {isDe ? 'Konto-Registrierung' : 'Account Registration'}
-              </div>
-              <h1 className="text-display-m text-[var(--fg)] mb-3">
-                {step === 'verify_notice'
-                  ? isDe
-                    ? 'E-Mail-Adresse bestätigen'
-                    : 'Verify your email'
-                  : isDe
-                    ? 'Konto erstellen'
-                    : 'Create your account'}
-              </h1>
-              <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
-                {step === 'form'
-                  ? isDe
-                    ? 'Erstellen Sie Ihr VaultScope-Konto für das Kunden-Dashboard, Infrastruktur-Bestellungen, Rechnungsstellung und technischen Support.'
-                    : 'Register your VaultScope account to access the customer control panel, configure infrastructure orders, manage invoices, and open engineering support tickets.'
-                  : isDe
-                    ? 'Konto erstellt — E-Mail-Bestätigung erforderlich, um alle Funktionen freizuschalten.'
-                    : 'Account created — Email verification is required to activate provisioning.'}
-              </p>
-            </div>
+    <div className="flex-1 w-full min-h-[calc(100dvh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)] text-[var(--fg)]">
+      {/* Left Architectural Column (Sticky full-viewport height on desktop) */}
+      <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg)] px-6 py-10 sm:px-12 sm:py-12 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:px-14 lg:py-14 xl:px-20 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--peel-grid)_1px,transparent_1px),linear-gradient(to_bottom,var(--peel-grid)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top_left,black_30%,transparent_80%)]"
+        />
 
-            {/* Structured Section Index */}
-            <div className="space-y-5">
-              <div className="flex items-start gap-3.5">
-                <span className="font-mono text-xs font-semibold text-[var(--accent-bright)] shrink-0 mt-0.5">
-                  01
-                </span>
-                <div>
-                  <div className="text-xs font-semibold text-[var(--fg)]">
-                    {isDe ? 'Zugangsdaten & Identität' : 'Credentials & Identity'}
-                  </div>
-                  <p className="text-xs text-[var(--fg-muted)] mt-0.5 leading-relaxed">
-                    {isDe
-                      ? 'Benutzername, vollständiger Name, E-Mail-Adresse und Passwort für das Kundenportal.'
-                      : 'Username, full name, primary email address, and control panel password.'}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3.5">
-                <span className="font-mono text-xs font-semibold text-[var(--accent-bright)] shrink-0 mt-0.5">
-                  02
-                </span>
-                <div>
-                  <div className="text-xs font-semibold text-[var(--fg)]">
-                    {isDe ? 'Rechnungsadresse & Autofill' : 'Billing Address & Autofill'}
-                  </div>
-                  <p className="text-xs text-[var(--fg-muted)] mt-0.5 leading-relaxed">
-                    {isDe
-                      ? 'Erforderlich für rechtskonforme Rechnungen und Steuerberechnung innerhalb der EU.'
-                      : 'Required for compliant invoicing and tax jurisdiction determination.'}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3.5">
-                <span className="font-mono text-xs font-semibold text-[var(--fg-muted)] shrink-0 mt-0.5">
-                  03
-                </span>
-                <div>
-                  <div className="text-xs font-semibold text-[var(--fg)]">
-                    {isDe ? 'Unternehmen & EU-USt-IdNr.' : 'Company & EU VAT ID'}
-                  </div>
-                  <p className="text-xs text-[var(--fg-muted)] mt-0.5 leading-relaxed">
-                    {isDe
-                      ? 'Optional für Geschäftskunden und Reverse-Charge-Abrechnung.'
-                      : 'Optional organization name and EU VAT identifier for B2B invoicing.'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Jurisdiction & Existing Account Info */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[var(--fg-muted)]">
-                  {isDe ? 'Datenhaltung & Recht' : 'Data Residency'}
-                </span>
-                <span className="font-mono text-[11px] text-[var(--fg)]">
-                  DE / AT (GDPR)
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[var(--fg-muted)]">
-                  {isDe ? 'Sie haben bereits ein Konto?' : 'Already have an account?'}
-                </span>
-                <Link
-                  to={localePath('/login')}
-                  className="text-[var(--accent-bright)] hover:underline underline-offset-4 font-medium inline-flex items-center gap-1"
-                >
-                  {isDe ? 'Anmelden' : 'Sign in'} <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
+        <div className="relative z-10 space-y-5">
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-faint)]">
+            <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
+            <span>{isDe ? 'Konto-Bereitstellung' : 'Account Provisioning'}</span>
           </div>
 
-          {/* Right Column: Registration Form Surface */}
-          <div className="lg:col-span-7">
-            <div>
-              {step === 'form' && (
-                <form onSubmit={handleSubmit} className="space-y-10" autoComplete="on">
-                  {/* 1. Account Credentials */}
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h2 className="text-sm font-semibold text-[var(--fg)]">
-                          {isDe ? '1. Kontozugangsdaten' : '1. Account Credentials'}
-                        </h2>
-                        <p className="text-xs text-[var(--fg-muted)] mt-0.5">
-                          {isDe
-                            ? 'Primäre Anmeldedaten für Ihr VaultScope-Konto.'
-                            : 'Primary authentication details for your VaultScope account.'}
-                        </p>
-                      </div>
-                      <span className="font-mono text-[11px] text-[var(--fg-faint)] uppercase">
-                        {isDe ? 'Pflichtangaben *' : 'Required *'}
-                      </span>
-                    </div>
+          <h1 className="text-3xl sm:text-4xl xl:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--fg)]">
+            {step === 'verify_notice'
+              ? isDe
+                ? 'E-Mail-Adresse bestätigen'
+                : 'Verify your email'
+              : isDe
+                ? 'Konto erstellen'
+                : 'Create your account'}
+          </h1>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="reg-username" className={labelCls}>
-                          {isDe ? 'Benutzername' : 'Username'} <span className="text-red-400">*</span>
-                        </label>
-                        <input
-                          id="reg-username"
-                          name="username"
-                          type="text"
-                          value={form.username}
-                          onChange={(e) => update('username', e.target.value)}
-                          placeholder="johndoe"
-                          autoComplete="username"
-                          required
-                          className={inputCls}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="reg-name" className={labelCls}>
-                          {isDe ? 'Vollständiger Name' : 'Full Name'}{' '}
-                          <span className="text-red-400">*</span>
-                        </label>
-                        <input
-                          id="reg-name"
-                          name="name"
-                          type="text"
-                          value={form.name}
-                          onChange={(e) => update('name', e.target.value)}
-                          placeholder="Max Mustermann"
-                          autoComplete="name"
-                          required
-                          className={inputCls}
-                        />
-                      </div>
-                    </div>
+          <p className="max-w-[40ch] text-sm sm:text-[15px] text-[var(--fg-muted)] leading-relaxed">
+            {step === 'form'
+              ? isDe
+                ? 'Ein zentrales Konto für Cloud-VPS, dedizierte Server, SFTP-Speicher, VaultScope OCD, Rechnungen und Support.'
+                : 'One unified account for Cloud VPS, dedicated bare metal, SFTP storage, VaultScope OCD, invoicing, and support.'
+              : isDe
+                ? 'Konto erstellt — bestätigen Sie Ihre E-Mail-Adresse, um alle Bereitstellungsfunktionen zu aktivieren.'
+                : 'Account created — confirm your email address to activate infrastructure provisioning.'}
+          </p>
+        </div>
 
-                    <div>
-                      <label htmlFor="reg-email" className={labelCls}>
-                        {isDe ? 'E-Mail-Adresse' : 'Email'} <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        id="reg-email"
-                        name="email"
-                        type="email"
-                        value={form.email}
-                        onChange={(e) => update('email', e.target.value)}
-                        placeholder="john@example.com"
-                        autoComplete="email"
-                        required
-                        className={inputCls}
-                      />
-                    </div>
+        {/* Bottom Switch + Legal Strip */}
+        <div className="relative z-10 mt-10 lg:mt-0 space-y-4 pt-5 border-t border-[var(--line)]">
+          <div className="flex items-center justify-between gap-4 text-xs">
+            <span className="text-[var(--fg-muted)]">
+              {isDe ? 'Sie haben bereits ein Konto?' : 'Already have an account?'}
+            </span>
+            <Link
+              to={localePath('/login')}
+              className="text-[var(--fg)] hover:text-[var(--accent-bright)] underline underline-offset-4 font-medium inline-flex items-center gap-1 transition-colors"
+            >
+              {isDe ? 'Anmelden' : 'Sign in'} <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="reg-password" className={labelCls}>
-                          {isDe ? 'Passwort' : 'Password'} <span className="text-red-400">*</span>
-                        </label>
-                        <input
-                          id="reg-password"
-                          name="password"
-                          type="password"
-                          value={form.password}
-                          onChange={(e) => update('password', e.target.value)}
-                          placeholder={isDe ? 'Mindestens 8 Zeichen' : 'Minimum 8 characters'}
-                          autoComplete="new-password"
-                          required
-                          className={inputCls}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="reg-password-confirm" className={labelCls}>
-                          {isDe ? 'Passwort bestätigen' : 'Confirm Password'}{' '}
-                          <span className="text-red-400">*</span>
-                        </label>
-                        <input
-                          id="reg-password-confirm"
-                          name="password_confirm"
-                          type="password"
-                          value={form.password_confirm}
-                          onChange={(e) => update('password_confirm', e.target.value)}
-                          placeholder={isDe ? 'Passwort wiederholen' : 'Repeat your password'}
-                          autoComplete="new-password"
-                          required
-                          className={inputCls}
-                        />
-                      </div>
-                    </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--fg-faint)]">
+            <div className="flex items-center gap-4">
+              <Link to={localePath('/legal/privacy')} className="hover:text-[var(--fg)] transition-colors">
+                {isDe ? 'Datenschutz' : 'Privacy'}
+              </Link>
+              <Link to={localePath('/legal/terms')} className="hover:text-[var(--fg)] transition-colors">
+                {isDe ? 'AGB' : 'Terms'}
+              </Link>
+              <Link to={localePath('/legal/imprint')} className="hover:text-[var(--fg)] transition-colors">
+                {isDe ? 'Impressum' : 'Imprint'}
+              </Link>
+            </div>
+            <span className="font-mono text-[11px]">DE / AT · GDPR</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Workspace Column */}
+      <div className="lg:col-span-7 flex flex-col justify-center bg-[var(--bg-secondary)] px-6 py-10 sm:px-12 lg:px-14 xl:px-20">
+        <div className="w-full max-w-[660px] mx-auto">
+          {step === 'form' && (
+            <form onSubmit={handleSubmit} className="space-y-7" autoComplete="on">
+              {/* 1. Account Credentials */}
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--line)]">
+                  <h2 className="text-sm font-semibold text-[var(--fg)]">
+                    {isDe ? '01 · Kontozugangsdaten' : '01 · Account Credentials'}
+                  </h2>
+                  <span className="font-mono text-[11px] text-[var(--fg-faint)]">
+                    {isDe ? 'Pflichtfelder *' : 'Required *'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="reg-username" className={labelCls}>
+                      {isDe ? 'Benutzername' : 'Username'} <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      id="reg-username"
+                      name="username"
+                      type="text"
+                      value={form.username}
+                      onChange={(e) => update('username', e.target.value)}
+                      placeholder="johndoe"
+                      autoComplete="username"
+                      required
+                      className={inputCls}
+                    />
                   </div>
-
-                  {/* 2. Billing Address & Autofill */}
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h2 className="text-sm font-semibold text-[var(--fg)]">
-                          {isDe ? '2. Rechnungsadresse' : '2. Billing Address'}
-                        </h2>
-                        <p className="text-xs text-[var(--fg-muted)] mt-0.5">
-                          {isDe
-                            ? 'Geben Sie Ihre Straße ein, um PLZ, Ort und Land automatisch auszufüllen.'
-                            : 'Start typing your street address to autofill postal code, city, and country.'}
-                        </p>
-                      </div>
-                      {isAddressVerified && (
-                        <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-[4px] shrink-0">
-                          <CheckCircle2 className="w-3.5 h-3.5" />{' '}
-                          {isDe ? 'Automatisch ausgefüllt' : 'Autofilled'}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="relative" ref={addressContainerRef}>
-                      <label htmlFor="reg-address" className={labelCls}>
-                        {isDe ? 'Straße & Hausnummer' : 'Street Address'}{' '}
-                        <span className="text-red-400">*</span>
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="reg-address"
-                          name="address"
-                          type="text"
-                          value={form.address}
-                          onChange={(e) => update('address', e.target.value)}
-                          onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Escape') setShowSuggestions(false);
-                          }}
-                          placeholder={isDe ? 'Musterstraße 1' : 'Musterstraße 1'}
-                          autoComplete="street-address"
-                          required
-                          className={`${inputCls} pr-9`}
-                        />
-                        {isSearchingAddress && (
-                          <div
-                            className="absolute right-3 top-3 text-[var(--fg-faint)] animate-spin"
-                            aria-label="Searching address"
-                          >
-                            <Loader2 className="w-4 h-4" />
-                          </div>
-                        )}
-                      </div>
-
-                      {showSuggestions && suggestions.length > 0 && (
-                        <div
-                          className="absolute left-0 right-0 top-full mt-1.5 rounded-[8px] vs-dropdown-panel animate-vs-dropdown p-1.5 z-30 overflow-hidden space-y-0.5"
-                          role="listbox"
-                          aria-label={isDe ? 'Adressvorschläge' : 'Address suggestions'}
-                        >
-                          {suggestions.map((s, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => selectSuggestion(s)}
-                              className="group w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--bg-subtle)] cursor-pointer text-xs flex items-start gap-3 transition-all"
-                              role="option"
-                            >
-                              <span className="w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0 bg-[var(--bg-subtle)] border border-[var(--line)] text-[var(--accent-bright)] group-hover:border-[var(--line-strong)] transition-all mt-0.5">
-                                <MapPin className="w-3.5 h-3.5" />
-                              </span>
-                              <div className="min-w-0">
-                                <span className="font-semibold text-[var(--fg)] block truncate">
-                                  {s.street}
-                                </span>
-                                <span className="text-[11px] text-[var(--fg-muted)] block truncate">
-                                  {[s.postal_code, s.city].filter(Boolean).join(' ')}
-                                  {s.country ? `, ${s.country}` : ''}
-                                </span>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label htmlFor="reg-postal-code" className={labelCls}>
-                          {isDe ? 'Postleitzahl (PLZ)' : 'Postal Code (PLZ)'}{' '}
-                          <span className="text-red-400">*</span>
-                        </label>
-                        <input
-                          id="reg-postal-code"
-                          name="postal_code"
-                          type="text"
-                          value={form.postal_code}
-                          onChange={(e) => update('postal_code', e.target.value)}
-                          placeholder={form.country === 'DE' ? '10115' : '1010'}
-                          autoComplete="postal-code"
-                          required
-                          className={inputCls}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="reg-city" className={labelCls}>
-                          {isDe ? 'Stadt / Ort' : 'City'} <span className="text-red-400">*</span>
-                        </label>
-                        <input
-                          id="reg-city"
-                          name="city"
-                          type="text"
-                          value={form.city}
-                          onChange={(e) => update('city', e.target.value)}
-                          placeholder="Berlin"
-                          autoComplete="address-level2"
-                          required
-                          className={inputCls}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="reg-country" className={labelCls}>
-                          {isDe ? 'Land' : 'Country'} <span className="text-red-400">*</span>
-                        </label>
-                        <CustomSelect
-                          id="reg-country"
-                          name="country"
-                          value={form.country}
-                          onChange={(val) => update('country', val)}
-                          autoComplete="country"
-                          options={COUNTRIES.map((c) => ({
-                            value: c.code,
-                            label: c.name,
-                            hint: c.code,
-                          }))}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label htmlFor="reg-phone" className={labelCls}>
-                        {isDe ? 'Telefonnummer' : 'Phone'}{' '}
-                        <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
-                      </label>
-                      <input
-                        id="reg-phone"
-                        name="phone"
-                        type="tel"
-                        value={form.phone}
-                        onChange={(e) => update('phone', e.target.value)}
-                        placeholder="+49 170 1234567"
-                        autoComplete="tel"
-                        className={inputCls}
-                      />
-                    </div>
+                  <div>
+                    <label htmlFor="reg-name" className={labelCls}>
+                      {isDe ? 'Vollständiger Name' : 'Full Name'}{' '}
+                      <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      id="reg-name"
+                      name="name"
+                      type="text"
+                      value={form.name}
+                      onChange={(e) => update('name', e.target.value)}
+                      placeholder="Max Mustermann"
+                      autoComplete="name"
+                      required
+                      className={inputCls}
+                    />
                   </div>
+                </div>
 
-                  {/* 3. Company & VAT ID */}
-                  <div className="space-y-5">
-                    <div className="flex items-center gap-2.5">
-                      <Building2 className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                      <div>
-                        <h2 className="text-sm font-semibold text-[var(--fg)]">
-                          {isDe
-                            ? '3. Unternehmen & USt-IdNr. (Optional)'
-                            : '3. Company & VAT ID (Optional)'}
-                        </h2>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="reg-company" className={labelCls}>
-                          {isDe ? 'Unternehmen / Firma' : 'Company'}{' '}
-                          <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
-                        </label>
-                        <input
-                          id="reg-company"
-                          name="company"
-                          type="text"
-                          value={form.company}
-                          onChange={(e) => update('company', e.target.value)}
-                          placeholder="Acme GmbH"
-                          autoComplete="organization"
-                          className={inputCls}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="reg-vat-id" className={labelCls}>
-                          {isDe ? 'EU-USt-IdNr. (VAT ID)' : 'EU VAT ID'}{' '}
-                          <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
-                        </label>
-                        <input
-                          id="reg-vat-id"
-                          name="vat_id"
-                          type="text"
-                          value={form.vat_id}
-                          onChange={(e) => update('vat_id', e.target.value.toUpperCase())}
-                          placeholder="DE123456789"
-                          className={`${inputCls} uppercase font-mono`}
-                        />
-                      </div>
-                    </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="reg-email" className={labelCls}>
+                      {isDe ? 'E-Mail-Adresse' : 'Email'} <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      id="reg-email"
+                      name="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => update('email', e.target.value)}
+                      placeholder="john@example.com"
+                      autoComplete="email"
+                      required
+                      className={inputCls}
+                    />
                   </div>
+                  <div>
+                    <label htmlFor="reg-phone" className={labelCls}>
+                      {isDe ? 'Telefonnummer' : 'Phone'}{' '}
+                      <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="reg-phone"
+                      name="phone"
+                      type="tel"
+                      value={form.phone}
+                      onChange={(e) => update('phone', e.target.value)}
+                      placeholder="+49 170 1234567"
+                      autoComplete="tel"
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
 
-                  {/* Submit Footer */}
-                  <div className="pt-2 space-y-4">
-                    {error && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="reg-password" className={labelCls}>
+                      {isDe ? 'Passwort' : 'Password'} <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      id="reg-password"
+                      name="password"
+                      type="password"
+                      value={form.password}
+                      onChange={(e) => update('password', e.target.value)}
+                      placeholder={isDe ? 'Mindestens 8 Zeichen' : 'Minimum 8 characters'}
+                      autoComplete="new-password"
+                      required
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="reg-password-confirm" className={labelCls}>
+                      {isDe ? 'Passwort bestätigen' : 'Confirm Password'}{' '}
+                      <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      id="reg-password-confirm"
+                      name="password_confirm"
+                      type="password"
+                      value={form.password_confirm}
+                      onChange={(e) => update('password_confirm', e.target.value)}
+                      placeholder={isDe ? 'Passwort wiederholen' : 'Repeat your password'}
+                      autoComplete="new-password"
+                      required
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Billing Address & Autofill */}
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--line)]">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[var(--fg)]">
+                      {isDe ? '02 · Rechnungsadresse' : '02 · Billing Address'}
+                    </h2>
+                  </div>
+                  {isAddressVerified ? (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ok)] font-mono bg-[var(--ok-bg)] border border-[var(--ok-border)] px-2 py-0.5 rounded-[4px] shrink-0">
+                      <CheckCircle2 className="w-3 h-3" />{' '}
+                      {isDe ? 'Automatisch ausgefüllt' : 'Autofilled'}
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[11px] text-[var(--fg-faint)]">
+                      {isDe ? 'Adress-Autofill aktiv' : 'Live address lookup'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="relative" ref={addressContainerRef}>
+                  <label htmlFor="reg-address" className={labelCls}>
+                    {isDe ? 'Straße & Hausnummer' : 'Street Address'}{' '}
+                    <span className="text-red-400">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="reg-address"
+                      name="address"
+                      type="text"
+                      value={form.address}
+                      onChange={(e) => update('address', e.target.value)}
+                      onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') setShowSuggestions(false);
+                      }}
+                      placeholder={isDe ? 'Musterstraße 1' : 'Musterstraße 1'}
+                      autoComplete="street-address"
+                      required
+                      className={`${inputCls} pr-9`}
+                    />
+                    {isSearchingAddress && (
                       <div
-                        className="rounded-[6px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-400"
-                        role="alert"
+                        className="absolute right-3 top-2.5 text-[var(--fg-faint)] animate-spin"
+                        aria-label="Searching address"
                       >
-                        {error}
+                        <Loader2 className="w-4 h-4" />
                       </div>
                     )}
-
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <p className="text-xs text-[var(--fg-muted)]">
-                        {isDe
-                          ? 'Nach dem Absenden erhalten Sie einen Bestätigungslink per E-Mail.'
-                          : 'A verification link will be sent to your email address upon submission.'}
-                      </p>
-                      <Button type="submit" disabled={submitting} className="w-full sm:w-auto sm:min-w-[200px] py-2.5">
-                        {submitting
-                          ? isDe
-                            ? 'Konto wird erstellt...'
-                            : 'Creating account...'
-                          : isDe
-                            ? 'Konto erstellen'
-                            : 'Create Account'}
-                      </Button>
-                    </div>
-                  </div>
-                </form>
-              )}
-
-              {step === 'verify_notice' && (
-                <div className="space-y-6">
-                  <div className="flex items-start gap-4 pb-2">
-                    <div className="w-10 h-10 rounded-[6px] bg-[var(--bg-subtle)] flex items-center justify-center shrink-0">
-                      <Mail className="w-4 h-4 text-[var(--fg)]" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h2 className="text-lg font-semibold text-[var(--fg)]">
-                        {isDe ? 'Bestätigen Sie Ihre E-Mail-Adresse' : 'Verify your email address'}
-                      </h2>
-                      <p className="text-xs text-[var(--fg-muted)]">
-                        {isDe
-                          ? 'Wir haben einen Bestätigungslink gesendet an:'
-                          : "We've sent a verification link to:"}
-                      </p>
-                      <p className="font-mono text-xs font-medium text-[var(--fg)] bg-[var(--bg-subtle)] py-1.5 px-3 rounded-[6px] inline-block">
-                        {form.email}
-                      </p>
-                    </div>
                   </div>
 
-                  <div className="rounded-[6px] border border-amber-500/30 bg-amber-500/10 p-4 text-left flex gap-3 items-start">
-                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                    <div className="text-xs space-y-1 text-[var(--fg-muted)]">
-                      <p className="font-semibold text-amber-500">
-                        {isDe
-                          ? 'Prüfen Sie Ihren Spam- oder Junk-Ordner'
-                          : 'Check your Spam or Junk folder'}
-                      </p>
-                      <p>
-                        {isDe
-                          ? 'Automatische Bestätigungs-E-Mails werden manchmal herausgefiltert. Falls Sie innerhalb weniger Minuten keine E-Mail erhalten, prüfen Sie bitte Ihren Spam-Ordner.'
-                          : 'Automated confirmation emails may sometimes be filtered by email providers. If you do not see the email in your inbox within a few minutes, please check your spam or junk folder.'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 pt-2">
-                    <Button
-                      onClick={() => navigate(localePath('/login'))}
-                      className="w-full flex items-center justify-center gap-2 py-2.5"
+                  {showSuggestions && suggestions.length > 0 && (
+                    <div
+                      className="absolute left-0 right-0 top-full mt-1.5 rounded-[8px] vs-dropdown-panel animate-vs-dropdown p-1.5 z-30 overflow-hidden space-y-0.5"
+                      role="listbox"
+                      aria-label={isDe ? 'Adressvorschläge' : 'Address suggestions'}
                     >
-                      {isDe ? 'Weiter zur Anmeldung' : 'Proceed to Sign in'}{' '}
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
-
-                    <div className="flex flex-col items-center gap-2 pt-1">
-                      <Button
-                        variant="outline"
-                        type="button"
-                        onClick={handleResend}
-                        disabled={resending}
-                        className="w-full text-xs py-2"
-                      >
-                        {resending ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                            {isDe ? 'Wird gesendet...' : 'Sending...'}
-                          </>
-                        ) : (
-                          <>
-                            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-                            {isDe ? 'Bestätigungs-E-Mail erneut senden' : 'Resend Verification Email'}
-                          </>
-                        )}
-                      </Button>
-                      {resendStatus && (
-                        <p className="text-xs text-emerald-400 mt-1">{resendStatus}</p>
-                      )}
+                      {suggestions.map((s, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => selectSuggestion(s)}
+                          className="group w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--bg-subtle)] cursor-pointer text-xs flex items-start gap-3 transition-all"
+                          role="option"
+                        >
+                          <span className="w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0 bg-[var(--bg-subtle)] border border-[var(--line)] text-[var(--accent-bright)] group-hover:border-[var(--line-strong)] transition-all mt-0.5">
+                            <MapPin className="w-3.5 h-3.5" />
+                          </span>
+                          <div className="min-w-0">
+                            <span className="font-semibold text-[var(--fg)] block truncate">
+                              {s.street}
+                            </span>
+                            <span className="text-[11px] text-[var(--fg-muted)] block truncate">
+                              {[s.postal_code, s.city].filter(Boolean).join(' ')}
+                              {s.country ? `, ${s.country}` : ''}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
                     </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label htmlFor="reg-postal-code" className={labelCls}>
+                      {isDe ? 'Postleitzahl (PLZ)' : 'Postal Code (PLZ)'}{' '}
+                      <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      id="reg-postal-code"
+                      name="postal_code"
+                      type="text"
+                      value={form.postal_code}
+                      onChange={(e) => update('postal_code', e.target.value)}
+                      placeholder={form.country === 'DE' ? '10115' : '1010'}
+                      autoComplete="postal-code"
+                      required
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="reg-city" className={labelCls}>
+                      {isDe ? 'Stadt / Ort' : 'City'} <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      id="reg-city"
+                      name="city"
+                      type="text"
+                      value={form.city}
+                      onChange={(e) => update('city', e.target.value)}
+                      placeholder="Berlin"
+                      autoComplete="address-level2"
+                      required
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="reg-country" className={labelCls}>
+                      {isDe ? 'Land' : 'Country'} <span className="text-red-400">*</span>
+                    </label>
+                    <CustomSelect
+                      id="reg-country"
+                      name="country"
+                      value={form.country}
+                      onChange={(val) => update('country', val)}
+                      autoComplete="country"
+                      options={COUNTRIES.map((c) => ({
+                        value: c.code,
+                        label: c.name,
+                        hint: c.code,
+                      }))}
+                    />
                   </div>
                 </div>
-              )}
+              </div>
+
+              {/* 3. Company & VAT ID */}
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--line)]">
+                  <h2 className="text-sm font-semibold text-[var(--fg)]">
+                    {isDe
+                      ? '03 · Unternehmen & USt-IdNr.'
+                      : '03 · Company & VAT ID'}
+                  </h2>
+                  <span className="font-mono text-[11px] text-[var(--fg-faint)]">
+                    {isDe ? 'Optional' : 'Optional'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="reg-company" className={labelCls}>
+                      {isDe ? 'Unternehmen / Firma' : 'Company'}{' '}
+                      <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="reg-company"
+                      name="company"
+                      type="text"
+                      value={form.company}
+                      onChange={(e) => update('company', e.target.value)}
+                      placeholder="Acme GmbH"
+                      autoComplete="organization"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="reg-vat-id" className={labelCls}>
+                      {isDe ? 'EU-USt-IdNr. (VAT ID)' : 'EU VAT ID'}{' '}
+                      <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="reg-vat-id"
+                      name="vat_id"
+                      type="text"
+                      value={form.vat_id}
+                      onChange={(e) => update('vat_id', e.target.value.toUpperCase())}
+                      placeholder="DE123456789"
+                      className={`${inputCls} uppercase font-mono`}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit Bar */}
+              <div className="pt-4 border-t border-[var(--line)] space-y-4">
+                {error && (
+                  <div
+                    className="rounded-[6px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-400"
+                    role="alert"
+                  >
+                    {error}
+                  </div>
+                )}
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <p className="text-xs text-[var(--fg-muted)]">
+                    {isDe
+                      ? 'Nach dem Absenden erhalten Sie einen Bestätigungslink per E-Mail.'
+                      : 'A verification link will be sent to your email address upon submission.'}
+                  </p>
+                  <Button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full sm:w-auto sm:min-w-[200px] h-11 shrink-0"
+                  >
+                    {submitting
+                      ? isDe
+                        ? 'Konto wird erstellt...'
+                        : 'Creating account...'
+                      : isDe
+                        ? 'Konto erstellen'
+                        : 'Create Account'}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          )}
+
+          {step === 'verify_notice' && (
+            <div className="max-w-[480px] mx-auto space-y-6">
+              <div className="flex items-start gap-4 pb-5 border-b border-[var(--line)]">
+                <div className="w-10 h-10 rounded-[6px] border border-[var(--line)] bg-[var(--bg)] flex items-center justify-center shrink-0">
+                  <Mail className="w-4 h-4 text-[var(--fg)]" />
+                </div>
+                <div className="space-y-1.5">
+                  <h2 className="text-lg font-semibold text-[var(--fg)]">
+                    {isDe ? 'Bestätigen Sie Ihre E-Mail-Adresse' : 'Verify your email address'}
+                  </h2>
+                  <p className="text-xs text-[var(--fg-muted)]">
+                    {isDe
+                      ? 'Wir haben einen Bestätigungslink gesendet an:'
+                      : "We've sent a verification link to:"}
+                  </p>
+                  <p className="font-mono text-xs font-medium text-[var(--fg)] bg-[var(--bg)] border border-[var(--line)] py-1.5 px-3 rounded-[6px] inline-block">
+                    {form.email}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-[6px] border border-amber-500/30 bg-amber-500/10 p-4 text-left flex gap-3 items-start">
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <div className="text-xs space-y-1 text-[var(--fg-muted)]">
+                  <p className="font-semibold text-amber-500">
+                    {isDe
+                      ? 'Prüfen Sie Ihren Spam- oder Junk-Ordner'
+                      : 'Check your Spam or Junk folder'}
+                  </p>
+                  <p>
+                    {isDe
+                      ? 'Automatische Bestätigungs-E-Mails werden manchmal herausgefiltert. Falls Sie innerhalb weniger Minuten keine E-Mail erhalten, prüfen Sie bitte Ihren Spam-Ordner.'
+                      : 'Automated confirmation emails may sometimes be filtered by email providers. If you do not see the email in your inbox within a few minutes, please check your spam or junk folder.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <Button
+                  onClick={() => navigate(localePath('/login'))}
+                  className="w-full flex items-center justify-center gap-2 h-11"
+                >
+                  {isDe ? 'Weiter zur Anmeldung' : 'Proceed to Sign in'}{' '}
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+
+                <div className="flex flex-col items-center gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={handleResend}
+                    disabled={resending}
+                    className="w-full text-xs h-10"
+                  >
+                    {resending ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                        {isDe ? 'Wird gesendet...' : 'Sending...'}
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+                        {isDe ? 'Bestätigungs-E-Mail erneut senden' : 'Resend Verification Email'}
+                      </>
+                    )}
+                  </Button>
+                  {resendStatus && (
+                    <p className="text-xs text-[var(--ok)] mt-1">{resendStatus}</p>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

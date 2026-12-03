@@ -39,8 +39,8 @@ VITE_LISTMONK_URL=https://subscribe.vaultscope.de`;
     <div className="space-y-8">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
-          { label: 'Storefront', path: '/docs/projects/storefront' },
+          { label: 'Systems', path: '/docs/systems' },
+          { label: 'Storefront', path: '/docs/systems/storefront' },
           { label: 'Configuration' },
         ]}
         title="Storefront Configuration"
@@ -58,52 +58,52 @@ VITE_LISTMONK_URL=https://subscribe.vaultscope.de`;
               The storefront expects the following build-time parameters. Variables prefixed with <code className="font-mono text-foreground">VITE_</code> are inlined by the compiler during production bundling.
             </p>
 
-            <div className="border border-border rounded-lg overflow-hidden not-prose">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-foreground/[0.03] border-b border-border text-foreground/60 font-mono">
+            <div className="overflow-x-auto">
+              <table>
+                <thead>
                   <tr>
-                    <th className="px-4 py-2.5">Variable</th>
-                    <th className="px-4 py-2.5">Required</th>
-                    <th className="px-4 py-2.5">Default / Example</th>
-                    <th className="px-4 py-2.5">Description</th>
+                    <th>Variable</th>
+                    <th>Required</th>
+                    <th>Default / Example</th>
+                    <th>Description</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border text-foreground/80">
+                <tbody>
                   <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">VITE_API_URL</td>
-                    <td className="px-4 py-2.5 font-mono text-rose-500 font-semibold">Yes</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">https://api.domain.com/api</td>
-                    <td className="px-4 py-2.5 text-foreground/60">Public base URL for VAMOS REST API endpoints.</td>
+                    <td className="font-mono font-medium text-[var(--fg)]">VITE_API_URL</td>
+                    <td className="font-mono text-[var(--fg)]">Yes</td>
+                    <td className="font-mono">https://api.domain.com/api</td>
+                    <td>Public base URL for VAMOS REST API endpoints.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">VITE_AUTHENTIK_URL</td>
-                    <td className="px-4 py-2.5 font-mono text-rose-500 font-semibold">Yes</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">https://auth.domain.com</td>
-                    <td className="px-4 py-2.5 text-foreground/60">Base URL of the Authentik identity provider.</td>
+                    <td className="font-mono font-medium text-[var(--fg)]">VITE_AUTHENTIK_URL</td>
+                    <td className="font-mono text-[var(--fg)]">Yes</td>
+                    <td className="font-mono">https://auth.domain.com</td>
+                    <td>Base URL of the Authentik identity provider.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">VITE_OIDC_CLIENT_ID</td>
-                    <td className="px-4 py-2.5 font-mono text-rose-500 font-semibold">Yes</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">vaultscope-storefront</td>
-                    <td className="px-4 py-2.5 text-foreground/60">OAuth2 Public Client ID defined in Authentik.</td>
+                    <td className="font-mono font-medium text-[var(--fg)]">VITE_OIDC_CLIENT_ID</td>
+                    <td className="font-mono text-[var(--fg)]">Yes</td>
+                    <td className="font-mono">vaultscope-storefront</td>
+                    <td>OAuth2 Public Client ID defined in Authentik.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">VITE_OIDC_REDIRECT_URI</td>
-                    <td className="px-4 py-2.5 font-mono text-rose-500 font-semibold">Yes</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">https://domain.com/auth/callback</td>
-                    <td className="px-4 py-2.5 text-foreground/60">Registered OAuth2 callback URL on the storefront.</td>
+                    <td className="font-mono font-medium text-[var(--fg)]">VITE_OIDC_REDIRECT_URI</td>
+                    <td className="font-mono text-[var(--fg)]">Yes</td>
+                    <td className="font-mono">https://domain.com/auth/callback</td>
+                    <td>Registered OAuth2 callback URL on the storefront.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">VITE_STRIPE_PUBLISHABLE_KEY</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/40">Optional</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">pk_live_...</td>
-                    <td className="px-4 py-2.5 text-foreground/60">Stripe publishable API key for embedded card checkout.</td>
+                    <td className="font-mono font-medium text-[var(--fg)]">VITE_STRIPE_PUBLISHABLE_KEY</td>
+                    <td className="font-mono text-[var(--fg-faint)]">Optional</td>
+                    <td className="font-mono">pk_live_...</td>
+                    <td>Stripe publishable API key for embedded card checkout.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">VITE_LISTMONK_URL</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/40">Optional</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">https://subscribe.domain.com</td>
-                    <td className="px-4 py-2.5 text-foreground/60">Endpoint for subscription newsletters and updates.</td>
+                    <td className="font-mono font-medium text-[var(--fg)]">VITE_LISTMONK_URL</td>
+                    <td className="font-mono text-[var(--fg-faint)]">Optional</td>
+                    <td className="font-mono">https://subscribe.domain.com</td>
+                    <td>Endpoint for subscription newsletters and updates.</td>
                   </tr>
                 </tbody>
               </table>
@@ -160,8 +160,8 @@ VITE_LISTMONK_URL=https://subscribe.vaultscope.de`;
           </section>
 
           <DocPagination
-            prev={{ title: 'Storefront Installation', path: '/docs/projects/storefront/install' }}
-            next={{ title: 'Storefront Lifecycle & Updates', path: '/docs/projects/storefront/lifecycle' }}
+            prev={{ title: 'Storefront Installation', path: '/docs/systems/storefront/install' }}
+            next={{ title: 'Storefront Lifecycle & Updates', path: '/docs/systems/storefront/lifecycle' }}
           />
         </div>
     </div>

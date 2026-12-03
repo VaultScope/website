@@ -120,7 +120,7 @@ export function DashboardOrders() {
           <p className="text-sm text-[var(--fg-muted)]">No orders found matching this filter.</p>
         </div>
       ) : (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] divide-y divide-[var(--line)] overflow-hidden">
+        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
           {filtered.map((order) => {
             const prod = order.product_id ? catalog[order.product_id] : undefined;
             const stateInfo = getOrderStateDisplay(order.order_state);

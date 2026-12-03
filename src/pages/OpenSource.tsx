@@ -1,6 +1,7 @@
 import { PageHero, Button } from '../components/Shared';
-import { ExternalLink, GitBranch } from 'lucide-react';
+import { ExternalLink, GitBranch, BookOpen } from 'lucide-react';
 import { useLanguage } from '../i18n';
+import { LocaleLink } from '../i18n/LocaleLink';
 import { SeoHead } from '../components/SeoHead';
 
 const INFRA_STACK = [
@@ -29,12 +30,6 @@ const INFRA_STACK = [
     url: 'https://www.debian.org',
   },
   {
-    name: 'Forgejo',
-    category: 'Git Hosting',
-    desc: "Self-hosted Git platform for version control and development collaboration. VaultScope's development infrastructure runs on Forgejo.",
-    url: 'https://forgejo.org',
-  },
-  {
     name: 'Listmonk',
     category: 'Mailing & Newsletters',
     desc: 'Self-hosted newsletter and mailing list manager. Handles waitlist subscriptions, product announcements, and transactional email campaigns.',
@@ -45,6 +40,12 @@ const INFRA_STACK = [
     category: 'Email Server',
     desc: "Self-hosted email server suite providing IMAP, SMTP, and webmail. Powers VaultScope's email infrastructure with full control over mail delivery and domain management.",
     url: 'https://mailcow.email',
+  },
+  {
+    name: 'Pelican',
+    category: 'Container & Server Panel',
+    desc: 'Open-source server and container management panel powered by Docker and Wings. Used to orchestrate, isolate, and manage One-Click Deploy (OCD) container workloads on VaultScope nodes.',
+    url: 'https://pelican.dev',
   },
   {
     name: 'Proxmox',
@@ -62,6 +63,18 @@ const INFRA_STACK = [
 
 const DEV_STACK = [
   {
+    name: 'Forgejo',
+    category: 'Git Hosting & CI/CD',
+    desc: "Self-hosted Git platform for version control, code review, and development collaboration. VaultScope's engineering repositories and CI workflows run on Forgejo.",
+    url: 'https://forgejo.org',
+  },
+  {
+    name: 'Nodvard Deck',
+    category: 'Development & Project Tooling',
+    desc: 'Collaborative development and project management workspace used by the VaultScope engineering team to plan, track, and coordinate technical delivery.',
+    url: 'https://nodvard.com',
+  },
+  {
     name: 'Voltius',
     category: 'Infrastructure Tooling',
     desc: 'Infrastructure tooling used within the VaultScope ecosystem for internal operational workflows.',
@@ -77,11 +90,36 @@ const DEV_STACK = [
 
 const VS_PROJECTS = [
   {
+    role: 'Web Storefront',
+    title: 'VaultScope Storefront',
+    desc: 'The customer-facing web application and self-service dashboard. Provides the Docker App Store for One-Click Deploy (OCD), subdomain & custom domain routing management, Pelican Panel launch controls, SFTP storage management, and bilingual (EN/DE) routing.',
+    stack: 'AGPL-3.0-only · React 19 · TypeScript · Vite · Tailwind CSS 4',
+    repoUrl: 'https://github.com/VaultScope/website',
+    docsPath: '/docs/systems/storefront',
+  },
+  {
+    role: 'API Gateway',
+    title: 'VAMOS',
+    desc: 'VaultScope API Management & Operations System. The Rust API layer that handles authentication, product catalog & provisioning jobs, Pelican Panel v1.0 & Wings daemon integration, Cloudflare DNS v4 auto-subdomain creation, custom domain DNS verification, and SFTPGo orchestration.',
+    stack: 'AGPL-3.0-only · Rust · Axum · SQLx · PostgreSQL',
+    repoUrl: 'https://github.com/VaultScope/vamos',
+    docsPath: '/docs/systems/vamos',
+  },
+  {
+    role: 'Control Plane',
+    title: 'CAMOS',
+    desc: 'Client Administration & Management Operations System. The operator control plane for product creation, Pelican & Cloudflare API settings, customer credential synchronization, GoBD billing, ticketing, and staff RBAC.',
+    stack: 'AGPL-3.0-only · React 19 · TypeScript · Vite',
+    repoUrl: 'https://github.com/VaultScope/camos',
+    docsPath: '/docs/systems/camos',
+  },
+  {
     role: 'Discord Platform',
     title: 'Pegasus',
     desc: 'A full-featured Discord community management platform. Moderation, economy, XP leveling, ticket system, giveaways, and a complete web dashboard. Source-available under the PolyForm Noncommercial license.',
     stack: 'PolyForm Noncommercial · TypeScript · discord.js v14',
     repoUrl: 'https://github.com/semi-constructor/pegasus',
+    docsPath: null,
   },
   {
     role: 'Web Dashboard',
@@ -89,20 +127,7 @@ const VS_PROJECTS = [
     desc: 'The web management interface for Pegasus. Guild management, module configuration, real-time analytics, and public leaderboards. Built with Next.js.',
     stack: 'PolyForm Noncommercial · TypeScript · Next.js',
     repoUrl: 'https://github.com/semi-constructor/pegasus-dashboard',
-  },
-  {
-    role: 'API Gateway',
-    title: 'VAMOS',
-    desc: 'VaultScope API Management & Operations System. The Rust API layer that handles communication between CAMOS, the VaultScope Storefront, and upstream infrastructure providers.',
-    stack: 'AGPL-3.0 · Rust · Axum · PostgreSQL',
-    repoUrl: 'https://github.com/VaultScope/vamos',
-  },
-  {
-    role: 'Control Plane',
-    title: 'CAMOS',
-    desc: 'Client Administration & Management Operations System. The operator control plane for billing, customer support, infrastructure API integrations, and staff RBAC.',
-    stack: 'Open Source · React · TypeScript · Vite',
-    repoUrl: 'https://github.com/VaultScope/camos',
+    docsPath: null,
   },
 ];
 
@@ -110,7 +135,7 @@ export const OpenSource = () => {
   const { t } = useLanguage();
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg-primary)] text-[var(--text)]">
+    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
       <SeoHead
         title="Open Source Commitment"
         description="Explore our open-source repositories, architectural standards, and public code contributions."
@@ -118,84 +143,87 @@ export const OpenSource = () => {
       />
 
       <PageHero
-        breadcrumbs={[{ label: t.nav.company, href: '/company/about/' }, { label: t.openSource.breadcrumb }]}
+        breadcrumbs={[
+          { label: t.nav.company, href: '/company/about/' },
+          { label: t.openSource.breadcrumb },
+        ]}
         title="Built on open source."
         description="VaultScope's hosting infrastructure is operated using a curated stack of open-source and self-hosted technologies, alongside our own in-house open-source software."
         align="left"
       />
 
       {/* Technologies VaultScope Uses */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="mb-8 max-w-2xl">
-            <p className="text-eyebrow mb-2">Operational Foundation</p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-2.5">
+          <div className="mb-10 max-w-2xl">
+            <p className="vs-eyebrow mb-2">Operational Foundation</p>
+            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
               Technologies VaultScope uses.
             </h2>
-            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+            <p className="text-body-m text-[var(--fg-muted)]">
               The following tools and platforms make up the operational foundation behind VaultScope's hosting environment.
             </p>
           </div>
 
-          <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)] mb-12">
+          <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)] mb-14">
             {INFRA_STACK.map((item) => (
               <div
                 key={item.name}
-                className="py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center"
+                className="py-4.5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center hover:bg-[var(--bg-hover)] transition-colors px-2 -mx-2"
               >
                 <div className="md:col-span-3 flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-[var(--text)]">{item.name}</h3>
+                  <h3 className="text-sm font-semibold text-[var(--fg)]">{item.name}</h3>
                   {item.url && (
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`${item.name} website`}
-                      className="text-[var(--text-faint)] hover:text-[var(--accent-bright)] transition-colors"
+                      className="text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>
                 <div className="md:col-span-2">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-bright)]">
+                  <span className="text-xs text-[var(--fg-faint)]">
                     {item.category}
                   </span>
                 </div>
-                <p className="md:col-span-7 text-xs text-[var(--text-muted)] leading-relaxed">
+                <p className="md:col-span-7 text-sm text-[var(--fg-muted)] leading-relaxed">
                   {item.desc}
                 </p>
               </div>
             ))}
           </div>
 
-          <h3 className="text-base font-semibold text-[var(--text)] mb-3">Development Tooling</h3>
+          <h3 className="text-lg font-semibold tracking-tight text-[var(--fg)] mb-4">Development Tooling</h3>
           <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
             {DEV_STACK.map((item) => (
               <div
                 key={item.name}
-                className="py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center"
+                className="py-4.5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center hover:bg-[var(--bg-hover)] transition-colors px-2 -mx-2"
               >
                 <div className="md:col-span-3 flex items-center gap-2">
-                  <h4 className="text-sm font-semibold text-[var(--text)]">{item.name}</h4>
+                  <h4 className="text-sm font-semibold text-[var(--fg)]">{item.name}</h4>
                   {item.url && (
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`${item.name} website`}
-                      className="text-[var(--text-faint)] hover:text-[var(--accent-bright)] transition-colors"
+                      className="text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>
                 <div className="md:col-span-2">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-bright)]">
+                  <span className="text-xs text-[var(--fg-faint)]">
                     {item.category}
                   </span>
                 </div>
-                <p className="md:col-span-7 text-xs text-[var(--text-muted)] leading-relaxed">
+                <p className="md:col-span-7 text-sm text-[var(--fg-muted)] leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -205,16 +233,16 @@ export const OpenSource = () => {
       </section>
 
       {/* Why Open Source */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="mb-10 max-w-2xl">
-            <p className="text-eyebrow mb-2">Philosophy</p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)]">
+          <div className="mb-12 max-w-2xl">
+            <p className="vs-eyebrow mb-2">Philosophy</p>
+            <h2 className="text-display-m text-[var(--fg)]">
               Why open source matters to us.
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-10 lg:gap-12">
+          <div className="grid md:grid-cols-3 border-t border-b border-[var(--line)] divide-y md:divide-y-0 md:divide-x divide-[var(--line)]">
             {[
               {
                 title: 'Transparency',
@@ -229,12 +257,17 @@ export const OpenSource = () => {
                 desc: 'The tools we use are built and maintained by active open-source communities. We benefit from that work and contribute our own software.',
               },
             ].map((item, idx) => (
-              <div key={item.title}>
-                <span className="block font-mono text-xs font-semibold text-[var(--accent-bright)] mb-2">
+              <div
+                key={item.title}
+                className={`py-8 ${
+                  idx === 0 ? 'md:pr-8' : idx === 2 ? 'md:pl-8' : 'md:px-8'
+                }`}
+              >
+                <span className="block font-mono text-xs text-[var(--fg-faint)] mb-2">
                   0{idx + 1}
                 </span>
-                <h3 className="text-base font-semibold text-[var(--text)] mb-2">{item.title}</h3>
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed">{item.desc}</p>
+                <h3 className="text-lg font-semibold tracking-tight text-[var(--fg)] mb-2">{item.title}</h3>
+                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -242,40 +275,57 @@ export const OpenSource = () => {
       </section>
 
       {/* Software VaultScope Develops */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24">
         <div className="vs-container">
-          <div className="mb-8 max-w-2xl">
-            <p className="text-eyebrow mb-2">First-Party Repositories</p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-2.5">
-              Software VaultScope develops.
-            </h2>
-            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-              Distinct from the third-party stack above, these projects are engineered and maintained directly by the VaultScope team.
-            </p>
+          <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="vs-eyebrow mb-2">First-Party Repositories</p>
+              <h2 className="text-display-m text-[var(--fg)] mb-2.5">
+                Software VaultScope develops.
+              </h2>
+              <p className="text-body-m text-[var(--fg-muted)]">
+                Distinct from the third-party stack above, these projects are engineered and maintained directly by the VaultScope team. Full technical documentation for Storefront, VAMOS, and CAMOS is available in the Systems Documentation portal.
+              </p>
+            </div>
+            <div className="shrink-0">
+              <LocaleLink to="/docs/systems">
+                <Button variant="primary" size="sm" className="inline-flex items-center gap-2">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Systems Documentation (/docs/systems)</span>
+                </Button>
+              </LocaleLink>
+            </div>
           </div>
 
           <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
             {VS_PROJECTS.map((project) => (
               <div
                 key={project.title}
-                className="py-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+                className="py-7 flex flex-col md:flex-row md:items-center justify-between gap-6"
               >
                 <div className="max-w-3xl">
                   <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                    <GitBranch className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                    <h3 className="text-base font-semibold text-[var(--text)] tracking-tight">
+                    <GitBranch className="w-4 h-4 text-[var(--fg-secondary)] shrink-0" />
+                    <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight">
                       {project.title}
                     </h3>
-                    <span className="px-2 py-0.5 rounded font-mono text-[11px] uppercase tracking-wider bg-[var(--bg-subtle)] text-[var(--text-muted)]">
+                    <span className="vs-tag">
                       {project.role}
                     </span>
-                    <span className="font-mono text-[11px] text-[var(--accent-bright)]">
+                    <span className="font-mono text-xs text-[var(--fg-faint)]">
                       {project.stack}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">{project.desc}</p>
+                  <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{project.desc}</p>
                 </div>
-                <div className="shrink-0">
+                <div className="shrink-0 flex flex-wrap items-center gap-2.5">
+                  {project.docsPath && (
+                    <LocaleLink to={project.docsPath}>
+                      <Button variant="primary" size="sm">
+                        System Docs
+                      </Button>
+                    </LocaleLink>
+                  )}
                   <a href={project.repoUrl} target="_blank" rel="noreferrer">
                     <Button variant="outline" size="sm">
                       View Repository

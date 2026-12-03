@@ -80,8 +80,8 @@ sudo rm -rf /opt/vaultscope/vamos`;
     <div className="space-y-8">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
-          { label: 'VAMOS', path: '/docs/projects/vamos' },
+          { label: 'Systems', path: '/docs/systems' },
+          { label: 'VAMOS', path: '/docs/systems/vamos' },
           { label: 'Lifecycle & Upgrades' },
         ]}
         title="VAMOS Maintenance & Migrations"
@@ -161,8 +161,8 @@ sudo rm -rf /opt/vaultscope/vamos`;
           </section>
 
           <DocPagination
-            prev={{ title: 'VAMOS Configuration', path: '/docs/projects/vamos/config' }}
-            next={{ title: 'CAMOS Admin Overview', path: '/docs/projects/camos' }}
+            prev={{ title: 'VAMOS Configuration', path: '/docs/systems/vamos/config' }}
+            next={{ title: 'CAMOS Admin Overview', path: '/docs/systems/camos' }}
           />
         </div>
     </div>

@@ -45,11 +45,16 @@ export function DsList() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
-            Dedicated Servers
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
+              Dedicated Servers
+            </h1>
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent)]/30">
+              Beta
+            </span>
+          </div>
           <p className="text-xs text-[var(--fg-muted)]">
-            Single-tenant bare-metal nodes with dedicated IPMI/KVM and hardware RAID NVMe.
+            Single-tenant bare-metal nodes with dedicated IPMI/KVM and hardware RAID storage.
           </p>
         </div>
         <Link
@@ -77,7 +82,7 @@ export function DsList() {
           </Link>
         </div>
       ) : (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] divide-y divide-[var(--line)] overflow-hidden">
+        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
           {services.map((ds) => {
             const prod = catalog[ds.product_id] || {};
             const specs = prod.specs || {};

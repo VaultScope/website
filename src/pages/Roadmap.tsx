@@ -47,12 +47,17 @@ export const ROADMAP_QUARTERS: RoadmapQuarter[] = [
       {
         label: 'Launch Cloud VPS hosting',
         labelDe: 'Launch von Cloud VPS Hosting',
-        completed: false,
+        completed: true,
       },
       {
         label: 'Launch Dedicated Server hosting',
         labelDe: 'Launch von Dedicated Server Hosting',
-        completed: false,
+        completed: true,
+      },
+      {
+        label: 'Launch One-Click Deploy (OCD) Docker App Store, Stack Groups & Universal VPS Migration',
+        labelDe: 'Launch von One-Click Deploy (OCD) mit Docker App Store, Stack-Gruppen & Universal-VPS-Migration',
+        completed: true,
       },
       {
         label: 'Introduce customer support tickets in the dashboard',
@@ -77,17 +82,17 @@ export const ROADMAP_QUARTERS: RoadmapQuarter[] = [
       {
         label: 'Expand documentation and setup guides',
         labelDe: 'Erweiterung der Dokumentation und Einrichtungsleitfäden',
-        completed: false,
+        completed: true,
       },
       {
         label: 'Introduce usage statistics and storage quota monitoring',
         labelDe: 'Einführung von Nutzungsstatistiken und Speicherplatz-Überwachung',
-        completed: false,
+        completed: true,
       },
       {
         label: 'Implement account security improvements and session management',
         labelDe: 'Verbesserungen der Kontosicherheit und Sitzungsverwaltung',
-        completed: false,
+        completed: true,
       },
       {
         label: 'Establish automated infrastructure monitoring and alerting',
@@ -121,12 +126,12 @@ export const ROADMAP_QUARTERS: RoadmapQuarter[] = [
       {
         label: 'Implement self-service VPS provisioning',
         labelDe: 'Implementierung von Self-Service VPS-Provisionierung',
-        completed: false,
+        completed: true,
       },
       {
         label: 'Introduce automated server deployment and management',
         labelDe: 'Einführung von automatisierter Server-Bereitstellung und -Verwaltung',
-        completed: false,
+        completed: true,
       },
       {
         label: 'Expand SFTP Storage with additional management features',
@@ -185,7 +190,7 @@ export const ROADMAP_QUARTERS: RoadmapQuarter[] = [
       {
         label: 'Introduce team accounts and role-based access control',
         labelDe: 'Einführung von Team-Accounts und rollenbasierter Zugriffskontrolle (RBAC)',
-        completed: false,
+        completed: true,
       },
       {
         label: 'Implement advanced infrastructure monitoring',
@@ -291,7 +296,7 @@ export const Roadmap = () => {
   );
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
+    <div className="flex flex-col w-full bg-transparent text-[var(--fg)]">
       <SeoHead
         title={
           isDe

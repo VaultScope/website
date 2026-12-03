@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Shield, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
 import {
@@ -40,15 +40,12 @@ export function ConsentBanner() {
       role="dialog"
       aria-modal="false"
       aria-label={isDe ? 'Datenschutz- und Cookie-Einstellungen' : 'Privacy and Cookie Settings'}
-      className="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-xl border border-[var(--line-strong)] bg-[var(--bg-elevated)]/95 backdrop-blur-xl p-5 shadow-2xl"
+      className="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-lg border border-[var(--line-strong)] bg-[var(--bg-secondary)] p-5 shadow-xl"
     >
-      <div className="flex items-start justify-between gap-3 mb-2.5">
-        <div className="flex items-center gap-2">
-          <Shield className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-          <h2 className="text-xs font-semibold text-[var(--fg)] uppercase tracking-wider font-mono">
-            {isDe ? 'Datenschutz & Analyse' : 'Privacy & Analytics'}
-          </h2>
-        </div>
+      <div className="flex items-start justify-between gap-3 mb-2">
+        <h2 className="text-xs font-semibold text-[var(--fg)]">
+          {isDe ? 'Datenschutz & Analyse' : 'Privacy & Analytics'}
+        </h2>
         {getStoredConsent() && (
           <button
             type="button"
@@ -61,11 +58,14 @@ export function ConsentBanner() {
         )}
       </div>
 
-      <p className="text-xs text-[var(--fg-muted)] leading-relaxed mb-4">
+      <p className="text-xs text-[var(--fg-secondary)] leading-relaxed mb-4">
         {isDe ? (
           <>
             Wir verwenden technisch notwendigen Speicher für Portal-Funktionen. Mit Ihrer Einwilligung laden wir zusätzlich Google Tag Manager / Analytics zur Reichweitenmessung. Details in unserer{' '}
-            <LocaleLink to="/legal/privacy" className="underline text-[var(--fg)] hover:text-[var(--accent-bright)]">
+            <LocaleLink
+              to="/legal/privacy"
+              className="underline underline-offset-4 text-[var(--fg)] hover:text-[var(--fg-secondary)]"
+            >
               Datenschutzerklärung
             </LocaleLink>
             .
@@ -73,7 +73,10 @@ export function ConsentBanner() {
         ) : (
           <>
             We use strictly necessary storage for core portal features. With your consent, we also load Google Tag Manager / Analytics to measure traffic. See our{' '}
-            <LocaleLink to="/legal/privacy" className="underline text-[var(--fg)] hover:text-[var(--accent-bright)]">
+            <LocaleLink
+              to="/legal/privacy"
+              className="underline underline-offset-4 text-[var(--fg)] hover:text-[var(--fg-secondary)]"
+            >
               Privacy Policy
             </LocaleLink>
             .
@@ -85,14 +88,14 @@ export function ConsentBanner() {
         <button
           type="button"
           onClick={() => handleChoice('rejected')}
-          className="flex-1 h-9 px-3 rounded-lg border border-[var(--line-strong)] bg-transparent text-xs font-medium text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+          className="flex-1 h-9 px-3 vs-btn-secondary text-xs"
         >
           {isDe ? 'Nur notwendige' : 'Essential Only'}
         </button>
         <button
           type="button"
           onClick={() => handleChoice('accepted')}
-          className="flex-1 h-9 px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold hover:bg-[var(--accent-bright)] transition-colors cursor-pointer"
+          className="flex-1 h-9 px-3 vs-btn-primary text-xs"
         >
           {isDe ? 'Analyse akzeptieren' : 'Accept Analytics'}
         </button>

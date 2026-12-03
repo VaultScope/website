@@ -197,7 +197,7 @@ export function SupportDetail() {
         {/* Left 8 Columns: Ticket Header, Conversation Stream, and Reply Composer */}
         <div className="lg:col-span-8 space-y-6">
           {/* Ticket Header */}
-          <div className="rounded-[6px] bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2.5">
                 <span className="text-xs font-mono text-[var(--accent-bright)]">

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="100%" height="100%" fill="none">
+  <style>
+    .bg { fill: #000000; }
+    .box { fill: #050505; stroke: #222222; stroke-width: 1; rx: 2px; }
+    .box-accent { fill: #050505; stroke: #8152F5; stroke-width: 1.25; rx: 2px; }
+    .title { fill: #FAFAFA; font-family: 'Geist Sans', 'Inter', -apple-system, sans-serif; font-size: 13.5px; font-weight: 600; }
+    .sub { fill: #A1A1AA; font-family: 'Geist Mono', 'JetBrains Mono', monospace; font-size: 11px; }
+    .tag { fill: #71717A; font-family: 'Geist Mono', 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; }
+    .tag-accent { fill: #9D7BFF; font-family: 'Geist Mono', 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; }
+    .edge { stroke: #333333; stroke-width: 1; stroke-dasharray: 4 3; }
+    .edge-solid { stroke: #8152F5; stroke-width: 1.25; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #FFFFFF; }
+      .box { fill: #FAFAFA; stroke: #E4E4E7; }
+      .box-accent { fill: #FAFAFA; stroke: #8152F5; }
+      .title { fill: #09090B; }
+      .sub { fill: #52525B; }
+      .tag { fill: #71717A; }
+      .tag-accent { fill: #693BD0; }
+      .edge { stroke: #D4D4D8; }
+      .edge-solid { stroke: #693BD0; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#8152F5" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#71717A" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="500" class="bg" />
+
+  <rect x="70" y="32" width="340" height="84" class="box" />
+  <text x="92" y="56" class="tag">CUSTOMER FRONTEND · REACT 19 / VITE 8</text>
+  <text x="92" y="78" class="title">VaultScope Storefront (website)</text>
+  <text x="92" y="98" class="sub">Audience::Storefront · /api/storefront/* · CSRF</text>
+
+  <rect x="550" y="32" width="340" height="84" class="box" />
+  <text x="572" y="56" class="tag">ADMIN CONTROL PLANE · REACT 19 / VITE 8</text>
+  <text x="572" y="78" class="title">CAMOS Admin Portal (camos)</text>
+  <text x="572" y="98" class="sub">Audience::Admin · /api/admin/* · RBAC Roles</text>
+
+  <path d="M 240 116 L 240 152 L 380 152 L 380 176" class="edge" marker-end="url(#arrow-muted)" />
+  <path d="M 720 116 L 720 152 L 580 152 L 580 176" class="edge" marker-end="url(#arrow-muted)" />
+
+  <rect x="200" y="180" width="560" height="106" class="box-accent" />
+  <text x="224" y="206" class="tag-accent">CORE BACKEND &amp; ORCHESTRATION ENGINE · RUST 2021 / AXUM / TOKIO</text>
+  <text x="224" y="228" class="title">VAMOS API Gateway &amp; Background Daemons (VaultScope-API)</text>
+  <text x="224" y="248" class="sub">• crates/api: REST Gateway, Argon2id Auth, TOTP 2FA, Stripe &amp; EU VAT</text>
+  <text x="224" y="268" class="sub">• crates/jobs: Async JobRunner &amp; BillingRunner · AES-256-GCM Secrets</text>
+
+  <path d="M 250 286 L 145 362" class="edge" marker-end="url(#arrow-muted)" />
+  <path d="M 410 286 L 370 362" class="edge-solid" marker-end="url(#arrow)" />
+  <path d="M 550 286 L 595 362" class="edge-solid" marker-end="url(#arrow)" />
+  <path d="M 710 286 L 815 362" class="edge" marker-end="url(#arrow-muted)" />
+
+  <rect x="35" y="368" width="215" height="98" class="box" />
+  <text x="51" y="392" class="tag">DATA &amp; CACHE</text>
+  <text x="51" y="412" class="title">PostgreSQL 16 &amp; Redis 7</text>
+  <text x="51" y="432" class="sub">SQLx Migrations 0001..0049</text>
+  <text x="51" y="449" class="sub">ocd_domains · settings · jobs</text>
+
+  <rect x="265" y="368" width="215" height="98" class="box" />
+  <text x="281" y="392" class="tag">OCD CONTAINER ENGINE</text>
+  <text x="281" y="412" class="title">Pelican Panel &amp; Wings</text>
+  <text x="281" y="432" class="sub">ocd.vaultscope.de · Wings :8080</text>
+  <text x="281" y="449" class="sub">31 Eggs · Ports 3000–8000</text>
+
+  <rect x="495" y="368" width="215" height="98" class="box" />
+  <text x="511" y="392" class="tag">REGISTRAR &amp; DNS API</text>
+  <text x="511" y="412" class="title">Cloudflare DNS v4 &amp; DoH</text>
+  <text x="511" y="432" class="sub">Auto-DNS: *.vaultscope.dev</text>
+  <text x="511" y="449" class="sub">Custom Domain TXT + CNAME</text>
+
+  <rect x="725" y="368" width="200" height="98" class="box" />
+  <text x="741" y="392" class="tag">ENCRYPTED STORAGE</text>
+  <text x="741" y="412" class="title">SFTPGo Storage Engine</text>
+  <text x="741" y="432" class="sub">sftp.vaultscope.de:2022</text>
+  <text x="741" y="449" class="sub">Quotas · SSH Keys · WebClient</text>
+</svg>

@@ -407,7 +407,7 @@ export function ForumCategory() {
                         {thread.title}
                       </h3>
                       {thread.status === 'solved' && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-500 uppercase tracking-wider shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[var(--ok)] uppercase tracking-wider shrink-0">
                           <CheckCircle2 className="w-3 h-3" />
                           Solved
                         </span>

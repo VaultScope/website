@@ -6,10 +6,10 @@ import { Callout } from '../components/Callout';
 
 const TOC = [
   { id: 'env-matrix', label: 'Environment Variables' },
+  { id: 'pelican-cloudflare', label: 'Pelican & Cloudflare Keys' },
   { id: 'sample-env', label: 'Sample .env File' },
   { id: 'secrets-security', label: 'Secret Key Management' },
-  { id: 'db-tuning', label: 'Database Connection Pool' },
-  { id: 'job-queues', label: 'Job Worker Concurrency' },
+  { id: 'job-queues', label: 'Job & Billing Runners' },
 ];
 
 export const VamosConfig = () => {
@@ -23,16 +23,14 @@ export const VamosConfig = () => {
 
 # HTTP Server Listener
 PORT=3000
-BIND_ADDR=0.0.0.0
-BASE_URL=https://api.vaultscope.de
+HOST=0.0.0.0
 
 # PostgreSQL Database (SQLx Connection Pool)
-DATABASE_URL=postgres://vamos_user:SecurePass123!@localhost:5432/vaultscope
+DATABASE_URL=postgres://vaultscope:vaultscope_dev@localhost:5432/vaultscope
 DB_MAX_CONNECTIONS=20
-DB_MIN_CONNECTIONS=5
 
 # Redis Distributed Cache & Rate Limiter
-REDIS_URL=redis://127.0.0.1:6379/0
+REDIS_URL=redis://127.0.0.1:6379
 
 # Cryptography & Security Secrets
 # Generate via: openssl rand -base64 64
@@ -40,143 +38,166 @@ JWT_SECRET=c29tZXNlY3JldGtleXRvYmVyZXBsYWNlZGluYXBw...
 # Generate via: openssl rand -hex 32 (64-char hex AES-256-GCM key)
 ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
-# Authentik OIDC Federation
-AUTHENTIK_ISSUER_URL=https://auth.vaultscope.de/application/o/vaultscope/
-AUTHENTIK_CLIENT_ID=vaultscope-backend
-AUTHENTIK_AUDIENCE=vaultscope
+# Pelican Panel v1.0 & Wings Integration (OCD Container Engine)
+PELICAN_URL=https://ocd.vaultscope.de
+PELICAN_APP_API_KEY=papp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+PELICAN_DEFAULT_EGG_ID=1
+PELICAN_DEFAULT_NODE_ID=1
 
-# Worker Queue Configuration
-JOB_WORKER_CONCURRENCY=8
-JOB_POLL_INTERVAL_MS=1000
+# Cloudflare DNS v4 Auto-Subdomain Integration (*.vaultscope.dev)
+OCD_DOMAIN_BASE=vaultscope.dev
+CLOUDFLARE_API_TOKEN=cf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+CLOUDFLARE_ZONE_ID=auto_detected_if_omitted
+CLOUDFLARE_TARGET_IP=176.9.0.167
 
-# Tracing & Logging (RUST_LOG)
-RUST_LOG=info,vamos_api=debug,vamos_jobs=debug,sqlx=warn`;
+# SFTPGo Cloud Storage Integration
+SFTPGO_URL=http://10.20.10.60:8080
+SFTPGO_USER=semi
+SFTPGO_PASS=xxxxxxxxxxxxxxxxxxxx`;
 
   return (
     <div className="space-y-8">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
-          { label: 'VAMOS', path: '/docs/projects/vamos' },
+          { label: 'Systems', path: '/docs/systems' },
+          { label: 'VAMOS', path: '/docs/systems/vamos' },
           { label: 'Configuration' },
         ]}
         title="VAMOS Configuration"
         badge={{ label: 'Engine Reference' }}
-        description="Configuration matrix for database connection pooling, AES-256-GCM encryption secrets, Authentik OIDC validation, and background worker queues."
+        description="Configuration reference for database connection pooling, AES-256-GCM encryption secrets, Pelican Panel v1.0 & Wings keys, Cloudflare Auto-DNS tokens, and background worker queues."
         projectKey="vamos"
         tocItems={TOC}
       />
 
-        <div className="space-y-12 text-sm leading-relaxed">
-          {/* Variables Table */}
-          <section id="env-matrix" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Configuration Matrix</h2>
-            <p className="text-foreground/80">
-              VAMOS reads its configuration on startup from the host environment or a local <code className="font-mono text-foreground">.env</code> file. Missing required keys will cause the binary to fail fast with structured error messages.
-            </p>
+      <div className="space-y-12 text-sm leading-relaxed">
+        {/* Variables Table */}
+        <section id="env-matrix" className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground tracking-tight">
+            Core Configuration Matrix
+          </h2>
+          <p className="text-foreground/80">
+            VAMOS reads its configuration on startup from the host environment or a local <code className="font-mono text-foreground">.env</code> file, and dynamically merges runtime overrides from the PostgreSQL <code className="font-mono text-foreground">settings</code> table.
+          </p>
 
-            <div className="border border-border rounded-lg overflow-hidden not-prose">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-foreground/[0.03] border-b border-border text-foreground/60 font-mono">
-                  <tr>
-                    <th className="px-4 py-2.5">Variable</th>
-                    <th className="px-4 py-2.5">Required</th>
-                    <th className="px-4 py-2.5">Default / Format</th>
-                    <th className="px-4 py-2.5">Description</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border text-foreground/80">
-                  <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">DATABASE_URL</td>
-                    <td className="px-4 py-2.5 font-mono text-rose-500 font-semibold">Yes</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">postgres://...</td>
-                    <td className="px-4 py-2.5 text-foreground/60">Full PostgreSQL DSN connection string with credentials.</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">REDIS_URL</td>
-                    <td className="px-4 py-2.5 font-mono text-amber-500 font-semibold">Recommended</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">redis://127.0.0.1:6379/0</td>
-                    <td className="px-4 py-2.5 text-foreground/60">Redis endpoint for token blacklisting and rate limits.</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">JWT_SECRET</td>
-                    <td className="px-4 py-2.5 font-mono text-rose-500 font-semibold">Yes</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">Base64 string (&ge; 64 bytes)</td>
-                    <td className="px-4 py-2.5 text-foreground/60">HMAC-SHA256 signature key for internal session tokens.</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">ENCRYPTION_KEY</td>
-                    <td className="px-4 py-2.5 font-mono text-rose-500 font-semibold">Yes</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">Base64 string (32 bytes)</td>
-                    <td className="px-4 py-2.5 text-foreground/60">AES-256-GCM master key used to encrypt provider API tokens.</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">AUTHENTIK_ISSUER_URL</td>
-                    <td className="px-4 py-2.5 font-mono text-rose-500 font-semibold">Yes</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">https://auth.../application/o/...</td>
-                    <td className="px-4 py-2.5 text-foreground/60">OIDC discovery endpoint to validate Authentik JWTs.</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 font-mono font-medium text-foreground">JOB_WORKER_CONCURRENCY</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/40">Optional</td>
-                    <td className="px-4 py-2.5 font-mono text-foreground/60">4</td>
-                    <td className="px-4 py-2.5 text-foreground/60">Number of concurrent Tokio worker threads for background jobs.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <div className="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Variable / Setting Key</th>
+                  <th>Required</th>
+                  <th>Default / Format</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">DATABASE_URL</td>
+                  <td className="font-mono text-[var(--fg)]">Yes</td>
+                  <td className="font-mono">postgres://...</td>
+                  <td>Full PostgreSQL connection string.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">JWT_SECRET</td>
+                  <td className="font-mono text-[var(--fg)]">Yes</td>
+                  <td className="font-mono">&ge; 64 characters</td>
+                  <td>HMAC-SHA256 signing key for Storefront and Admin JWT tokens.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">ENCRYPTION_KEY</td>
+                  <td className="font-mono text-[var(--fg)]">Yes</td>
+                  <td className="font-mono">64 hex chars (32B)</td>
+                  <td>AES-256-GCM master key used to encrypt provisioned service passwords and SSH keys.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">PELICAN_URL / pelican_url</td>
+                  <td className="font-mono text-[var(--fg-secondary)]">OCD Engine</td>
+                  <td className="font-mono">https://ocd.vaultscope.de</td>
+                  <td>Base URL of the Pelican Panel v1.0 instance.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">
+                    PELICAN_APP_API_KEY / pelican_app_api_key
+                  </td>
+                  <td className="font-mono text-[var(--fg-secondary)]">OCD Engine</td>
+                  <td className="font-mono">papp_...</td>
+                  <td>
+                    Pelican Application API Bearer token for user sync, server provisioning, eggs, and node tokens.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">
+                    CLOUDFLARE_API_TOKEN / cloudflare_api_token
+                  </td>
+                  <td className="font-mono text-[var(--fg-secondary)]">Auto-DNS</td>
+                  <td className="font-mono">Bearer Token</td>
+                  <td>
+                    Cloudflare API token (Zone &rarr; DNS &rarr; Edit) for auto-creating and deleting <code>*.vaultscope.dev</code> records.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">
+                    CLOUDFLARE_TARGET_IP / cloudflare_target_ip
+                  </td>
+                  <td className="font-mono text-[var(--fg-faint)]">Optional</td>
+                  <td className="font-mono">176.9.0.167</td>
+                  <td>
+                    Target IPv4 address for auto-created <code>*.vaultscope.dev</code> DNS <code>A</code> records.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-          {/* Sample Env */}
-          <section id="sample-env" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Production .env Specification</h2>
-            <p className="text-foreground/80">
-              Save the following template into your deployment directory:
-            </p>
-            <CodeBlock
-              code={sampleEnv}
-              language="ini"
-              title="/opt/vaultscope/vamos/.env"
-            />
-          </section>
+        {/* Pelican & Cloudflare Integration Details */}
+        <section id="pelican-cloudflare" className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground tracking-tight">
+            Pelican Panel &amp; Cloudflare Auto-DNS Resolution Order
+          </h2>
+          <p className="text-foreground/80">
+            When <code className="font-mono text-foreground">Config::ocd_engine_connector(Some(&amp;db))</code> is called, VAMOS first reads <code className="font-mono text-foreground">PELICAN_*</code> and <code className="font-mono text-foreground">CLOUDFLARE_*</code> from <code className="font-mono text-foreground">.env</code> and then overrides them with any non-empty values saved in the PostgreSQL <code className="font-mono text-foreground">settings</code> table via CAMOS Global Settings.
+          </p>
+        </section>
 
-          {/* Secrets Management */}
-          <section id="secrets-security" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Secret Key Management</h2>
-            <p className="text-foreground/80">
-              Never use default or placeholder keys in production. Both <code className="font-mono text-foreground">JWT_SECRET</code> and <code className="font-mono text-foreground">ENCRYPTION_KEY</code> must be randomly generated:
-            </p>
-            <CodeBlock
-              code={`# 64-byte JWT secret\nopenssl rand -base64 64\n\n# 32-byte (256-bit) AES-GCM encryption key (64 hex chars)\nopenssl rand -hex 32`}
-              language="bash"
-              title="Generate Cryptographic Keys"
-            />
-            <Callout type="danger" title="Key Loss Warning">
-              If <code className="font-mono text-foreground">ENCRYPTION_KEY</code> is lost or changed, previously encrypted provider tokens (such as Hetzner Cloud API keys) cannot be decrypted and must be re-entered through CAMOS.
-            </Callout>
-          </section>
+        {/* Sample Env */}
+        <section id="sample-env" className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground tracking-tight">
+            Production .env Specification
+          </h2>
+          <CodeBlock code={sampleEnv} language="ini" title="/opt/vaultscope/vamos/.env" />
+        </section>
 
-          {/* DB Tuning */}
-          <section id="db-tuning" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Database Connection Pool Tuning</h2>
-            <p className="text-foreground/80">
-              VAMOS uses SQLx asynchronous connection pools. In high-traffic deployments, tune <code className="font-mono text-foreground">DB_MAX_CONNECTIONS</code> to roughly 70% of your PostgreSQL <code className="font-mono text-foreground">max_connections</code> setting to leave headroom for background cron workers and administrative migrations.
-            </p>
-          </section>
-
-          {/* Job Queues */}
-          <section id="job-queues" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Job Worker Concurrency</h2>
-            <p className="text-foreground/80">
-              The <code className="font-mono text-foreground">JOB_WORKER_CONCURRENCY</code> controls how many server provisioning or cancellation jobs run simultaneously. For nodes managing 500+ cloud instances, set this to 8 or 16 workers.
-            </p>
-          </section>
-
-          <DocPagination
-            prev={{ title: 'VAMOS Installation', path: '/docs/projects/vamos/install' }}
-            next={{ title: 'VAMOS Lifecycle & Upgrades', path: '/docs/projects/vamos/lifecycle' }}
+        {/* Secrets Management */}
+        <section id="secrets-security" className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground tracking-tight">
+            Secret Key Management
+          </h2>
+          <CodeBlock
+            code={`# 64-byte JWT secret\nopenssl rand -base64 64\n\n# 32-byte (256-bit) AES-GCM encryption key (64 hex chars)\nopenssl rand -hex 32`}
+            language="bash"
+            title="Generate Cryptographic Keys"
           />
-        </div>
+          <Callout type="danger" title="Key Loss Warning">
+            If <code className="font-mono text-foreground">ENCRYPTION_KEY</code> is lost or changed, previously encrypted service passwords and SSH keys cannot be decrypted.
+          </Callout>
+        </section>
+
+        {/* Job Queues */}
+        <section id="job-queues" className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground tracking-tight">
+            JobRunner &amp; BillingRunner Daemons
+          </h2>
+          <p className="text-foreground/80">
+            <code className="font-mono text-foreground">JobRunner</code> polls the <code className="font-mono text-foreground">jobs</code> table every <code className="font-mono text-foreground">JOB_POLL_INTERVAL_SECS</code> (default 5 seconds) to execute <code className="font-mono text-foreground">provision</code>, <code className="font-mono text-foreground">power_action</code>, <code className="font-mono text-foreground">reinstall</code>, <code className="font-mono text-foreground">modify</code>, and <code className="font-mono text-foreground">delete</code> tasks. <code className="font-mono text-foreground">BillingRunner</code> processes service renewals and monthly renewals for the €1.99/mo Account-Level OCD Domain Add-On.
+          </p>
+        </section>
+
+        <DocPagination
+          prev={{ title: 'VAMOS Installation', path: '/docs/systems/vamos/install' }}
+          next={{ title: 'VAMOS Lifecycle & Upgrades', path: '/docs/systems/vamos/lifecycle' }}
+        />
+      </div>
     </div>
   );
 };

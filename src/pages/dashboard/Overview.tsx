@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   ArrowUpRight,
@@ -40,6 +40,9 @@ interface CatalogProduct {
 }
 
 export function DashboardOverview() {
+  const [searchParams] = useSearchParams();
+  const deploySlug = searchParams.get('deploy')?.trim() || '';
+  const deployMode = searchParams.get('mode')?.trim() || '';
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [catalog, setCatalog] = useState<Record<string, CatalogProduct>>({});
   const [billingInfo, setBillingInfo] = useState<any>(null);
@@ -47,6 +50,7 @@ export function DashboardOverview() {
   const [quickNavItems, setQuickNavItems] = useState<QuickNavItem[]>(() => getQuickNavItems());
 
   useEffect(() => {
+    if (deploySlug) return;
     Promise.all([
       api.get('/storefront/services').catch(() => []),
       api.get('/storefront/catalog').catch(() => []),
@@ -65,7 +69,7 @@ export function DashboardOverview() {
       }
       setLoading(false);
     });
-  }, []);
+  }, [deploySlug]);
 
   useEffect(() => {
     const syncQuickNav = () => setQuickNavItems(getQuickNavItems());
@@ -110,39 +114,39 @@ export function DashboardOverview() {
     return Server;
   };
 
+  if (deploySlug) {
+    const target =
+      deployMode === 'vps'
+        ? `/dashboard/odp?deploy=${encodeURIComponent(deploySlug)}&mode=vps`
+        : `/dashboard/new?category=odp&app=${encodeURIComponent(deploySlug)}`;
+    return <Navigate to={target} replace />;
+  }
+
   return (
-    <div className="space-y-8">
-      {/* Unified Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
-            Overview
-          </h1>
+    <div className="space-y-6">
+      {/* Operational Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--line)]">
+        <div className="space-y-0.5">
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--fg)]">Overview</h1>
           <p className="text-xs text-[var(--fg-muted)]">
             Infrastructure health, active run rate, and deployed services.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <Link
-            to="/dashboard/support"
-            className="vs-btn-secondary"
-          >
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Link to="/dashboard/support" className="vs-btn-secondary h-8.5 px-3.5 text-xs">
             View tickets
           </Link>
-          <Link
-            to="/dashboard/new"
-            className="vs-btn-primary"
-          >
+          <Link to="/dashboard/new" className="vs-btn-primary h-8.5 px-3.5 text-xs">
             <Plus className="w-3.5 h-3.5" />
-            Order New
+            <span>Order New</span>
           </Link>
         </div>
       </div>
 
       {/* Status & Payment Warnings */}
       {!loading && !allOperational && (
-        <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-4 py-3 flex items-center gap-2.5 text-xs font-mono text-[var(--warn)]">
+        <div className="rounded-lg bg-[var(--warn-bg)] border border-[var(--warn-border)] px-4 py-3 flex items-center gap-2.5 text-xs font-mono text-[var(--warn)]">
           <span className="w-2 h-2 rounded-full bg-[var(--warn)] shrink-0" />
           <span>Some services need attention</span>
         </div>
@@ -151,10 +155,10 @@ export function DashboardOverview() {
       {!loading && (hasOverdueInvoices || hasUnpaidInvoices || upcomingRenewalsCount > 0) && (
         <div
           role={hasOverdueInvoices ? 'alert' : 'status'}
-          className={`rounded-xl border px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+          className={`rounded-lg border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
             hasOverdueInvoices
-              ? 'bg-rose-500/10 border-rose-500/30 text-[var(--err)]'
-              : 'bg-amber-500/10 border-amber-500/30 text-[var(--warn)]'
+              ? 'bg-[var(--err-bg)] border-[var(--err-border)] text-[var(--err)]'
+              : 'bg-[var(--warn-bg)] border-[var(--warn-border)] text-[var(--warn)]'
           }`}
         >
           <div className="flex items-start gap-3">
@@ -178,26 +182,27 @@ export function DashboardOverview() {
               </p>
             </div>
           </div>
-          <Link to="/dashboard/profile/billing" className="vs-btn-primary shrink-0">
+          <Link to="/dashboard/profile/billing" className="vs-btn-primary h-8.5 px-3.5 text-xs shrink-0">
             {hasOverdueInvoices || hasUnpaidInvoices ? 'Pay Invoice' : 'Review Billing'}
           </Link>
         </div>
       )}
 
-      {/* Whisper-quiet Metric & Quick Nav Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-1.5">
-          <div className="text-xs text-[var(--fg-faint)] font-mono uppercase tracking-[0.06em]">Instances</div>
-          <div className="text-xl font-semibold text-[var(--fg)] font-mono tabular-nums">
+      {/* Minimal Operational Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 border-b border-[var(--line)] pb-6 gap-6 sm:gap-0 sm:divide-x divide-[var(--line)]">
+        <div className="sm:pr-6 space-y-1">
+          <div className="text-xs text-[var(--fg-faint)]">Instances</div>
+          <div className="text-lg font-semibold text-[var(--fg)] font-mono tabular-nums">
             {loading
               ? '—'
               : `${activeServices.length} ${activeServices.length === 1 ? 'Service' : 'Services'}`}
           </div>
+          <div className="text-xs text-[var(--fg-muted)]">Active resources</div>
         </div>
 
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-1.5">
-          <div className="text-xs text-[var(--fg-faint)] font-mono uppercase tracking-[0.06em]">Run Rate</div>
-          <div className="text-xl font-semibold text-[var(--fg)] font-mono tabular-nums">
+        <div className="sm:px-6 space-y-1">
+          <div className="text-xs text-[var(--fg-faint)]">Run Rate</div>
+          <div className="text-lg font-semibold text-[var(--fg)] font-mono tabular-nums">
             {loading
               ? '—'
               : monthlyGross > 0
@@ -205,16 +210,18 @@ export function DashboardOverview() {
                 : 'No active spend'}
           </div>
           <div className="text-xs text-[var(--fg-muted)]">
-            {monthlyNet > 0 ? `€${monthlyNet.toFixed(2)} net + 19% VAT` : 'Predictable monthly billing'}
+            {monthlyNet > 0
+              ? `€${monthlyNet.toFixed(2)} net + 19% VAT`
+              : 'Predictable monthly billing'}
           </div>
         </div>
 
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 flex flex-col justify-between gap-2">
+        <div className="sm:pl-6 flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-[var(--fg-faint)] font-mono uppercase tracking-[0.06em]">Quick Navigation</span>
+            <span className="text-xs text-[var(--fg-faint)]">Quick Navigation</span>
             <Link
               to="/dashboard/profile"
-              className="inline-flex items-center gap-1 text-[11px] text-[var(--fg-muted)] hover:text-[var(--accent-bright)] transition-colors"
+              className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
               title="Customize shortcuts in Profile Settings"
             >
               <SlidersHorizontal className="w-3 h-3" />
@@ -227,7 +234,7 @@ export function DashboardOverview() {
                 <Link
                   key={item.id}
                   to={item.path}
-                  className="px-2.5 py-1 rounded-md text-xs bg-[var(--bg-subtle)] hover:bg-[var(--accent-subtle)] text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
+                  className="px-2.5 py-1 rounded text-xs bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--line)] text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -244,14 +251,16 @@ export function DashboardOverview() {
         </div>
       </div>
 
-      {/* Active Services Stream */}
-      <div className="space-y-4">
+      {/* Deployed Services Table / Ledger */}
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-medium text-[var(--fg-muted)]">Deployed Infrastructure &amp; Orders</h2>
+          <h2 className="text-xs font-medium text-[var(--fg-secondary)]">
+            Deployed Infrastructure &amp; Orders
+          </h2>
           <div className="flex items-center gap-3">
             <Link
               to="/dashboard/orders"
-              className="text-xs font-mono text-[var(--accent-bright)] hover:text-[var(--fg)] transition-colors"
+              className="text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
             >
               View Orders →
             </Link>
@@ -262,29 +271,26 @@ export function DashboardOverview() {
         </div>
 
         {loading ? (
-          <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+          <div className="vs-card p-10 text-center text-sm text-[var(--fg-muted)] font-mono">
             Loading services...
           </div>
         ) : activeServices.length === 0 ? (
-          <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-4">
+          <div className="vs-card p-10 text-center space-y-4">
             <div className="space-y-1">
-              <h3 className="text-base font-medium text-[var(--fg)]">No services yet</h3>
+              <h3 className="text-sm font-semibold text-[var(--fg)]">No services yet</h3>
               <p className="text-xs text-[var(--fg-muted)] max-w-md mx-auto">
                 Deploy a Cloud VPS, Dedicated Server, One-Click application, or SFTP storage vault in seconds.
               </p>
             </div>
             <div>
-              <Link
-                to="/dashboard/new"
-                className="vs-btn-primary"
-              >
+              <Link to="/dashboard/new" className="vs-btn-primary h-9 px-4 text-xs">
                 <Plus className="w-3.5 h-3.5" />
-                Deploy First Service
+                <span>Deploy First Service</span>
               </Link>
             </div>
           </div>
         ) : (
-          <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] divide-y divide-[var(--line)] overflow-hidden">
+          <div className="vs-card divide-y divide-[var(--line)] overflow-hidden">
             {activeServices.map((service) => {
               const prod = service.product_id ? catalog[service.product_id] : undefined;
               const cat = prod?.category || 'vps';
@@ -299,12 +305,12 @@ export function DashboardOverview() {
               return (
                 <div
                   key={service.id}
-                  className="group hover:bg-[var(--bg-subtle)] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+                  className="group hover:bg-[var(--bg-elevated)]/60 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <Icon className="w-4 h-4 text-[var(--fg-muted)] group-hover:text-[var(--accent-bright)] transition-colors shrink-0" />
+                    <Icon className="w-4 h-4 text-[var(--fg-faint)] group-hover:text-[var(--fg)] transition-colors shrink-0" />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={`w-2 h-2 rounded-full shrink-0 ${
                             isHealthy
@@ -317,9 +323,7 @@ export function DashboardOverview() {
                         <span className="text-sm font-medium text-[var(--fg)] font-mono truncate">
                           {service.hostname || service.name || `srv-${service.id.slice(0, 8)}`}
                         </span>
-                        <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
-                          {service.status}
-                        </span>
+                        <span className="vs-tag uppercase">{service.status}</span>
                         {service.order_state && (
                           <span
                             className={`text-[10px] font-mono px-2 py-0.5 rounded ${getOrderStateDisplay(service.order_state).badgeClass}`}
@@ -347,16 +351,16 @@ export function DashboardOverview() {
 
                   <div className="flex items-center justify-end gap-3 shrink-0">
                     {service.price && parseFloat(service.price) > 0 && (
-                      <span className="text-xs font-mono text-[var(--fg-muted)] hidden md:inline">
+                      <span className="text-xs font-mono tabular-nums text-[var(--fg-muted)] hidden md:inline">
                         €{(parseFloat(service.price) * (1 + VAT_RATE)).toFixed(2)}/mo
                       </span>
                     )}
                     <Link
                       to={managePath}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--line)] text-[var(--fg)] hover:border-[var(--line-strong)] transition-colors"
                     >
-                      Manage
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent-bright)]" />
+                      <span>Manage</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
                     </Link>
                   </div>
                 </div>

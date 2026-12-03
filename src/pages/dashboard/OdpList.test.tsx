@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { OdpList } from './OdpList';
+import { ToastProvider } from '../../components/Toast';
 
 vi.mock('../../lib/api', () => ({
   api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
@@ -23,7 +24,9 @@ const mockServices = [
 function renderComponent() {
   return render(
     <MemoryRouter>
-      <OdpList />
+      <ToastProvider>
+        <OdpList />
+      </ToastProvider>
     </MemoryRouter>
   );
 }
@@ -42,7 +45,7 @@ describe('OdpList', () => {
   it('renders page heading', () => {
     mockGet.mockReturnValue(new Promise(() => {}));
     renderComponent();
-    expect(screen.getByText('One-Click Deploy (OCD)')).toBeDefined();
+    expect(screen.getByText(/One-Click Deploy \(OCD\)/i)).toBeDefined();
   });
 
   it('filters services to only show ODP category', async () => {
@@ -93,5 +96,46 @@ describe('OdpList', () => {
     mockGet.mockReturnValue(new Promise(() => {}));
     renderComponent();
     expect(screen.getByText('Deploy OCD')).toBeDefined();
+  });
+
+  it('keeps export_bundle destination when opening BYO VPS Export Only with no target VPS nodes', async () => {
+    mockGet.mockImplementation((path: string) => {
+      if (path === '/storefront/services') return Promise.resolve([]);
+      if (path === '/storefront/catalog') return Promise.resolve(mockCatalog);
+      if (path === '/storefront/ocd/apps') {
+        return Promise.resolve([
+          {
+            slug: 'n8n',
+            name: 'n8n Workflows (BYO VPS Only)',
+            category: 'Workflow Automation',
+            spdx_license: 'Sustainable Use',
+            license_tier: 'byo_only_restricted',
+            allow_managed_commercial: false,
+            image_repo: 'n8nio/n8n',
+            default_tag: '1.72.1',
+          },
+        ]);
+      }
+      if (path === '/storefront/ocd/nodes') {
+        return Promise.resolve({ connected_nodes: [], discoverable_vaultscope_servers: [] });
+      }
+      return Promise.resolve([]);
+    });
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText('Browse Docker App Store')).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByText('Browse Docker App Store'));
+    await waitFor(() => {
+      expect(screen.getByText('BYO VPS Export Only')).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByText('BYO VPS Export Only'));
+    await waitFor(() => {
+      expect(screen.getByText('Generate Portable Stack Bundle')).toBeDefined();
+    });
   });
 });

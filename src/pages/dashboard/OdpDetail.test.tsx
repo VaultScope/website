@@ -95,38 +95,210 @@ describe('OdpDetail', () => {
     });
   });
 
-  it('opens safe shell console URL with noopener,noreferrer and blocks javascript: URLs', async () => {
+  it('renders safe Panel link with noopener,noreferrer and blocks javascript: URLs', async () => {
     mockGet.mockImplementation((path: string) => {
       if (path.includes('/storefront/services/')) return Promise.resolve(mockService);
       if (path.includes('/storefront/catalog')) return Promise.resolve(mockCatalog);
+      if (path.includes('/pelican')) {
+        return Promise.resolve({ panel_url: 'javascript:alert(1)' });
+      }
       return Promise.resolve(null);
     });
 
-    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-    try {
-      renderComponent();
-      await waitFor(() => {
-        expect(screen.getByText('Shell')).toBeDefined();
-      });
+    renderComponent();
+    await waitFor(() => {
+      expect(screen.getByText('Panel')).toBeDefined();
+    });
+    expect(screen.queryByText('Pelican Panel')).toBeNull();
 
-      mockPost.mockResolvedValueOnce({ url: 'javascript:alert(1)' });
-      fireEvent.click(screen.getByText('Shell'));
-      await waitFor(() => {
-        expect(mockPost).toHaveBeenCalledWith('/storefront/services/odp-789/console');
-      });
-      expect(openSpy).not.toHaveBeenCalled();
+    const panelLink = screen.getByRole('link', { name: /^Panel$/i });
+    expect(panelLink.getAttribute('href')).toBe('https://ocd.vaultscope.de');
+    expect(panelLink.getAttribute('rel')).toBe('noopener noreferrer');
+  });
 
-      mockPost.mockResolvedValueOnce({ wss_url: 'wss://shell.vaultscope.de/term?t=abc' });
-      fireEvent.click(screen.getByText('Shell'));
-      await waitFor(() => {
-        expect(openSpy).toHaveBeenCalledWith(
-          'wss://shell.vaultscope.de/term?t=abc',
-          '_blank',
-          'noopener,noreferrer',
-        );
+  it('requires confirmation before killing container and calls POST /services/:id/kill', async () => {
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) return Promise.resolve(mockService);
+      if (path.includes('/storefront/catalog')) return Promise.resolve(mockCatalog);
+      if (path.includes('/pelican')) return Promise.resolve({ panel_url: 'https://ocd.vaultscope.de', wings_state: 'stopping' });
+      return Promise.resolve(null);
+    });
+    mockPost.mockResolvedValue({ ok: true, status: 'executed', action: 'kill', wings_state: 'offline' });
+
+    renderComponent();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^Kill$/i })).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Kill$/i }));
+    expect(mockPost).not.toHaveBeenCalled();
+
+    const dialog = await screen.findByRole('dialog', { name: 'Kill Container' });
+    expect(dialog).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Kill Immediately' }));
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/storefront/services/odp-789/kill');
+    });
+    expect(await screen.findByText('Container force-killed immediately.')).toBeDefined();
+  });
+
+  it('requires confirmation before reinstalling container', async () => {
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) return Promise.resolve(mockService);
+      if (path.includes('/storefront/catalog')) return Promise.resolve(mockCatalog);
+      if (path.includes('/pelican')) return Promise.resolve({ panel_url: 'https://ocd.vaultscope.de', wings_state: 'running' });
+      return Promise.resolve(null);
+    });
+    mockPost.mockResolvedValue({ ok: true });
+
+    renderComponent();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^Reinstall$/i })).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Reinstall$/i }));
+    expect(mockPost).not.toHaveBeenCalled();
+
+    expect(await screen.findByRole('dialog', { name: 'Reinstall Container' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Reinstall' }));
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/storefront/ocd/instances/odp-789/reinstall');
+    });
+    expect(await screen.findByRole('button', { name: 'Reinstalled' })).toBeDefined();
+  });
+
+  it('shows Restarted confirmation state and Start button when wings_state is offline', async () => {
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) return Promise.resolve(mockService);
+      if (path.includes('/storefront/catalog')) return Promise.resolve(mockCatalog);
+      if (path.includes('/pelican')) return Promise.resolve({ panel_url: 'https://ocd.vaultscope.de', wings_state: 'running' });
+      return Promise.resolve(null);
+    });
+    mockPost.mockResolvedValue({ ok: true, status: 'executed', action: 'restart', wings_state: 'starting' });
+
+    renderComponent();
+    const restartBtn = await screen.findByRole('button', { name: /^Restart$/i });
+    fireEvent.click(restartBtn);
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/storefront/services/odp-789/restart');
+    });
+    expect(await screen.findByText('Container restart signal sent.')).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Restarted' })).toBeDefined();
+
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) return Promise.resolve(mockService);
+      if (path.includes('/storefront/catalog')) return Promise.resolve(mockCatalog);
+      if (path.includes('/pelican')) return Promise.resolve({ panel_url: 'https://ocd.vaultscope.de', wings_state: 'offline' });
+      return Promise.resolve(null);
+    });
+    mockPost.mockResolvedValue({ ok: true, status: 'executed', action: 'start', wings_state: 'starting' });
+
+    renderComponent();
+    const startBtn = await screen.findByRole('button', { name: /^Start$/i });
+    fireEvent.click(startBtn);
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/storefront/services/odp-789/start');
+    });
+  });
+
+  it('displays tier compatibility warning banner when MariaDB runs on OCD Container Starter', async () => {
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) {
+        return Promise.resolve({
+          ...mockService,
+          product_id: 'prod-ocd-starter',
+          ocd_template_slug: 'mariadb',
+          config: { app_slug: 'mariadb' },
+        });
+      }
+      if (path.includes('/storefront/catalog')) {
+        return Promise.resolve([
+          {
+            id: 'prod-ocd-starter',
+            name: 'OCD Container Starter',
+            category: 'odp',
+            specs: {
+              tier_key: 'starter',
+              cpu: '1 vCPU (Shared)',
+              ram: '1 GB RAM (Shared)',
+              disk: '15 GB Enterprise HDD Persistent Volume',
+            },
+          },
+        ]);
+      }
+      if (path.includes('/storefront/ocd/apps')) {
+        return Promise.resolve([
+          {
+            slug: 'mariadb',
+            name: 'MariaDB Server',
+            min_cpu_cores: 1,
+            min_ram_mb: 1024,
+            min_disk_gb: 20,
+            compose_template: {
+              tier_verification: {
+                verified_min_tier: 'standard',
+                failed_tiers: ['starter'],
+                warnings: {
+                  starter: 'Warning: MariaDB requires 20 GB Disk; Starter only offers 15 GB.',
+                },
+              },
+            },
+          },
+        ]);
+      }
+      return Promise.resolve(null);
+    });
+
+    renderComponent();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('20 GB');
+  });
+
+  it('toggles Cancel at Period End and Revoke Cancel optimistically', async () => {
+    let cancelled = false;
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) {
+        return Promise.resolve({ ...mockService, cancel_at_period_end: cancelled });
+      }
+      if (path.includes('/storefront/catalog')) return Promise.resolve(mockCatalog);
+      return Promise.resolve(null);
+    });
+    mockPost.mockImplementation((path: string) => {
+      if (path.endsWith('/cancel')) {
+        cancelled = true;
+        return Promise.resolve({ ok: true, cancel_at_period_end: true });
+      }
+      if (path.endsWith('/uncancel')) {
+        cancelled = false;
+        return Promise.resolve({ ok: true, cancel_at_period_end: false });
+      }
+      return Promise.resolve({ ok: true });
+    });
+
+    renderComponent();
+    const cancelBtn = await screen.findByRole('button', { name: 'Cancel at Period End' });
+    fireEvent.click(cancelBtn);
+
+    const confirmCancelBtn = await screen.findByRole('button', { name: 'Confirm Cancellation' });
+    fireEvent.click(confirmCancelBtn);
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/storefront/services/odp-789/cancel', {
+        mode: 'period_end',
       });
-    } finally {
-      openSpy.mockRestore();
-    }
+    });
+    const revokeBtn = await screen.findByRole('button', { name: 'Revoke Cancel' });
+    expect(revokeBtn).toBeDefined();
+
+    fireEvent.click(revokeBtn);
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/storefront/services/odp-789/uncancel');
+    });
+    expect(await screen.findByRole('button', { name: 'Cancel at Period End' })).toBeDefined();
   });
 });

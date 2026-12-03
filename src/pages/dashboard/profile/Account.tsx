@@ -58,6 +58,46 @@ export function ProfileAccount() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [pwMsg, setPwMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const handleChangePassword = async () => {
+    setPwMsg(null);
+    if (!currentPassword || !newPassword) {
+      setPwMsg({ type: 'err', text: 'Please fill in both your current password and new password.' });
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPwMsg({ type: 'err', text: 'New password must be at least 8 characters.' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwMsg({ type: 'err', text: 'New password and confirmation do not match.' });
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const res: any = await api.post('/storefront/profile/password', {
+        current_password: currentPassword,
+        new_password: newPassword,
+      });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setPwMsg({
+        type: 'ok',
+        text: res?.message || 'Password updated and synchronized with Pelican OCD Panel.',
+      });
+    } catch (e: any) {
+      setPwMsg({ type: 'err', text: e.message || 'Failed to update password' });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
   useEffect(() => {
     api
       .get('/storefront/profile')
@@ -441,6 +481,85 @@ export function ProfileAccount() {
         )}
       </div>
 
+      {/* Password & Pelican OCD Credential Sync */}
+      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold text-[var(--fg)]">
+            Password &amp; Pelican OCD Credential Sync
+          </h2>
+          <p className="text-xs text-[var(--fg-muted)]">
+            Updating your password or username here automatically updates your externally-managed account on{' '}
+            <code className="font-mono">ocd.vaultscope.de</code>.
+          </p>
+        </div>
+
+        {pwMsg && (
+          <div
+            role={pwMsg.type === 'err' ? 'alert' : 'status'}
+            className={`rounded-xl px-4 py-2.5 text-xs border ${
+              pwMsg.type === 'ok'
+                ? 'bg-emerald-500/10 border-emerald-500/25 text-[var(--ok)]'
+                : 'bg-rose-500/10 border-rose-500/25 text-[var(--err)]'
+            }`}
+          >
+            {pwMsg.text}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label htmlFor="current-pw" className="block text-xs text-[var(--fg-muted)] mb-1.5">
+              Current Password
+            </label>
+            <input
+              id="current-pw"
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]"
+            />
+          </div>
+          <div>
+            <label htmlFor="new-pw" className="block text-xs text-[var(--fg-muted)] mb-1.5">
+              New Password
+            </label>
+            <input
+              id="new-pw"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Min. 8 characters"
+              className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]"
+            />
+          </div>
+          <div>
+            <label htmlFor="confirm-pw" className="block text-xs text-[var(--fg-muted)] mb-1.5">
+              Confirm New Password
+            </label>
+            <input
+              id="confirm-pw"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Repeat new password"
+              className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleChangePassword}
+            disabled={changingPassword}
+            className="vs-btn-primary disabled:opacity-50"
+          >
+            {changingPassword ? 'Updating...' : 'Update Password'}
+          </button>
+        </div>
+      </div>
+
       {/* Customizable Quick Navigation */}
       <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -611,9 +730,9 @@ export function ProfileAccount() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-account-title"
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="vs-modal-backdrop"
         >
-          <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-xl max-w-md w-full p-6 space-y-4">
+          <div className="vs-modal-panel max-w-md p-6 space-y-4">
             <div className="flex items-center gap-2.5 text-[var(--err)]">
               <AlertTriangle className="w-5 h-5" />
               <h3 id="delete-account-title" className="text-base font-semibold">Confirm Account Closure</h3>

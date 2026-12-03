@@ -84,8 +84,8 @@ WantedBy=multi-user.target`;
     <div className="space-y-8">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
-          { label: 'VAMOS', path: '/docs/projects/vamos' },
+          { label: 'Systems', path: '/docs/systems' },
+          { label: 'VAMOS', path: '/docs/systems/vamos' },
           { label: 'Installation' },
         ]}
         title="VAMOS Installation"
@@ -175,8 +175,8 @@ WantedBy=multi-user.target`;
           </section>
 
           <DocPagination
-            prev={{ title: 'VAMOS Overview', path: '/docs/projects/vamos' }}
-            next={{ title: 'VAMOS Configuration', path: '/docs/projects/vamos/config' }}
+            prev={{ title: 'VAMOS Overview', path: '/docs/systems/vamos' }}
+            next={{ title: 'VAMOS Configuration', path: '/docs/systems/vamos/config' }}
           />
         </div>
     </div>

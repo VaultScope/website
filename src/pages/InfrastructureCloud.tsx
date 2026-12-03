@@ -37,17 +37,17 @@ export const InfrastructureCloud = () => {
       />
 
       {/* Live Cloud VPS Catalog Ledger */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
-              <h2 className="text-display-m text-[var(--fg)] mb-1.5">
+              <h2 className="text-display-m text-[var(--fg)] mb-2">
                 {isDe ? 'Verfügbare Cloud-VPS-Instanzen' : 'Available Cloud VPS Instances'}
               </h2>
-              <p className="text-sm font-sans text-[var(--fg-muted)]">
+              <p className="text-body-m text-[var(--fg-muted)]">
                 {isDe
-                  ? 'Dedizierte KVM-Virtualisierung auf Proxmox VE und NVMe-Storage.'
-                  : 'KVM virtualization on Proxmox VE backed by enterprise NVMe storage.'}
+                  ? 'Dedizierte KVM-Virtualisierung auf Proxmox VE und Enterprise-Storage.'
+                  : 'KVM virtualization on Proxmox VE backed by Enterprise storage.'}
               </p>
             </div>
             <span className="font-mono text-xs text-[var(--fg-muted)]">
@@ -62,7 +62,7 @@ export const InfrastructureCloud = () => {
           </div>
 
           {status === 'loading' ? (
-            <div className="py-6 border-t border-b border-[var(--line)] text-sm font-mono text-[var(--fg-muted)]">
+            <div className="py-8 border-t border-b border-[var(--line)] text-sm font-mono text-[var(--fg-muted)]">
               {isDe
                 ? 'Cloud-VPS-Instanzen werden aus dem VAMOS-Katalog geladen...'
                 : 'Loading Cloud VPS instances from VAMOS catalog...'}
@@ -79,16 +79,16 @@ export const InfrastructureCloud = () => {
               isDe={isDe}
             />
           ) : products.length === 0 ? (
-            <div className="py-6 border-t border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="py-8 border-t border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--accent-bright)] mb-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-bright)]" />
+                <div className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)] mb-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--fg-faint)]" />
                   {isDe ? 'In Vorbereitung · Warteliste offen' : 'In Preparation · Waitlist Open'}
                 </div>
-                <h3 className="text-sm font-sans font-semibold text-[var(--fg)] mb-1">
+                <h3 className="text-base font-sans font-semibold text-[var(--fg)] mb-1">
                   {t.infrastructureCloud.pricing}
                 </h3>
-                <p className="text-xs font-sans text-[var(--fg-muted)]">
+                <p className="text-sm font-sans text-[var(--fg-muted)]">
                   {t.infrastructureCloud.waitlist.description}
                 </p>
               </div>
@@ -100,13 +100,13 @@ export const InfrastructureCloud = () => {
             </div>
           ) : (
             <RuledTable>
-              <table className="w-full min-w-[580px] sm:min-w-full text-left border-collapse">
+              <table className="w-full min-w-[580px] sm:min-w-full text-left border-collapse border-t border-b border-[var(--line)]">
                 <thead>
-                  <tr className="border-b border-[var(--line)] text-xs font-mono text-[var(--fg-muted)]">
+                  <tr className="border-b border-[var(--line)] text-xs font-sans text-[var(--fg-faint)]">
                     <th className="py-3.5 pr-5 font-medium">{isDe ? 'Instanz' : 'Instance'}</th>
                     <th className="py-3.5 px-4 font-medium">vCPU</th>
                     <th className="py-3.5 px-4 font-medium">RAM</th>
-                    <th className="py-3.5 px-4 font-medium">NVMe</th>
+                    <th className="py-3.5 px-4 font-medium">{isDe ? 'Speicher' : 'Storage'}</th>
                     <th className="py-3.5 px-4 font-medium text-right">
                       {isTaxExempt
                         ? isDe
@@ -123,7 +123,7 @@ export const InfrastructureCloud = () => {
                   {products.map((plan) => (
                     <tr
                       key={plan.id}
-                      className="hover:bg-[var(--bg-elevated)]/50 transition-colors"
+                      className="hover:bg-[var(--bg-hover)] transition-colors"
                     >
                       <td className="py-4 pr-5">
                         <span className="text-sm font-sans font-semibold text-[var(--fg)] block">
@@ -137,10 +137,10 @@ export const InfrastructureCloud = () => {
                       <td className="py-4 px-4 font-mono text-sm text-[var(--fg)]">{plan.ram}</td>
                       <td className="py-4 px-4 font-mono text-sm text-[var(--fg)]">{plan.storage}</td>
                       <td className="py-4 px-4 text-right whitespace-nowrap">
-                        <div className="font-mono text-base font-semibold text-[var(--fg)]">
+                        <div className="font-mono text-base font-semibold text-[var(--fg)] tabular-nums">
                           {plan.priceGrossFormatted}
                         </div>
-                        <div className="font-mono text-[11px] text-[var(--fg-muted)]">
+                        <div className="font-mono text-[11px] text-[var(--fg-muted)] tabular-nums">
                           {isTaxExempt
                             ? isDe
                               ? 'gem. § 19 UStG (keine USt.) / mo'
@@ -170,17 +170,18 @@ export const InfrastructureCloud = () => {
         </div>
       </section>
 
-      {/* Architecture & Use Cases — Open Two-Column Layout */}
-      <section className="py-12 lg:py-16">
-        <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          <div className="lg:col-span-7">
-            <h2 className="text-display-m text-[var(--fg)] mb-2">
+      {/* Architecture & Use Cases — Divided Two-Column Structural Split */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+        <div className="vs-container grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[var(--line)] items-start">
+          <div className="lg:col-span-7 lg:pr-12 pb-12 lg:pb-0">
+            <p className="vs-eyebrow mb-2">{isDe ? 'Plattform-Stack' : 'Platform Stack'}</p>
+            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
               {stripHighlight(t.infrastructureCloud.architecture.title)}
             </h2>
-            <p className="text-sm font-sans text-[var(--fg-muted)] leading-relaxed mb-6">
+            <p className="text-body-m text-[var(--fg-muted)] mb-8">
               {t.infrastructureCloud.architecture.description}
             </p>
-            <div className="divide-y divide-[var(--line)]">
+            <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
               {t.infrastructureCloud.architecture.items.map((item) => (
                 <div key={item.title} className="py-5 grid sm:grid-cols-12 gap-4 items-baseline">
                   <h3 className="sm:col-span-4 text-sm font-sans font-semibold text-[var(--fg)]">
@@ -194,22 +195,23 @@ export const InfrastructureCloud = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <h2 className="text-display-m text-[var(--fg)] mb-2">
+          <div className="lg:col-span-5 lg:pl-12 pt-12 lg:pt-0 border-t lg:border-t-0 border-[var(--line)]">
+            <p className="vs-eyebrow mb-2">{isDe ? 'Einsatzgebiete' : 'Workloads'}</p>
+            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
               {stripHighlight(t.infrastructureCloud.useCases.title)}
             </h2>
-            <p className="text-sm font-sans text-[var(--fg-muted)] leading-relaxed mb-6">
+            <p className="text-body-m text-[var(--fg-muted)] mb-8">
               {isDe
                 ? 'Isolierte virtuelle Maschinen für produktive Dienste, Datenbanken und Entwicklung.'
                 : 'Isolated virtual machines built for production services, databases, and staging.'}
             </p>
-            <div className="divide-y divide-[var(--line)]">
+            <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
               {t.infrastructureCloud.useCases.items.map((uc) => (
                 <div key={uc.title} className="py-5">
                   <h3 className="text-sm font-sans font-semibold text-[var(--fg)] mb-1">
                     {uc.title}
                   </h3>
-                  <p className="text-xs font-sans text-[var(--fg-muted)] leading-relaxed">
+                  <p className="text-sm font-sans text-[var(--fg-muted)] leading-relaxed">
                     {uc.desc}
                   </p>
                 </div>
@@ -220,20 +222,20 @@ export const InfrastructureCloud = () => {
       </section>
 
       {/* Waitlist */}
-      <section id="waitlist" className="py-12 lg:py-16">
-        <div className="vs-container grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-5">
-            <h2 className="text-display-m text-[var(--fg)] mb-3">
+      <section id="waitlist" className="py-16 lg:py-24">
+        <div className="vs-container grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          <div className="lg:col-span-5 space-y-4">
+            <h2 className="text-display-m text-[var(--fg)]">
               {stripHighlight(t.infrastructureCloud.waitlist.title)}
             </h2>
-            <p className="text-sm font-sans text-[var(--fg-muted)] leading-relaxed mb-4">
+            <p className="text-body-m text-[var(--fg-muted)]">
               {t.infrastructureCloud.waitlist.description}
             </p>
-            <p className="text-xs font-sans text-[var(--fg-muted)]">
+            <p className="text-sm font-sans text-[var(--fg-muted)]">
               {t.common.questions}{' '}
               <LocaleLink
                 to="/company/contact/"
-                className="text-[var(--accent-bright)] hover:underline underline-offset-2"
+                className="text-[var(--fg)] hover:underline underline-offset-4"
               >
                 {t.common.getInTouch}
               </LocaleLink>

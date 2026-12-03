@@ -17,6 +17,7 @@ import {
 import { api } from '../../lib/api';
 import { sanitizeSafeUrl } from '../../lib/auth';
 import { useToast } from '../../components/Toast';
+import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
 
 function maskIp(ip?: string) {
   if (!ip || ip === 'Unassigned') return ip || 'Unassigned';
@@ -179,7 +180,14 @@ export function DsDetail() {
       </Link>
 
       {/* Header & Bare-Metal Control Bar */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <OcdGlassPanel
+        material="clear"
+        radius={20}
+        refraction={44}
+        filaments="subtle"
+        className="p-6 sm:p-8"
+        contentClassName="flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-3">
             <span
@@ -290,7 +298,7 @@ export function DsDetail() {
             Delete
           </button>
         </div>
-      </div>
+      </OcdGlassPanel>
 
       {(service.status === 'pending' || service.status === 'provisioning' || (service.order_state && service.order_state !== 'active')) && (
         <div className="rounded-xl bg-[var(--accent-subtle)] border border-[var(--accent-bright)]/30 px-5 py-4 text-xs text-[var(--fg-muted)] space-y-1">
@@ -354,7 +362,7 @@ export function DsDetail() {
       )}
 
       {/* Telemetry & Hardware Specs */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
+      <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
         <div className="p-6 space-y-5">
           <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">Network & Chassis</h2>
           <div className="divide-y divide-[var(--line)]">
@@ -429,9 +437,9 @@ export function DsDetail() {
               </span>
             </div>
             <div className="flex items-center justify-between gap-4 py-3">
-              <span className="text-xs text-[var(--fg-muted)]">NVMe Array</span>
+              <span className="text-xs text-[var(--fg-muted)]">Storage Array</span>
               <span className="text-xs font-mono text-[var(--fg)]">
-                {specs.disk || 'Datacenter NVMe'}
+                {specs.disk || 'Enterprise Storage'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-4 pt-3">
@@ -478,9 +486,9 @@ export function DsDetail() {
           role="dialog"
           aria-modal="true"
           aria-label="Cancel at Period End"
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="vs-modal-backdrop"
         >
-          <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+          <div className="vs-modal-panel max-w-md p-6 space-y-4">
             <h3 className="text-base font-semibold text-[var(--fg)]">Cancel at Period End</h3>
             <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
               Your dedicated server will remain active until{' '}
@@ -515,9 +523,9 @@ export function DsDetail() {
           role="dialog"
           aria-modal="true"
           aria-label="Reinstall Bare-Metal OS"
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="vs-modal-backdrop"
         >
-          <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+          <div className="vs-modal-panel max-w-md p-6 space-y-4">
             <h3 className="text-base font-semibold text-[var(--fg)]">Reinstall Bare-Metal OS</h3>
             <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
               This will wipe all drives on{' '}
@@ -552,16 +560,16 @@ export function DsDetail() {
           role="dialog"
           aria-modal="true"
           aria-label="Decommission Immediately"
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="vs-modal-backdrop"
         >
-          <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+          <div className="vs-modal-panel max-w-md p-6 space-y-4">
             <h3 className="text-base font-semibold text-[var(--err)]">Decommission Immediately</h3>
             <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
               This will permanently decommission{' '}
               <span className="text-[var(--fg)] font-mono">
                 {service.hostname || service.id.slice(0, 8)}
               </span>{' '}
-              and erase all NVMe arrays.
+              and erase all storage arrays.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button

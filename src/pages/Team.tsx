@@ -101,7 +101,7 @@ export const Team = () => {
   }, []);
 
   return (
-    <div className="bg-[var(--bg)] text-[var(--fg)]">
+    <div className="bg-transparent text-[var(--fg)]">
 
       {/* Hero */}
       <section className="relative pt-28 pb-12 md:pt-32 md:pb-16 overflow-hidden">

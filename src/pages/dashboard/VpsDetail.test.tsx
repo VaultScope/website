@@ -25,7 +25,7 @@ const mockService = {
 };
 
 const mockCatalog = [
-  { id: 'prod-vps-1', name: 'VPS Pro', category: 'vps', specs: { location: 'Falkenstein', ram: '8 GB', server_type: '4 vCPU', disk: '80 GB NVMe' } },
+  { id: 'prod-vps-1', name: 'VPS Pro', category: 'vps', specs: { location: 'Falkenstein', ram: '8 GB', server_type: '4 vCPU', disk: '80 GB Storage' } },
 ];
 
 const mockOptions = { osImages: [{ id: 'ubuntu-24', name: 'Ubuntu 24.04' }], sshKeys: [{ id: 'key-1', name: 'work-laptop' }] };
@@ -86,7 +86,7 @@ describe('VpsDetail', () => {
     expect(screen.getByText('VPS Pro')).toBeDefined();
     expect(screen.getByText('8 GB')).toBeDefined();
     expect(screen.getByText('4 vCPU')).toBeDefined();
-    expect(screen.getByText('80 GB NVMe')).toBeDefined();
+    expect(screen.getByText('80 GB Storage')).toBeDefined();
   });
 
   it('renders VaultScope ID and Provider ID', async () => {

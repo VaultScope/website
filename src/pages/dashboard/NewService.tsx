@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Server, Cpu, HardDrive, FolderLock, Lock } from 'lucide-react';
+import { Check, Server, Cpu, HardDrive, FolderLock, Lock, AlertTriangle } from 'lucide-react';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import {
   Elements,
@@ -10,6 +10,8 @@ import {
   useElements,
 } from '@stripe/react-stripe-js';
 import { api } from '../../lib/api';
+import { checkAppOnPlan, getAppTierCompatibility, OCD_TIER_SPECS } from '../../lib/ocdTiers';
+import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
 
 function CheckoutForm({
   onSuccess,
@@ -249,16 +251,74 @@ export function getDedicatedRateForCycle(
   };
 }
 
+const DEFAULT_CUSTOM_COMPOSE_YAML = `services:
+  app:
+    image: nginx:\${APP_TAG:-alpine}
+    restart: unless-stopped
+    ports:
+      - "\${HOST_PORT:-8080}:80"
+    environment:
+      APP_ENV: \${APP_ENV:-production}
+      API_SECRET_TOKEN: \${API_SECRET_TOKEN}
+      DATABASE_URL: postgres://app:\${DB_PASSWORD:-changeme}@db:5432/appdb
+    volumes:
+      - app_data:/usr/share/nginx/html
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=app
+      - POSTGRES_PASSWORD=\${DB_PASSWORD:-changeme}
+      - POSTGRES_DB=appdb
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  app_data:
+  db_data:
+`;
+
 export function NewService() {
   const [searchParams] = useSearchParams();
   const rawCatParam = searchParams.get('category');
   const productParam = searchParams.get('product') || searchParams.get('plan');
-  const initialCat = rawCatParam ? resolveCategoryTab(rawCatParam) : 'vps';
+  const appParam = searchParams.get('app');
+  const initialCat = rawCatParam ? resolveCategoryTab(rawCatParam) : appParam ? 'odp' : 'vps';
 
   const [currentStep, setCurrentStep] = useState(0);
   const [category, setCategory] = useState<'vps' | 'ds' | 'odp' | 'storage'>(initialCat);
   const [catalog, setCatalog] = useState<any[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [ocdApps, setOcdApps] = useState<any[]>([]);
+  const [ocdGroups, setOcdGroups] = useState<any[]>([]);
+  const [ocdNodes, setOcdNodes] = useState<any[]>([]);
+  const [ocdMode, setOcdMode] = useState<'catalog' | 'custom_compose'>(
+    appParam === 'custom-compose' ? 'custom_compose' : 'catalog'
+  );
+  const [selectedOcdAppSlug, setSelectedOcdAppSlug] = useState<string>(
+    appParam && appParam !== 'custom-compose' ? appParam : 'nodvard-deck'
+  );
+  const [selectedOcdGroupId, setSelectedOcdGroupId] = useState<string>('');
+  const [selectedOcdNodeId, setSelectedOcdNodeId] = useState<string>('');
+  const [ocdEnvConfig, setOcdEnvConfig] = useState<Record<string, string>>({});
+  const [customComposeYaml, setCustomComposeYaml] = useState<string>(DEFAULT_CUSTOM_COMPOSE_YAML);
+  const [parsedCustomCompose, setParsedCustomCompose] = useState<{
+    valid: boolean;
+    services: string[];
+    images: string[];
+    ports: string[];
+    volumes: string[];
+    detected_variables: Array<{
+      key: string;
+      default_value: string;
+      required: boolean;
+      secret: boolean;
+      source: string;
+      service_name?: string;
+    }>;
+    warnings: string[];
+  } | null>(null);
+  const [parsingCompose, setParsingCompose] = useState(false);
   const [serviceForms, setServiceForms] = useState<any[]>([]);
   const [sshKeys, setSshKeys] = useState<any[]>([]);
   const [customConfig, setCustomConfig] = useState<Record<string, any>>({});
@@ -313,11 +373,17 @@ export function NewService() {
     Promise.all([
       api.get('/storefront/catalog').catch(() => []),
       api.get('/storefront/options').catch(() => ({})),
-    ]).then(([catData, optsData]: [any, any]) => {
+      api.get('/storefront/ocd/apps').catch(() => []),
+      api.get('/storefront/ocd/groups').catch(() => []),
+      api.get('/storefront/ocd/nodes').catch(() => ({ connected_nodes: [] })),
+    ]).then(([catData, optsData, appsData, grpData, nodesData]: [any, any, any, any, any]) => {
       const list = (Array.isArray(catData) ? catData : []).filter(
         (p: any) => !p.hidden && (p.stock === null || p.stock === undefined || Number(p.stock) !== 0)
       );
       setCatalog(list);
+      setOcdApps(Array.isArray(appsData) ? appsData : []);
+      setOcdGroups(Array.isArray(grpData) ? grpData : []);
+      setOcdNodes(Array.isArray(nodesData?.connected_nodes) ? nodesData.connected_nodes : []);
 
       if (productParam) {
         const matched = list.find((p: any) => String(p.id) === productParam);
@@ -377,7 +443,57 @@ export function NewService() {
       ? selectedProduct.custom_fields
       : [];
 
-  const hasCustomConfig = Boolean(customFields.length > 0 || isDedicatedConfigurable);
+  const isOcdCategory = category === 'odp';
+  const activeOcdTemplate = ocdApps.find((a) => a.slug === selectedOcdAppSlug) || ocdApps[0] || null;
+  const activeOcdPlanCheck =
+    isOcdCategory && ocdMode === 'catalog' && activeOcdTemplate && selectedProduct
+      ? checkAppOnPlan(activeOcdTemplate, selectedProduct)
+      : null;
+
+  useEffect(() => {
+    if (ocdMode !== 'catalog' || !activeOcdTemplate) return;
+    const defaults: Record<string, string> = {};
+    if (Array.isArray(activeOcdTemplate.env_schema)) {
+      for (const item of activeOcdTemplate.env_schema) {
+        if (item.key) defaults[item.key] = item.default || '';
+      }
+    }
+    setOcdEnvConfig(defaults);
+  }, [activeOcdTemplate?.slug, ocdMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-detect variables, services, images, ports, and volumes when custom docker-compose.yml changes
+  useEffect(() => {
+    if (!isOcdCategory || ocdMode !== 'custom_compose') return;
+    let cancelled = false;
+    setParsingCompose(true);
+    const timer = setTimeout(() => {
+      api
+        .post<any>('/storefront/ocd/parse-compose', { yaml: customComposeYaml })
+        .then((res) => {
+          if (cancelled || !res) return;
+          setParsedCustomCompose(res);
+          if (Array.isArray(res.detected_variables)) {
+            setOcdEnvConfig((prev) => {
+              const next: Record<string, string> = {};
+              for (const v of res.detected_variables) {
+                next[v.key] = prev[v.key] !== undefined ? prev[v.key] : v.default_value || '';
+              }
+              return next;
+            });
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setParsingCompose(false);
+        });
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [customComposeYaml, isOcdCategory, ocdMode]);
+
+  const hasCustomConfig = Boolean(customFields.length > 0 || isDedicatedConfigurable || isOcdCategory);
 
   // Load white-label dedicated server groups/options when a configurable server is selected
   useEffect(() => {
@@ -518,6 +634,24 @@ export function NewService() {
           }
         }
       }
+      if (isOcdCategory) {
+        if (ocdMode === 'custom_compose' && !selectedOcdNodeId) {
+          setError(
+            'Multi-container Custom docker-compose.yml requires your own BYO VPS node. Connect a VPS Node in Dashboard → OCD first or switch to Docker App Store.',
+          );
+          return;
+        }
+        if (
+          ocdMode === 'catalog' &&
+          activeOcdTemplate?.allow_managed_commercial === false &&
+          !selectedOcdNodeId
+        ) {
+          setError(
+            `${activeOcdTemplate.name} is licensed for BYO VPS Only. Connect a VPS Node in Dashboard → OCD first or choose a Managed Cloud blueprint.`,
+          );
+          return;
+        }
+      }
       setCurrentStep(2);
       return;
     }
@@ -645,7 +779,23 @@ export function NewService() {
               order_notes: rsOrderNotes.trim() || undefined,
             }
           : {}),
-        config: customFields.length > 0 ? customConfig : undefined,
+        config: isOcdCategory
+          ? {
+              ...customConfig,
+              app_slug:
+                ocdMode === 'custom_compose'
+                  ? 'custom-compose'
+                  : activeOcdTemplate?.slug || selectedOcdAppSlug,
+              ocd_group_id: selectedOcdGroupId || undefined,
+              ocd_target_node_id: selectedOcdNodeId || undefined,
+              env: ocdEnvConfig,
+              ...(ocdMode === 'custom_compose'
+                ? { custom_compose_yaml: customComposeYaml }
+                : {}),
+            }
+          : customFields.length > 0
+            ? customConfig
+            : undefined,
       });
       setTimeout(() => {
         if (category === 'storage') {
@@ -705,15 +855,15 @@ export function NewService() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 rounded-[6px] bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8">
+        <div className="lg:col-span-8 rounded-2xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-8">
           {currentStep === 0 && (
             <div className="space-y-6">
               <div className="flex flex-wrap gap-2" role="tablist" aria-label="Infrastructure categories">
                 {[
-                  { id: 'vps', label: 'Cloud VPS', icon: Server },
-                  { id: 'ds', label: 'Dedicated Server', icon: HardDrive },
-                  { id: 'odp', label: 'One-Click Deploy', icon: Cpu },
-                  { id: 'storage', label: 'SFTP Vault', icon: FolderLock },
+                  { id: 'vps', label: 'Cloud VPS', icon: Server, beta: false },
+                  { id: 'ds', label: 'Dedicated Server', icon: HardDrive, beta: true },
+                  { id: 'odp', label: 'One-Click Deploy', icon: Cpu, beta: true },
+                  { id: 'storage', label: 'SFTP Vault', icon: FolderLock, beta: false },
                 ].map((cat) => {
                   const Icon = cat.icon;
                   const active = category === cat.id;
@@ -731,7 +881,18 @@ export function NewService() {
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
-                      {cat.label}
+                      <span>{cat.label}</span>
+                      {cat.beta && (
+                        <span
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold uppercase tracking-wider leading-none ${
+                            active
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent)]/30'
+                          }`}
+                        >
+                          Beta
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -750,6 +911,10 @@ export function NewService() {
                   {filteredProducts.map((plan) => {
                     const selected = selectedProduct?.id === plan.id;
                     const specs = plan.specs || {};
+                    const tierCheck =
+                      isOcdCategory && activeOcdTemplate && ocdMode === 'catalog'
+                        ? checkAppOnPlan(activeOcdTemplate, plan)
+                        : null;
                     return (
                       <div
                         key={plan.id}
@@ -770,7 +935,7 @@ export function NewService() {
                         }`}
                       >
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2.5">
                             <span
                               className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
                                 selected
@@ -781,6 +946,12 @@ export function NewService() {
                               {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                             </span>
                             <span className="text-sm font-semibold text-[var(--fg)]">{plan.name}</span>
+                            {tierCheck && !tierCheck.compatible && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border border-amber-500/40 bg-amber-500/10 text-amber-300">
+                                <AlertTriangle className="w-3 h-3" />
+                                Min: {tierCheck.requiredTier.label.replace('OCD Container ', '')}
+                              </span>
+                            )}
                           </div>
                           <div className="text-xs text-[var(--fg-muted)] pl-6">
                             {plan.description ||
@@ -811,11 +982,345 @@ export function NewService() {
                   })}
                 </div>
               )}
+              {activeOcdPlanCheck && !activeOcdPlanCheck.compatible && activeOcdPlanCheck.warning && (
+                <div
+                  role="alert"
+                  className="mt-4 rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5"
+                >
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <span>{activeOcdPlanCheck.warning}</span>
+                </div>
+              )}
             </div>
           )}
 
           {currentStep === 1 && hasCustomConfig && (
             <div className="space-y-6">
+              {isOcdCategory && (
+                <div className="space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
+                    <div>
+                      <h2 className="text-base font-semibold text-[var(--fg)]">
+                        OCD Docker Application, Custom Compose & Target Host
+                      </h2>
+                      <p className="text-xs text-[var(--fg-muted)]">
+                        Pick from {ocdApps.length}+ SPDX-verified Docker App Store images or paste your own custom <code>docker-compose.yml</code> with automatic variable detection.
+                      </p>
+                    </div>
+                    <div className="flex rounded-lg bg-[var(--bg-subtle)] p-1 border border-[var(--line)] shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setOcdMode('catalog')}
+                        className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                          ocdMode === 'catalog'
+                            ? 'bg-[var(--accent)] text-white'
+                            : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                        }`}
+                      >
+                        Docker App Store ({ocdApps.length}+)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOcdMode('custom_compose')}
+                        className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                          ocdMode === 'custom_compose'
+                            ? 'bg-[var(--accent)] text-white'
+                            : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                        }`}
+                      >
+                        Custom docker-compose.yml
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {ocdMode === 'catalog' ? (
+                      <div>
+                        <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
+                          Docker App Store Blueprint *
+                        </label>
+                        <select
+                          value={activeOcdTemplate?.slug || selectedOcdAppSlug}
+                          onChange={(e) => setSelectedOcdAppSlug(e.target.value)}
+                          className="w-full rounded-[5px] bg-[var(--bg-subtle)] border border-[var(--line)] px-3.5 py-2.5 text-xs font-mono text-[var(--fg)]"
+                        >
+                          {ocdApps.map((app) => {
+                            const compat = getAppTierCompatibility(app);
+                            const tierTag =
+                              compat.verifiedMinTier !== 'starter'
+                                ? ` · ⚠ Min: ${OCD_TIER_SPECS[compat.verifiedMinTier].label.replace('OCD Container ', '')}`
+                                : '';
+                            return (
+                              <option key={app.slug} value={app.slug}>
+                                [{app.category}] {app.name} ({app.image_repo}:{app.default_tag}) — {app.spdx_license}{tierTag}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
+                          Upload or Paste Custom YAML File
+                        </label>
+                        <input
+                          type="file"
+                          accept=".yml,.yaml"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              if (typeof reader.result === 'string') {
+                                setCustomComposeYaml(reader.result);
+                              }
+                            };
+                            reader.readAsText(file);
+                          }}
+                          className="w-full rounded-[5px] bg-[var(--bg-subtle)] border border-[var(--line)] px-3 py-2 text-xs text-[var(--fg-muted)] file:mr-3 file:rounded file:border-0 file:bg-[var(--accent-subtle)] file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-[var(--accent-bright)] cursor-pointer"
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
+                        OCD Group / Shared Network (Optional)
+                      </label>
+                      <select
+                        value={selectedOcdGroupId}
+                        onChange={(e) => setSelectedOcdGroupId(e.target.value)}
+                        className="w-full rounded-[5px] bg-[var(--bg-subtle)] border border-[var(--line)] px-3.5 py-2.5 text-xs font-mono text-[var(--fg)]"
+                      >
+                        <option value="">Standalone (Default Isolated Bridge Network)</option>
+                        {ocdGroups.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            Group: {g.name} ({g.network_name})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
+                        Execution Target (Managed Cloud or Your VPS)
+                      </label>
+                      <select
+                        value={selectedOcdNodeId}
+                        onChange={(e) => setSelectedOcdNodeId(e.target.value)}
+                        className="w-full rounded-[5px] bg-[var(--bg-subtle)] border border-[var(--line)] px-3.5 py-2.5 text-xs font-mono text-[var(--fg)]"
+                      >
+                        {ocdMode !== 'custom_compose' && activeOcdTemplate?.allow_managed_commercial !== false && (
+                          <option value="">VaultScope Managed OCD Cloud (Frankfurt DE-FRA1)</option>
+                        )}
+                        {(ocdMode === 'custom_compose' || activeOcdTemplate?.allow_managed_commercial === false) &&
+                          ocdNodes.length === 0 && (
+                            <option value="">
+                              BYO VPS Only — Connect a VPS Node in Dashboard → OCD first
+                            </option>
+                          )}
+                        {ocdNodes.map((n) => (
+                          <option key={n.id} value={n.id}>
+                            Customer VPS: {n.name} ({n.host_ip})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
+                        Custom Subdomain / Hostname (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={customConfig.hostname || ''}
+                        onChange={(e) =>
+                          setCustomConfig((prev) => ({ ...prev, hostname: e.target.value }))
+                        }
+                        placeholder={`${ocdMode === 'custom_compose' ? 'stack' : activeOcdTemplate?.slug || 'app'}.vaultscope.dev`}
+                        className="w-full rounded-[5px] bg-[var(--bg-subtle)] border border-[var(--line)] px-3.5 py-2.5 text-xs font-mono text-[var(--fg)]"
+                      />
+                    </div>
+                  </div>
+
+                  {ocdMode === 'custom_compose' && (
+                    <div
+                      role="alert"
+                      className="rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5"
+                    >
+                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      <span>
+                        Custom multi-container <code>docker-compose.yml</code> stacks require your own BYO VPS target. VaultScope Managed Cloud executes single-container Pelican Eggs only.
+                      </span>
+                    </div>
+                  )}
+
+                  {activeOcdPlanCheck && !activeOcdPlanCheck.compatible && activeOcdPlanCheck.warning && (
+                    <div
+                      role="alert"
+                      className="rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5"
+                    >
+                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      <span>{activeOcdPlanCheck.warning}</span>
+                    </div>
+                  )}
+
+                  {ocdMode === 'custom_compose' ? (
+                    <div className="space-y-4">
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <label className="text-xs font-medium text-[var(--fg-muted)]">
+                            Custom <code>docker-compose.yml</code> Definition *
+                          </label>
+                          <span className="text-[11px] font-mono text-[var(--accent-bright)]">
+                            {parsingCompose
+                              ? 'Scanning YAML...'
+                              : parsedCustomCompose
+                                ? `${parsedCustomCompose.services.length} service(s) · ${parsedCustomCompose.images.length} image(s) · ${parsedCustomCompose.detected_variables.length} auto-detected variable(s)`
+                                : ''}
+                          </span>
+                        </div>
+                        <textarea
+                          rows={12}
+                          value={customComposeYaml}
+                          onChange={(e) => setCustomComposeYaml(e.target.value)}
+                          spellCheck={false}
+                          className="w-full rounded-lg bg-[var(--bg)] border border-[var(--line)] p-3.5 text-xs font-mono text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] leading-relaxed"
+                          placeholder="Paste your docker-compose.yml here..."
+                        />
+                      </div>
+
+                      {parsedCustomCompose && (
+                        <div className="p-3.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--line)] space-y-2.5 text-xs">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] font-mono uppercase text-[var(--fg-faint)]">
+                              Detected Services & Images:
+                            </span>
+                            {parsedCustomCompose.images.map((img) => (
+                              <span
+                                key={img}
+                                className="px-2 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--line)] font-mono text-[11px] text-[var(--fg)]"
+                              >
+                                {img}
+                              </span>
+                            ))}
+                            {parsedCustomCompose.ports.map((p) => (
+                              <span
+                                key={p}
+                                className="px-2 py-0.5 rounded bg-[var(--accent-subtle)] font-mono text-[11px] text-[var(--accent-bright)]"
+                              >
+                                Port {p}
+                              </span>
+                            ))}
+                          </div>
+                          {parsedCustomCompose.warnings.length > 0 && (
+                            <div className="space-y-1 text-amber-300 text-[11px]">
+                              {parsedCustomCompose.warnings.map((w, wi) => (
+                                <div key={wi}>⚠ {w}</div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {parsedCustomCompose &&
+                        parsedCustomCompose.detected_variables.length > 0 && (
+                          <div className="space-y-3 pt-2 border-t border-[var(--line)]">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold text-[var(--fg)]">
+                                Auto-Detected Environment Variables ({parsedCustomCompose.detected_variables.length})
+                              </span>
+                              <span className="text-[11px] text-[var(--fg-faint)]">
+                                Extracted automatically from <code>{'${VAR}'}</code> and <code>environment:</code> blocks
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              {parsedCustomCompose.detected_variables.map((v) => (
+                                <div key={v.key}>
+                                  <label className="flex items-center justify-between text-[11px] font-mono text-[var(--fg-muted)] mb-1">
+                                    <span>
+                                      {v.key}
+                                      {v.required && <span className="text-[var(--err)] ml-1">*</span>}
+                                    </span>
+                                    <span className="text-[10px] text-[var(--fg-faint)]">
+                                      {v.service_name ? `${v.service_name} · ` : ''}
+                                      {v.source}
+                                    </span>
+                                  </label>
+                                  <input
+                                    type={v.secret ? 'password' : 'text'}
+                                    value={ocdEnvConfig[v.key] ?? ''}
+                                    onChange={(e) =>
+                                      setOcdEnvConfig((prev) => ({
+                                        ...prev,
+                                        [v.key]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder={v.default_value || (v.required ? 'Required value...' : '')}
+                                    className="w-full rounded-[5px] bg-[var(--bg-subtle)] border border-[var(--line)] px-3 py-2 text-xs font-mono text-[var(--fg)]"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                    </div>
+                  ) : (
+                    <>
+                      {activeOcdTemplate && (
+                        <div className="p-3.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--line)] text-xs text-[var(--fg-muted)] flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <span className="font-semibold text-[var(--fg)]">{activeOcdTemplate.name}</span> · SPDX License:{' '}
+                            <code className="vs-tag-spdx">{activeOcdTemplate.spdx_license}</code>
+                          </div>
+                          {activeOcdTemplate.source_code_url && (
+                            <a
+                              href={activeOcdTemplate.source_code_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[var(--accent-bright)] underline"
+                            >
+                              Upstream Source Repository
+                            </a>
+                          )}
+                        </div>
+                      )}
+
+                      {Array.isArray(activeOcdTemplate?.env_schema) &&
+                        activeOcdTemplate.env_schema.length > 0 && (
+                          <div className="space-y-3 pt-2 border-t border-[var(--line)]">
+                            <div className="text-xs font-semibold text-[var(--fg)]">
+                              Container Environment Variables (<code>.env</code>)
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              {activeOcdTemplate.env_schema.map((envItem: any) => (
+                                <div key={envItem.key}>
+                                  <label className="block text-[11px] font-mono text-[var(--fg-muted)] mb-1">
+                                    {envItem.label || envItem.key} ({envItem.key})
+                                  </label>
+                                  <input
+                                    type={envItem.secret ? 'password' : 'text'}
+                                    value={ocdEnvConfig[envItem.key] ?? ''}
+                                    onChange={(e) =>
+                                      setOcdEnvConfig((prev) => ({
+                                        ...prev,
+                                        [envItem.key]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder={envItem.default || ''}
+                                    className="w-full rounded-[5px] bg-[var(--bg-subtle)] border border-[var(--line)] px-3 py-2 text-xs font-mono text-[var(--fg)]"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                    </>
+                  )}
+                </div>
+              )}
+
               {isDedicatedConfigurable && (
                 <div className="space-y-6">
                   <div className="space-y-1 border-b border-[var(--line)] pb-4">
@@ -1177,6 +1682,15 @@ export function NewService() {
                   <span className="font-mono text-[var(--accent-bright)]">€{total.toFixed(2)}</span>
                 </div>
               </div>
+              {activeOcdPlanCheck && !activeOcdPlanCheck.compatible && activeOcdPlanCheck.warning && (
+                <div
+                  role="alert"
+                  className="mt-4 rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5"
+                >
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <span>{activeOcdPlanCheck.warning}</span>
+                </div>
+              )}
               {isDedicatedConfigurable && (
                 <div className="mt-4 rounded-[5px] border border-[var(--accent-bright)]/30 bg-[var(--accent-subtle)] px-4 py-3 text-xs text-[var(--fg-muted)]">
                   <strong className="text-[var(--fg)]">Provisioning Lead Time:</strong>{' '}
@@ -1222,11 +1736,23 @@ export function NewService() {
               options={{
                 clientSecret,
                 appearance: {
-                  theme: 'night',
+                  theme:
+                    typeof document !== 'undefined' &&
+                    document.documentElement.classList.contains('light')
+                      ? 'stripe'
+                      : 'night',
                   variables: {
-                    colorPrimary: '#6D4AFF',
-                    colorBackground: '#101013',
-                    colorText: '#F8FAFC',
+                    colorPrimary: '#8152F5',
+                    colorBackground:
+                      typeof document !== 'undefined' &&
+                      document.documentElement.classList.contains('light')
+                        ? '#FFFFFF'
+                        : '#101014',
+                    colorText:
+                      typeof document !== 'undefined' &&
+                      document.documentElement.classList.contains('light')
+                        ? '#09090D'
+                        : '#F4F4F6',
                   },
                 },
               }}
@@ -1293,7 +1819,15 @@ export function NewService() {
         </div>
 
         {/* Live Deployment Summary Sidebar */}
-        <aside className="lg:col-span-4 rounded-[6px] bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-5">
+        <aside className="lg:col-span-4 lg:sticky lg:top-24">
+          <OcdGlassPanel
+            material="clear"
+            radius={18}
+            refraction={44}
+            filaments="subtle"
+            className="p-6"
+            contentClassName="space-y-5"
+          >
           <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
             <span className="text-xs font-mono uppercase tracking-[0.06em] text-[var(--fg-faint)]">
               Deployment Spec
@@ -1408,6 +1942,7 @@ export function NewService() {
               <span className="font-mono text-[var(--accent-bright)]">€{total.toFixed(2)}</span>
             </div>
           </div>
+          </OcdGlassPanel>
         </aside>
       </div>
     </div>

@@ -198,7 +198,7 @@ export function SupportList() {
           <p className="text-sm text-[var(--fg-muted)]">No tickets found</p>
         </div>
       ) : (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] divide-y divide-[var(--line)] overflow-hidden">
+        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
           {tickets.map((tkt) => {
             const isOpen = tkt.status === 'open' || tkt.status === 'in_progress';
             const isWaiting = tkt.status === 'waiting_customer';

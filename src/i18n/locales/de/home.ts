@@ -14,7 +14,7 @@ export const home = {
     stats: [
       { value: 'DE', label: 'Gehostet in Deutschland' },
       { value: 'DE / EU', label: 'Datenhaltung (DSGVO)' },
-      { value: 'NVMe', label: 'Schneller Speicher' },
+      { value: 'ZFS RAID', label: 'Enterprise-Speicher' },
       { value: '24/7', label: 'Monitoring' },
     ],
   },
@@ -36,8 +36,8 @@ export const home = {
       {
         title: 'Cloud VPS',
         status: 'In Vorbereitung',
-        desc: 'KVM-isolierte virtuelle Linux-Server mit schnellem lokalem NVMe-Speicher und konstant hoher Rechenleistung.',
-        specs: ['KVM-Isolation', 'NVMe-SSDs', 'Voller Root-Zugriff'],
+        desc: 'KVM-isolierte virtuelle Linux-Server mit lokalem Enterprise-Speicher und konstant hoher Rechenleistung.',
+        specs: ['KVM-Isolation', 'Enterprise-Speicher', 'Voller Root-Zugriff'],
         href: '/infrastructure/cloud/',
         cta: 'Mehr erfahren',
       },

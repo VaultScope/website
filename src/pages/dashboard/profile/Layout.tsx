@@ -26,10 +26,10 @@ export function ProfileLayout() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--line)]">
+        <div className="space-y-0.5">
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--fg)]">
             Profile &amp; Settings
           </h1>
           <p className="text-xs text-[var(--fg-muted)]">
@@ -37,8 +37,11 @@ export function ProfileLayout() {
           </p>
         </div>
 
-        {/* Minimal Horizontal Pill Sub-Nav */}
-        <nav aria-label="Profile sections" className="flex flex-wrap items-center gap-1 p-1 rounded-full bg-[var(--bg-card)] border border-[var(--line)] self-start sm:self-auto">
+        {/* Clean Segmented Profile Navigation */}
+        <nav
+          aria-label="Profile sections"
+          className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--line)] self-start sm:self-auto"
+        >
           {profileTabs.map((tab) => {
             const active = isTabActive(tab.path);
             const Icon = tab.icon;
@@ -47,9 +50,9 @@ export function ProfileLayout() {
                 key={tab.path}
                 to={tab.path}
                 aria-current={active ? 'page' : undefined}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                   active
-                    ? 'border-foreground bg-[var(--accent)]/25 text-[var(--fg)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                    ? 'border-foreground bg-[var(--bg-elevated)] text-[var(--fg)]'
                     : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]'
                 }`}
               >

@@ -1,202 +1,384 @@
 import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { DocHeader } from './components/DocHeader';
 import { DocPagination } from './components/DocPagination';
 import { Callout } from './components/Callout';
+import { CodeBlock } from './components/CodeBlock';
 
 const TOC = [
   { id: 'overview', label: 'Ecosystem Role' },
-  { id: 'subpages', label: 'Documentation Guides' },
+  { id: 'product-creation', label: 'Product Creation Guide' },
+  { id: 'pelican-cloudflare-settings', label: 'Pelican & Cloudflare Settings' },
   { id: 'capabilities', label: 'Core Capabilities' },
   { id: 'tech-stack', label: 'Technology Stack' },
   { id: 'security', label: 'Security & Access Control' },
 ];
 
 export const DocsCamos = () => {
-  const location = useLocation();
-  const isGerman = location.pathname.startsWith('/de');
-  const getPath = (p: string) => (isGerman ? `/de${p}` : p);
-
   useEffect(() => {
     document.title = 'CAMOS Documentation — VaultScope';
   }, []);
 
+  const productCreationVariants = [
+    {
+      label: 'TypeScript',
+      language: 'ts',
+      code: `// CAMOS Admin Product Creation (src/pages/Products.tsx)
+import { api } from '../lib/api';
+
+// Create an OCD Shared vCPU & Shared RAM Compute Plan
+const ocdPlan = await api.post('/admin/products', {
+  name: 'OCD Container Standard',
+  category: 'odp',
+  provider: 'ocd_engine',
+  target: 'ocd-standard',
+  price: 5.99,
+  cost: 3.50,
+  setup_fee: 0.00,
+  stock: -1,
+  user_limit: 0,
+  billing_cycle: 'monthly',
+  hidden: false,
+  trial_days: 7,
+  specs: {
+    cpu: '2 vCPU (Shared)',
+    cpu_pct: 200,
+    ram: '4 GB RAM (Shared)',
+    ram_mb: 4096,
+    disk: '40 GB Enterprise HDD Volume',
+    disk_mb: 40960,
+    runtime: 'Pelican Panel (ocd.vaultscope.de)',
+    location: 'Frankfurt (DE-FRA1)',
+    pelican_egg_id: 1,
+  },
+});`,
+    },
+    {
+      label: 'Node.js',
+      language: 'js',
+      code: `// Node.js — Bulk Seed OCD & SFTP Storage Products via Admin API
+const API_URL = 'https://api.vaultscope.de/api';
+
+async function createSftpStoragePlan(adminJwt, csrfToken) {
+  const res = await fetch(\`\${API_URL}/admin/products\`, {
+    method: 'POST',
+    headers: {
+      'Authorization': \`Bearer \${adminJwt}\`,
+      'X-CSRF-Token': csrfToken,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: 'VaultStorage 500 GB',
+      category: 'storage',
+      provider: 'sftpgo',
+      target: 'sftp-500gb',
+      price: 4.99,
+      cost: 1.80,
+      setup_fee: 0.00,
+      stock: -1,
+      user_limit: 0,
+      billing_cycle: 'monthly',
+      hidden: false,
+      trial_days: 14,
+      quota_gb: 500,
+      trial_quota_gb: 25,
+      specs: {
+        storage_gb: 500,
+        protocol: 'SFTP / SSHFS / Web File Manager',
+        location: 'Frankfurt (DE-FRA1)',
+      },
+    }),
+  });
+  return await res.json();
+}`,
+    },
+    {
+      label: 'Rust',
+      language: 'rust',
+      code: `// VAMOS Admin Product Handler (crates/api/src/routes/admin/products.rs)
+pub(crate) async fn create_product(
+    auth: AuthAdmin,
+    State(state): State<AppState>,
+    Json(payload): Json<CreateProductPayload>,
+) -> Result<Json<Product>, ApiError> {
+    crate::require_permission!(auth, state, "products.create");
+
+    let product: Product = sqlx::query_as(
+        r#"INSERT INTO products (
+               name, category, provider, target, specs, cost, price, setup_fee,
+               stock, user_limit, billing_cycle, hidden, trial_days, quota_gb, trial_quota_gb
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::billing_cycle, $12, $13, $14, $15)
+           RETURNING *"#,
+    )
+    .bind(payload.name.trim())
+    .bind(payload.category.trim())
+    .bind(payload.provider.trim())
+    .bind(payload.target.trim())
+    .bind(payload.specs)
+    .bind(payload.cost)
+    .bind(payload.price)
+    .bind(payload.setup_fee)
+    .bind(payload.stock)
+    .bind(payload.user_limit)
+    .bind(&payload.billing_cycle)
+    .bind(payload.hidden)
+    .bind(payload.trial_days)
+    .bind(payload.quota_gb)
+    .bind(payload.trial_quota_gb)
+    .fetch_one(&state.db)
+    .await?;
+
+    Ok(Json(product))
+}`,
+    },
+  ];
+
+  const settingsSyncVariants = [
+    {
+      label: 'TypeScript',
+      language: 'ts',
+      code: `// CAMOS Global Settings — Save Pelican & Cloudflare Tokens (src/pages/Settings.tsx)
+import { api } from '../lib/api';
+
+await api.put('/admin/settings', [
+  { key: 'pelican_url', value: 'https://ocd.vaultscope.de' },
+  { key: 'pelican_app_api_key', value: 'papp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
+  { key: 'pelican_default_egg_id', value: 1 },
+  { key: 'pelican_default_node_id', value: 1 },
+  { key: 'cloudflare_api_token', value: 'cf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
+  { key: 'cloudflare_target_ip', value: '176.9.0.167' },
+]);
+
+// Test live Pelican Application API connectivity
+const status = await api.get('/admin/ocd/pelican/status');`,
+    },
+    {
+      label: 'Node.js',
+      language: 'js',
+      code: `// Node.js — Update Customer Account in CAMOS & Sync Credentials to Pelican Panel
+async function adminUpdateCustomer(apiUrl, adminJwt, csrfToken, customerId, updates) {
+  const res = await fetch(\`\${apiUrl}/admin/customers/\${customerId}\`, {
+    method: 'PUT',
+    headers: {
+      'Authorization': \`Bearer \${adminJwt}\`,
+      'X-CSRF-Token': csrfToken,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      email: updates.email,
+      username: updates.username,
+      password: updates.password, // Automatically synced to Pelican Panel
+    }),
+  });
+  return await res.json();
+}`,
+    },
+    {
+      label: 'Rust',
+      language: 'rust',
+      code: `// VAMOS Admin Customer Edit -> Pelican Sync Hook (crates/api/src/routes/admin/customers.rs)
+let engine = state.config.ocd_engine_connector(Some(&state.db)).await;
+if engine.is_live_pelican() {
+    let uname = updated
+        .username
+        .clone()
+        .unwrap_or_else(|| updated.email.split('@').next().unwrap_or("vsuser").to_string());
+    let _ = engine
+        .sync_user_credentials(
+            &updated.id.to_string(),
+            &updated.email,
+            &uname,
+            new_plaintext_password.as_deref(),
+            Some("en"),
+        )
+        .await;
+}`,
+    },
+  ];
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-10 text-sm text-[var(--fg-muted)] leading-relaxed">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
+          { label: 'Systems', path: '/docs/systems' },
           { label: 'CAMOS' },
         ]}
         title="CAMOS (Admin Panel)"
-        description="The internal management portal empowering engineering and support teams to control infrastructure connectors, monitor job queues, and govern billing operations."
+        description="The internal management portal empowering engineering and support teams to create products, configure Pelican Panel and Cloudflare DNS integrations, monitor job queues, and govern billing operations."
         projectKey="camos"
         tocItems={TOC}
       />
 
-        <div className="space-y-12 text-sm leading-relaxed">
-          {/* Ecosystem Role */}
-          <section id="overview" className="space-y-4">
-            <h2 className="text-xl font-semibold text-[var(--text)] tracking-tight">Ecosystem Role</h2>
-            <p className="text-[var(--text-secondary)]">
-              CAMOS serves as the dedicated internal control plane for VaultScope operators, staff, and system administrators. It interfaces directly with administrative endpoints in VAMOS to oversee customer accounts, cloud provider connectors, and automated billing.
-            </p>
-            <p className="text-[var(--text-secondary)]">
-              Unlike the public storefront, CAMOS requires elevated Authentik credentials belonging to the administrator group and communicates over mutual TLS or isolated management networks.
-            </p>
-          </section>
+      {/* Ecosystem Role */}
+      <section id="overview" className="space-y-3">
+        <h2 className="text-xl font-semibold text-[var(--fg)] tracking-tight">
+          Ecosystem Role
+        </h2>
+        <p>
+          CAMOS serves as the dedicated internal control plane for VaultScope operators, staff, and system administrators. It interfaces directly with administrative endpoints in VAMOS (<code className="font-mono text-xs text-[var(--fg)]">/api/admin/*</code>) to oversee customer accounts, product creation, Pelican Panel &amp; Cloudflare DNS settings, and automated billing.
+        </p>
+        <p>
+          Every administrative endpoint requires an <code className="font-mono text-xs text-[var(--fg)]">Audience::Admin</code> JWT and granular RBAC permission verification against the PostgreSQL <code className="font-mono text-xs text-[var(--fg)]">roles</code> table (<code className="font-mono text-xs text-[var(--fg)]">products.create</code>, <code className="font-mono text-xs text-[var(--fg)]">settings.manage</code>, <code className="font-mono text-xs text-[var(--fg)]">customers.edit</code>, etc.).
+        </p>
+      </section>
 
-          {/* Documentation Guides */}
-          <section id="subpages" className="space-y-4">
-            <h2 className="text-xl font-semibold text-[var(--text)] tracking-tight">Documentation Guides</h2>
-            <div className="grid sm:grid-cols-3 border border-[var(--line)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)] bg-[var(--bg-card)] not-prose">
-              <Link
-                to={getPath('/docs/projects/camos/install')}
-                className="p-5 hover:bg-[var(--bg-elevated)] transition-colors flex flex-col justify-between group"
-              >
-                <div>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--text-muted)] block mb-2">01 / Setup</span>
-                  <h3 className="text-sm font-semibold text-[var(--text)] mb-1 group-hover:underline">Installation</h3>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    Automated script, Docker with Nginx, or local development server.
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-muted)] group-hover:text-[var(--text)] mt-4">
-                  View guide <ArrowRight className="w-3 h-3" />
-                </span>
-              </Link>
+      {/* Product Creation Guide */}
+      <section id="product-creation" className="space-y-3">
+        <h2 className="text-xl font-semibold text-[var(--fg)] tracking-tight">
+          Step-by-Step Product Creation Guide
+        </h2>
+        <p>
+          Operators create and update infrastructure plans in <strong>CAMOS &rarr; Products (<code className="font-mono text-xs text-[var(--fg)]">/products</code>)</strong>, which submits <code className="font-mono text-xs text-[var(--fg)]">POST /api/admin/products</code> or <code className="font-mono text-xs text-[var(--fg)]">PUT /api/admin/products/&#123;id&#125;</code> to VAMOS:
+        </p>
+        <ol className="list-decimal pl-5 space-y-2">
+          <li>
+            <strong>Basic Metadata:</strong> Enter the <strong>Product Name</strong> (e.g. <code className="font-mono text-xs text-[var(--fg)]">OCD Container Standard</code>), select the <strong>Category</strong> (<code className="font-mono text-xs text-[var(--fg)]">odp</code> for One-Click Deploy containers or <code className="font-mono text-xs text-[var(--fg)]">storage</code> for SFTP Cloud Storage), and select the <strong>Provider Connector</strong> (<code className="font-mono text-xs text-[var(--fg)]">ocd_engine</code> or <code className="font-mono text-xs text-[var(--fg)]">sftpgo</code>).
+          </li>
+          <li>
+            <strong>Pricing, Stock &amp; Limits:</strong> Set the monthly net <strong>Price (EUR)</strong>, internal <strong>Cost (EUR)</strong> (used for profit margin calculations), <strong>Setup Fee</strong>, <strong>Stock</strong> (<code className="font-mono text-xs text-[var(--fg)]">-1</code> for unlimited), <strong>Per-User Limit</strong> (<code className="font-mono text-xs text-[var(--fg)]">0</code> for unlimited), and optional <strong>Free Trial Days</strong> (e.g. <code className="font-mono text-xs text-[var(--fg)]">7</code> or <code className="font-mono text-xs text-[var(--fg)]">14</code> days).
+          </li>
+          <li>
+            <strong>OCD Shared vCPU &amp; Shared RAM Hardware Specs (<code className="font-mono text-xs text-[var(--fg)]">specs</code> JSONB):</strong> For OCD plans, configure CPU and RAM as <strong>Shared vCPU</strong> and <strong>Shared RAM</strong>. VAMOS passes <code className="font-mono text-xs text-[var(--fg)]">ram_mb</code>, <code className="font-mono text-xs text-[var(--fg)]">disk_mb</code>, and <code className="font-mono text-xs text-[var(--fg)]">cpu_pct</code> (<code className="font-mono text-xs text-[var(--fg)]">100</code> = 1 vCPU weight) directly to Pelican&apos;s <code className="font-mono text-xs text-[var(--fg)]">POST /api/application/servers</code> limits block:
+          </li>
+        </ol>
+        <CodeBlock
+          title="Creating OCD & SFTP Products"
+          variants={productCreationVariants}
+        />
+      </section>
 
-              <Link
-                to={getPath('/docs/projects/camos/config')}
-                className="p-5 hover:bg-[var(--bg-elevated)] transition-colors flex flex-col justify-between group"
-              >
-                <div>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--text-muted)] block mb-2">02 / Parameters</span>
-                  <h3 className="text-sm font-semibold text-[var(--text)] mb-1 group-hover:underline">Configuration</h3>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    Authentik OIDC client configuration and RBAC permissions.
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-muted)] group-hover:text-[var(--text)] mt-4">
-                  View guide <ArrowRight className="w-3 h-3" />
-                </span>
-              </Link>
+      {/* Pelican & Cloudflare Global Settings */}
+      <section id="pelican-cloudflare-settings" className="space-y-3">
+        <h2 className="text-xl font-semibold text-[var(--fg)] tracking-tight">
+          Pelican Panel &amp; Cloudflare Auto-DNS Settings in CAMOS
+        </h2>
+        <p>
+          In <strong>CAMOS &rarr; Global Settings (<code className="font-mono text-xs text-[var(--fg)]">/settings</code>)</strong> under the <strong>Pelican Panel Integration (VaultScope OCD — ocd.vaultscope.de)</strong> section, administrators configure both Pelican and Cloudflare DNS at runtime:
+        </p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <strong>Pelican Panel Base URL (<code className="font-mono text-xs text-[var(--fg)]">pelican_url</code>):</strong> <code className="font-mono text-xs text-[var(--fg)]">https://ocd.vaultscope.de</code>
+          </li>
+          <li>
+            <strong>Default Egg ID (<code className="font-mono text-xs text-[var(--fg)]">pelican_default_egg_id</code>) &amp; Default Node ID (<code className="font-mono text-xs text-[var(--fg)]">pelican_default_node_id</code>):</strong> Defaults to Egg <code className="font-mono text-xs text-[var(--fg)]">1</code> and Node <code className="font-mono text-xs text-[var(--fg)]">1</code> (<code className="font-mono text-xs text-[var(--fg)]">FSN1-Node-01</code>).
+          </li>
+          <li>
+            <strong>Application API Bearer Token (<code className="font-mono text-xs text-[var(--fg)]">pelican_app_api_key</code>):</strong> Your <code className="font-mono text-xs text-[var(--fg)]">papp_...</code> token from Pelican Panel. Click <strong>Test Pelican API</strong> (<code className="font-mono text-xs text-[var(--fg)]">GET /api/admin/ocd/pelican/status</code>) to verify live connectivity and inspect active nodes, eggs, database hosts, and running servers.
+          </li>
+          <li>
+            <strong>Cloudflare API Token (<code className="font-mono text-xs text-[var(--fg)]">cloudflare_api_token</code>):</strong> A Cloudflare API Bearer token with <code className="font-mono text-xs text-[var(--fg)]">Zone &rarr; DNS &rarr; Edit</code> permission on <code className="font-mono text-xs text-[var(--fg)]">vaultscope.dev</code>. VAMOS uses this token to automatically create and delete <code className="font-mono text-xs text-[var(--fg)]">*.vaultscope.dev</code> DNS <code className="font-mono text-xs text-[var(--fg)]">A</code> records pointing to <code className="font-mono text-xs text-[var(--fg)]">cloudflare_target_ip</code> (<code className="font-mono text-xs text-[var(--fg)]">176.9.0.167</code>).
+          </li>
+          <li>
+            <strong>Customer Credential Sync from CAMOS:</strong> When an administrator edits a customer&apos;s email, username, or password in <strong>CAMOS &rarr; Customers</strong> (<code className="font-mono text-xs text-[var(--fg)]">PUT /api/admin/customers/&#123;id&#125;</code>), VAMOS automatically synchronizes those updated credentials to the customer&apos;s externally-managed Pelican Panel account.
+          </li>
+        </ul>
+        <CodeBlock
+          title="Global Settings & Customer Credential Sync"
+          variants={settingsSyncVariants}
+        />
+      </section>
 
-              <Link
-                to={getPath('/docs/projects/camos/lifecycle')}
-                className="p-5 hover:bg-[var(--bg-elevated)] transition-colors flex flex-col justify-between group"
-              >
-                <div>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--text-muted)] block mb-2">03 / Operations</span>
-                  <h3 className="text-sm font-semibold text-[var(--text)] mb-1 group-hover:underline">Lifecycle & Upgrades</h3>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    Zero-downtime bundle deployments and uninstallation steps.
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-muted)] group-hover:text-[var(--text)] mt-4">
-                  View guide <ArrowRight className="w-3 h-3" />
-                </span>
-              </Link>
-            </div>
-          </section>
-
-          {/* Core Capabilities */}
-          <section id="capabilities" className="space-y-4">
-            <h2 className="text-xl font-semibold text-[var(--text)] tracking-tight">Core Capabilities</h2>
-            <div className="grid sm:grid-cols-2 border border-[var(--line)] divide-y divide-[var(--line)] bg-[var(--bg-card)] not-prose">
-              <div className="p-5 space-y-1.5 sm:border-r sm:border-[var(--line)]">
-                <div className="text-[var(--text)] font-medium text-sm">
-                  Product & Catalog Management
-                </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Configure compute plans, RAM, vCPU limits, bandwidth quotas, pricing tiers, and custom order form fields with live preview.
-                </p>
-              </div>
-
-              <div className="p-5 space-y-1.5">
-                <div className="text-[var(--text)] font-medium text-sm">
-                  Job Queue Inspection & Retry
-                </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Real-time visibility into asynchronous provisioning tasks, error logs, and one-click manual retry for failed cloud connector operations.
-                </p>
-              </div>
-
-              <div className="p-5 space-y-1.5 sm:border-r sm:border-[var(--line)]">
-                <div className="text-[var(--text)] font-medium text-sm">
-                  Customer 360 & Service Provisioning
-                </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Deep customer management including invoice histories, active services, manual suspension/termination, and IP address allocation audits.
-                </p>
-              </div>
-
-              <div className="p-5 space-y-1.5">
-                <div className="text-[var(--text)] font-medium text-sm">
-                  Cloud Connectors Dashboard
-                </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Configure upstream API tokens for Hetzner Cloud, OVH, and Proxmox VE with automatic AES-256-GCM encryption verification.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Technology Stack */}
-          <section id="tech-stack" className="space-y-4">
-            <h2 className="text-xl font-semibold text-[var(--text)] tracking-tight">Technology Stack</h2>
-            <div className="border border-[var(--line)] overflow-x-auto not-prose">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-[var(--bg-elevated)] border-b border-[var(--line)] text-[var(--text-muted)] font-mono uppercase tracking-[0.06em]">
-                  <tr>
-                    <th className="px-4 py-2.5">Component</th>
-                    <th className="px-4 py-2.5">Technology</th>
-                    <th className="px-4 py-2.5">Role</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--line)] text-[var(--text-secondary)] bg-[var(--bg-card)]">
-                  <tr>
-                    <td className="px-4 py-2.5 font-medium text-[var(--text)]">Framework</td>
-                    <td className="px-4 py-2.5 font-mono">React 19</td>
-                    <td className="px-4 py-2.5">Modern component architecture with Vite bundler.</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 font-medium text-[var(--text)]">Charts & Telemetry</td>
-                    <td className="px-4 py-2.5 font-mono">Recharts</td>
-                    <td className="px-4 py-2.5">Real-time revenue, job throughput, and active instance charts.</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 font-medium text-[var(--text)]">Rich Editor</td>
-                    <td className="px-4 py-2.5 font-mono">TipTap</td>
-                    <td className="px-4 py-2.5">WYSIWYG editor for email templates, notifications, and runbooks.</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2.5 font-medium text-[var(--text)]">Web Server</td>
-                    <td className="px-4 py-2.5 font-mono">Nginx Alpine</td>
-                    <td className="px-4 py-2.5">High-concurrency static delivery with IP allowlisting rules.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Security */}
-          <section id="security" className="space-y-4">
-            <h2 className="text-xl font-semibold text-[var(--text)] tracking-tight">Security & Access Control</h2>
-            <p className="text-[var(--text-secondary)]">
-              Access to CAMOS should be restricted at the network layer using IP allowlisting, VPN access, or Cloudflare Zero Trust. Authentik enforces required group membership before granting access tokens.
-            </p>
-            <Callout type="tip" title="Network Isolation">
-              We advise running CAMOS behind an internal management domain (e.g. <code className="font-mono text-[var(--text)]">admin.internal.vaultscope.de</code>) accessible only over Tailscale or WireGuard VPN.
-            </Callout>
-          </section>
-
-          <DocPagination
-            prev={{ title: 'VAMOS Maintenance', path: '/docs/projects/vamos/lifecycle' }}
-            next={{ title: 'CAMOS Installation', path: '/docs/projects/camos/install' }}
-          />
+      {/* Core Capabilities */}
+      <section id="capabilities" className="space-y-3">
+        <h2>Core Capabilities</h2>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>CAMOS Route</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="font-medium text-[var(--fg)]">Product &amp; Catalog Management</td>
+                <td className="font-mono">/products</td>
+                <td>
+                  Configure OCD Shared vCPU/RAM plans, SFTP storage quotas, pricing tiers, free trials, stock controls, and SPDX-verified Docker App Store templates.
+                </td>
+              </tr>
+              <tr>
+                <td className="font-medium text-[var(--fg)]">Job Queue Inspection &amp; Retry</td>
+                <td className="font-mono">/jobs</td>
+                <td>
+                  Real-time visibility into asynchronous provisioning tasks, error logs, and one-click manual retry for container and storage operations.
+                </td>
+              </tr>
+              <tr>
+                <td className="font-medium text-[var(--fg)]">Customer 360 &amp; Pelican Sync</td>
+                <td className="font-mono">/customers</td>
+                <td>
+                  Manage customer accounts, invoices, and active services with automatic username, email, and password synchronization to Pelican Panel.
+                </td>
+              </tr>
+              <tr>
+                <td className="font-medium text-[var(--fg)]">Pelican &amp; Cloudflare Global Settings</td>
+                <td className="font-mono">/settings</td>
+                <td>
+                  Configure Pelican Application API tokens, default Eggs/Nodes, and Cloudflare DNS v4 tokens with live connection testing.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+      </section>
+
+      {/* Technology Stack */}
+      <section id="tech-stack" className="space-y-3">
+        <h2>Technology Stack</h2>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Technology</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="font-medium text-[var(--fg)]">Framework</td>
+                <td className="font-mono">React 19</td>
+                <td>Modern component architecture with Vite bundler.</td>
+              </tr>
+              <tr>
+                <td className="font-medium text-[var(--fg)]">Charts &amp; Telemetry</td>
+                <td className="font-mono">Recharts</td>
+                <td>Real-time revenue, job throughput, and active instance charts.</td>
+              </tr>
+              <tr>
+                <td className="font-medium text-[var(--fg)]">Rich Editor</td>
+                <td className="font-mono">TipTap</td>
+                <td>WYSIWYG editor for email templates and announcements.</td>
+              </tr>
+              <tr>
+                <td className="font-medium text-[var(--fg)]">Web Server</td>
+                <td className="font-mono">Nginx Alpine</td>
+                <td>High-concurrency static delivery with IP allowlisting rules.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Security */}
+      <section id="security" className="space-y-3">
+        <h2 className="text-xl font-semibold text-[var(--fg)] tracking-tight">
+          Security &amp; Access Control
+        </h2>
+        <p>
+          Access to CAMOS is protected by <code className="font-mono text-xs text-[var(--fg)]">Audience::Admin</code> JWT tokens, optional TOTP MFA enforcement for staff accounts, and granular RBAC permissions checked via <code className="font-mono text-xs text-[var(--fg)]">require_permission!</code> in VAMOS.
+        </p>
+        <Callout type="tip" title="Network Isolation">
+          We recommend running CAMOS behind an internal management domain or WireGuard VPN tunnel in production.
+        </Callout>
+      </section>
+
+      <DocPagination
+        prev={{ title: 'VAMOS Maintenance', path: '/docs/systems/vamos/lifecycle' }}
+        next={{ title: 'CAMOS Installation', path: '/docs/systems/camos/install' }}
+      />
     </div>
   );
 };

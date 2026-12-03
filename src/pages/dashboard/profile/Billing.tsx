@@ -184,9 +184,9 @@ function InvoicePaymentModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="pay-invoice-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      className="vs-modal-backdrop"
     >
-      <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-xl max-w-lg w-full p-6 space-y-5 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div className="vs-modal-panel max-w-lg p-6 space-y-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <h3 id="pay-invoice-modal-title" className="text-base font-semibold text-[var(--fg)]">
@@ -214,7 +214,7 @@ function InvoicePaymentModal({
             appearance: {
               theme: isDark ? 'night' : 'stripe',
               variables: {
-                colorPrimary: '#6D28D9',
+                colorPrimary: '#8152F5',
               },
             },
           }}

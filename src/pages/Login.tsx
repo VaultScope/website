@@ -154,186 +154,196 @@ export function Login() {
     : localePath('/register');
 
   const inputCls =
-    'w-full rounded-[6px] border border-[var(--line)] bg-[var(--bg-subtle)] text-[var(--fg)] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]/30 transition-colors placeholder:text-[var(--fg-faint)]';
+    'w-full rounded-[6px] border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[var(--fg)] transition-colors placeholder:text-[var(--fg-faint)]';
   const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-muted)] mb-1.5';
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
-      <div className="vs-container w-full pt-28 pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column: Control Panel Access Context */}
-          <div className="lg:col-span-5 space-y-8">
+    <div className="flex-1 w-full min-h-[calc(100dvh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)] text-[var(--fg)]">
+      {/* Left Architectural Column */}
+      <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg)] px-6 py-10 sm:px-12 sm:py-14 lg:px-14 lg:py-16 xl:px-20 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--peel-grid)_1px,transparent_1px),linear-gradient(to_bottom,var(--peel-grid)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top_left,black_30%,transparent_80%)]"
+        />
+
+        <div className="relative z-10 space-y-6">
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-faint)]">
+            <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
+            <span>{isDe ? 'VaultScope Kontrollzentrum' : 'VaultScope Control Plane'}</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl xl:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--fg)]">
+            {mfaRequired
+              ? isDe
+                ? 'Zwei-Faktor-Authentifizierung'
+                : 'Two-Factor Challenge'
+              : isDe
+                ? 'Bei VaultScope anmelden'
+                : 'Sign in to VaultScope'}
+          </h1>
+
+          <p className="max-w-[40ch] text-sm sm:text-[15px] text-[var(--fg-muted)] leading-relaxed">
+            {mfaRequired
+              ? isDe
+                ? 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein, um die Sitzung zu autorisieren.'
+                : 'Enter the 6-digit code from your authenticator app to authorize this session.'
+              : isDe
+                ? 'Verwalten Sie Cloud-VPS, dedizierte Hardware, SFTP-Speicher, OCD-Container, Rechnungen und Support-Tickets.'
+                : 'Manage Cloud VPS, dedicated bare metal, SFTP storage, OCD containers, billing, and engineering support.'}
+          </p>
+        </div>
+
+        <div className="relative z-10 mt-10 lg:mt-0 pt-6 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--fg-faint)]">
+          <div className="flex items-center gap-4">
+            <Link to={localePath('/legal/privacy')} className="hover:text-[var(--fg)] transition-colors">
+              {isDe ? 'Datenschutz' : 'Privacy'}
+            </Link>
+            <Link to={localePath('/legal/terms')} className="hover:text-[var(--fg)] transition-colors">
+              {isDe ? 'AGB' : 'Terms'}
+            </Link>
+            <Link to={localePath('/legal/imprint')} className="hover:text-[var(--fg)] transition-colors">
+              {isDe ? 'Impressum' : 'Imprint'}
+            </Link>
+          </div>
+          <span className="font-mono text-[11px]">DE / AT · GDPR</span>
+        </div>
+      </div>
+
+      {/* Right Workspace Column */}
+      <div className="lg:col-span-7 flex flex-col justify-center bg-[var(--bg-secondary)] px-6 py-12 sm:px-12 lg:px-16 xl:px-24">
+        <div className="w-full max-w-[440px] mx-auto space-y-7">
+          <div className="pb-5 border-b border-[var(--line)] flex items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent-bright)] mb-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-bright)]" />
-                {isDe ? 'Kundenportal-Zugang' : 'Control Panel Access'}
-              </div>
-              <h1 className="text-display-m text-[var(--fg)] mb-3">
+              <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--fg)]">
                 {mfaRequired
                   ? isDe
-                    ? 'Zwei-Faktor-Authentifizierung'
-                    : 'Two-Factor Challenge'
+                    ? 'Sicherheitscode bestätigen'
+                    : 'Verify Authenticator Code'
                   : isDe
-                    ? 'Anmelden'
-                    : 'Sign in'}
-              </h1>
-              <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
+                    ? 'Konto-Anmeldedaten'
+                    : 'Account Credentials'}
+              </h2>
+              <p className="text-xs text-[var(--fg-muted)] mt-1">
                 {mfaRequired
                   ? isDe
-                    ? 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein, um die Sitzung zu autorisieren.'
-                    : 'Enter the 6-digit code from your authenticator app to authorize this session.'
+                    ? 'Zwei-Faktor-Schutz ist für dieses Konto aktiviert.'
+                    : 'Two-factor protection is active on this account.'
                   : isDe
-                    ? 'Melden Sie sich mit Ihrem Benutzernamen oder Ihrer E-Mail-Adresse an, um Infrastruktur-Dienste, Rechnungen und Support-Tickets zu verwalten.'
-                    : 'Sign in with your username or email to manage your infrastructure services, billing, and support tickets.'}
+                    ? 'Geben Sie Ihre E-Mail-Adresse oder Ihren Benutzernamen ein.'
+                    : 'Enter your email address or username to continue.'}
               </p>
             </div>
-
-            <div className="divide-y divide-[var(--line)]">
-              <div className="py-3 flex items-center justify-between text-xs">
-                <span className="text-[var(--fg-muted)]">
-                  {isDe ? 'Authentifizierung' : 'Authentication'}
-                </span>
-                <span className="font-mono text-[11px] text-[var(--fg)]">
-                  Password + TOTP 2FA
-                </span>
-              </div>
-              <div className="py-3 flex items-center justify-between text-xs">
-                <span className="text-[var(--fg-muted)]">
-                  {isDe ? 'API-Endpunkt' : 'Control Plane'}
-                </span>
-                <span className="font-mono text-[11px] text-[var(--fg)]">
-                  DE / AT Storefront API
-                </span>
-              </div>
-            </div>
+            <span className="font-mono text-[11px] text-[var(--fg-faint)] shrink-0">
+              TLS 1.3
+            </span>
           </div>
 
-          {/* Right Column: Authentication Form Surface */}
-          <div className="lg:col-span-6 lg:col-start-7">
-            <div className="max-w-[540px]">
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-[var(--fg)]">
-                      {mfaRequired
-                        ? isDe
-                          ? 'Sicherheitscode bestätigen'
-                          : 'Verify Authenticator Code'
-                        : isDe
-                          ? 'Konto-Anmeldedaten'
-                          : 'Account Credentials'}
-                    </h2>
-                    <span className="font-mono text-[11px] text-[var(--fg-faint)]">
-                      TLS 1.3
-                    </span>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-4">
+              {!mfaRequired ? (
+                <>
+                  <div>
+                    <label htmlFor="login-email" className={labelCls}>
+                      {isDe ? 'E-Mail oder Benutzername' : 'Email or Username'}
+                    </label>
+                    <input
+                      id="login-email"
+                      type="text"
+                      value={form.email}
+                      onChange={(e) => update('email', e.target.value)}
+                      placeholder={
+                        isDe ? 'benutzername oder name@company.eu' : 'username or name@company.eu'
+                      }
+                      autoComplete="username"
+                      className={inputCls}
+                    />
                   </div>
-
-                  {!mfaRequired ? (
-                    <>
-                      <div>
-                        <label htmlFor="login-email" className={labelCls}>
-                          {isDe ? 'E-Mail oder Benutzername' : 'Email or Username'}
-                        </label>
-                        <input
-                          id="login-email"
-                          type="text"
-                          value={form.email}
-                          onChange={(e) => update('email', e.target.value)}
-                          placeholder={
-                            isDe ? 'benutzername oder name@company.eu' : 'username or name@company.eu'
-                          }
-                          autoComplete="username"
-                          className={inputCls}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="login-password" className={labelCls}>
-                          {isDe ? 'Passwort' : 'Password'}
-                        </label>
-                        <input
-                          id="login-password"
-                          type="password"
-                          value={form.password}
-                          onChange={(e) => update('password', e.target.value)}
-                          placeholder={isDe ? 'Ihr Passwort' : 'Your password'}
-                          autoComplete="current-password"
-                          className={inputCls}
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <div>
-                      <label htmlFor="login-totp" className={labelCls}>
-                        {isDe
-                          ? '6-stelliger Authenticator-Code oder Wiederherstellungscode'
-                          : '6-Digit Authenticator Code or Recovery Code'}
-                      </label>
-                      <input
-                        id="login-totp"
-                        type="text"
-                        maxLength={16}
-                        value={totpCode}
-                        onChange={(e) => {
-                          setTotpCode(e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase());
-                          if (error) setError('');
-                        }}
-                        placeholder="123456 or A1B2-C3D4"
-                        autoFocus
-                        className="w-full rounded-[6px] border border-[var(--line)] bg-[var(--bg-subtle)] text-[var(--fg)] px-4 py-3 text-center text-xl font-mono tracking-widest focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMfaRequired(false);
-                          setTotpCode('');
-                        }}
-                        className="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] mt-3 block cursor-pointer"
-                      >
-                        ← {isDe ? 'Zurück zur Passworteingabe' : 'Back to credentials'}
-                      </button>
-                    </div>
-                  )}
-
-                  {error && (
-                    <div
-                      className="rounded-[6px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-400"
-                      role="alert"
-                    >
-                      {error}
-                    </div>
-                  )}
-
-                  <div className="pt-1">
-                    <Button type="submit" disabled={submitting} className="w-full justify-center py-2.5">
-                      {submitting
-                        ? isDe
-                          ? 'Wird überprüft...'
-                          : 'Verifying...'
-                        : mfaRequired
-                          ? isDe
-                            ? 'Code bestätigen & anmelden'
-                            : 'Verify & Sign In'
-                          : isDe
-                            ? 'Anmelden'
-                            : 'Sign In'}
-                    </Button>
+                  <div>
+                    <label htmlFor="login-password" className={labelCls}>
+                      {isDe ? 'Passwort' : 'Password'}
+                    </label>
+                    <input
+                      id="login-password"
+                      type="password"
+                      value={form.password}
+                      onChange={(e) => update('password', e.target.value)}
+                      placeholder={isDe ? 'Ihr Passwort' : 'Your password'}
+                      autoComplete="current-password"
+                      className={inputCls}
+                    />
                   </div>
-                </div>
-
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <span className="text-[var(--fg-muted)]">
-                    {isDe ? 'Noch kein Konto?' : "Don't have an account?"}
-                  </span>
-                  <Link
-                    to={registerHref}
-                    className="text-[var(--accent-bright)] hover:underline underline-offset-4 font-medium"
+                </>
+              ) : (
+                <div>
+                  <label htmlFor="login-totp" className={labelCls}>
+                    {isDe
+                      ? '6-stelliger Authenticator-Code oder Wiederherstellungscode'
+                      : '6-Digit Authenticator Code or Recovery Code'}
+                  </label>
+                  <input
+                    id="login-totp"
+                    type="text"
+                    maxLength={16}
+                    value={totpCode}
+                    onChange={(e) => {
+                      setTotpCode(e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase());
+                      if (error) setError('');
+                    }}
+                    placeholder="123456 or A1B2-C3D4"
+                    autoFocus
+                    className="w-full rounded-[6px] border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] px-4 py-3 text-center text-xl font-mono tracking-widest focus:outline-none focus:border-[var(--fg)] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMfaRequired(false);
+                      setTotpCode('');
+                    }}
+                    className="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] mt-3 block cursor-pointer"
                   >
-                    {isDe ? 'Konto erstellen →' : 'Create one →'}
-                  </Link>
+                    ← {isDe ? 'Zurück zur Passworteingabe' : 'Back to credentials'}
+                  </button>
                 </div>
-              </form>
+              )}
+
+              {error && (
+                <div
+                  className="rounded-[6px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-400"
+                  role="alert"
+                >
+                  {error}
+                </div>
+              )}
+
+              <div className="pt-1">
+                <Button type="submit" disabled={submitting} className="w-full justify-center h-11">
+                  {submitting
+                    ? isDe
+                      ? 'Wird überprüft...'
+                      : 'Verifying...'
+                    : mfaRequired
+                      ? isDe
+                        ? 'Code bestätigen & anmelden'
+                        : 'Verify & Sign In'
+                      : isDe
+                        ? 'Anmelden'
+                        : 'Sign In'}
+                </Button>
+              </div>
             </div>
-          </div>
+
+            <div className="pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="text-[var(--fg-muted)]">
+                {isDe ? 'Noch kein Konto?' : "Don't have an account?"}
+              </span>
+              <Link
+                to={registerHref}
+                className="text-[var(--fg)] hover:text-[var(--accent-bright)] underline underline-offset-4 font-medium transition-colors"
+              >
+                {isDe ? 'Konto erstellen →' : 'Create one →'}
+              </Link>
+            </div>
+          </form>
         </div>
       </div>
     </div>

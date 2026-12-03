@@ -50,7 +50,7 @@ export function VpsList() {
             Virtual Private Servers
           </h1>
           <p className="text-xs text-[var(--fg-muted)]">
-            KVM compute instances backed by AMD EPYC™ processors and Gen4 NVMe storage.
+            KVM compute instances backed by AMD EPYC™ processors and Enterprise RAID storage.
           </p>
         </div>
         <Link
@@ -78,7 +78,7 @@ export function VpsList() {
           </Link>
         </div>
       ) : (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] divide-y divide-[var(--line)] overflow-hidden">
+        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
           {services.map((vps) => {
             const prod = catalog[vps.product_id] || {};
             const specs = prod.specs || {};

@@ -77,7 +77,7 @@ export const Principles = () => {
   ];
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
+    <div className="flex flex-col w-full bg-transparent text-[var(--fg)]">
       <PageHero
         breadcrumbs={[
           { label: isDe ? 'Unternehmen' : 'Company', href: '/company/about/' },

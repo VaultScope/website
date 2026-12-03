@@ -1,231 +1,94 @@
 # VaultScope Storefront
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
 [![Node Version](https://img.shields.io/badge/node-22.x-brightgreen.svg)](https://nodejs.org)
 [![React](https://img.shields.io/badge/react-19-blue.svg)](https://react.dev)
 
-The customer-facing website and dashboard for the VaultScope ecosystem. Built with React 19 and Vite, this application provides a modern, responsive interface for customers to browse infrastructure products, configure and order services, and manage their deployments in real-time.
+The customer-facing website and self-service cloud dashboard for the VaultScope ecosystem. Built with React 19, TypeScript, Vite 8, and Tailwind CSS 4, this application provides real-time product discovery, One-Click Deploy (OCD) container orchestration, Cloudflare auto-subdomain & custom domain routing, Pelican Panel controls, and SFTP Cloud Storage management.
 
-## 🌟 Features
+![VaultScope System Communication & Data Flow](public/diagrams/system-data-flow.svg)
 
-- **🛒 Dynamic Product Catalog**: Browse VPS, Dedicated Servers, and ODP (On-Demand Provisioning) configurations
-- **⚡ Real-Time Ordering**: Step-by-step wizard for infrastructure deployment with instant provisioning
-- **📊 Customer Dashboard**: Monitor active services, view invoices, and manage support tickets
-- **💳 Payment Integration**: Secure Stripe integration for seamless checkout
-- **🌍 Internationalization**: Full German and English support with `/de/` URL routing
-- **🔐 Secure Authentication**: Authentik OIDC integration with CSRF protection
-- **🎨 Modern UI**: Tailwind CSS 4, Framer Motion animations, and Three.js 3D visualizations
+---
 
-## 📋 Prerequisites
+## 🌟 Key Features
 
-- **Node.js**: 22.x or higher
-- **npm**: 10.x or higher
-- **VaultScope-API**: Running instance of [vamos](https://github.com/VaultScope/vamos)
-- **Authentik**: OIDC provider configured with storefront client
+- **🚀 One-Click Deploy (OCD) & Docker App Store (`/deploy`, `/dashboard/odp`)**:
+  - Browse and deploy 65+ SPDX-verified self-hosted open-source applications onto **Shared vCPU & Shared RAM** container plans powered by **Pelican Panel v1.0 & Wings (`ocd.vaultscope.de`)**.
+  - Interactive **Docker Compose v2 Editor** with automatic `${VAR}` environment variable detection and zero-lock-in portable stack bundle export.
+  - Live **Pelican Panel** launch (`https://ocd.vaultscope.de/server/{identifier}`), direct Wings daemon power controls (`start`, `stop`, `restart`), container reinstall, live stdout console logs, `.env` startup sync, and Pelican database management.
+- **🌐 Cloudflare Auto-Subdomains & Custom Domain Routing (`/dashboard/odp/:id` → Domains & Routing)**:
+  - **1 Free VaultScope Subdomain (`*.ocd.vaultscope.de`) per OCD Instance**: automatically created in **Cloudflare DNS** (`A -> 176.9.0.167`) upon provisioning and managed via the Cloudflare DNS v4 API.
+  - **Optional Account-Level Domain Add-On (`€1.99 / Month per Account`, not per Service)**: unlocks **+5 additional VaultScope subdomains** (auto-created in Cloudflare DNS) and **Unlimited Custom Domains** across the customer's entire account.
+  - **Per-Domain DNS Record Verification**: custom domains and custom subdomains require explicit `TXT` (`_vaultscope-challenge.<domain> -> vs-verify=<token>`) and `CNAME` (`-> fsn1.ocd.vaultscope.de`) verification so adding a domain never auto-creates unwanted wildcard subdomains on the customer's own domain.
+- **🔐 Unified Account & Pelican OCD Credential Sync (`/dashboard/profile`)**:
+  - Local Argon2id authentication and OIDC SSO with TOTP Two-Factor Authentication (2FA) and CSRF protection.
+  - Automatic synchronization of **Username, Email, and Password** with the customer's externally-managed Pelican Panel account (`is_managed_externally: true`), including a dedicated **Password & Pelican OCD Credential Sync** card in the profile dashboard.
+- **💾 Encrypted SFTP Cloud Storage (`/infrastructure/storage`, `/dashboard/sftp`)**:
+  - Manage SFTP storage quotas, SSH keys, browser-based Web File Manager (`/web/client`), and 1-click FTHR clipping presets on `sftp.vaultscope.de:2022`.
+- **📚 Split Documentation Portal (`/docs` vs `/docs/systems`)**:
+  - **`/docs`**: Dedicated customer-facing guides for VaultScope account login, 2FA, and SFTP storage.
+  - **`/docs/systems`**: Open-source systems documentation for **VaultScope Storefront**, **VAMOS**, and **CAMOS**, linked exclusively from the **Open Source (`/company/open-source`)** page.
+- **🌍 Bilingual Internationalization (`EN` / `DE`)**:
+  - Native English and German translations with `/de/` locale routing.
+
+---
 
 ## 🚀 Quick Start
 
-### Installation
-
 ```bash
-# Clone the repository
-git clone https://github.com/VaultScope/website.git
-cd website
-
 # Install dependencies
 npm install
 
 # Copy environment configuration
 cp .env.example .env
 
-# Edit .env with your configuration
-# nano .env
-
-# Start development server
+# Start development server (http://127.0.0.1:5173)
 npm run dev
 ```
-
-The application will be available at `http://localhost:5174`
-
-### Development
-
-```bash
-# Run development server with hot reload
-npm run dev
-
-# Run linter
-npm run lint
-
-# Run tests
-npm test
-
-# Run E2E tests
-npx playwright test
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
-```
-
-## 📁 Project Structure
-
-```
-vaultscope/
-├── public/              # Static assets
-│   ├── 3d/             # Three.js 3D models
-│   └── logos/          # Brand assets
-├── src/
-│   ├── components/     # Reusable React components
-│   ├── i18n/           # Internationalization
-│   │   └── locales/    # Translation files (de/en)
-│   ├── lib/            # Core utilities
-│   │   ├── api.ts     # API client with CSRF protection
-│   │   ├── auth.ts    # Authentication logic
-│   │   └── hooks.ts   # Custom React hooks
-│   ├── pages/          # Route components
-│   ├── test/           # Test utilities
-│   ├── App.tsx         # Main application component
-│   └── index.css       # Global styles
-├── e2e/                # Playwright E2E tests
-├── scripts/            # Build scripts
-└── documentation/      # Comprehensive documentation
-```
-
-## 🔧 Configuration
-
-See [documentation/CONFIGURATION.md](documentation/CONFIGURATION.md) for detailed configuration options.
-
-### Environment Variables
-
-| Variable | Description | Required | Default |
-|----------|-------------|----------|---------|
-| `VITE_API_URL` | VaultScope API base URL | Yes | `http://localhost:3000/api` |
-| `VITE_AUTHENTIK_URL` | Authentik OIDC provider URL | Yes | `https://auth.vaultscope.de` |
-| `VITE_OIDC_CLIENT_ID` | OIDC client ID for storefront | Yes | `vaultscope-storefront` |
-| `VITE_OIDC_REDIRECT_URI` | OAuth2 callback URL | Yes | `http://localhost:5174/auth/callback` |
-| `VITE_LISTMONK_URL` | Newsletter service URL (optional) | No | - |
-| `VITE_LISTMONK_LIST_UUID` | Newsletter list UUID (optional) | No | - |
-
-## 📚 Documentation
-
-### Quick Start Guides
-- **[Installation Guide](docs/installation/INSTALL.md)** - Complete production installation (one command!)
-- **[CLI Installer](docs/installation/CLI-INSTALLER.md)** - Local development setup tool
-- **[Getting Started](documentation/GETTING_STARTED.md)** - Setup and configuration guide
-
-### Deployment & Operations
-- **[Deployment Guide](docs/deployment/DEPLOYMENT.md)** - Production deployment strategies
-- **[Operations Runbook](docs/operations/RUNBOOK.md)** - Monitoring, maintenance, and troubleshooting
-
-### Developer Documentation
-See [/documentation](documentation/) for comprehensive technical guides:
-- **[Development](documentation/DEVELOPMENT.md)** - Development workflows and best practices
-- **[Architecture](documentation/ARCHITECTURE.md)** - Application architecture and design decisions
-- **[API Integration](documentation/API_INTEGRATION.md)** - How the storefront integrates with VAMOS
-- **[Authentication](documentation/AUTHENTICATION.md)** - OIDC authentication flow
-- **[Internationalization](documentation/I18N.md)** - Adding and managing translations
-- **[Testing](documentation/TESTING.md)** - Testing strategy and guidelines
-
-### Project Policies
-- **[Contributing](CONTRIBUTING.md)** - Contribution guidelines
-- **[Security](SECURITY.md)** - Security policies and vulnerability reporting
-- **[Code of Conduct](CODE_OF_CONDUCT.md)** - Community standards
-
-## 🏗️ Technology Stack
-
-- **Frontend Framework**: React 19 with TypeScript 6
-- **Build Tool**: Vite 8
-- **Routing**: React Router 7
-- **Styling**: Tailwind CSS 4
-- **Animations**: Framer Motion
-- **3D Graphics**: Three.js
-- **Testing**: Vitest, React Testing Library, Playwright
-- **Linting**: oxlint
-
-## 🔒 Security
-
-Security is a top priority. This application implements:
-
-- **CSRF Protection**: Token-based CSRF validation for all state-changing operations
-- **OIDC Authentication**: Industry-standard OAuth2/OIDC flow
-- **Secure Token Storage**: JWT tokens with automatic expiration handling
-- **CORS Protection**: Strict CORS policies enforced by the API
-- **XSS Prevention**: React's built-in XSS protections
-- **Input Validation**: Client-side validation with server-side enforcement
-
-See [SECURITY.md](SECURITY.md) for security policies and reporting vulnerabilities.
-
-## 📦 Building for Production
-
-```bash
-# Build optimized production bundle
-npm run build
-
-# The output will be in the dist/ directory
-# Serve with your preferred static file server
-```
-
-### Docker Deployment
-
-```bash
-# Build Docker image
-docker build -t vaultscope-storefront .
-
-# Run container
-docker run -p 80:80 \
-  -e VITE_API_URL=https://api.vaultscope.de/api \
-  -e VITE_AUTHENTIK_URL=https://auth.vaultscope.de \
-  vaultscope-storefront
-```
-
-See [Deployment Guide](docs/deployment/DEPLOYMENT.md) for comprehensive deployment instructions.
-
-## 🧪 Testing
-
-```bash
-# Run unit tests
-npm test
-
-# Run unit tests in watch mode
-npm run test:watch
-
-# Run E2E tests
-npx playwright test
-
-# Run E2E tests in UI mode
-npx playwright test --ui
-
-# Generate test coverage
-npm run test:coverage
-```
-
-## 🤝 Contributing
-
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🔗 Related Projects
-
-- **[vamos](https://github.com/VaultScope/vamos)** - VaultScope API backend (Rust/Axum)
-- **[camos](https://github.com/VaultScope/camos)** - VaultScope Admin panel
-
-## 📞 Support
-
-- **Documentation**: [docs.vaultscope.de](https://docs.vaultscope.de)
-- **Issues**: [GitHub Issues](https://github.com/VaultScope/website/issues)
-- **Email**: support@vaultscope.de
 
 ---
 
-Built with ❤️ by the VaultScope team
+## 🔧 Environment Variables
+
+| Variable | Description | Required | Default |
+|---|---|---|---|
+| `VITE_API_URL` | VAMOS API base URL | Yes | `http://localhost:3000/api` |
+| `VITE_AUTHENTIK_URL` | Authentik OIDC provider URL | Optional | `https://auth.vaultscope.de` |
+| `VITE_OIDC_CLIENT_ID` | OIDC client ID for storefront | Optional | `vaultscope-storefront` |
+| `VITE_OIDC_REDIRECT_URI` | OAuth2 callback URL | Optional | `http://localhost:5173/auth/callback` |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key for checkout | Optional | - |
+
+---
+
+## 📚 Documentation
+
+- **[Documentation Index](docs/README.md)** — Overview of customer and systems documentation.
+- **[API Integration Guide](documentation/API_INTEGRATION.md)** — Complete reference for `/api/storefront/*` and `/api/storefront/ocd/*` endpoints.
+- **[In-App Systems Documentation (`/docs/systems`)](src/pages/docs/Projects.tsx)** — Interactive documentation for **Storefront**, **VAMOS**, and **CAMOS** (accessible via `/company/open-source` → **Systems Documentation**).
+
+---
+
+## 🧪 Testing & Production Build
+
+```bash
+# Run unit tests (Vitest)
+npx vitest run
+
+# Run linter (oxlint)
+npm run lint
+
+# Build production bundle
+npm run build
+```
+
+---
+
+## 📄 License & Open-Source Contact
+
+Licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** — see [LICENSE](LICENSE) for full terms.
+- **Open-Source Contact**: `opensource@vaultscope.de`
+
+## 🔗 Related Projects
+
+- **[VAMOS (`VaultScope-API`)](https://github.com/VaultScope/vamos)** — Rust/Axum backend API & provisioning engine
+- **[CAMOS (`VaultScope-Admin`)](https://github.com/VaultScope/camos)** — Administrative control plane

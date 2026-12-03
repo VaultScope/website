@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { DashboardOverview } from './Overview';
 import { setQuickNavIds } from '../../lib/quickNav';
 
@@ -203,5 +203,43 @@ describe('DashboardOverview', () => {
 
     const reviewLink = screen.getByText('Review Billing').closest('a');
     expect(reviewLink?.getAttribute('href')).toBe('/dashboard/profile/billing');
+  });
+
+  it('redirects /dashboard/?deploy=nodvard-deck to /dashboard/new?category=odp&app=nodvard-deck', () => {
+    function LocationProbe() {
+      const loc = useLocation();
+      return <div data-testid="loc">{loc.pathname + loc.search}</div>;
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard/?deploy=nodvard-deck']}>
+        <Routes>
+          <Route path="/dashboard" element={<DashboardOverview />} />
+          <Route path="/dashboard/new" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByTestId('loc').textContent).toBe('/dashboard/new?category=odp&app=nodvard-deck');
+    expect(mockGet).not.toHaveBeenCalled();
+  });
+
+  it('redirects /dashboard/?deploy=n8n&mode=vps to /dashboard/odp?deploy=n8n&mode=vps', () => {
+    function LocationProbe() {
+      const loc = useLocation();
+      return <div data-testid="loc">{loc.pathname + loc.search}</div>;
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/dashboard/?deploy=n8n&mode=vps']}>
+        <Routes>
+          <Route path="/dashboard" element={<DashboardOverview />} />
+          <Route path="/dashboard/odp" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByTestId('loc').textContent).toBe('/dashboard/odp?deploy=n8n&mode=vps');
+    expect(mockGet).not.toHaveBeenCalled();
   });
 });

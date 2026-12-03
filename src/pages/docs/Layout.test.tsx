@@ -1,12 +1,18 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { DocsLayout } from './Layout';
+import { DocsOverview } from './Overview';
 
 function renderComponent(route = '/docs') {
   return render(
     <MemoryRouter initialEntries={[route]}>
-      <DocsLayout />
+      <Routes>
+        <Route path="/docs/*" element={<DocsLayout />}>
+          <Route index element={<DocsOverview />} />
+          <Route path="*" element={<DocsOverview />} />
+        </Route>
+      </Routes>
     </MemoryRouter>
   );
 }
@@ -18,6 +24,25 @@ describe('DocsLayout', () => {
       expect(screen.getAllByText('Overview').length).toBeGreaterThan(0);
       expect(screen.getAllByText('User Login & Account').length).toBeGreaterThan(0);
       expect(screen.getAllByText('SFTP Storage').length).toBeGreaterThan(0);
+    });
+
+    it('expands and collapses sidebar categories and derives right-hand TOC from headings', () => {
+      renderComponent('/docs');
+      const groupToggle = screen.getByRole('button', { name: /Billing & Support/i });
+      expect(groupToggle.getAttribute('aria-expanded')).toBe('true');
+      expect(screen.getByText('Billing & GoBD Invoices')).toBeInTheDocument();
+
+      fireEvent.click(groupToggle);
+      expect(groupToggle.getAttribute('aria-expanded')).toBe('false');
+      expect(screen.queryByText('Billing & GoBD Invoices')).toBeNull();
+
+      fireEvent.click(groupToggle);
+      expect(groupToggle.getAttribute('aria-expanded')).toBe('true');
+
+      // Right-hand Table of Contents automatically derived from DocsOverview headings
+      const toc = screen.getByRole('complementary', { name: /On this page/i });
+      expect(toc.textContent).toContain('Introduction');
+      expect(toc.textContent).toContain('Connection Details');
     });
   });
 

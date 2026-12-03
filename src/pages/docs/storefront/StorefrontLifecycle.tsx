@@ -61,8 +61,8 @@ sudo systemctl restart caddy`;
     <div className="space-y-8">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
-          { label: 'Storefront', path: '/docs/projects/storefront' },
+          { label: 'Systems', path: '/docs/systems' },
+          { label: 'Storefront', path: '/docs/systems/storefront' },
           { label: 'Lifecycle & Upgrades' },
         ]}
         title="Storefront Maintenance & Lifecycle"
@@ -142,8 +142,8 @@ sudo systemctl restart caddy`;
           </section>
 
           <DocPagination
-            prev={{ title: 'Storefront Configuration', path: '/docs/projects/storefront/config' }}
-            next={{ title: 'VAMOS Backend Overview', path: '/docs/projects/vamos' }}
+            prev={{ title: 'Storefront Configuration', path: '/docs/systems/storefront/config' }}
+            next={{ title: 'VAMOS Backend Overview', path: '/docs/systems/vamos' }}
           />
         </div>
     </div>

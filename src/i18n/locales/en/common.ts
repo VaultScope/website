@@ -18,4 +18,10 @@ export const common = {
   switchToLight: 'Switch to light mode',
   switchToDark: 'Switch to dark mode',
   language: 'Language',
+  english: 'English',
+  german: 'Deutsch',
+  selectLanguage: 'Select language',
+  loading: 'Loading...',
+  selectPlaceholder: 'Select...',
+  beta: 'Beta',
 };

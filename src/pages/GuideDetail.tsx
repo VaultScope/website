@@ -75,7 +75,7 @@ export function GuideDetail() {
                 name: 'VaultScope',
                 logo: {
                   '@type': 'ImageObject',
-                  url: 'https://vaultscope.de/logos/logo-picture.png',
+                  url: 'https://vaultscope.de/logos/vaultscope-mark.png',
                 },
               },
               mainEntityOfPage: `https://vaultscope.de${guidePath}`,

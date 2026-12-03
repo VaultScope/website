@@ -32,8 +32,8 @@ const CRATE_ARCHITECTURE = [
     prefix: 'providers::*',
     desc: 'Typed Rust clients integrating external and self-hosted infrastructure controllers with automatic retry and error normalization.',
     endpoints: [
-      'Hetzner Cloud API (VPS lifecycle, metrics, VNC)',
-      'Bare-Metal Provisioning API (Power, PXE, IPMI KVM)',
+      'Pelican Panel v1.0 & Wings API (OCD Containers & Eggs)',
+      'Cloudflare DNS v4 API (Auto-Subdomains & DNS Verification)',
       'SFTPGo REST API (Storage quotas & SSH key rotation)',
       'Stripe & EU VIES SOAP/REST (Payments & VAT validation)',
     ],
@@ -54,7 +54,7 @@ export const Vamos = () => {
   const isDe = locale === 'de';
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg-primary)] text-[var(--text)]">
+    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
       <SeoHead
         title="VAMOS — VaultScope API Management & Operations System"
         description="The open-source Rust API gateway and orchestration engine connecting the VaultScope Storefront, CAMOS control plane, and infrastructure providers."
@@ -74,48 +74,48 @@ export const Vamos = () => {
         }
         primaryCta="View on GitHub"
         primaryLink="https://github.com/VaultScope/vamos"
-        secondaryCta={isDe ? 'API-Referenz' : 'API Reference'}
-        secondaryLink="/docs/api"
+        secondaryCta={isDe ? 'Open-Source Übersicht' : 'Open-Source Overview'}
+        secondaryLink="/company/open-source"
         align="left"
       />
 
       {/* Section 1: Architectural Overview & Technical Specification */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-6">
-              <p className="text-eyebrow mb-2">
+              <p className="vs-eyebrow mb-2">
                 {isDe ? 'Architektur & Laufzeit' : 'Architecture & Runtime'}
               </p>
-              <h2 className="text-display-m tracking-tight text-[var(--text)] mb-3">
+              <h2 className="text-display-m text-[var(--fg)] mb-3.5">
                 {isDe
                   ? 'Speichersichere API-Orchestrierung in Rust.'
                   : 'Memory-safe API orchestration in Rust.'}
               </h2>
-              <p className="text-body-l text-[var(--text-secondary)] leading-relaxed mb-6">
+              <p className="text-body-m text-[var(--fg-muted)] mb-8">
                 {isDe
                   ? 'VAMOS bildet das Rückgrat der gesamten VaultScope-Plattform. Jede Kundenaktion im Dashboard, jede Zahlungsbestätigung und jeder Provisionierungsauftrag durchläuft VAMOS als typisierte, transaktionale Operation.'
                   : 'VAMOS serves as the single source of truth across the VaultScope ecosystem. Every customer action in the storefront dashboard, every payment confirmation, and every hardware provisioning task passes through VAMOS as a strictly typed, transactional operation.'}
               </p>
 
-              <div className="pt-6 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-2 gap-8">
+              <div className="pt-8 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-2 gap-8">
                 <div>
-                  <Zap className="w-4 h-4 text-[var(--accent-bright)] mb-2" />
-                  <h3 className="text-sm font-semibold text-[var(--text)] mb-1">
+                  <Zap className="w-4 h-4 text-[var(--fg)] mb-2.5" />
+                  <h3 className="text-sm font-semibold text-[var(--fg)] mb-1">
                     {isDe ? 'Deterministische Ausführung' : 'Deterministic Execution'}
                   </h3>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
                     {isDe
                       ? 'Gebaut mit Tokio, Axum und SQLx für minimale Latenz, strikte Typensicherheit und vorhersagbare Fehlerbehandlung.'
                       : 'Engineered with Tokio, Axum, and SQLx for low latency, compile-time SQL verification, and explicit error propagation.'}
                   </p>
                 </div>
                 <div>
-                  <Shield className="w-4 h-4 text-[var(--accent-bright)] mb-2" />
-                  <h3 className="text-sm font-semibold text-[var(--text)] mb-1">
+                  <Shield className="w-4 h-4 text-[var(--fg)] mb-2.5" />
+                  <h3 className="text-sm font-semibold text-[var(--fg)] mb-1">
                     AGPL-3.0 Open Source
                   </h3>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
                     {isDe
                       ? 'Vollständig quelloffen unter der GNU Affero General Public License v3.0 veröffentlicht.'
                       : 'Published as open-source software under the GNU Affero General Public License v3.0 for full architectural transparency.'}
@@ -125,61 +125,68 @@ export const Vamos = () => {
             </div>
 
             <div className="lg:col-span-6">
-              <div>
-                <div className="pb-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
-                    {isDe ? 'Technische Spezifikation' : 'Technical Specification'}
-                  </span>
-                  <span className="font-mono text-[11px] text-[var(--accent-bright)]">
-                    VaultScope-API (VAMOS)
-                  </span>
-                </div>
-                <dl className="divide-y divide-[var(--line)] border-b border-[var(--line)] font-mono text-xs">
-                  {TECHNICAL_SPECS.map((spec) => (
-                    <div key={spec.label} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <dt className="text-[var(--text-muted)]">{spec.label}</dt>
-                      <dd className="text-[var(--text)] font-medium sm:text-right break-words">{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
+              <div className="pb-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--fg)]">
+                  {isDe ? 'Technische Spezifikation' : 'Technical Specification'}
+                </span>
+                <span className="font-mono text-xs text-[var(--fg-faint)]">
+                  VaultScope-API (VAMOS)
+                </span>
               </div>
+              <dl className="divide-y divide-[var(--line)] border-b border-[var(--line)] text-xs">
+                {TECHNICAL_SPECS.map((spec) => (
+                  <div key={spec.label} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <dt className="text-[var(--fg-muted)]">{spec.label}</dt>
+                    <dd className="font-mono text-[var(--fg)] font-medium sm:text-right break-words">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
         </div>
       </section>
 
       {/* Section 2: Subsystem & Route Architecture */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="mb-10">
-            <p className="text-eyebrow mb-2">
+          <div className="mb-12">
+            <p className="vs-eyebrow mb-2">
               {isDe ? 'Systemgrenzen' : 'System Boundaries'}
             </p>
-            <h2 className="text-display-m tracking-tight text-[var(--text)]">
+            <h2 className="text-display-m text-[var(--fg)]">
               {isDe ? 'Drei integrierte API-Schichten.' : 'Three integrated API boundaries.'}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12">
-            {CRATE_ARCHITECTURE.map((col) => (
-              <div key={col.module} className="flex flex-col justify-between min-w-0">
+          <div className="grid grid-cols-1 lg:grid-cols-3 border-t border-b border-[var(--line)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
+            {CRATE_ARCHITECTURE.map((col, idx) => (
+              <div
+                key={col.module}
+                className={`py-8 flex flex-col justify-between min-w-0 ${
+                  idx === 0
+                    ? 'lg:pr-8'
+                    : idx === CRATE_ARCHITECTURE.length - 1
+                      ? 'lg:pl-8'
+                      : 'lg:px-8'
+                }`}
+              >
                 <div>
-                  <span className="font-mono text-xs text-[var(--accent-bright)] block mb-2">
+                  <span className="font-mono text-xs text-[var(--fg-faint)] block mb-2">
                     {col.prefix}
                   </span>
-                  <h3 className="text-lg font-semibold text-[var(--text)] mb-2">
+                  <h3 className="text-lg font-semibold text-[var(--fg)] mb-2">
                     {col.module}
                   </h3>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-6">
+                  <p className="text-sm text-[var(--fg-muted)] leading-relaxed mb-6">
                     {col.desc}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-[var(--line)]">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                  <p className="text-xs text-[var(--fg-faint)] mb-2">
                     {isDe ? 'Kern-Routen / Module' : 'Key Routes / Connectors'}
                   </p>
-                  <ul className="space-y-1.5 font-mono text-xs text-[var(--text)]">
+                  <ul className="space-y-1.5 font-mono text-xs text-[var(--fg-secondary)]">
                     {col.endpoints.map((ep) => (
                       <li key={ep} className="break-all sm:truncate">
                         {ep}
@@ -194,29 +201,24 @@ export const Vamos = () => {
       </section>
 
       {/* Section 3: Documentation & Source Links */}
-      <section className="py-12 lg:py-14">
+      <section className="py-16 lg:py-24">
         <div className="vs-container">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <h2 className="text-lg font-semibold text-[var(--text)] mb-1">
+              <h2 className="text-display-m text-[var(--fg)] mb-2">
                 {isDe ? 'Erkunden Sie den VAMOS Quellcode & die API-Dokumentation' : 'Explore VAMOS source code & API documentation'}
               </h2>
-              <p className="text-sm text-[var(--text-secondary)] max-w-xl">
+              <p className="text-body-m text-[var(--fg-muted)] max-w-2xl">
                 {isDe
                   ? 'Lesen Sie die vollständige Endpunkt-Dokumentation oder inspizieren Sie die Rust-Implementierung direkt auf GitHub.'
                   : 'Inspect the complete storefront endpoint reference or review the Rust implementation directly on GitHub.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <LocaleLink to="/docs/api">
+              <LocaleLink to="/company/open-source">
                 <Button variant="primary" className="h-10 px-5 text-xs">
-                  <span>{isDe ? 'API-Dokumentation' : 'API Reference'}</span>
+                  <span>{isDe ? 'Open-Source & System-Docs' : 'Open-Source & System Docs'}</span>
                   <ArrowRight className="w-3.5 h-3.5 ml-2" />
-                </Button>
-              </LocaleLink>
-              <LocaleLink to="/docs/projects/vamos">
-                <Button variant="outline" className="h-10 px-5 text-xs">
-                  {isDe ? 'Architektur-Dokumentation' : 'Project Overview'}
                 </Button>
               </LocaleLink>
             </div>

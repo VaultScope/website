@@ -16,7 +16,8 @@ describe('DocsVamos', () => {
 
   it('mentions Rust and Axum', () => {
     render(<MemoryRouter><DocsVamos /></MemoryRouter>);
-    expect(screen.getByText(/Rust/)).toBeDefined();
+    expect(screen.getAllByText(/Rust/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Axum/).length).toBeGreaterThan(0);
   });
 
   it('describes API Gateway', () => {

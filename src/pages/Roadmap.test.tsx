@@ -27,8 +27,13 @@ describe('Roadmap Page & Navigation', () => {
     const completedItems = screen.getAllByTestId('roadmap-item-completed');
     const plannedItems = screen.getAllByTestId('roadmap-item-planned');
 
-    expect(completedItems).toHaveLength(7);
-    expect(plannedItems).toHaveLength(37);
+    const expectedCompleted = ROADMAP_QUARTERS.flatMap((q) => q.items).filter((i) => i.completed).length;
+    const expectedPlanned = ROADMAP_QUARTERS.flatMap((q) => q.items).filter((i) => !i.completed).length;
+    expect(completedItems).toHaveLength(expectedCompleted);
+    expect(plannedItems).toHaveLength(expectedPlanned);
+    expect(completedItems.length + plannedItems.length).toBe(
+      ROADMAP_QUARTERS.flatMap((q) => q.items).length
+    );
 
     expect(screen.getByText('Launch VaultScope')).toBeInTheDocument();
     expect(screen.getByText('Launch SFTP Storage')).toBeInTheDocument();

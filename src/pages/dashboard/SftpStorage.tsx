@@ -237,7 +237,7 @@ export default function SftpStorage() {
             return (
               <div
                 key={s.id}
-                className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-6"
+                className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-8 space-y-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-1">
@@ -416,9 +416,9 @@ export default function SftpStorage() {
           role="dialog"
           aria-modal="true"
           aria-label="High Security Warning"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          className="vs-modal-backdrop"
         >
-          <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-2xl max-w-md w-full p-8 text-center space-y-5 shadow-xl">
+          <div className="vs-modal-panel max-w-md p-8 text-center space-y-5">
             <div className="w-12 h-12 rounded-2xl bg-[var(--err-bg)] text-[var(--err)] flex items-center justify-center mx-auto">
               <ShieldAlert className="w-6 h-6" />
             </div>

@@ -244,7 +244,7 @@ export function normalizeCatalogProduct(
 
   const cpu = formatSpecValue(cpuRaw, 'vCPU');
   const ram = formatSpecValue(ramRaw, 'GB');
-  const storage = formatSpecValue(storageRaw, 'GB NVMe');
+  const storage = formatSpecValue(storageRaw, 'GB Storage');
   const bandwidth = formatSpecValue(bandwidthRaw);
   const formattedLocation = formatSpecValue(locationRaw);
   const location =

@@ -2,8 +2,9 @@ import { Suspense, lazy, useEffect, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Navbar, Footer } from './components/Shared';
+import { AtmosphericBackdrop } from './components/AtmosphericBackdrop';
 import { ConsentBanner } from './components/ConsentBanner';
-import { LanguageProvider } from './i18n';
+import { LanguageProvider, useLanguage } from './i18n';
 import { ToastProvider } from './components/Toast';
 import { ExplainModeProvider } from './components/HelpTooltip';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -71,6 +72,7 @@ const Cancellation = lazyWithRetry(() => import('./pages/Cancellation').then(m =
 const Aup          = lazyWithRetry(() => import('./pages/Aup').then(m => ({ default: m.Aup })));
 const Dpa          = lazyWithRetry(() => import('./pages/Dpa').then(m => ({ default: m.Dpa })));
 const Partners     = lazyWithRetry(() => import('./pages/Partners').then(m => ({ default: m.Partners })));
+const PressKit     = lazyWithRetry(() => import('./pages/PressKit').then(m => ({ default: m.PressKit })));
 const Roadmap      = lazyWithRetry(() => import('./pages/Roadmap').then(m => ({ default: m.Roadmap })));
 
 // ─── Dashboard Routes ────────────────────────────────────────────────────────
@@ -147,6 +149,7 @@ const Register = lazyWithRetry(() => import('./pages/Register').then(m => ({ def
 const Login = lazyWithRetry(() => import('./pages/Login').then(m => ({ default: m.Login })));
 const VerifyEmail = lazyWithRetry(() => import('./pages/VerifyEmail').then(m => ({ default: m.VerifyEmail })));
 const PartnerLanding = lazyWithRetry(() => import('./pages/PartnerLanding').then(m => ({ default: m.PartnerLanding })));
+const LiquidGlassLab = lazyWithRetry(() => import('./pages/LiquidGlassLab').then(m => ({ default: m.LiquidGlassLab })));
 
 // ─── Route definitions ───────────────────────────────────────────────────────
 
@@ -164,6 +167,7 @@ const PAGE_ROUTES: RouteConfig[] = [
   { path: '/infrastructure/managed', element: <InfrastructureManaged /> },
   { path: '/infrastructure/storage', element: <InfrastructureStorage /> },
   { path: '/deploy', element: <Odp /> },
+  { path: '/glass-lab', element: <LiquidGlassLab /> },
   { 
     path: '/dashboard', 
     element: (
@@ -208,6 +212,7 @@ const PAGE_ROUTES: RouteConfig[] = [
   { path: '/company/roadmap', element: <Roadmap /> },
   { path: '/roadmap', element: <Roadmap /> },
   { path: '/company/partners', element: <Partners /> },
+  { path: '/company/press-kit', element: <PressKit /> },
   { path: '/company/partners/:partner', element: <PartnerLanding /> },
   { path: '/partners/:partner', element: <PartnerLanding /> },
   { path: '/resources', element: <Navigate to="/resources/blog" replace /> },
@@ -247,6 +252,19 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'authentik', element: <DocsAuthentikGuide /> },
       { path: 'api', element: <DocsApiReference /> },
       { path: 'runbooks', element: <DocsRunbooks /> },
+      { path: 'systems', element: <DocsProjects /> },
+      { path: 'systems/storefront', element: <DocsStorefront /> },
+      { path: 'systems/storefront/install', element: <StorefrontInstall /> },
+      { path: 'systems/storefront/config', element: <StorefrontConfig /> },
+      { path: 'systems/storefront/lifecycle', element: <StorefrontLifecycle /> },
+      { path: 'systems/vamos', element: <DocsVamos /> },
+      { path: 'systems/vamos/install', element: <VamosInstall /> },
+      { path: 'systems/vamos/config', element: <VamosConfig /> },
+      { path: 'systems/vamos/lifecycle', element: <VamosLifecycle /> },
+      { path: 'systems/camos', element: <DocsCamos /> },
+      { path: 'systems/camos/install', element: <CamosInstall /> },
+      { path: 'systems/camos/config', element: <CamosConfig /> },
+      { path: 'systems/camos/lifecycle', element: <CamosLifecycle /> },
       { path: 'projects', element: <DocsProjects /> },
       { path: 'projects/storefront', element: <DocsStorefront /> },
       { path: 'projects/storefront/install', element: <StorefrontInstall /> },
@@ -260,9 +278,9 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'projects/camos/install', element: <CamosInstall /> },
       { path: 'projects/camos/config', element: <CamosConfig /> },
       { path: 'projects/camos/lifecycle', element: <CamosLifecycle /> },
-      { path: 'storefront', element: <Navigate to="/docs/projects/storefront" replace /> },
-      { path: 'vamos', element: <Navigate to="/docs/projects/vamos" replace /> },
-      { path: 'camos', element: <Navigate to="/docs/projects/camos" replace /> },
+      { path: 'storefront', element: <Navigate to="/docs/systems/storefront" replace /> },
+      { path: 'vamos', element: <Navigate to="/docs/systems/vamos" replace /> },
+      { path: 'camos', element: <Navigate to="/docs/systems/camos" replace /> },
     ]
   },
   { path: '/register', element: <Register /> },
@@ -303,6 +321,12 @@ const REDIRECT_ROUTES: RouteConfig[] = [
   { path: '/open-source', element: <Navigate to="/company/open-source" replace /> },
   { path: '/contact', element: <Navigate to="/company/contact" replace /> },
   { path: '/partners', element: <Navigate to="/company/partners" replace /> },
+  { path: '/press-kit', element: <Navigate to="/company/press-kit" replace /> },
+  { path: '/de/press-kit', element: <Navigate to="/de/company/press-kit" replace /> },
+  { path: '/press', element: <Navigate to="/company/press-kit" replace /> },
+  { path: '/de/press', element: <Navigate to="/de/company/press-kit" replace /> },
+  { path: '/brand', element: <Navigate to="/company/press-kit" replace /> },
+  { path: '/de/brand', element: <Navigate to="/de/company/press-kit" replace /> },
   { path: '/principles', element: <Navigate to="/company/about" replace /> },
   { path: '/projects', element: <Navigate to="/company/open-source" replace /> },
   { path: '/privacy', element: <Navigate to="/legal/privacy" replace /> },
@@ -330,6 +354,7 @@ function renderRoutes(prefix: string, routes: RouteConfig[] = PAGE_ROUTES) {
 
 function AppContent() {
   const location = useLocation();
+  const { t } = useLanguage();
   const isDashboard = location.pathname.includes('/dashboard');
 
   useEffect(() => {
@@ -340,22 +365,31 @@ function AppContent() {
     trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search]);
 
+  const isDocs = location.pathname.includes('/docs');
+  const isAuth = /^(\/de)?\/(login|register|verify-email)(\/|$)/.test(location.pathname);
+
   return (
-    <div className="min-h-screen bg-background flex flex-col text-foreground font-sans">
+    <div className="min-h-screen bg-[var(--bg)] flex flex-col text-[var(--fg)] font-sans relative">
+      {!isDashboard && !isAuth && <AtmosphericBackdrop variant="storefront" />}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-foreground focus:text-background focus:text-sm focus:font-medium"
       >
-        Skip to content
+        {t.common.skipToContent}
       </a>
       {!isDashboard && <Navbar />}
-      <main id="main-content" className="flex-1 flex flex-col">
+      <main
+        id="main-content"
+        className={`relative z-10 flex-1 flex flex-col w-full ${
+          !isDashboard && !isDocs && !isAuth ? 'max-w-[1440px] mx-auto' : ''
+        }`}
+      >
         <ErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={
             <div className="flex-1 flex items-center justify-center min-h-[40vh] p-8">
               <div className="flex flex-col items-center gap-3 text-[var(--text-muted)]">
                 <div className="w-5 h-5 border border-white/20 border-t-white rounded-full animate-spin" />
-                <span className="text-[11px] font-mono text-[var(--text-faint)]">Loading...</span>
+                <span className="text-[11px] font-mono text-[var(--text-faint)]">{t.common.loading}</span>
               </div>
             </div>
           }>
@@ -380,7 +414,7 @@ function AppContent() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      {!isDashboard && <Footer />}
+      {!isDashboard && !isAuth && <Footer />}
       <ConsentBanner />
     </div>
   );

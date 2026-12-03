@@ -1,5 +1,5 @@
 import { twMerge } from 'tailwind-merge';
-import React, { useState, useEffect, useCallback, useRef, Fragment } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'react';
 import {
   Menu,
   X,
@@ -7,7 +7,6 @@ import {
   Sun,
   Moon,
   ChevronDown,
-  ChevronRight,
   Check,
   Globe,
   MessageSquare,
@@ -17,6 +16,7 @@ import {
   LifeBuoy,
   LogOut,
   ArrowUpRight,
+  ArrowRight,
   Plus,
   Layers,
   Server,
@@ -33,16 +33,17 @@ import {
   ShieldAlert,
   Handshake,
   Milestone,
+  Palette,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { getInitialDark, applyDark } from '../hooks/useTheme';
+import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
 import { getStoredClaims, logout } from '../lib/auth';
 import { api } from '../lib/api';
 import { openConsentPreferences } from '../lib/analytics';
 
-// ─── Highlight Parser (Strips legacy * markers for uniform display type) ───
+// ─── Highlight Parser ───────────────────────────────────────────────────────
 
 export const parseHighlight = (text: React.ReactNode): React.ReactNode => {
   if (typeof text !== 'string') return text;
@@ -59,59 +60,46 @@ export const parseHighlight = (text: React.ReactNode): React.ReactNode => {
   );
 };
 
-// ─── useTheme ─────────────────────────────────────────────────────────────────
-
-function useTheme() {
-  const [dark, setDarkState] = useState<boolean>(() => getInitialDark());
-
-  const setDark = useCallback((next: boolean) => {
-    setDarkState(next);
-    applyDark(next);
-  }, []);
-
-  const toggle = useCallback(() => setDark(!dark), [dark, setDark]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.classList.toggle('light', !dark);
-  }, [dark]);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const listener = (e: MediaQueryListEvent) => {
-      const stored = localStorage.getItem('vs-theme');
-      if (!stored) setDark(e.matches);
-    };
-    mq.addEventListener('change', listener);
-    return () => mq.removeEventListener('change', listener);
-  }, [setDark]);
-
-  return { dark, toggle };
-}
-
-// ─── ReticleRail (No-op export preserved for backward compatibility) ──────────
-
 export interface ReticleRailProps {
   mode?: 'brand' | 'commerce' | 'operational';
 }
 
 export const ReticleRail: React.FC<ReticleRailProps> = () => null;
 
-// ─── Button (Authentic VaultScope Purple Primary & Architectural Secondary) ───
+// ─── Button (High-Contrast Black & White Editorial Discipline) ──────────────
 
-export const Button = ({ children, variant = 'primary', className = '', ...props }: any) => {
+export const Button = ({
+  children,
+  variant = 'primary',
+  size = 'md',
+  className = '',
+  ...props
+}: any) => {
+  const sizes: Record<string, string> = {
+    sm: 'h-8.5 px-3.5 text-xs',
+    md: 'h-10.5 px-5 text-sm',
+    lg: 'h-12 px-6 text-[15px]',
+  };
   const base =
-    'h-10 px-5 text-[13.5px] font-sans font-medium tracking-[-0.01em] transition-all duration-200 ease-out rounded-[6px] inline-flex items-center justify-center gap-2 cursor-pointer select-none disabled:opacity-50 disabled:pointer-events-none';
-  const variants = {
-    primary: 'vs-btn-primary font-semibold',
+    'font-sans font-medium tracking-[-0.01em] transition-colors duration-140 rounded-[6px] inline-flex items-center justify-center gap-2 cursor-pointer select-none disabled:opacity-45 disabled:pointer-events-none';
+  const variants: Record<string, string> = {
+    primary: 'vs-btn-primary',
+    accent: 'vs-btn-accent',
+    secondary: 'vs-btn-secondary',
     outline: 'vs-btn-secondary',
     ghost:
-      'bg-transparent text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)]/70 border border-transparent',
+      'bg-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] border border-transparent',
+    danger: 'bg-[var(--err)] text-white hover:opacity-90 border border-transparent',
     dynamic: 'vs-btn-secondary',
   };
   return (
     <button
-      className={twMerge(base, variants[variant as keyof typeof variants] || variants.primary, className)}
+      className={twMerge(
+        base,
+        sizes[size] || sizes.md,
+        variants[variant] || variants.primary,
+        className,
+      )}
       {...props}
     >
       {children}
@@ -119,7 +107,7 @@ export const Button = ({ children, variant = 'primary', className = '', ...props
   );
 };
 
-// ─── StatusChip (Strictly for real operational states) ────────────────────────
+// ─── StatusChip (Strictly for genuine operational states) ───────────────────
 
 export const StatusChip = ({
   status = 'ok',
@@ -134,13 +122,13 @@ export const StatusChip = ({
     ok: 'bg-[var(--ok)]',
     warn: 'bg-[var(--warn)]',
     err: 'bg-[var(--err)]',
-    neutral: 'bg-[var(--fg-muted)]',
+    neutral: 'bg-[var(--fg-faint)]',
   };
   return (
     <span
       className={twMerge(
-        'inline-flex items-center gap-2 px-2.5 py-1 rounded-[5px] border border-[var(--line)] bg-[var(--bg-elevated)]/80 font-mono text-[11px] text-[var(--fg)] leading-none',
-        className
+        'inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)] text-xs text-[var(--fg)] leading-none',
+        className,
       )}
     >
       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColors[status]}`} />
@@ -149,7 +137,7 @@ export const StatusChip = ({
   );
 };
 
-// ─── RuledTable (Open Horizontal-Hairline Architectural Ledger) ───────────────
+// ─── RuledTable (Open Horizontal-Hairline Architectural Ledger) ─────────────
 
 export const RuledTable = ({
   children,
@@ -165,25 +153,21 @@ export const RuledTable = ({
     (childArray[0].type === 'table' || childArray[0].type === 'div');
 
   return (
-    <div
-      className={twMerge(
-        'w-full bg-transparent overflow-x-auto',
-        className
-      )}
-    >
+    <div className={twMerge('w-full bg-transparent overflow-x-auto', className)}>
       {hasWrapper ? (
         children
       ) : (
-        <table className="vs-table w-full min-w-[520px] sm:min-w-full text-left border-collapse">{children}</table>
+        <table className="vs-table w-full min-w-[540px] sm:min-w-full text-left border-collapse">
+          {children}
+        </table>
       )}
     </div>
   );
 };
 
-// ─── ThemeToggle ──────────────────────────────────────────────────────────────
+// ─── ThemeToggle ────────────────────────────────────────────────────────────
 
-const ThemeToggle = () => {
-  const { dark, toggle } = useTheme();
+const ThemeToggle = ({ dark, toggle }: { dark: boolean; toggle: () => void }) => {
   const { t } = useLanguage();
 
   return (
@@ -191,61 +175,136 @@ const ThemeToggle = () => {
       type="button"
       onClick={toggle}
       aria-label={dark ? t.common.switchToLight : t.common.switchToDark}
-      className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] border border-transparent hover:border-[var(--line)] transition-all duration-150 cursor-pointer shrink-0"
+      title={dark ? t.common.switchToLight : t.common.switchToDark}
+      className="w-8.5 h-8.5 rounded-md inline-flex items-center justify-center text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors duration-140 cursor-pointer shrink-0"
     >
-      {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+      {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </button>
   );
 };
 
-// ─── LanguageSwitcher ─────────────────────────────────────────────────────────
+// ─── LanguageSwitcher ───────────────────────────────────────────────────────
 
-const LanguageSwitcher = () => {
-  const { locale, switchLocale } = useLanguage();
+const LanguageSwitcher = ({
+  open,
+  onToggle,
+  onClose,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+}) => {
+  const { locale, switchLocale, t } = useLanguage();
+
+  const languages: { code: 'en' | 'de'; label: string; badge: string }[] = [
+    { code: 'en', label: t.common.english, badge: 'EN' },
+    { code: 'de', label: t.common.german, badge: 'DE' },
+  ];
 
   return (
-    <button
-      type="button"
-      onClick={() => switchLocale(locale === 'en' ? 'de' : 'en')}
-      aria-label={`Switch to ${locale === 'en' ? 'Deutsch' : 'English'}`}
-      className="h-8 px-2.5 rounded-lg inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] border border-transparent hover:border-[var(--line)] transition-all duration-150 cursor-pointer gap-1.5 font-mono text-[11px] font-medium shrink-0"
-      title={locale === 'en' ? 'Deutsch' : 'English'}
-    >
-      <Globe className="w-3.5 h-3.5 shrink-0" />
-      <span>{locale === 'en' ? 'DE' : 'EN'}</span>
-    </button>
+    <div className="relative">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={t.common.selectLanguage}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className={`h-8.5 px-2.5 rounded-md inline-flex items-center justify-center transition-colors duration-140 cursor-pointer gap-1.5 text-xs font-medium shrink-0 ${
+          open
+            ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
+            : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
+        }`}
+        title={t.common.language}
+      >
+        <Globe className="w-3.5 h-3.5 shrink-0" />
+        <span>{locale.toUpperCase()}</span>
+        <ChevronDown
+          className={`w-3 h-3 shrink-0 transition-transform duration-140 ${
+            open ? 'rotate-180 text-[var(--fg)]' : 'text-[var(--fg-faint)]'
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label={t.common.language}
+          className="absolute right-0 top-full pt-2 z-50 w-44"
+        >
+          <div className="vs-dropdown-panel p-1.5">
+            <div className="flex flex-col gap-0.5">
+              {languages.map((lang) => {
+                const active = locale === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    onClick={() => {
+                      switchLocale(lang.code);
+                      onClose();
+                    }}
+                    className={`w-full px-3 py-2 rounded-md flex items-center justify-between gap-2 text-[13px] font-sans transition-colors duration-140 cursor-pointer ${
+                      active
+                        ? 'bg-[var(--bg-hover)] text-[var(--fg)] font-medium'
+                        : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span className="text-[11px] text-[var(--fg-faint)] font-medium">
+                        {lang.badge}
+                      </span>
+                      <span>{lang.label}</span>
+                    </span>
+                    {active && <Check className="w-3.5 h-3.5 text-[var(--fg)] shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 
-// ─── Logo (Real VaultScope Brand Crest + Typographic Wordmark) ────────────────
+// ─── Logo (Official Transparent VaultScope Lockup — Dark & Light Variants) ──
 
-export const Logo = ({ className = 'h-8 w-auto' }: { className?: string }) => (
-  <span className={twMerge('inline-flex items-center gap-2.5 select-none shrink-0', className)}>
+export const Logo = ({
+  className = '',
+  imgClassName = '',
+}: {
+  className?: string;
+  imgClassName?: string;
+}) => (
+  <span className={twMerge('inline-flex items-center select-none shrink-0', className)}>
     <img
-      src="/logos/logo-picture.png"
+      src="/logos/vaultscope-lockup-dark.png"
       alt="VaultScope"
-      className="h-[22px] w-auto hidden dark:block object-contain shrink-0"
+      width={1705}
+      height={370}
+      className={twMerge('h-[24px] w-auto aspect-[1705/370] hidden dark:block object-contain shrink-0', imgClassName)}
     />
     <img
-      src="/logos/logo-picture-whitemode.png"
+      src="/logos/vaultscope-lockup-light.png"
       alt="VaultScope"
-      className="h-[22px] w-auto block dark:hidden object-contain shrink-0"
+      width={1705}
+      height={370}
+      className={twMerge('h-[24px] w-auto aspect-[1705/370] block dark:hidden object-contain shrink-0', imgClassName)}
     />
-    <span className="font-sans font-semibold text-[15px] tracking-[-0.022em] text-[var(--fg)] leading-none">
-      VaultScope
-    </span>
   </span>
 );
 
-// ─── Breadcrumbs ──────────────────────────────────────────────────────────────
+// ─── Breadcrumbs (Clean Sans-Serif, No Monospace Noise) ─────────────────────
 
 export type BreadcrumbItem = string | { label: string; href?: string; path?: string };
 
 export const Breadcrumbs = ({ items }: { items: BreadcrumbItem[] }) => {
   const { localePath } = useLanguage();
   return (
-    <nav aria-label="Breadcrumb" className="mb-5">
-      <ol className="flex flex-wrap items-center gap-2 font-sans text-xs text-[var(--fg-muted)]">
+    <nav aria-label="Breadcrumb" className="mb-6">
+      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--fg-faint)]">
         {items.map((raw, i) => {
           const item =
             typeof raw === 'string'
@@ -254,20 +313,20 @@ export const Breadcrumbs = ({ items }: { items: BreadcrumbItem[] }) => {
           return (
             <li key={i} className="flex items-center gap-2">
               {i > 0 && (
-                <span aria-hidden="true" className="text-[var(--fg-faint)]">
+                <span aria-hidden="true" className="text-[var(--line-strong)]">
                   /
                 </span>
               )}
               {item.href && i < items.length - 1 ? (
                 <Link
                   to={localePath(item.href)}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
+                  className="hover:text-[var(--fg)] transition-colors"
                 >
                   {item.label}
                 </Link>
               ) : (
                 <span
-                  className={i === items.length - 1 ? 'text-[var(--fg)] font-medium' : ''}
+                  className={i === items.length - 1 ? 'text-[var(--fg-secondary)] font-medium' : ''}
                   aria-current={i === items.length - 1 ? 'page' : undefined}
                 >
                   {item.label}
@@ -281,7 +340,7 @@ export const Breadcrumbs = ({ items }: { items: BreadcrumbItem[] }) => {
   );
 };
 
-// ─── CustomSelect (Architectural Select Dropdown) ─────────────────────────────
+// ─── CustomSelect (Preserves Native Hidden <select> for Browser Autofill) ───
 
 export interface CustomSelectOption {
   value: string;
@@ -308,157 +367,210 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
   value,
   onChange,
   options,
-  placeholder,
+  placeholder = 'Select…',
   autoComplete,
   className = '',
   disabled = false,
 }) => {
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const selectedOption = options.find((opt) => opt.value === value);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
   }, [open]);
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (disabled) return;
+    if (e.key === 'Escape') {
+      setOpen(false);
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        const idx = options.findIndex((o) => o.value === value);
+        setActiveIndex(idx >= 0 ? idx : 0);
+      } else if (activeIndex >= 0 && options[activeIndex]) {
+        onChange(options[activeIndex].value);
+        setOpen(false);
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        setActiveIndex(0);
+      } else {
+        setActiveIndex((prev) => (prev + 1) % options.length);
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (open) {
+        setActiveIndex((prev) => (prev - 1 + options.length) % options.length);
+      }
+    }
+  };
+
   return (
-    <div ref={containerRef} className="relative w-full">
-      {/* Synchronized native select for accessibility, browser autofill, and tests */}
+    <div ref={containerRef} className={twMerge('relative w-full', className)}>
       <select
         id={id}
         name={name}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
         disabled={disabled}
         tabIndex={-1}
+        onChange={(e) => onChange(e.target.value)}
         className="sr-only"
       >
-        {placeholder && <option value="">{placeholder}</option>}
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
             {opt.label}
           </option>
         ))}
       </select>
-
-      {/* Architectural Trigger Button */}
       <button
+        id={id ? `${id}-trigger` : undefined}
         type="button"
         disabled={disabled}
-        onClick={() => !disabled && setOpen((prev) => !prev)}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setOpen((prev) => !prev);
-          }
-        }}
-        aria-expanded={open}
         aria-haspopup="listbox"
-        className={twMerge(
-          'w-full flex items-center justify-between gap-2 rounded-[6px] bg-[var(--bg-subtle)] hover:border-[var(--line-strong)] border border-[var(--line)] px-3.5 py-2.5 text-sm text-left text-[var(--fg)] transition-all duration-150 cursor-pointer focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]/40 disabled:opacity-50',
-          open && 'border-[var(--line-strong)] ring-1 ring-[var(--accent-bright)]/30',
-          className
-        )}
+        aria-expanded={open}
+        onClick={() => !disabled && setOpen((prev) => !prev)}
+        onKeyDown={handleKeyDown}
+        className={`w-full rounded-md bg-[var(--bg)] border px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2 transition-colors ${
+          open ? 'border-[var(--fg)]' : 'border-[var(--line)] hover:border-[var(--line-strong)]'
+        } ${disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'}`}
       >
-        <span className={selectedOption ? 'text-[var(--fg)] truncate font-medium' : 'text-[var(--fg-faint)] truncate'}>
-          {selectedOption ? selectedOption.label : placeholder || 'Select...'}
+        <span className={selectedOption ? 'text-[var(--fg)] truncate' : 'text-[var(--fg-faint)] truncate'}>
+          {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
-          className={`w-4 h-4 text-[var(--fg-muted)] shrink-0 transition-transform duration-150 ${
-            open ? 'rotate-180 text-[var(--accent-bright)]' : ''
+          className={`w-4 h-4 shrink-0 text-[var(--fg-faint)] transition-transform duration-140 ${
+            open ? 'rotate-180 text-[var(--fg)]' : ''
           }`}
         />
       </button>
 
-      {/* Floating Listbox */}
       {open && (
-        <div
+        <ul
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-xl vs-dropdown-panel animate-vs-dropdown p-1.5 max-h-64 overflow-y-auto"
+          className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-64 overflow-y-auto vs-dropdown-panel p-1.5 space-y-0.5"
         >
-          {options.map((opt) => {
+          {options.map((opt, idx) => {
             const isSelected = opt.value === value;
-            const sublabel = opt.description || opt.hint;
+            const isFocused = idx === activeIndex;
             return (
-              <button
+              <li
                 key={opt.value}
-                type="button"
                 role="option"
                 aria-selected={isSelected}
+                onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => {
                   onChange(opt.value);
                   setOpen(false);
                 }}
-                className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-colors duration-150 cursor-pointer ${
+                className={`px-3 py-2 rounded-md text-xs cursor-pointer flex items-center justify-between gap-2 transition-colors ${
                   isSelected
-                    ? 'bg-[var(--accent-subtle)] text-[var(--fg)] font-semibold'
-                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)]'
+                    ? 'bg-[var(--bg-hover)] text-[var(--fg)] font-medium'
+                    : isFocused
+                      ? 'bg-[var(--bg-hover)] text-[var(--fg)]'
+                      : 'text-[var(--fg-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)]'
                 }`}
               >
                 <div className="min-w-0">
                   <div className="truncate">{opt.label}</div>
-                  {sublabel && (
-                    <div className="text-[11px] text-[var(--fg-faint)] truncate mt-0.5 font-normal">
-                      {sublabel}
+                  {opt.description && (
+                    <div className="text-[11px] text-[var(--fg-faint)] truncate mt-0.5">
+                      {opt.description}
                     </div>
                   )}
                 </div>
-                {isSelected && (
-                  <Check className="w-3.5 h-3.5 text-[var(--accent-bright)] shrink-0" />
-                )}
-              </button>
+                {isSelected && <Check className="w-3.5 h-3.5 text-[var(--fg)] shrink-0" />}
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );
 };
 
-// ─── Atmospheric Obsidian Navigation Bar ──────────────────────────────────────
+// ─── Triangular Pointer-Aim Safe Zone Geometry ──────────────────────────────
 
-interface DropdownItem {
+interface Point2D {
+  x: number;
+  y: number;
+}
+
+function crossSign(p1: Point2D, p2: Point2D, p3: Point2D): number {
+  return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+}
+
+export function isPointInSafeTriangle(pt: Point2D, v1: Point2D, v2: Point2D, v3: Point2D): boolean {
+  const d1 = crossSign(pt, v1, v2);
+  const d2 = crossSign(pt, v2, v3);
+  const d3 = crossSign(pt, v3, v1);
+  const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+  const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+  return !(hasNeg && hasPos);
+}
+
+// ─── Mega Menu Types ────────────────────────────────────────────────────────
+
+interface MegaMenuItem {
   label: string;
+  desc: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
+  beta?: boolean;
   external?: boolean;
 }
 
-interface NavDropdown {
-  label: string;
-  id: string;
-  matchPrefixes: string[];
-  items: DropdownItem[];
+interface MegaMenuGroup {
+  heading: string;
+  items: MegaMenuItem[];
 }
 
+interface MegaMenuSection {
+  id: string;
+  label: string;
+  matchPrefixes: string[];
+  groups: MegaMenuGroup[];
+}
+
+// ─── Navbar (True-Black Vercel-Grade Architectural Header & Mega Menus) ─────
+
 export const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>('nav-products');
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
   const location = useLocation();
   const navRef = useRef<HTMLElement>(null);
-  const closeTimeoutRef = useRef<number | null>(null);
+  const megaPanelRef = useRef<HTMLDivElement>(null);
+  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const pointerHistoryRef = useRef<Array<{ x: number; y: number; t: number }>>([]);
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const aimSwitchTimerRef = useRef<number | null>(null);
 
-  const { t, locale, localePath, stripLocale } = useLanguage();
+  const { isDark, toggleTheme } = useTheme();
+  const { t, localePath, stripLocale } = useLanguage();
   const currentPath = stripLocale(location.pathname);
-  const isDashboardEndpoint = currentPath.startsWith('/dashboard');
 
   const [user, setUser] = useState<{ name: string; email: string } | null>(() => {
     const claims = getStoredClaims();
@@ -469,141 +581,309 @@ export const Navbar = () => {
       email: claims.email,
     };
   });
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
 
-  const isDe = locale === 'de';
+  const MEGA_MENUS: MegaMenuSection[] = useMemo(
+    () => [
+      {
+        id: 'nav-infrastructure',
+        label: t.nav.infrastructure,
+        matchPrefixes: ['/infrastructure', '/deploy'],
+        groups: [
+          {
+            heading: t.nav.mega.computeGroup,
+            items: [
+              {
+                label: t.nav.overview,
+                desc: t.nav.mega.overviewDesc,
+                href: '/infrastructure/',
+                icon: Layers,
+              },
+              {
+                label: t.nav.mega.ocdTitle,
+                desc: t.nav.mega.ocdDesc,
+                href: '/deploy/',
+                icon: Cpu,
+                beta: true,
+              },
+              {
+                label: t.nav.dedicatedServers,
+                desc: t.nav.mega.dedicatedDesc,
+                href: '/infrastructure/dedicated/',
+                icon: HardDrive,
+                beta: true,
+              },
+              {
+                label: t.nav.sftpStorage,
+                desc: t.nav.mega.sftpDesc,
+                href: '/infrastructure/storage/',
+                icon: FolderLock,
+              },
+              {
+                label: t.nav.cloudVps,
+                desc: t.nav.mega.vpsDesc,
+                href: '/infrastructure/cloud/',
+                icon: Server,
+              },
+            ],
+          },
+          {
+            heading: t.nav.mega.operationsGroup,
+            items: [
+              {
+                label: t.nav.managedInfrastructure,
+                desc: t.nav.mega.managedDesc,
+                href: '/infrastructure/managed/',
+                icon: ShieldCheck,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'nav-company',
+        label: t.nav.company,
+        matchPrefixes: [
+          '/company/about',
+          '/company/team',
+          '/company/open-source',
+          '/company/roadmap',
+          '/company/partners',
+          '/company/press-kit',
+          '/press-kit',
+          '/company/contact',
+          '/resources',
+          '/guides',
+          '/report',
+        ],
+        groups: [
+          {
+            heading: t.nav.mega.companyGroup,
+            items: [
+              {
+                label: t.nav.about,
+                desc: t.nav.mega.aboutDesc,
+                href: '/company/about/',
+                icon: Building2,
+              },
+              {
+                label: t.nav.team,
+                desc: t.nav.mega.teamDesc,
+                href: '/company/team/',
+                icon: Users,
+              },
+              {
+                label: t.nav.openSource,
+                desc: t.nav.mega.openSourceDesc,
+                href: '/company/open-source/',
+                icon: GitBranch,
+              },
+              {
+                label: t.nav.roadmap,
+                desc: t.nav.mega.roadmapDesc,
+                href: '/company/roadmap/',
+                icon: Milestone,
+              },
+              {
+                label: t.nav.partners,
+                desc: t.nav.mega.partnersDesc,
+                href: '/company/partners/',
+                icon: Handshake,
+              },
+              {
+                label: t.nav.pressKit,
+                desc: t.nav.mega.pressKitDesc,
+                href: '/company/press-kit/',
+                icon: Palette,
+              },
+              {
+                label: t.nav.contact,
+                desc: t.nav.mega.contactDesc,
+                href: '/company/contact/',
+                icon: Mail,
+              },
+            ],
+          },
+          {
+            heading: t.nav.mega.resourcesGroup,
+            items: [
+              {
+                label: t.nav.technicalGuides,
+                desc: t.nav.mega.guidesDesc,
+                href: '/guides/',
+                icon: BookOpen,
+              },
+              {
+                label: t.nav.blog,
+                desc: t.nav.mega.blogDesc,
+                href: '/resources/blog/',
+                icon: FileText,
+              },
+              {
+                label: t.nav.forum,
+                desc: t.nav.mega.forumDesc,
+                href: '/resources/forum/',
+                icon: MessageSquare,
+              },
+              {
+                label: t.nav.report,
+                desc: t.nav.mega.reportDesc,
+                href: '/report/',
+                icon: ShieldAlert,
+              },
+              {
+                label: t.nav.status,
+                desc: t.nav.mega.statusDesc,
+                href: 'https://status.vaultscope.de/status/vs',
+                icon: Activity,
+                external: true,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    [t],
+  );
 
-  const NAV_DROPDOWNS: NavDropdown[] = [
-    {
-      label: 'Hosting',
-      id: 'nav-hosting',
-      matchPrefixes: ['/infrastructure', '/deploy'],
-      items: [
-        {
-          label: isDe ? 'Übersicht' : 'Overview',
-          href: '/infrastructure/',
-          icon: Layers,
-        },
-        {
-          label: 'OCD',
-          href: '/deploy/',
-          icon: Cpu,
-        },
-        {
-          label: 'VPS',
-          href: '/infrastructure/cloud/',
-          icon: Server,
-        },
-        {
-          label: 'Dedicated Server',
-          href: '/infrastructure/dedicated/',
-          icon: HardDrive,
-        },
-        {
-          label: 'Storage',
-          href: '/infrastructure/storage/',
-          icon: FolderLock,
-        },
-        {
-          label: 'Managed',
-          href: '/infrastructure/managed/',
-          icon: ShieldCheck,
-        },
-      ],
-    },
-    {
-      label: t.nav.resources || 'Resources',
-      id: 'nav-resources',
-      matchPrefixes: ['/resources', '/docs', '/report', '/blog', '/forum'],
-      items: [
-        {
-          label: t.nav.documentation || 'Documentation',
-          href: '/docs',
-          icon: BookOpen,
-        },
-        {
-          label: 'Blog',
-          href: '/resources/blog/',
-          icon: FileText,
-        },
-        {
-          label: 'Forum',
-          href: '/resources/forum/',
-          icon: MessageSquare,
-        },
-        {
-          label: 'Report',
-          href: '/report/',
-          icon: ShieldAlert,
-        },
-        {
-          label: t.nav.status || 'Status',
-          href: 'https://status.vaultscope.de/status/vs',
-          icon: Activity,
-          external: true,
-        },
-      ],
-    },
-    {
-      label: t.nav.company || 'Company',
-      id: 'nav-company',
-      matchPrefixes: ['/company', '/partners', '/roadmap'],
-      items: [
-        {
-          label: t.nav.about || 'About',
-          href: '/company/about/',
-          icon: Building2,
-        },
-        {
-          label: 'Team',
-          href: '/company/team/',
-          icon: Users,
-        },
-        {
-          label: 'Roadmap',
-          href: '/company/roadmap/',
-          icon: Milestone,
-        },
-        {
-          label: t.nav.contact || 'Contact',
-          href: '/company/contact/',
-          icon: Mail,
-        },
-        {
-          label: t.nav.openSource || 'Open Source',
-          href: '/company/open-source/',
-          icon: GitBranch,
-        },
-        {
-          label: isDe ? 'Partner' : 'Partners',
-          href: '/company/partners/',
-          icon: Handshake,
-        },
-      ],
-    },
-  ];
-
-  const clearCloseTimer = useCallback(() => {
-    if (closeTimeoutRef.current !== null) {
-      window.clearTimeout(closeTimeoutRef.current);
-      closeTimeoutRef.current = null;
+  const clearAllTimers = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (aimSwitchTimerRef.current !== null) {
+      window.clearTimeout(aimSwitchTimerRef.current);
+      aimSwitchTimerRef.current = null;
     }
   }, []);
 
-  const scheduleClose = useCallback(() => {
-    clearCloseTimer();
-    closeTimeoutRef.current = window.setTimeout(() => {
-      setOpenDropdown(null);
-    }, 140);
-  }, [clearCloseTimer]);
+  useEffect(() => clearAllTimers, [clearAllTimers]);
 
-  const handleOpenDropdown = useCallback(
-    (id: string) => {
-      clearCloseTimer();
-      setOpenDropdown(id);
+  const handleHeaderMouseMove = useCallback((e: React.MouseEvent) => {
+    const now = performance.now();
+    const list = pointerHistoryRef.current;
+    list.push({ x: e.clientX, y: e.clientY, t: now });
+    while (list.length > 5 || (list.length > 1 && now - list[0].t > 260)) {
+      list.shift();
+    }
+  }, []);
+
+  const isAimingAtOpenPanel = useCallback(
+    (currX: number, currY: number): boolean => {
+      if (!openMenuId || !megaPanelRef.current) return false;
+      const history = pointerHistoryRef.current;
+      if (history.length < 1) return false;
+      const prev = history[0];
+      if (currY < prev.y - 2) return false;
+      const rect = megaPanelRef.current.getBoundingClientRect();
+      const topLeft: Point2D = { x: rect.left - 18, y: rect.top + 4 };
+      const topRight: Point2D = { x: rect.right + 18, y: rect.top + 4 };
+      return isPointInSafeTriangle({ x: currX, y: currY }, prev, topLeft, topRight);
     },
-    [clearCloseTimer]
+    [openMenuId],
+  );
+
+  const handleTriggerPointerEnter = useCallback(
+    (id: string, e: React.PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      if (openMenuId === id) return;
+
+      if (openMenuId !== null && isAimingAtOpenPanel(e.clientX, e.clientY)) {
+        if (aimSwitchTimerRef.current !== null) {
+          window.clearTimeout(aimSwitchTimerRef.current);
+        }
+        aimSwitchTimerRef.current = window.setTimeout(() => {
+          setLangMenuOpen(false);
+          setUserMenuOpen(false);
+          setOpenMenuId(id);
+          aimSwitchTimerRef.current = null;
+        }, 230);
+        return;
+      }
+
+      const delay = openMenuId !== null ? 25 : 65;
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+      }
+      openTimerRef.current = window.setTimeout(() => {
+        setLangMenuOpen(false);
+        setUserMenuOpen(false);
+        setOpenMenuId(id);
+        openTimerRef.current = null;
+      }, delay);
+    },
+    [openMenuId, isAimingAtOpenPanel],
+  );
+
+  const scheduleMenuClose = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (aimSwitchTimerRef.current !== null) {
+      window.clearTimeout(aimSwitchTimerRef.current);
+      aimSwitchTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenMenuId(null);
+      closeTimerRef.current = null;
+    }, 160);
+  }, []);
+
+  const cancelMenuClose = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (aimSwitchTimerRef.current !== null) {
+      window.clearTimeout(aimSwitchTimerRef.current);
+      aimSwitchTimerRef.current = null;
+    }
+  }, []);
+
+  const handleTriggerClick = useCallback(
+    (id: string) => {
+      clearAllTimers();
+      setLangMenuOpen(false);
+      setUserMenuOpen(false);
+      setOpenMenuId((prev) => (prev === id ? null : id));
+    },
+    [clearAllTimers],
+  );
+
+  const handleTriggerKeyDown = useCallback(
+    (e: React.KeyboardEvent, idx: number, id: string) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        clearAllTimers();
+        setOpenMenuId(id);
+        window.setTimeout(() => {
+          const firstItem = megaPanelRef.current?.querySelector<HTMLElement>('[role="menuitem"]');
+          firstItem?.focus();
+        }, 0);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const nextSection = MEGA_MENUS[(idx + 1) % MEGA_MENUS.length];
+        triggerRefs.current[nextSection.id]?.focus();
+        if (openMenuId !== null) setOpenMenuId(nextSection.id);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prevSection = MEGA_MENUS[(idx - 1 + MEGA_MENUS.length) % MEGA_MENUS.length];
+        triggerRefs.current[prevSection.id]?.focus();
+        if (openMenuId !== null) setOpenMenuId(prevSection.id);
+      }
+    },
+    [MEGA_MENUS, clearAllTimers, openMenuId],
   );
 
   useEffect(() => {
@@ -630,14 +910,17 @@ export const Navbar = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    setIsOpen(false);
-    setOpenDropdown(null);
+    setMobileOpen(false);
+    setOpenMenuId(null);
+    setLangMenuOpen(false);
     setUserMenuOpen(false);
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (mobileOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -645,725 +928,690 @@ export const Navbar = () => {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [mobileOpen]);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setOpenDropdown(null);
-      }
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setOpenMenuId(null);
+        setLangMenuOpen(false);
         setUserMenuOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (isOpen) setIsOpen(false);
-        if (openDropdown) setOpenDropdown(null);
-        if (userMenuOpen) setUserMenuOpen(false);
+        if (openMenuId) {
+          const activeTrigger = triggerRefs.current[openMenuId];
+          setOpenMenuId(null);
+          activeTrigger?.focus();
+        }
+        setLangMenuOpen(false);
+        setUserMenuOpen(false);
+        setMobileOpen(false);
       }
     };
+    document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen, openDropdown, userMenuOpen]);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [openMenuId]);
+
+  const activeMegaSection = MEGA_MENUS.find((m) => m.id === openMenuId) || null;
 
   return (
     <header
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-50"
-      aria-label="Main navigation"
+      onMouseMove={handleHeaderMouseMove}
+      className="sticky top-0 left-0 right-0 h-14 z-50 bg-[var(--bg)] border-b border-[var(--line)]"
     >
-      <div className="h-16 bg-[var(--bg)]/92 backdrop-blur-xl border-b border-[var(--line)]">
-        <div className="vs-container h-full flex items-center justify-between gap-4">
-          {/* Left: Real Brand Logo (redirects to / or /dashboard based on active endpoint) + Primary Navigation */}
-          <div className="flex items-center gap-6 xl:gap-8 h-full min-w-0">
-            <LocaleLink
-              to={isDashboardEndpoint ? '/dashboard' : '/'}
-              className="flex items-center group focus-visible:outline-none shrink-0"
-            >
-              <Logo />
-            </LocaleLink>
+      <div className="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+        {/* Brand Lockup + Primary Desktop Navigation */}
+        <div className="flex items-center gap-5 xl:gap-8 h-full min-w-0">
+          <LocaleLink
+            to="/"
+            aria-label="VaultScope Home"
+            className="inline-flex items-center h-full shrink-0 -ml-1.5 sm:-ml-2 focus-visible:rounded-md"
+          >
+            <Logo imgClassName="h-[36px] sm:h-[40px] xl:h-[44px]" />
+          </LocaleLink>
 
-            <nav className="hidden lg:flex items-center gap-1 h-full" aria-label="Primary">
-              {NAV_DROPDOWNS.map((dropdown) => {
-                const isMenuOpen = openDropdown === dropdown.id;
-                const isRouteActive = dropdown.matchPrefixes.some((p) => currentPath.startsWith(p));
-                return (
-                  <div
-                    key={dropdown.id}
-                    className="relative h-full flex items-center"
-                    onMouseEnter={() => handleOpenDropdown(dropdown.id)}
-                    onMouseLeave={scheduleClose}
+          <nav
+            aria-label={t.nav.mainNavigation}
+            className="hidden lg:flex items-center gap-0.5"
+            onPointerLeave={scheduleMenuClose}
+            onPointerEnter={cancelMenuClose}
+          >
+            {MEGA_MENUS.map((menu, idx) => {
+              const isOpen = openMenuId === menu.id;
+              const isRouteActive = menu.matchPrefixes.some((p) => currentPath.startsWith(p));
+              return (
+                <div key={menu.id} className="relative">
+                  <button
+                    ref={(el) => {
+                      triggerRefs.current[menu.id] = el;
+                    }}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-haspopup="menu"
+                    aria-controls={`mega-panel-${menu.id}`}
+                    onPointerEnter={(e) => handleTriggerPointerEnter(menu.id, e)}
+                    onClick={() => handleTriggerClick(menu.id)}
+                    onKeyDown={(e) => handleTriggerKeyDown(e, idx, menu.id)}
+                    className={`h-8.5 px-3 rounded-full inline-flex items-center gap-1.5 text-sm font-normal transition-colors duration-140 cursor-pointer ${
+                      isOpen || isRouteActive
+                        ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
+                        : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
+                    }`}
                   >
+                    <span>{menu.label}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-140 ${
+                        isOpen ? 'rotate-180 text-[var(--fg)]' : 'text-[var(--fg-faint)]'
+                      }`}
+                    />
+                  </button>
+                </div>
+              );
+            })}
+
+            <LocaleLink
+              to="/docs"
+              onPointerEnter={() => {
+                if (!isAimingAtOpenPanel(0, 0)) scheduleMenuClose();
+              }}
+              className={`h-8.5 px-3 rounded-full inline-flex items-center text-sm font-normal transition-colors duration-140 ${
+                currentPath.startsWith('/docs')
+                  ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
+                  : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
+              }`}
+            >
+              {t.nav.documentation}
+            </LocaleLink>
+          </nav>
+        </div>
+
+        {/* Right Controls: Single-Instance Language, Theme, Desktop Auth & Mobile Trigger */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <LanguageSwitcher
+            open={langMenuOpen}
+            onToggle={() => {
+              setOpenMenuId(null);
+              setUserMenuOpen(false);
+              setLangMenuOpen((prev) => !prev);
+            }}
+            onClose={() => setLangMenuOpen(false)}
+          />
+
+          <ThemeToggle dark={isDark} toggle={toggleTheme} />
+
+          <div className="hidden lg:block h-4 w-px bg-[var(--line)] mx-1" aria-hidden="true" />
+
+          <div className="hidden lg:flex items-center gap-2">
+            {user ? (
+              <div className="flex items-center gap-2 relative">
+                <Link
+                  to="/dashboard"
+                  className="vs-btn-secondary h-8.5 px-3.5 text-xs"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>{t.nav.dashboard}</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenMenuId(null);
+                    setLangMenuOpen(false);
+                    setUserMenuOpen((prev) => !prev);
+                  }}
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Account menu"
+                  className="h-8.5 px-2.5 rounded-md inline-flex items-center gap-2 text-xs font-medium bg-[var(--bg-secondary)] border border-[var(--line)] hover:border-[var(--line-strong)] text-[var(--fg)] cursor-pointer transition-colors"
+                >
+                  <User className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
+                  <span className="max-w-[120px] truncate">{user.name}</span>
+                  <ChevronDown className="w-3 h-3 text-[var(--fg-faint)]" />
+                </button>
+
+                {userMenuOpen && (
+                  <div role="menu" className="absolute right-0 top-full pt-2 z-50 w-56">
+                    <div className="vs-dropdown-panel p-1.5 space-y-1">
+                      <div className="px-3 py-2 border-b border-[var(--line)]">
+                        <p className="text-xs font-medium text-[var(--fg)] truncate">{user.name}</p>
+                        <p className="text-[11px] text-[var(--fg-faint)] truncate">{user.email}</p>
+                      </div>
+                      <Link
+                        to="/dashboard"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                      >
+                        <LayoutDashboard className="w-3.5 h-3.5" />
+                        <span>{t.nav.dashboard}</span>
+                      </Link>
+                      <Link
+                        to="/dashboard/new"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{t.nav.deployService}</span>
+                      </Link>
+                      <Link
+                        to="/dashboard/profile"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                      >
+                        <Settings className="w-3.5 h-3.5" />
+                        <span>Profile &amp; Security</span>
+                      </Link>
+                      <Link
+                        to="/dashboard/support"
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                      >
+                        <LifeBuoy className="w-3.5 h-3.5" />
+                        <span>Support</span>
+                      </Link>
+                      <div className="border-t border-[var(--line)] pt-1">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            logout();
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign out</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <LocaleLink
+                  to="/login"
+                  className="vs-btn-secondary h-8.5 px-3.5 text-xs"
+                >
+                  {t.nav.signIn}
+                </LocaleLink>
+                <LocaleLink
+                  to="/register"
+                  className="vs-btn-primary h-8.5 px-3.5 text-xs"
+                >
+                  {t.nav.getStarted}
+                </LocaleLink>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="lg:hidden w-9 h-9 rounded-md inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--bg-hover)] border border-[var(--line)] cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop Vercel-Inspired Mega Menu (Clean Architectural Grid, Zero Rounded Icon Boxes) */}
+      {activeMegaSection && (
+        <div
+          id={`mega-panel-${activeMegaSection.id}`}
+          ref={megaPanelRef}
+          role="menu"
+          aria-label={activeMegaSection.label}
+          onPointerEnter={cancelMenuClose}
+          onPointerLeave={scheduleMenuClose}
+          className="hidden lg:block absolute left-0 right-0 top-full z-50 border-b border-[var(--line)] bg-[var(--bg-secondary)] shadow-2xl"
+        >
+          <div className="max-w-[1440px] px-4 sm:px-6 lg:px-8 py-8">
+            <div className="grid grid-cols-12 divide-x divide-[var(--line)]">
+              {activeMegaSection.groups.map((group, gIdx) => (
+                <div
+                  key={group.heading}
+                  className={`col-span-6 ${gIdx > 0 ? 'pl-10' : 'pr-10'}`}
+                >
+                  <div className="text-xs font-medium text-[var(--fg-faint)] mb-4 px-3">
+                    {group.heading}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const content = (
+                        <>
+                          <Icon className="w-4 h-4 text-[var(--fg-faint)] group-hover:text-[var(--fg)] transition-colors shrink-0 mt-0.5" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium text-[var(--fg)] leading-snug">
+                                {item.label}
+                              </span>
+                              {item.beta && <span className="vs-tag-beta">Beta</span>}
+                              {item.external && (
+                                <ArrowUpRight className="w-3 h-3 text-[var(--fg-faint)] shrink-0" />
+                              )}
+                            </div>
+                            <p className="text-xs text-[var(--fg-faint)] group-hover:text-[var(--fg-secondary)] leading-relaxed mt-0.5 line-clamp-2 transition-colors">
+                              {item.desc}
+                            </p>
+                          </div>
+                        </>
+                      );
+
+                      if (item.external) {
+                        return (
+                          <a
+                            key={item.href}
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setOpenMenuId(null)}
+                            className="group flex items-start gap-3 p-3 rounded-md hover:bg-[var(--bg-hover)] transition-colors"
+                          >
+                            {content}
+                          </a>
+                        );
+                      }
+
+                      return (
+                        <Link
+                          key={item.href}
+                          to={localePath(item.href)}
+                          role="menuitem"
+                          onClick={() => setOpenMenuId(null)}
+                          className="group flex items-start gap-3 p-3 rounded-md hover:bg-[var(--bg-hover)] transition-colors"
+                        >
+                          {content}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Structured Mobile Navigation Drawer */}
+      {mobileOpen && (
+        <nav
+          aria-label={t.nav.mobileNavigation}
+          className="lg:hidden fixed inset-x-0 top-14 bottom-0 z-50 bg-[var(--bg)] overflow-y-auto border-t border-[var(--line)]"
+        >
+          <div className="px-5 py-6 space-y-5">
+            <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+              {MEGA_MENUS.map((section) => {
+                const expanded = mobileExpanded === section.id;
+                return (
+                  <div key={section.id} className="py-2">
                     <button
                       type="button"
-                      onClick={() => setOpenDropdown(isMenuOpen ? null : dropdown.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowDown' && !isMenuOpen) {
-                          e.preventDefault();
-                          setOpenDropdown(dropdown.id);
-                        }
-                      }}
-                      aria-expanded={isMenuOpen}
-                      aria-controls={dropdown.id}
-                      aria-haspopup="true"
-                      className={`h-8 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-sans font-medium tracking-[-0.01em] whitespace-nowrap transition-colors duration-150 cursor-pointer relative ${
-                        isMenuOpen
-                          ? 'text-[var(--fg)] bg-[var(--bg-subtle)]'
-                          : isRouteActive
-                            ? 'text-[var(--fg)] bg-[var(--bg-elevated)]'
-                            : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)]'
-                      }`}
+                      aria-expanded={expanded}
+                      onClick={() => setMobileExpanded(expanded ? null : section.id)}
+                      className="w-full py-3 flex items-center justify-between text-base font-medium text-[var(--fg)] cursor-pointer"
                     >
-                      <span>{dropdown.label}</span>
+                      <span>{section.label}</span>
                       <ChevronDown
-                        className={`w-3 h-3 shrink-0 transition-transform duration-200 ${
-                          isMenuOpen ? 'rotate-180 text-[var(--accent-bright)]' : 'text-[var(--fg-faint)]'
+                        className={`w-4 h-4 text-[var(--fg-faint)] transition-transform ${
+                          expanded ? 'rotate-180' : ''
                         }`}
                       />
                     </button>
 
-                    {(isMenuOpen || isRouteActive) && (
-                      <span className="pointer-events-none absolute bottom-0 inset-x-3 h-[2px] bg-[var(--accent-bright)]" />
-                    )}
-
-                    {isMenuOpen && (
-                      <div
-                        id={dropdown.id}
-                        role="menu"
-                        onMouseEnter={clearCloseTimer}
-                        onMouseLeave={scheduleClose}
-                        className="absolute top-full left-0 pt-2 z-50 w-[224px]"
-                      >
-                        <div className="vs-dropdown-panel animate-vs-dropdown p-1.5 relative overflow-hidden flex flex-col gap-0.5">
-                          {dropdown.items.map((item) => {
-                            const Icon = item.icon;
-                            const activeItem =
-                              !item.external &&
-                              currentPath === item.href.replace(/\/$/, '') &&
-                              item.href !== '/';
-                            const content = (
-                              <div
-                                className={`group px-3 py-2 rounded-lg flex items-center justify-between gap-2.5 transition-colors duration-150 ${
-                                  activeItem
-                                    ? 'bg-[var(--accent-subtle)] text-[var(--fg)]'
-                                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)]'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <Icon
-                                    className={`w-4 h-4 shrink-0 transition-colors duration-150 ${
-                                      activeItem
-                                        ? 'text-[var(--accent-bright)]'
-                                        : 'text-[var(--fg-muted)] group-hover:text-[var(--accent-bright)]'
-                                    }`}
-                                  />
-                                  <span
-                                    className={`text-[13px] font-sans font-medium tracking-[-0.01em] transition-colors truncate ${
-                                      activeItem
-                                        ? 'text-[var(--fg)]'
-                                        : 'text-[var(--fg)] group-hover:text-[var(--accent-bright)]'
-                                    }`}
+                    {expanded && (
+                      <div className="pb-4 pt-1 space-y-4">
+                        {section.groups.map((group) => (
+                          <div key={group.heading} className="space-y-1">
+                            <div className="text-xs font-medium text-[var(--fg-faint)] px-2 pb-1">
+                              {group.heading}
+                            </div>
+                            {group.items.map((item) => {
+                              const Icon = item.icon;
+                              if (item.external) {
+                                return (
+                                  <a
+                                    key={item.href}
+                                    href={item.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => setMobileOpen(false)}
+                                    className="flex items-start gap-3 p-2.5 rounded-md hover:bg-[var(--bg-hover)]"
                                   >
-                                    {item.label}
-                                  </span>
-                                </div>
-                                {item.external ? (
-                                  <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-faint)] group-hover:text-[var(--accent-bright)] transition-colors shrink-0" />
-                                ) : (
-                                  <ChevronRight className="w-3.5 h-3.5 text-[var(--accent-bright)] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 shrink-0" />
-                                )}
-                              </div>
-                            );
-
-                            return item.external ? (
-                              <a
-                                key={item.href}
-                                href={item.href}
-                                target="_blank"
-                                rel="noreferrer"
-                                role="menuitem"
-                                onClick={() => setOpenDropdown(null)}
-                                className="block rounded-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-bright)]"
-                              >
-                                {content}
-                              </a>
-                            ) : (
-                              <Link
-                                key={item.href}
-                                to={localePath(item.href)}
-                                role="menuitem"
-                                onClick={() => setOpenDropdown(null)}
-                                className="block rounded-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-bright)]"
-                              >
-                                {content}
-                              </Link>
-                            );
-                          })}
-                        </div>
+                                    <Icon className="w-4 h-4 text-[var(--fg-faint)] mt-0.5 shrink-0" />
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--fg)]">
+                                        <span>{item.label}</span>
+                                        <ArrowUpRight className="w-3 h-3 text-[var(--fg-faint)]" />
+                                      </div>
+                                      <p className="text-xs text-[var(--fg-faint)] mt-0.5">
+                                        {item.desc}
+                                      </p>
+                                    </div>
+                                  </a>
+                                );
+                              }
+                              return (
+                                <Link
+                                  key={item.href}
+                                  to={localePath(item.href)}
+                                  onClick={() => setMobileOpen(false)}
+                                  className="flex items-start gap-3 p-2.5 rounded-md hover:bg-[var(--bg-hover)]"
+                                >
+                                  <Icon className="w-4 h-4 text-[var(--fg-faint)] mt-0.5 shrink-0" />
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2 text-sm font-medium text-[var(--fg)]">
+                                      <span>{item.label}</span>
+                                      {item.beta && <span className="vs-tag-beta">Beta</span>}
+                                    </div>
+                                    <p className="text-xs text-[var(--fg-faint)] mt-0.5">
+                                      {item.desc}
+                                    </p>
+                                  </div>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
                 );
               })}
-            </nav>
-          </div>
 
-          {/* Right: Locale, Theme, Auth — Unified 32px (h-8) Control Grid */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <LanguageSwitcher />
-            <ThemeToggle />
-
-            <div className="hidden sm:block h-4 w-px bg-[var(--line)] mx-1" />
-
-            {user ? (
-              <div className="relative hidden sm:block" ref={userMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => setUserMenuOpen((prev) => !prev)}
-                  className={`flex items-center gap-2 h-8 px-2.5 rounded-lg border text-xs font-medium transition-colors duration-150 cursor-pointer ${
-                    userMenuOpen
-                      ? 'border-[var(--line-strong)] bg-[var(--bg-subtle)] text-[var(--fg)]'
-                      : 'border-[var(--line)] bg-[var(--bg-elevated)] hover:border-[var(--line-strong)] hover:bg-[var(--bg-subtle)] text-[var(--fg)]'
-                  }`}
-                  aria-expanded={userMenuOpen}
-                  aria-haspopup="true"
+              <div className="py-2 divide-y divide-[var(--line)]">
+                <LocaleLink
+                  to="/docs"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-3 text-base font-medium text-[var(--fg)] flex items-center justify-between"
                 >
-                  <User className="w-3.5 h-3.5 text-[var(--accent-bright)] shrink-0" />
-                  <span className="max-w-[115px] truncate font-mono text-[11.5px]">{user.name}</span>
-                  <ChevronDown
-                    className={`w-3 h-3 text-[var(--fg-muted)] shrink-0 transition-transform duration-200 ${
-                      userMenuOpen ? 'rotate-180 text-[var(--accent-bright)]' : ''
-                    }`}
-                  />
-                </button>
+                  <span>{t.nav.documentation}</span>
+                  <ArrowRight className="w-4 h-4 text-[var(--fg-faint)]" />
+                </LocaleLink>
+              </div>
+            </div>
 
-                {userMenuOpen && (
-                  <div
-                    className="absolute right-0 mt-2 w-56 vs-dropdown-panel animate-vs-dropdown p-1.5 z-50 overflow-hidden"
-                    role="menu"
+            {/* Mobile Auth Actions */}
+            <div className="pt-2 space-y-2.5">
+              {user ? (
+                <>
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setMobileOpen(false)}
+                    className="vs-btn-primary w-full py-3 text-sm"
                   >
-                    <div className="px-3 py-2 border-b border-[var(--line)] mb-1 min-w-0">
-                      <p className="text-xs font-semibold text-[var(--fg)] truncate">{user.name}</p>
-                      <p className="text-[11px] font-mono text-[var(--fg-muted)] truncate mt-0.5">
-                        {user.email}
-                      </p>
-                    </div>
-
-                    <div className="space-y-0.5">
-                      <LocaleLink
-                        to="/dashboard"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="group/uitem flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors"
-                        role="menuitem"
-                      >
-                        <LayoutDashboard className="w-4 h-4 text-[var(--fg-muted)] group-hover/uitem:text-[var(--accent-bright)] shrink-0 transition-colors" />
-                        <span>{t.common.dashboard || 'Dashboard'}</span>
-                      </LocaleLink>
-
-                      <LocaleLink
-                        to="/dashboard/new"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="group/uitem flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors"
-                        role="menuitem"
-                      >
-                        <Plus className="w-4 h-4 text-[var(--fg-muted)] group-hover/uitem:text-[var(--accent-bright)] shrink-0 transition-colors" />
-                        <span>{isDe ? 'Dienst bereitstellen' : 'Deploy Service'}</span>
-                      </LocaleLink>
-
-                      <LocaleLink
-                        to="/dashboard/profile"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="group/uitem flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors"
-                        role="menuitem"
-                      >
-                        <Settings className="w-4 h-4 text-[var(--fg-muted)] group-hover/uitem:text-[var(--accent-bright)] shrink-0 transition-colors" />
-                        <span>{t.common.profile || 'Profile & Security'}</span>
-                      </LocaleLink>
-
-                      <LocaleLink
-                        to="/dashboard/support"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="group/uitem flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors"
-                        role="menuitem"
-                      >
-                        <LifeBuoy className="w-4 h-4 text-[var(--fg-muted)] group-hover/uitem:text-[var(--accent-bright)] shrink-0 transition-colors" />
-                        <span>{t.common.support || 'Support Tickets'}</span>
-                      </LocaleLink>
-                    </div>
-
-                    <div className="border-t border-[var(--line)] my-1" />
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        logout();
-                        window.location.href = localePath('/');
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--err)] hover:bg-[var(--bg-subtle)] transition-colors text-left cursor-pointer"
-                      role="menuitem"
-                    >
-                      <LogOut className="w-4 h-4 shrink-0" />
-                      <span>{t.common.signOut || 'Sign Out'}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="hidden sm:flex items-center gap-1.5">
-                <LocaleLink to="/login">
-                  <Button className="h-8 px-3 text-[12.5px] rounded-lg" variant="ghost">
-                    {t.common.signIn || 'Sign In'}
-                  </Button>
-                </LocaleLink>
-                <LocaleLink to="/register">
-                  <Button className="h-8 px-3.5 text-[12.5px] rounded-lg" variant="primary">
-                    {t.common.register || 'Register'}
-                  </Button>
-                </LocaleLink>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setIsOpen((prev) => !prev)}
-              className="lg:hidden w-9 h-9 inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer rounded-lg hover:bg-[var(--bg-subtle)] transition-colors"
-              aria-label={isOpen ? t.common.closeMenu : t.common.openMenu}
-              aria-expanded={isOpen}
-            >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+                    <LayoutDashboard className="w-4 h-4" />
+                    <span>{t.nav.dashboard}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      logout();
+                    }}
+                    className="vs-btn-secondary w-full py-3 text-sm text-[var(--err)]"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign out</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <LocaleLink
+                    to="/register"
+                    onClick={() => setMobileOpen(false)}
+                    className="vs-btn-primary w-full py-3 text-sm"
+                  >
+                    {t.nav.getStarted}
+                  </LocaleLink>
+                  <LocaleLink
+                    to="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="vs-btn-secondary w-full py-3 text-sm"
+                  >
+                    {t.nav.signIn}
+                  </LocaleLink>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Mobile Directory Drawer */}
-      {isOpen && (
-        <div
-          className="fixed inset-x-0 top-16 bottom-0 h-[calc(100dvh-4rem)] bg-[var(--bg)] z-50 flex flex-col overflow-y-auto lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation"
-        >
-          <div className="divide-y divide-[var(--line)]">
-            {NAV_DROPDOWNS.map((group) => (
-              <div key={group.id} className="p-5 sm:p-6">
-                <p className="text-xs font-mono uppercase tracking-wider text-[var(--accent-bright)] mb-3">
-                  {group.label}
-                </p>
-                <div className="grid grid-cols-1 gap-1">
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    return item.external ? (
-                      <a
-                        key={item.href}
-                        href={item.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg hover:bg-[var(--bg-subtle)] text-sm font-medium text-[var(--fg)] hover:text-[var(--accent-bright)] transition-colors"
-                      >
-                        <span className="flex items-center gap-3">
-                          <Icon className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                          <span>{item.label}</span>
-                        </span>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
-                      </a>
-                    ) : (
-                      <LocaleLink
-                        key={item.href}
-                        to={item.href}
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[var(--bg-subtle)] text-sm font-medium text-[var(--fg)] hover:text-[var(--accent-bright)] transition-colors"
-                      >
-                        <Icon className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                        <span>{item.label}</span>
-                      </LocaleLink>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-auto p-5 sm:p-6 border-t border-[var(--line)] bg-[var(--bg-elevated)]">
-            {user ? (
-              <div className="flex flex-col gap-2">
-                <div className="pb-3 mb-1 border-b border-[var(--line)]">
-                  <p className="text-xs font-semibold text-[var(--fg)] truncate">{user.name}</p>
-                  <p className="text-[11px] font-mono text-[var(--fg-muted)] truncate mt-0.5">
-                    {user.email}
-                  </p>
-                </div>
-                <LocaleLink
-                  to="/dashboard"
-                  onClick={() => setIsOpen(false)}
-                  className="vs-btn-secondary w-full justify-start"
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>{t.common.dashboard || 'Dashboard'}</span>
-                </LocaleLink>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    logout();
-                    window.location.href = localePath('/');
-                  }}
-                  className="w-full mt-1 py-2.5 text-xs text-[var(--err)] border border-[var(--line)] rounded-lg hover:bg-[var(--bg-subtle)] transition-colors flex items-center justify-center gap-2 cursor-pointer font-medium"
-                >
-                  <LogOut className="w-4 h-4" />
-                  {t.common.signOut || 'Sign Out'}
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2.5">
-                <LocaleLink
-                  to="/register"
-                  onClick={() => setIsOpen(false)}
-                  className="vs-btn-primary w-full justify-center"
-                >
-                  {t.common.register || 'Register'}
-                </LocaleLink>
-                <LocaleLink
-                  to="/login"
-                  onClick={() => setIsOpen(false)}
-                  className="vs-btn-secondary w-full justify-center"
-                >
-                  {t.common.signIn || 'Sign In'}
-                </LocaleLink>
-              </div>
-            )}
-          </div>
-        </div>
+        </nav>
       )}
     </header>
   );
 };
 
-// ─── Footer (Real VaultScope Brand Identity & Open Architectural Directory) ──
+// ─── Footer Social Media Icons ──────────────────────────────────────────────
+
+const SOCIAL_LINKS = [
+  {
+    name: 'X',
+    label: 'VaultScope on X (@vaultscope_dev)',
+    href: 'https://x.com/vaultscope_dev',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    ),
+  },
+  {
+    name: 'TikTok',
+    label: 'VaultScope on TikTok (@vaultscope.de)',
+    href: 'https://www.tiktok.com/@vaultscope.de',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Instagram',
+    label: 'VaultScope on Instagram (@vaultscope.official)',
+    href: 'https://www.instagram.com/vaultscope.official',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Discord',
+    label: 'VaultScope Discord',
+    href: 'https://discord.gg/aP64jMRbeh',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
+        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+      </svg>
+    ),
+  },
+  {
+    name: 'GitHub',
+    label: 'VaultScope on GitHub',
+    href: 'https://github.com/VaultScope',
+    icon: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
+        <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+      </svg>
+    ),
+  },
+];
+
+// ─── Footer (Wide 1440px True-Black Architectural Grid) ─────────────────────
 
 export const Footer = () => {
-  const { t, locale, localePath } = useLanguage();
+  const { t, localePath, locale } = useLanguage();
   const isDe = locale === 'de';
-  const officialSlogan = isDe
-    ? 'Infrastruktur & Software. Gemeinsam entwickelt.'
-    : 'Infrastructure & Software. Engineered together.';
+
+  const columns: Array<{
+    heading: string;
+    links: Array<{ label: string; href: string; beta?: boolean; external?: boolean }>;
+  }> = [
+    {
+      heading: t.nav.infrastructure,
+      links: [
+        { label: t.nav.overview, href: '/infrastructure/' },
+        { label: t.nav.mega.ocdTitle, href: '/deploy/', beta: true },
+        { label: t.nav.dedicatedServers, href: '/infrastructure/dedicated/', beta: true },
+        { label: t.nav.sftpStorage, href: '/infrastructure/storage/' },
+        { label: t.nav.cloudVps, href: '/infrastructure/cloud/' },
+        { label: t.nav.managedInfrastructure, href: '/infrastructure/managed/' },
+        { label: t.nav.pricing, href: '/#catalog' },
+      ],
+    },
+    {
+      heading: t.nav.resources,
+      links: [
+        { label: t.nav.documentation, href: '/docs' },
+        { label: t.nav.technicalGuides, href: '/guides/' },
+        { label: t.nav.blog, href: '/resources/blog/' },
+        { label: t.nav.forum, href: '/resources/forum/' },
+        { label: t.nav.report, href: '/report/' },
+        { label: t.nav.status, href: 'https://status.vaultscope.de/status/vs', external: true },
+      ],
+    },
+    {
+      heading: t.nav.company,
+      links: [
+        { label: t.nav.about, href: '/company/about/' },
+        { label: t.nav.team, href: '/company/team/' },
+        { label: t.nav.openSource, href: '/company/open-source/' },
+        { label: t.nav.roadmap, href: '/company/roadmap/' },
+        { label: t.nav.partners, href: '/company/partners/' },
+        { label: t.nav.pressKit, href: '/company/press-kit/' },
+        { label: t.nav.contact, href: '/company/contact/' },
+      ],
+    },
+    {
+      heading: t.nav.legal,
+      links: [
+        { label: t.nav.imprint, href: '/legal/imprint' },
+        { label: t.nav.privacyPolicy, href: '/legal/privacy' },
+        { label: t.nav.termsOfService, href: '/legal/terms' },
+        { label: t.nav.hostingTerms, href: '/legal/hosting-terms' },
+        { label: t.nav.acceptableUse, href: '/legal/aup' },
+        { label: t.nav.dataProcessing, href: '/legal/dpa' },
+        { label: t.nav.cancellationPolicy, href: '/legal/cancellation' },
+      ],
+    },
+  ];
 
   return (
-    <footer className="border-t border-[var(--line)] bg-[var(--bg)] mt-auto relative overflow-hidden">
-      <div className="vs-container">
-        <div className="py-14 grid grid-cols-1 md:grid-cols-12 gap-10 border-b border-[var(--line)]">
-          {/* Brand Column */}
-          <div className="md:col-span-4 flex flex-col justify-between gap-6">
-            <div>
-              <LocaleLink to="/" className="inline-flex items-center gap-2.5 mb-3">
-                <Logo />
-              </LocaleLink>
-              <p className="text-xs font-medium text-[var(--accent-bright)] mb-2">
-                Beyond Today. Built For What&apos;s Next.
-              </p>
-              <p className="text-[var(--fg-muted)] text-sm max-w-xs leading-relaxed">
-                {officialSlogan}
-              </p>
-            </div>
-
-            <div className="text-xs font-mono text-[var(--fg-faint)] space-y-1">
-              <p>VaultScope · Germany (EU)</p>
-              <p>support@vaultscope.de</p>
-            </div>
-          </div>
-
-          {/* Infrastructure */}
-          <div className="md:col-span-2">
-            <h3 className="font-sans font-semibold text-xs text-[var(--fg)] mb-4">
-              {t.nav.infrastructure}
-            </h3>
-            <ul className="space-y-2.5 text-xs text-[var(--fg-muted)]">
-              <li>
-                <Link
-                  to={localePath('/infrastructure/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {isDe ? 'Übersicht' : 'Overview'}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/infrastructure/cloud/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.cloudVps}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/infrastructure/dedicated/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.dedicatedServers}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/infrastructure/storage/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {isDe ? 'SFTP-Speicher' : 'SFTP Storage'}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/infrastructure/managed/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.footer.managed}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/deploy/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.oneClickDeploy}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Software */}
-          <div className="md:col-span-2">
-            <h3 className="font-sans font-semibold text-xs text-[var(--fg)] mb-4">
-              {t.nav.software}
-            </h3>
-            <ul className="space-y-2.5 text-xs text-[var(--fg-muted)]">
-              <li>
-                <Link
-                  to={localePath('/software/pegasus/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.pegasus}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/software/vamos/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.vamos}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/software/camos/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.camos}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/company/open-source/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.openSource}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Resources & Company */}
-          <div className="md:col-span-2">
-            <h3 className="font-sans font-semibold text-xs text-[var(--fg)] mb-4">
-              {t.nav.resources} & {t.nav.company}
-            </h3>
-            <ul className="space-y-2.5 text-xs text-[var(--fg-muted)]">
-              <li>
-                <Link
-                  to={localePath('/docs')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.documentation}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/resources/blog/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/resources/forum/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  Forum
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/company/about/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.about}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/company/team/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  Team
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/company/roadmap/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  Roadmap
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/company/contact/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.contact}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/report/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {isDe ? 'Missbrauch melden' : 'Report Abuse'}
-                </Link>
-              </li>
-              <li>
+    <footer className="border-t border-[var(--line)] bg-[var(--bg)] text-[var(--fg-secondary)]">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-16 lg:py-20 2xl:border-x 2xl:border-[var(--line)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          {/* Brand Identity */}
+          <div className="lg:col-span-3 space-y-4">
+            <LocaleLink to="/" aria-label="VaultScope Home" className="inline-flex">
+              <Logo />
+            </LocaleLink>
+            <p className="text-sm text-[var(--fg)] font-medium tracking-tight">
+              Beyond Today. Built For What&apos;s Next.
+            </p>
+            <p className="text-sm text-[var(--fg-faint)] leading-relaxed max-w-xs">
+              {t.footer.tagline}
+            </p>
+            <div className="pt-2 flex items-center gap-2" aria-label={isDe ? 'Soziale Medien' : 'Social Media'}>
+              {SOCIAL_LINKS.map((social) => (
                 <a
-                  href="https://status.vaultscope.de/status/vs"
+                  key={social.name}
+                  href={social.href}
                   target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[var(--accent-bright)] transition-colors inline-flex items-center gap-1"
+                  rel="noopener noreferrer"
+                  aria-label={social.label}
+                  title={social.name}
+                  className="w-8.5 h-8.5 rounded-md border border-[var(--line)] bg-[var(--bg-surface)] text-[var(--fg-faint)] hover:text-[var(--fg)] hover:border-[var(--line-strong)] hover:bg-[var(--bg-hover)] inline-flex items-center justify-center transition-colors"
                 >
-                  <span>{t.nav.status}</span>
-                  <ArrowUpRight className="w-3 h-3" />
+                  {social.icon}
                 </a>
-              </li>
-            </ul>
+              ))}
+            </div>
           </div>
 
-          {/* Legal */}
-          <div className="md:col-span-2">
-            <h3 className="font-sans font-semibold text-xs text-[var(--fg)] mb-4">
-              {t.nav.legal}
-            </h3>
-            <ul className="space-y-2 text-xs text-[var(--fg-muted)]">
-              <li>
-                <Link
-                  to={localePath('/legal/privacy/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.privacyPolicy}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/legal/terms/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.termsOfService}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/legal/hosting-terms/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.hostingTerms}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/legal/cancellation/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.cancellationPolicy}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/legal/aup/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.acceptableUse}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/legal/dpa/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.dataProcessing}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={localePath('/legal/imprint/')}
-                  className="hover:text-[var(--accent-bright)] transition-colors"
-                >
-                  {t.nav.imprint}
-                </Link>
-              </li>
-            </ul>
+          {/* 4-Column Directory */}
+          <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8">
+            {columns.map((col) => (
+              <div key={col.heading} className="space-y-3.5">
+                <h3 className="text-xs font-medium text-[var(--fg)]">{col.heading}</h3>
+                <ul className="space-y-2.5 text-[13px]">
+                  {col.links.map((link) => (
+                    <li key={link.href}>
+                      {link.external ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors"
+                        >
+                          <span>{link.label}</span>
+                          <ArrowUpRight className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <Link
+                          to={localePath(link.href)}
+                          className="inline-flex items-center gap-2 text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors"
+                        >
+                          <span>{link.label}</span>
+                          {link.beta && <span className="vs-tag-beta">Beta</span>}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                  {col.heading === t.nav.legal && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={openConsentPreferences}
+                        className="text-left text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+                      >
+                        {t.nav.cookieSettings}
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-sans text-xs text-[var(--fg-faint)]">
-          <p>{t.footer.copyright}</p>
-          <div className="flex flex-wrap gap-5 items-center">
-            <Link
-              to={localePath('/guides/')}
-              className="hover:text-[var(--accent-bright)] transition-colors"
-            >
-              {isDe ? 'Technische Guides' : 'Technical Guides'}
-            </Link>
-            <button
-              type="button"
-              onClick={openConsentPreferences}
-              className="hover:text-[var(--accent-bright)] transition-colors cursor-pointer"
-            >
-              {isDe ? 'Cookie-Einstellungen' : 'Cookie Settings'}
-            </button>
+        {/* Bottom Legal & Status Bar */}
+        <div className="mt-16 pt-8 border-t border-[var(--line)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--fg-faint)]">
+          <div className="flex flex-wrap items-center gap-3">
+            <span>{t.footer.copyright}</span>
+            <span>·</span>
+            <span>{isDe ? 'Deutschland / EU (DSGVO)' : 'Germany / EU (GDPR)'}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
             <a
-              href="https://discord.gg/84kMAY2aKm"
+              href="https://git.vaultscope.de"
               target="_blank"
-              rel="noreferrer"
-              title="Discord Community"
-              className="hover:text-[var(--accent-bright)] transition-colors inline-flex items-center gap-1.5"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--fg)] transition-colors inline-flex items-center gap-1"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span>Discord</span>
+              <span>Forgejo</span>
+              <ArrowUpRight className="w-3 h-3" />
             </a>
             <a
-              href="https://github.com/semi-constructor"
+              href="https://status.vaultscope.de/status/vs"
               target="_blank"
-              rel="noreferrer"
-              title="GitHub"
-              className="hover:text-[var(--accent-bright)] transition-colors inline-flex items-center gap-1.5"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--fg)] transition-colors inline-flex items-center gap-1"
             >
-              <GitBranch className="w-3.5 h-3.5" />
-              <span>GitHub</span>
+              <span>{t.nav.status}</span>
+              <ArrowUpRight className="w-3 h-3" />
             </a>
           </div>
         </div>
@@ -1372,7 +1620,7 @@ export const Footer = () => {
   );
 };
 
-// ─── FeatureSection (Open Architectural Layout Aligned to 1400px Master Grid) ─
+// ─── FeatureSection (Wide 1380px Asymmetric Editorial Grid) ─────────────────
 
 export const FeatureSection = ({
   title,
@@ -1395,26 +1643,25 @@ export const FeatureSection = ({
   const { localePath } = useLanguage();
 
   const textContent = (
-    <div className="flex flex-col space-y-6">
+    <div className="flex flex-col space-y-8">
       <div>
-        <h2 className="text-display-m text-[var(--fg)] mb-3">
-          {parseHighlight(title)}
-        </h2>
+        <h2 className="text-display-m text-[var(--fg)] mb-4">{parseHighlight(title)}</h2>
         {description && (
-          <p className="text-body-l text-[var(--fg-muted)] max-w-[62ch]">
-            {description}
-          </p>
+          <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">{description}</p>
         )}
       </div>
 
       {features && features.length > 0 && (
-        <div className="divide-y divide-[var(--line)]">
+        <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
           {features.map((f, i) => (
-            <div key={i} className="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
-              <h3 className="text-sm font-semibold text-[var(--fg)] shrink-0 sm:w-52">
+            <div
+              key={i}
+              className="py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4"
+            >
+              <h3 className="text-base font-semibold text-[var(--fg)] shrink-0 sm:w-56">
                 {f.title}
               </h3>
-              <p className="text-sm text-[var(--fg-muted)] leading-relaxed flex-1">
+              <p className="text-[15px] text-[var(--fg-secondary)] leading-relaxed flex-1">
                 {f.desc}
               </p>
             </div>
@@ -1434,9 +1681,9 @@ export const FeatureSection = ({
 
   if (visual) {
     return (
-      <section className="py-12 lg:py-16 relative overflow-hidden">
-        <div className="vs-container relative z-10">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <section className="py-20 lg:py-28 border-t border-[var(--line)]">
+        <div className="vs-container">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className={`lg:col-span-6 ${reverse ? 'lg:order-2' : 'lg:order-1'}`}>
               {textContent}
             </div>
@@ -1451,17 +1698,13 @@ export const FeatureSection = ({
 
   if (features && features.length > 0) {
     return (
-      <section className="py-12 lg:py-16 relative overflow-hidden">
-        <div className="vs-container relative z-10">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <section className="py-20 lg:py-28 border-t border-[var(--line)]">
+        <div className="vs-container">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-5">
-              <h2 className="text-display-m text-[var(--fg)] mb-3">
-                {parseHighlight(title)}
-              </h2>
+              <h2 className="text-display-m text-[var(--fg)] mb-4">{parseHighlight(title)}</h2>
               {description && (
-                <p className="text-sm text-[var(--fg-muted)] leading-relaxed mb-6">
-                  {description}
-                </p>
+                <p className="text-body-m text-[var(--fg-secondary)] mb-8">{description}</p>
               )}
               {ctaText && ctaLink && (
                 <Link to={localePath(ctaLink)}>
@@ -1469,13 +1712,13 @@ export const FeatureSection = ({
                 </Link>
               )}
             </div>
-            <div className="lg:col-span-7 divide-y divide-[var(--line)]">
+            <div className="lg:col-span-7 divide-y divide-[var(--line)] border-t border-[var(--line)] lg:border-t-0">
               {features.map((f, i) => (
-                <div key={i} className="py-4 grid sm:grid-cols-12 gap-3 items-baseline">
-                  <h3 className="sm:col-span-4 text-sm font-semibold text-[var(--fg)]">
+                <div key={i} className="py-5 first:lg:pt-0 grid sm:grid-cols-12 gap-4 items-baseline">
+                  <h3 className="sm:col-span-4 text-base font-semibold text-[var(--fg)]">
                     {f.title}
                   </h3>
-                  <p className="sm:col-span-8 text-sm text-[var(--fg-muted)] leading-relaxed">
+                  <p className="sm:col-span-8 text-[15px] text-[var(--fg-secondary)] leading-relaxed">
                     {f.desc}
                   </p>
                 </div>
@@ -1488,15 +1731,15 @@ export const FeatureSection = ({
   }
 
   return (
-    <section className="py-12 lg:py-16 relative overflow-hidden">
-      <div className="vs-container relative z-10">
-        <div className="max-w-4xl">{textContent}</div>
+    <section className="py-20 lg:py-28 border-t border-[var(--line)]">
+      <div className="vs-container">
+        <div className="max-w-5xl">{textContent}</div>
       </div>
     </section>
   );
 };
 
-// ─── PageHero (Authoritative Left-Aligned Display Heading, Zero Glow Blooms) ──
+// ─── PageHero (Monumental Wide 1380px Editorial Hero) ───────────────────────
 
 export type CtaConfig = string | { label: string; href: string };
 
@@ -1512,6 +1755,7 @@ export const PageHero = ({
   secondaryLink,
   breadcrumbs,
   children,
+  align = 'left',
 }: {
   eyebrow?: string;
   badge?: string;
@@ -1534,47 +1778,53 @@ export const PageHero = ({
   const resolvedDescription = description ?? subtitle;
   const resolvedPrimaryLabel = typeof primaryCta === 'object' ? primaryCta.label : primaryCta;
   const resolvedPrimaryHref = typeof primaryCta === 'object' ? primaryCta.href : primaryLink;
-  const resolvedSecondaryLabel = typeof secondaryCta === 'object' ? secondaryCta.label : secondaryCta;
-  const resolvedSecondaryHref = typeof secondaryCta === 'object' ? secondaryCta.href : secondaryLink;
+  const resolvedSecondaryLabel =
+    typeof secondaryCta === 'object' ? secondaryCta.label : secondaryCta;
+  const resolvedSecondaryHref =
+    typeof secondaryCta === 'object' ? secondaryCta.href : secondaryLink;
 
   const renderCta = (label: string, url: string, variant: 'primary' | 'outline') => {
-    if (isExternal(url))
+    if (isExternal(url)) {
       return (
         <a href={url} target="_blank" rel="noreferrer">
-          <Button variant={variant}>{label}</Button>
+          <Button variant={variant} size="lg">{label}</Button>
         </a>
       );
-    if (isAnchor(url))
+    }
+    if (isAnchor(url)) {
       return (
         <a href={url}>
-          <Button variant={variant}>{label}</Button>
+          <Button variant={variant} size="lg">{label}</Button>
         </a>
       );
+    }
     return (
       <Link to={localePath(url)}>
-        <Button variant={variant}>{label}</Button>
+        <Button variant={variant} size="lg">{label}</Button>
       </Link>
     );
   };
 
+  const centered = align === 'center' && !children;
+
   const mainCopy = (
-    <div className="flex flex-col items-start text-left">
+    <div
+      className={`flex flex-col ${
+        centered ? 'items-center text-center mx-auto max-w-4xl' : 'items-start text-left'
+      }`}
+    >
       {breadcrumbs && breadcrumbs.length > 0 ? (
         <Breadcrumbs items={breadcrumbs} />
       ) : resolvedTag ? (
-        <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-[var(--accent-bright)] mb-3">
-          {resolvedTag}
-        </span>
+        <span className="vs-eyebrow mb-4">{resolvedTag}</span>
       ) : null}
 
-      <h1 className="text-display-l tracking-tight text-[var(--fg)] mb-4 max-w-4xl">
-        {parseHighlight(title)}
-      </h1>
+      <h1 className="text-display-l text-[var(--fg)] mb-6 max-w-5xl">{parseHighlight(title)}</h1>
 
       {resolvedDescription && (
         <p
-          className={`text-body-l text-[var(--fg-muted)] max-w-[65ch] ${
-            resolvedPrimaryLabel || resolvedSecondaryLabel ? 'mb-6' : ''
+          className={`text-body-l text-[var(--fg-secondary)] max-w-[64ch] ${
+            resolvedPrimaryLabel || resolvedSecondaryLabel ? 'mb-9' : ''
           }`}
         >
           {resolvedDescription}
@@ -1582,7 +1832,11 @@ export const PageHero = ({
       )}
 
       {(resolvedPrimaryLabel || resolvedSecondaryLabel) && (
-        <div className="flex flex-wrap gap-3 w-full justify-start">
+        <div
+          className={`flex flex-wrap gap-3.5 w-full ${
+            centered ? 'justify-center' : 'justify-start'
+          }`}
+        >
           {resolvedPrimaryLabel &&
             resolvedPrimaryHref &&
             renderCta(resolvedPrimaryLabel, resolvedPrimaryHref, 'primary')}
@@ -1595,10 +1849,10 @@ export const PageHero = ({
   );
 
   return (
-    <section className="relative pt-24 pb-10 md:pt-28 md:pb-12 overflow-hidden">
-      <div className="vs-container relative z-10">
+    <section className="pt-16 pb-16 md:pt-24 md:pb-20 border-b border-[var(--line)] bg-[var(--bg)]">
+      <div className="vs-container">
         {children ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
             <div className="lg:col-span-7">{mainCopy}</div>
             <div className="lg:col-span-5">{children}</div>
           </div>
@@ -1610,13 +1864,14 @@ export const PageHero = ({
   );
 };
 
-// ─── SectionHeader (Direct Left-Aligned Typographic Hierarchy) ───────────────
+// ─── SectionHeader (Bold Editorial Scale, Restraint on Eyebrows) ────────────
 
 export const SectionHeader = ({
   eyebrow,
   title,
   subtitle,
   description,
+  align = 'left',
 }: {
   eyebrow?: string;
   title: React.ReactNode;
@@ -1626,19 +1881,19 @@ export const SectionHeader = ({
 }) => {
   const copy = subtitle ?? description;
   return (
-    <div className="mb-8 lg:mb-10 max-w-3xl text-left">
-      {eyebrow && (
-        <span className="block font-mono text-xs uppercase tracking-[0.08em] text-[var(--accent-bright)] mb-2">
-          {eyebrow}
-        </span>
-      )}
-      <h2 className="text-display-m text-[var(--fg)] tracking-tight">{parseHighlight(title)}</h2>
-      {copy && <p className="text-body-m text-[var(--fg-muted)] mt-2.5">{copy}</p>}
+    <div
+      className={`mb-10 lg:mb-14 max-w-4xl ${
+        align === 'center' ? 'mx-auto text-center' : 'text-left'
+      }`}
+    >
+      {eyebrow && <span className="block vs-eyebrow mb-3">{eyebrow}</span>}
+      <h2 className="text-display-m text-[var(--fg)]">{parseHighlight(title)}</h2>
+      {copy && <p className="text-body-l text-[var(--fg-secondary)] mt-4 max-w-[62ch]">{copy}</p>}
     </div>
   );
 };
 
-// ─── CatalogErrorState (Actionable Live Catalog Error Presentation) ──────────
+// ─── CatalogErrorState (Open Hairline Band — No Rounded SaaS Card) ──────────
 
 export const CatalogErrorState = ({
   resourceLabel,
@@ -1674,33 +1929,27 @@ export const CatalogErrorState = ({
     (isDe ? 'Infrastruktur-Ressourcen' : 'infrastructure catalog');
   const resolvedError = errorDetail ?? error;
   const resolvedFallbackHref = waitlistHref ?? fallbackHref ?? '#waitlist';
-  const resolvedFallbackLabel =
-    fallbackLabel ?? (isDe ? 'Zur Warteliste' : 'Join Waitlist');
+  const resolvedFallbackLabel = fallbackLabel ?? (isDe ? 'Zur Warteliste' : 'Join Waitlist');
 
   return (
-    <div
-      role="alert"
-      className="py-6"
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[var(--warn)]/12 font-mono text-[11px] text-[var(--warn)]">
+    <div role="alert" className="border-y border-[var(--line)] py-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-8 space-y-2">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-[var(--warn)] font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--warn)]" />
               {isDe ? 'Vorübergehender API-Fehler' : 'Temporary Catalog Interruption'}
             </span>
-            <span className="font-mono text-xs text-[var(--fg-faint)]">
-              /api/storefront/catalog
-            </span>
+            <span className="font-mono text-[var(--fg-faint)]">/api/storefront/catalog</span>
           </div>
 
-          <h3 className="text-sm font-sans font-semibold text-[var(--fg)]">
+          <h3 className="text-base font-semibold text-[var(--fg)]">
             {isDe
               ? `Live-Bestand und Preise für ${resolvedLabel} konnten nicht geladen werden`
               : `Unable to load live ${resolvedLabel} pricing and inventory`}
           </h3>
 
-          <p className="text-xs font-sans text-[var(--fg-muted)] leading-relaxed max-w-2xl">
+          <p className="text-sm text-[var(--fg-secondary)] leading-relaxed max-w-2xl">
             {isDe
               ? 'Die Verbindung zum VAMOS-Katalogdienst ist vorübergehend unterbrochen. Alle technischen Spezifikationen, Dokumentationen und die Wartelisten-Registrierung auf dieser Seite bleiben vollständig nutzbar.'
               : 'The connection to the live VAMOS catalog endpoint is temporarily unavailable. All technical specifications, architecture details, and waitlist registration on this page remain fully usable.'}
@@ -1708,22 +1957,22 @@ export const CatalogErrorState = ({
           </p>
         </div>
 
-        <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-2.5">
+        <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3">
           <button
             type="button"
             onClick={onRetry}
-            className="btn-secondary h-9 px-3.5 text-xs"
+            className="vs-btn-secondary h-9.5 px-4 text-xs"
           >
             {isDe ? 'Erneut versuchen' : 'Retry Catalog'}
           </button>
-          <a href={resolvedFallbackHref} className="btn-primary h-9 px-3.5 text-xs">
+          <a href={resolvedFallbackHref} className="vs-btn-primary h-9.5 px-4 text-xs">
             {resolvedFallbackLabel}
           </a>
           <Link
             to={localePath('/company/contact/')}
-            className="text-xs font-sans font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] px-2 py-1.5 transition-colors"
+            className="text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] px-2 py-1.5 transition-colors"
           >
-            {isDe ? 'Vertrieb kontaktieren' : 'Contact Engineering'}
+            {isDe ? 'Kontakt' : 'Contact Engineering'}
           </Link>
         </div>
       </div>
@@ -1731,7 +1980,7 @@ export const CatalogErrorState = ({
   );
 };
 
-// ─── ComparisonTable (Open Horizontal-Hairline Specification Matrix) ──────────
+// ─── ComparisonTable ────────────────────────────────────────────────────────
 
 export const ComparisonTable = ({
   headers,
@@ -1741,13 +1990,13 @@ export const ComparisonTable = ({
   rows: React.ReactNode[][];
 }) => (
   <RuledTable>
-    <table className="w-full min-w-[520px] sm:min-w-full text-left border-collapse">
+    <table className="w-full min-w-[560px] sm:min-w-full text-left border-collapse border-t border-[var(--line)]">
       <thead>
         <tr className="border-b border-[var(--line)]">
           {headers.map((h, i) => (
             <th
               key={i}
-              className="py-3.5 px-5 first:pl-0 last:pr-0 font-mono text-xs text-[var(--fg-muted)] font-medium"
+              className="py-4 px-5 first:pl-0 last:pr-0 text-xs text-[var(--fg-faint)] font-medium"
             >
               {h}
             </th>
@@ -1756,14 +2005,12 @@ export const ComparisonTable = ({
       </thead>
       <tbody className="divide-y divide-[var(--line)] text-sm">
         {rows.map((row, rIdx) => (
-          <tr key={rIdx} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+          <tr key={rIdx} className="hover:bg-[var(--bg-hover)] transition-colors">
             {row.map((cell, cIdx) => (
               <td
                 key={cIdx}
-                className={`py-3.5 px-5 first:pl-0 last:pr-0 ${
-                  cIdx === 0
-                    ? 'font-mono text-xs font-medium text-[var(--fg)]'
-                    : 'text-[var(--fg-muted)]'
+                className={`py-4 px-5 first:pl-0 last:pr-0 ${
+                  cIdx === 0 ? 'font-medium text-[var(--fg)]' : 'text-[var(--fg-secondary)]'
                 }`}
               >
                 {cell}
@@ -1776,7 +2023,7 @@ export const ComparisonTable = ({
   </RuledTable>
 );
 
-// ─── CTABlock (Open Architectural Action Band) ────────────────────────────────
+// ─── CTABlock (Full-Width Architectural Action Split) ───────────────────────
 
 export const CTABlock = ({
   title,
@@ -1795,21 +2042,19 @@ export const CTABlock = ({
 }) => {
   const { localePath } = useLanguage();
   return (
-    <section className="py-12 lg:py-16 relative overflow-hidden">
-      <div className="vs-container flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-        <div className="max-w-2xl">
-          <h2 className="text-display-m text-[var(--fg)] tracking-tight mb-2">
-            {parseHighlight(title)}
-          </h2>
-          {subtitle && <p className="text-body-m text-[var(--fg-muted)]">{subtitle}</p>}
+    <section className="py-20 lg:py-24 border-t border-[var(--line)] bg-[var(--bg)]">
+      <div className="vs-container flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
+        <div className="max-w-3xl">
+          <h2 className="text-display-m text-[var(--fg)] mb-3">{parseHighlight(title)}</h2>
+          {subtitle && <p className="text-body-l text-[var(--fg-secondary)]">{subtitle}</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3.5 shrink-0">
           <Link to={localePath(primaryHref)}>
-            <Button variant="primary">{primaryLabel}</Button>
+            <Button variant="primary" size="lg">{primaryLabel}</Button>
           </Link>
           {secondaryLabel && secondaryHref && (
             <Link to={localePath(secondaryHref)}>
-              <Button variant="outline">{secondaryLabel}</Button>
+              <Button variant="outline" size="lg">{secondaryLabel}</Button>
             </Link>
           )}
         </div>
@@ -1818,7 +2063,7 @@ export const CTABlock = ({
   );
 };
 
-// ─── LegalDocumentLayout (Open Editorial Legal & Compliance Layout) ───────────
+// ─── LegalDocumentLayout ────────────────────────────────────────────────────
 
 const LEGAL_DOC_LINKS = [
   { href: '/legal/imprint', en: 'Imprint (Impressum)', de: 'Impressum', code: 'DDG §5' },
@@ -1837,32 +2082,37 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
   const currentPath = stripLocale(location.pathname).replace(/\/$/, '');
 
   return (
-    <section className="py-16 lg:py-20 relative bg-[var(--bg-canvas)]">
+    <section className="py-16 lg:py-24 bg-[var(--bg)]">
       <div className="vs-container">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <aside className="lg:col-span-3 lg:sticky lg:top-28 lg:pr-8 lg:border-r border-[var(--line)] space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <aside className="lg:col-span-3 lg:sticky lg:top-24 lg:pr-8 lg:border-r border-[var(--line)] space-y-8">
             <div className="space-y-4">
               <div className="border-b border-[var(--line)] pb-3 flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-bright)]">
+                <span className="text-xs font-medium text-[var(--fg)]">
                   {isDe ? 'Rechtliches' : 'Legal Directory'}
                 </span>
-                <span className="text-[11px] font-mono text-[var(--fg-faint)]">EU / DE</span>
+                <span className="text-xs text-[var(--fg-faint)]">EU / DE</span>
               </div>
-              <nav aria-label={isDe ? 'Rechtliche Dokumente' : 'Legal documents'} className="space-y-1">
+              <nav
+                aria-label={isDe ? 'Rechtliche Dokumente' : 'Legal documents'}
+                className="space-y-1"
+              >
                 {LEGAL_DOC_LINKS.map((doc) => {
                   const isActive = currentPath === doc.href;
                   return (
                     <Link
                       key={doc.href}
                       to={localePath(doc.href)}
-                      className={`flex items-center justify-between px-2.5 py-2 rounded-[4px] text-xs transition-colors ${
+                      className={`flex items-center justify-between px-3 py-2 rounded-md text-xs transition-colors ${
                         isActive
-                          ? 'bg-[var(--accent-subtle)] text-[var(--fg)] font-medium'
-                          : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)]/50'
+                          ? 'bg-[var(--bg-hover)] text-[var(--fg)] font-medium'
+                          : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
                       }`}
                     >
                       <span>{isDe ? doc.de : doc.en}</span>
-                      <span className="font-mono text-[10px] text-[var(--fg-faint)]">{doc.code}</span>
+                      <span className="font-mono text-[10px] text-[var(--fg-faint)]">
+                        {doc.code}
+                      </span>
                     </Link>
                   );
                 })}
@@ -1870,43 +2120,43 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
             </div>
 
             <div className="pt-6 border-t border-[var(--line)] space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--fg)]">
-                  {isDe ? 'Register & Kontakt' : 'Regulatory Ledger'}
-                </span>
-              </div>
+              <span className="text-xs font-medium text-[var(--fg)] block">
+                {isDe ? 'Register & Kontakt' : 'Regulatory Ledger'}
+              </span>
               <dl className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="font-mono text-[var(--fg-faint)]">{isDe ? 'Rechtsraum' : 'Jurisdiction'}</dt>
-                  <dd className="font-mono text-[var(--fg)]">{isDe ? 'Deutschland (BGB / DSGVO)' : 'Germany (BGB / GDPR)'}</dd>
+                  <dt className="text-[var(--fg-faint)]">
+                    {isDe ? 'Rechtsraum' : 'Jurisdiction'}
+                  </dt>
+                  <dd className="text-[var(--fg)]">
+                    {isDe ? 'Deutschland (BGB / DSGVO)' : 'Germany (BGB / GDPR)'}
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="font-mono text-[var(--fg-faint)]">{isDe ? 'Anbieter' : 'Entity'}</dt>
-                  <dd className="font-mono text-[var(--fg)]">Anton Schmidt</dd>
+                  <dt className="text-[var(--fg-faint)]">{isDe ? 'Anbieter' : 'Entity'}</dt>
+                  <dd className="text-[var(--fg)]">Anton Schmidt</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="font-mono text-[var(--fg-faint)]">{isDe ? 'Datenschutz' : 'Data Protection'}</dt>
-                  <dd className="font-mono text-[var(--fg)]">Anton Schmidt</dd>
+                  <dt className="text-[var(--fg-faint)]">
+                    {isDe ? 'Datenschutz-E-Mail' : 'Privacy Contact'}
+                  </dt>
+                  <dd className="font-mono text-[11px] text-[var(--fg)]">data@vaultscope.de</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="font-mono text-[var(--fg-faint)]">{isDe ? 'Datenschutz-E-Mail' : 'Privacy Contact'}</dt>
-                  <dd className="font-mono text-[var(--accent-bright)]">data@vaultscope.de</dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="font-mono text-[var(--fg-faint)]">{isDe ? 'Rechts- & DSA-Kontakt' : 'Legal & DSA Contact'}</dt>
-                  <dd className="font-mono text-[var(--accent-bright)]">administration@vaultscope.de</dd>
+                  <dt className="text-[var(--fg-faint)]">
+                    {isDe ? 'Rechts- & DSA-Kontakt' : 'Legal & DSA Contact'}
+                  </dt>
+                  <dd className="font-mono text-[11px] text-[var(--fg)]">
+                    administration@vaultscope.de
+                  </dd>
                 </div>
               </dl>
             </div>
           </aside>
 
-          <div className="lg:col-span-9 [&_p]:max-w-[75ch] [&_li]:max-w-[75ch]">
-            {children}
-          </div>
+          <div className="lg:col-span-9 [&_p]:max-w-[72ch] [&_li]:max-w-[72ch]">{children}</div>
         </div>
       </div>
     </section>
   );
 };
-
-

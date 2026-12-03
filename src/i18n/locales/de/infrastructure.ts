@@ -5,7 +5,7 @@ export const infrastructureOverview = {
   cloud: {
     label: 'Stufe 01',
     title: 'Cloud VPS',
-    desc: 'Flexible virtuelle Server für Anwendungen, APIs und Entwicklungsumgebungen – mit sauberer KVM-Ressourcenisolierung und schnellem NVMe-Speicher.',
+    desc: 'Flexible virtuelle Server für Anwendungen, APIs und Entwicklungsumgebungen – mit sauberer KVM-Ressourcenisolierung und zuverlässigem Enterprise-Speicher.',
     cta: 'Cloud VPS entdecken',
   },
   dedicated: {
@@ -50,7 +50,7 @@ export const infrastructureCloud = {
     items: [
       { title: 'Anwendungen & APIs', desc: 'Produktive Webanwendungen, REST- und GraphQL-APIs, Microservices sowie Backend-Dienste.' },
       { title: 'Entwicklung & Staging', desc: 'Isolierte Entwicklungs-, Test- und Staging-Umgebungen unter realen Produktionsbedingungen.' },
-      { title: 'Datenbanken', desc: 'Selbst betriebene relationale Datenbanken und Caches mit schnellem lokalem NVMe-Speicher.' },
+      { title: 'Datenbanken', desc: 'Selbst betriebene relationale Datenbanken und Caches mit zuverlässigem lokalem Enterprise-Speicher.' },
       { title: 'Web-Plattformen', desc: 'Websites, Content-Management-Systeme und Web-Applikationen mit voller Systemkontrolle.' },
     ],
   },
@@ -85,7 +85,7 @@ export const infrastructureDedicated = {
     eyebrow: 'Dediziert',
     title: '100 % exklusive Hardware-Ressourcen.',
     items: [
-      { title: 'Ungeteilte Leistung', desc: 'Jeder CPU-Kern, jedes Gigabyte RAM und die gesamte NVMe-Bandbreite stehen ausschließlich Ihnen zur Verfügung.' },
+      { title: 'Ungeteilte Leistung', desc: 'Jeder CPU-Kern, jedes Gigabyte RAM und die gesamte Speicherbandbreite stehen ausschließlich Ihnen zur Verfügung.' },
       { title: 'Keine Nachbarschaftseffekte', desc: 'Physische Isolation garantiert konstante Performance ohne Einflüsse durch fremde Workloads.' },
       { title: 'Direkter Hardware-Zugriff', desc: 'Voller Zugriff auf den gesamten Hardware-Stack inklusive BIOS, RAID-Konfiguration und Netzwerk-Schnittstellen.' },
       { title: 'Konstante Performance', desc: 'Keinerlei Hypervisor-Overhead – reproduzierbare Spitzenleistung auch unter dauerhafter Volllast.' },
@@ -98,7 +98,7 @@ export const infrastructureDedicated = {
       { title: 'Latenzkritische Systeme', desc: 'Anwendungen, die garantierte Rechenzeit und minimale Antwortzeiten erfordern.' },
       { title: 'Hohes Traffic-Aufkommen', desc: 'Plattformen und Dienste mit dauerhaft hohem Durchsatz und vielen gleichzeitigen Verbindungen.' },
       { title: 'Strenge Compliance', desc: 'Workloads mit besonderen regulatorischen Anforderungen an physische Mandanten- und Datenisolierung.' },
-      { title: 'Datenintensive Prozesse', desc: 'Datenbanken, Analytics und Storage-Cluster, die von dediziertem NVMe-I/O profitieren.' },
+      { title: 'Datenintensive Prozesse', desc: 'Datenbanken, Analytics und Storage-Cluster, die von dediziertem RAID-I/O profitieren.' },
     ],
   },
   technical: [

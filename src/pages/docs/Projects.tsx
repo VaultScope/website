@@ -1,157 +1,190 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  Zap, 
-  Shield, 
-  ArrowRight, 
-  CheckCircle2, 
-  ExternalLink, 
-  Server, 
-  Globe, 
-  Terminal, 
-  ChevronRight 
-} from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
+import { DocHeader } from './components/DocHeader';
+import { SystemDataFlowDiagram } from './components/SystemDataFlowDiagram';
+import { CodeBlock } from './components/CodeBlock';
 
 export const DocsProjects = () => {
   const location = useLocation();
   const isGerman = location.pathname.startsWith('/de');
-  const getPath = (path: string) => isGerman ? `/de${path}` : path;
+  const getPath = (path: string) => (isGerman ? `/de${path}` : path);
 
   useEffect(() => {
-    document.title = "Core Projects — VaultScope Documentation";
+    document.title = 'Core Projects — VaultScope Documentation';
   }, []);
 
   const projects = [
     {
       id: 'storefront',
       name: 'VaultScope Storefront',
-      path: '/docs/projects/storefront',
-      icon: Globe,
-      role: 'Customer-Facing Web Application',
+      path: '/docs/systems/storefront',
+      role: 'Customer Web Application & Self-Service Dashboard',
       repo: 'https://github.com/VaultScope/website',
       repoName: 'VaultScope/website',
-      badge: 'Frontend',
-      badgeColor: 'border-[var(--line-strong)] text-[var(--text)] bg-white/5',
-      stack: ['React 19', 'Vite 8', 'Tailwind 4', 'Caddy 2'],
-      ports: 'Container: 3000 | Host: 8080 / 3000',
-      description: 'The primary customer portal providing real-time product discovery, interactive checkout workflows with Stripe, and client self-service infrastructure controls.',
+      stack: 'React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Caddy 2',
+      ports: 'Dev: :5173 | Prod: :3000',
+      description:
+        'The public website and authenticated customer portal for browsing infrastructure plans, deploying One-Click Deploy (OCD) containers from the Docker App Store, managing Cloudflare auto-subdomains and custom domain DNS verification, launching Pelican Panel, and managing SFTP Cloud Storage.',
       highlights: [
-        'Dynamic Product Catalog querying VAMOS in real-time',
-        'Multi-step deployment wizard for VPS, DS, and ODP',
-        'Served in production by Caddy with SPA route fallbacks',
-        'Authentik OIDC client: vaultscope-storefront'
-      ]
+        'Dynamic Product Catalog & multi-step OCD deployment wizard (/deploy & /dashboard/new)',
+        'Domains & Routing manager: 1 free Cloudflare auto-subdomain per OCD + €1.99/mo Account Add-On',
+        'Direct Pelican Panel launch, Wings daemon power/logs, Pelican databases, and .env startup sync',
+        'Customer profile password & Pelican OCD credential synchronization (/dashboard/profile)',
+      ],
     },
     {
       id: 'vamos',
       name: 'VAMOS API & Engine',
-      path: '/docs/projects/vamos',
-      icon: Zap,
-      role: 'Core Backend & Job Orchestration',
+      path: '/docs/systems/vamos',
+      role: 'Core Rust Backend, Provisioning & DNS/Container Orchestration',
       repo: 'https://github.com/VaultScope/vamos',
       repoName: 'VaultScope/vamos',
-      badge: 'Backend Engine',
-      badgeColor: 'border-amber-500/30 text-amber-400 bg-amber-500/5',
-      stack: ['Rust 1.75+', 'Axum 0.8', 'SQLx 0.8', 'PostgreSQL 16', 'Redis 7'],
-      ports: 'Container: 3000 | Host: 3000 / 8000',
-      description: 'High-performance asynchronous backend written in Rust. Governs business logic, strict role-based access control, database migrations, and background worker queues.',
+      stack: 'Rust 2021 · Axum 0.8 · Tokio · SQLx 0.8 · PostgreSQL 16 · Redis 7',
+      ports: 'API: :3000',
+      description:
+        'Asynchronous backend engine written in Rust. Governs authentication (Argon2id + OIDC + TOTP 2FA), product catalog & order checkout, Pelican Panel v1.0 & Wings (:8080) container orchestration, Cloudflare DNS v4 auto-subdomain provisioning, custom domain DoH verification, and SFTPGo storage.',
       highlights: [
-        'Centralized REST API Gateway with zero-trust RBAC',
-        'Asynchronous JobRunner daemon for automated provisioning',
-        'Hardware connectors for Hetzner, OVH, and Proxmox VE',
-        'AES-256-GCM encrypted provider credentials at rest'
-      ]
+        'Pelican Panel v1.0 Application API + direct Wings daemon (:8080) power & log streaming',
+        'Externally-managed Pelican account & password sync (is_managed_externally: true)',
+        '31 Pelican Eggs & 76 verified Docker images with auto-merged Egg defaults on ports 3000–8000',
+        'Cloudflare DNS v4 auto-creation/deletion for *.vaultscope.dev + TXT/CNAME verification',
+      ],
     },
     {
       id: 'camos',
       name: 'CAMOS Admin Panel',
-      path: '/docs/projects/camos',
-      icon: Shield,
-      role: 'Internal Staff & Control Plane',
+      path: '/docs/systems/camos',
+      role: 'Staff & Administrative Control Plane',
       repo: 'https://github.com/VaultScope/camos',
       repoName: 'VaultScope/camos',
-      badge: 'Operations Portal',
-      badgeColor: 'border-[var(--line-strong)] text-[var(--text-muted)] bg-white/5',
-      stack: ['React 19', 'Vite 8', 'TipTap', 'Recharts', 'Nginx Alpine'],
-      ports: 'Container: 8080 | Host: 8081 / 3001',
-      description: 'The internal administrative control plane used by support staff and system operators to oversee infrastructure, manage product plans, resolve tickets, and inspect financial ledgers.',
+      stack: 'React 19 · TypeScript · Vite 8 · Recharts · TipTap · Nginx Alpine',
+      ports: 'Dev: :5174 | Prod: :8080',
+      description:
+        'Internal administrative portal used by staff and operators to create products & OCD Docker App Store templates, configure Pelican Panel and Cloudflare DNS tokens at runtime, oversee customer accounts and provisioning jobs, resolve support tickets, and manage GoBD billing.',
       highlights: [
-        'Global infrastructure fleet oversight with remote power controls',
-        'Rich-text ticketing system for support and abuse incidents',
-        'Monthly recurring revenue (MRR) metrics and Stripe ledger sync',
-        'Authentik OIDC client: vaultscope-admin'
-      ]
-    }
+        'Product Creation UI (/products) for OCD Shared vCPU/RAM tiers and SFTP Storage quotas',
+        'OCD App Store Template manager with SPDX open-source license compliance verification',
+        'Global Settings (/settings) for Pelican Application API & Cloudflare Zone DNS tokens',
+        'Customer 360 management with automatic Pelican credential synchronization on edit',
+      ],
+    },
+  ];
+
+  const crossSystemVariants = [
+    {
+      label: 'TypeScript',
+      language: 'ts',
+      code: `// Storefront / CAMOS API Client (TypeScript)
+import { api } from '../lib/api';
+
+// 1. Fetch public OCD App Store templates
+const templates = await api.get('/storefront/ocd/apps?category=all');
+
+// 2. Add a VaultScope subdomain (auto-created in Cloudflare DNS)
+const subdomain = await api.post('/storefront/ocd/domains', {
+  service_id: '0195f3e0-7b1a-7000-8000-000000000001',
+  domain_type: 'vaultscope_subdomain',
+  domain: 'my-cloud',
+});`,
+    },
+    {
+      label: 'Node.js',
+      language: 'js',
+      code: `// Node.js Automation / CLI Integration (fetch)
+const API_BASE = 'https://api.vaultscope.de/api';
+
+async function createOcdProduct(adminJwt, csrfToken) {
+  const res = await fetch(\`\${API_BASE}/admin/products\`, {
+    method: 'POST',
+    headers: {
+      'Authorization': \`Bearer \${adminJwt}\`,
+      'X-CSRF-Token': csrfToken,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: 'OCD Container Standard',
+      category: 'odp',
+      provider: 'ocd_engine',
+      target: 'ocd-standard',
+      price: 5.99,
+      cost: 3.50,
+      stock: -1,
+      billing_cycle: 'monthly',
+      specs: {
+        cpu: '2 vCPU (Shared)',
+        cpu_pct: 200,
+        ram: '4 GB RAM (Shared)',
+        ram_mb: 4096,
+        disk: '40 GB Enterprise HDD Volume',
+        disk_mb: 40960,
+        pelican_egg_id: 1,
+      },
+    }),
+  });
+  return await res.json();
+}`,
+    },
+    {
+      label: 'Rust',
+      language: 'rust',
+      code: `// VAMOS Backend Connector Resolution (Rust / Axum)
+let engine = state.config.ocd_engine_connector(Some(&state.db)).await;
+
+// 1. Sync externally-managed customer credentials to Pelican Panel
+let pelican_user = engine
+    .sync_user_credentials(
+        &customer.id.to_string(),
+        &customer.email,
+        customer.username.as_deref().unwrap_or("vsuser"),
+        Some(plaintext_password),
+        Some("en"),
+    )
+    .await?;
+
+// 2. Auto-create *.vaultscope.dev A record in Cloudflare DNS v4
+let cf_record_id = engine
+    .upsert_cloudflare_subdomain_record("my-cloud.vaultscope.dev")
+    .await?;`,
+    },
   ];
 
   return (
-    <div className="space-y-12">
-      {/* Top Breadcrumbs */}
-      <nav className="flex items-center gap-2 text-xs font-mono text-foreground/50 select-none">
-        <Link to={getPath('/docs')} className="hover:text-foreground transition-colors">Docs</Link>
-        <ChevronRight className="w-3 h-3 text-foreground/30" />
-        <span className="text-foreground font-medium">Projects</span>
-      </nav>
+    <article>
+      <DocHeader
+        breadcrumbs={[{ label: 'Systems Overview' }]}
+        title="VaultScope Core Projects"
+        description="Technical documentation for the three open-source systems powering VaultScope: Storefront, VAMOS, and CAMOS. Covers architecture, product creation, Pelican Panel v1.0 & Wings integration, and Cloudflare DNS v4 automation."
+      />
 
-      {/* Hero Header */}
-      <div className="space-y-3 pb-6">
-        <span className="inline-flex items-center gap-2 text-xs font-mono text-[var(--accent-bright)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-bright)]" />
-          Platform Architecture
-        </span>
-        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-          VaultScope Core Projects
-        </h1>
-        <p className="text-base text-foreground/70 max-w-3xl leading-relaxed">
-          The VaultScope ecosystem is composed of three decoupled, purpose-built systems. Each project maintains independent versioning, deployment configurations, and runtime requirements while integrating via documented REST APIs.
-        </p>
-      </div>
-
-      {/* Projects List */}
-      <div className="divide-y divide-border">
-        {projects.map((project) => {
-          const Icon = project.icon;
-          return (
-            <div 
-              key={project.id}
-              className="py-8 flex flex-col md:flex-row gap-6 md:items-start justify-between"
-            >
-              <div className="space-y-4 max-w-2xl">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-md border border-[var(--accent-border)] bg-[var(--accent-subtle)] flex items-center justify-center shrink-0 mt-0.5">
-                    <Icon className="w-4 h-4 text-[var(--accent-bright)]" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold tracking-tight text-foreground">{project.name}</h2>
-                    <p className="text-xs text-foreground/50 font-mono mt-0.5">{project.role} &middot; {project.ports}</p>
-                  </div>
+      <div className="space-y-12">
+        <section id="systems-list" className="divide-y divide-[var(--line)] border-b border-[var(--line)]">
+          {projects.map((project) => (
+            <div key={project.id} className="py-8 first:pt-0 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-semibold tracking-tight text-[var(--fg)]">
+                    {project.name}
+                  </h2>
+                  <p className="text-xs text-[var(--fg-faint)] mt-0.5">{project.role}</p>
                 </div>
-
-                <p className="text-sm text-foreground/70 leading-relaxed">
-                  {project.description}
-                </p>
-
-                {/* Highlights */}
-                <div className="grid sm:grid-cols-2 gap-2 text-xs text-foreground/70 pt-1">
-                  {project.highlights.map((h, i) => (
-                    <div key={i} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>{h}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Tech Stack */}
-                <p className="text-xs font-mono text-foreground/50 pt-1">
-                  Stack: {project.stack.join(' · ')}
-                </p>
+                <span className="font-mono text-xs text-[var(--fg-faint)]">
+                  {project.stack} &middot; {project.ports}
+                </span>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0 md:w-56 pt-2 md:pt-0">
+              <p>{project.description}</p>
+
+              <ul className="list-disc pl-5 space-y-1 text-[13.5px]">
+                {project.highlights.map((h, i) => (
+                  <li key={i}>{h}</li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1 not-prose">
                 <Link
                   to={getPath(project.path)}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-bright)] transition-colors shadow-sm"
+                  className="vs-btn-primary h-8.5 px-3.5 text-xs"
                 >
                   <span>Read Lifecycle Guide</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -160,121 +193,68 @@ export const DocsProjects = () => {
                   href={project.repo}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-border hover:bg-foreground/5 transition-colors text-foreground/70 hover:text-foreground"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
                 >
                   <span>{project.repoName}</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
             </div>
-          );
-        })}
+          ))}
+        </section>
+
+        <section id="architecture-flow" className="space-y-3">
+          <h2>System Communication &amp; Data Flow</h2>
+          <p>
+            All client and administrative interactions pass through the VAMOS Rust API Gateway (<code>:3000</code>), which enforces strict JWT audience isolation (<code>Audience::Storefront</code> vs. <code>Audience::Admin</code>) and orchestrates PostgreSQL, Pelican Panel &amp; Wings, Cloudflare DNS v4, and SFTPGo:
+          </p>
+          <SystemDataFlowDiagram />
+        </section>
+
+        <section id="sdk-examples" className="space-y-3">
+          <h2>Cross-System API Examples</h2>
+          <p>
+            Switch between <strong>TypeScript</strong>, <strong>Node.js</strong>, and <strong>Rust</strong> below to inspect how the Storefront, CAMOS automation scripts, and VAMOS interact:
+          </p>
+          <CodeBlock title="Ecosystem Integration" variants={crossSystemVariants} />
+        </section>
+
+        <section id="lifecycle-summary" className="space-y-3">
+          <h2>Lifecycle Operations Summary</h2>
+          <div className="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Operation</th>
+                  <th>Storefront (`website`)</th>
+                  <th>VAMOS (`vamos`)</th>
+                  <th>CAMOS (`camos`)</th>
+                </tr>
+              </thead>
+              <tbody className="font-mono text-xs">
+                <tr>
+                  <td className="font-sans font-medium text-[var(--fg)]">Development</td>
+                  <td>npm i &amp;&amp; npm run dev</td>
+                  <td>cargo run --bin vaultscope-api</td>
+                  <td>npm i &amp;&amp; npm run dev</td>
+                </tr>
+                <tr>
+                  <td className="font-sans font-medium text-[var(--fg)]">Production Build</td>
+                  <td>npm run build</td>
+                  <td>cargo build --release</td>
+                  <td>npm run build</td>
+                </tr>
+                <tr>
+                  <td className="font-sans font-medium text-[var(--fg)]">Verification</td>
+                  <td>npx vitest run</td>
+                  <td>cargo check &amp;&amp; cargo test</td>
+                  <td>npx vitest run</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
-
-      {/* Ecosystem Architecture Diagram */}
-      <section className="space-y-4 pt-4">
-        <h2 className="text-2xl font-medium tracking-tight text-foreground flex items-center gap-2.5">
-          <Server className="w-6 h-6 text-foreground/70" /> System Communication & Data Flow
-        </h2>
-        <p className="text-sm text-foreground/70 leading-relaxed">
-          The diagram below illustrates how traffic flows between customer traffic, administrative operations, the VAMOS API gateway, persistent data stores, and external cloud infrastructure providers:
-        </p>
-
-        <div className="p-6 rounded-xl border border-border bg-zinc-950 text-zinc-200 font-mono text-xs overflow-x-auto">
-          <pre className="leading-relaxed">
-{`+-----------------------+              +-----------------------+
-|  VaultScope Storefront|              |   CAMOS Admin Portal  |
-| (Customer React 19)   |              |  (Staff React 19/Vite)|
-| Port 8080 (Caddy)     |              | Port 8081 (Nginx)     |
-+-----------+-----------+              +-----------+-----------+
-            |                                      |
-            | HTTPS / REST                         | HTTPS / REST
-            +-------------------+------------------+
-                                |
-                                v
-               +----------------------------------+
-               |     VAMOS Backend API (Rust)     |
-               |       Axum HTTP Server :3000     |
-               |   - Role-Based Access Control    |
-               |   - Session & Token Management   |
-               |   - AES-256-GCM Encrypted Keys   |
-               +----------------+-----------------+
-                                |
-        +-----------------------+-----------------------+
-        |                       |                       |
-        v                       v                       v
-+---------------+       +---------------+       +---------------+
-|  PostgreSQL 16|       |    Redis 7    |       | Authentik OIDC|
-| (SQLx Models) |       | (Rate Limits) |       |  (Identity)   |
-+---------------+       +---------------+       +---------------+
-                                |
-                                v
-               +----------------------------------+
-               |    JobRunner Provisioning Daemon |
-               |    (Async Tokio Task Workers)    |
-               +----------------+-----------------+
-                                |
-        +-----------------------+-----------------------+
-        |                       |                       |
-        v                       v                       v
-+---------------+       +---------------+       +---------------+
-| Hetzner Cloud |       |  OVHcloud API |       |  Proxmox VE   |
-| (VPS Servers) |       | (Dedicated)   |       |  (Bare Metal) |
-+---------------+       +---------------+       +---------------+`}
-          </pre>
-        </div>
-      </section>
-
-      {/* Quick Action Commands Matrix */}
-      <section className="space-y-4 pt-4">
-        <h2 className="text-2xl font-medium tracking-tight text-foreground flex items-center gap-2.5">
-          <Terminal className="w-6 h-6 text-foreground/70" /> Lifecycle Operations Summary
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse border border-border">
-            <thead>
-              <tr className="bg-foreground/5 border-b border-border font-mono text-foreground">
-                <th className="p-3">Operation</th>
-                <th className="p-3">Storefront (`website`)</th>
-                <th className="p-3">Backend (`vamos`)</th>
-                <th className="p-3">Admin (`camos`)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border font-mono">
-              <tr>
-                <td className="p-3 font-semibold text-foreground">Install (Automated)</td>
-                <td colSpan={3} className="p-3 text-foreground/80">
-                  <code>curl -fsSLO https://raw.githubusercontent.com/VaultScope/website/main/installer.sh &amp;&amp; sudo bash installer.sh</code>
-                </td>
-              </tr>
-              <tr>
-                <td className="p-3 font-semibold text-foreground">Install (Standalone)</td>
-                <td className="p-3 text-foreground/70"><code>npm install &amp;&amp; npm run dev</code></td>
-                <td className="p-3 text-foreground/70"><code>sqlx migrate run &amp;&amp; cargo run</code></td>
-                <td className="p-3 text-foreground/70"><code>npm install &amp;&amp; npm run dev</code></td>
-              </tr>
-              <tr>
-                <td className="p-3 font-semibold text-foreground">Upgrade (Automated)</td>
-                <td colSpan={3} className="p-3 text-foreground/80">
-                  <code>sudo /opt/vaultscope/update.sh --branch=dev</code>
-                </td>
-              </tr>
-              <tr>
-                <td className="p-3 font-semibold text-foreground">Upgrade (Docker)</td>
-                <td className="p-3 text-foreground/70"><code>docker-compose build storefront</code></td>
-                <td className="p-3 text-foreground/70"><code>docker-compose build api</code></td>
-                <td className="p-3 text-foreground/70"><code>docker-compose build admin</code></td>
-              </tr>
-              <tr>
-                <td className="p-3 font-semibold text-foreground">Uninstall</td>
-                <td colSpan={3} className="p-3 text-foreground/80">
-                  <code>sudo /opt/vaultscope/uninstall.sh</code>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+    </article>
   );
 };

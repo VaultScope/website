@@ -7,7 +7,7 @@ export const About = () => {
   const { t } = useLanguage();
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg-primary)] text-[var(--text)]">
+    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
       <SeoHead
         title="About VaultScope — Independent Cloud & Software Engineering"
         description="Learn about VaultScope's mission: delivering transparent, high-performance infrastructure and open-source software engineered in Germany."
@@ -25,44 +25,44 @@ export const About = () => {
         align="left"
       />
 
-      {/* Editorial Narrative */}
-      <section className="py-12 lg:py-16">
+      {/* Editorial Narrative — Flush 3-Column Hairline Split */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="grid lg:grid-cols-3 gap-10 lg:gap-14">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-bright)] mb-2">
-                01 / Identity
+          <div className="grid lg:grid-cols-3 border-t border-b border-[var(--line)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
+            <div className="py-8 lg:pr-10">
+              <p className="font-mono text-xs text-[var(--fg-faint)] mb-2.5">
+                01
               </p>
-              <h2 className="text-lg font-semibold tracking-tight text-[var(--text)] mb-3">
+              <h2 className="text-xl font-semibold tracking-tight text-[var(--fg)] mb-3">
                 {t.aboutPage.whatIsTitle}
               </h2>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+              <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
                 {t.aboutPage.whatIsDescription}
               </p>
             </div>
 
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-bright)] mb-2">
-                02 / Platform Stack
+            <div className="py-8 lg:px-10">
+              <p className="font-mono text-xs text-[var(--fg-faint)] mb-2.5">
+                02
               </p>
-              <h2 className="text-lg font-semibold tracking-tight text-[var(--text)] mb-3">
+              <h2 className="text-xl font-semibold tracking-tight text-[var(--fg)] mb-3">
                 {t.aboutPage.whatWeBuildTitle}
               </h2>
-              <div className="space-y-3 text-sm text-[var(--text-muted)] leading-relaxed">
+              <div className="space-y-3 text-sm text-[var(--fg-muted)] leading-relaxed">
                 <p>
-                  <strong className="text-[var(--text)] font-medium">
+                  <strong className="text-[var(--fg)] font-medium">
                     {t.about.whatWeBuild.infrastructure.title}
                   </strong>{' '}
                   — {t.aboutPage.whatWeBuildInfrastructure}
                 </p>
                 <p>
-                  <strong className="text-[var(--text)] font-medium">
+                  <strong className="text-[var(--fg)] font-medium">
                     {t.about.whatWeBuild.deploy.title}
                   </strong>{' '}
                   — {t.aboutPage.whatWeBuildDeploy}
                 </p>
                 <p>
-                  <strong className="text-[var(--text)] font-medium">
+                  <strong className="text-[var(--fg)] font-medium">
                     {t.about.whatWeBuild.software.title}
                   </strong>{' '}
                   — {t.aboutPage.whatWeBuildSoftware}
@@ -70,14 +70,14 @@ export const About = () => {
               </div>
             </div>
 
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-bright)] mb-2">
-                03 / Purpose
+            <div className="py-8 lg:pl-10">
+              <p className="font-mono text-xs text-[var(--fg-faint)] mb-2.5">
+                03
               </p>
-              <h2 className="text-lg font-semibold tracking-tight text-[var(--text)] mb-3">
+              <h2 className="text-xl font-semibold tracking-tight text-[var(--fg)] mb-3">
                 {t.aboutPage.whyWeExistTitle}
               </h2>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+              <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
                 {t.aboutPage.whyWeExistDescription}
               </p>
             </div>
@@ -85,26 +85,26 @@ export const About = () => {
         </div>
       </section>
 
-      {/* Operating Principles — Scannable 2-Column Grid */}
-      <section className="py-12 lg:py-16">
+      {/* Operating Principles — Flush 2x2 Structural Grid */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="mb-10 max-w-2xl">
-            <p className="text-eyebrow mb-2">{t.aboutPage.principlesEyebrow}</p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)]">
+          <div className="mb-12 max-w-2xl">
+            <p className="vs-eyebrow mb-2">{t.aboutPage.principlesEyebrow}</p>
+            <h2 className="text-display-m text-[var(--fg)]">
               {t.aboutPage.principlesTitle}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[var(--line)]">
             {t.aboutPage.principles.map((item, i) => (
-              <div key={i}>
-                <span className="block font-mono text-xs font-semibold text-[var(--accent-bright)] mb-2">
+              <div key={i} className="p-8 lg:p-10 border-r border-b border-[var(--line)]">
+                <span className="block font-mono text-xs text-[var(--fg-faint)] mb-2.5">
                   0{i + 1}
                 </span>
-                <h3 className="text-base font-semibold text-[var(--text)] tracking-tight mb-1.5">
+                <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight mb-2">
                   {item.title}
                 </h3>
-                <p className="text-sm text-[var(--text-muted)] leading-relaxed">{item.desc}</p>
+                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -112,13 +112,13 @@ export const About = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-12 lg:py-16">
+      <section className="py-16 lg:py-24">
         <div className="vs-container flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>
-            <h2 className="text-lg font-semibold text-[var(--text)] mb-1">
+            <h2 className="text-display-m text-[var(--fg)] mb-2">
               Direct Engineering & Infrastructure Inquiries
             </h2>
-            <p className="text-sm text-[var(--text-muted)]">
+            <p className="text-body-m text-[var(--fg-muted)]">
               Questions about our infrastructure architecture, open-source software, or custom deployments?
             </p>
           </div>

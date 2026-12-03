@@ -5,7 +5,7 @@ export const infrastructureOverview = {
   cloud: {
     label: 'Tier 01',
     title: 'Cloud VPS',
-    desc: 'High-performance virtual servers powered by modern CPUs and NVMe SSDs. Clean resource isolation for demanding workloads.',
+    desc: 'High-performance virtual servers powered by modern CPUs and Enterprise storage. Clean resource isolation for demanding workloads.',
     cta: 'Explore Cloud VPS',
   },
   dedicated: {

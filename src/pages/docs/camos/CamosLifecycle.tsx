@@ -55,8 +55,8 @@ sudo rm -rf /opt/vaultscope/camos`;
     <div className="space-y-8">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
-          { label: 'CAMOS', path: '/docs/projects/camos' },
+          { label: 'Systems', path: '/docs/systems' },
+          { label: 'CAMOS', path: '/docs/systems/camos' },
           { label: 'Lifecycle & Upgrades' },
         ]}
         title="CAMOS Maintenance & Lifecycle"
@@ -131,8 +131,8 @@ sudo rm -rf /opt/vaultscope/camos`;
           </section>
 
           <DocPagination
-            prev={{ title: 'CAMOS Configuration', path: '/docs/projects/camos/config' }}
-            next={{ title: 'System Architecture', path: '/docs/architecture' }}
+            prev={{ title: 'CAMOS Configuration', path: '/docs/systems/camos/config' }}
+            next={{ title: 'Systems Overview', path: '/docs/systems' }}
           />
         </div>
     </div>

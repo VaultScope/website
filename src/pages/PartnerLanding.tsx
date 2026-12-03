@@ -36,6 +36,8 @@ interface PartnerInfo {
   trial_quota_gb?: number | null;
   quota_gb?: number | null;
   limit_one_per_user?: boolean | null;
+  ocd_egg_uuid?: string | null;
+  ocd_template_slug?: string | null;
 }
 
 interface ProductInfo {
@@ -144,10 +146,18 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
     setOrderError(null);
 
     try {
+      const lockedConfig =
+        data.partner.ocd_template_slug || data.partner.ocd_egg_uuid
+          ? {
+              ...(data.partner.ocd_template_slug ? { app_slug: data.partner.ocd_template_slug } : {}),
+              ...(data.partner.ocd_egg_uuid ? { pelican_egg_uuid: data.partner.ocd_egg_uuid } : {}),
+            }
+          : undefined;
       await api.post('/storefront/orders', {
         product_id: data.product.id,
         hostname: data.product.service_form_id && hostname.trim() ? hostname.trim() : undefined,
         partner_slug: data.partner.slug,
+        ...(lockedConfig ? { config: lockedConfig } : {}),
       });
 
       setOrderSuccess(true);
@@ -216,7 +226,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
   const hasCustomConfig = Boolean(product.service_form_id);
 
   return (
-    <div className="flex flex-col w-full pb-28 bg-[var(--bg)] text-[var(--fg)]">
+    <div className="flex flex-col w-full pb-28 bg-transparent text-[var(--fg)]">
       <SeoHead
         title={`${partner.name} × VaultScope — Exclusive Partner Offer`}
         description={partner.description || partner.headline || `Claim your free ${trialDays}-day trial sponsored by ${partner.name}.`}
@@ -229,9 +239,9 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent-bright)] mb-5"
+            className="inline-flex items-center gap-2 text-xs text-[var(--fg-faint)] mb-5"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-bright)]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--fg-secondary)]" />
             VaultScope × {partner.name} — {partner.badge_text || (locale === 'de' ? 'Exklusive Partnerschaft' : 'Partner Offer')}
           </motion.p>
 
@@ -272,7 +282,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
               animate={{ opacity: 1, scale: 1 }}
               className="py-10 max-w-2xl"
             >
-              <div className="w-12 h-12 text-emerald-400 flex items-center justify-start mb-4">
+              <div className="w-12 h-12 text-[var(--accent-bright)] flex items-center justify-start mb-4">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h2 className="text-2xl font-semibold tracking-tight mb-3 text-[var(--fg)]">
@@ -311,13 +321,13 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6">
                   <div>
-                    <span className="text-xs uppercase tracking-widest text-[var(--accent-bright)] font-mono block mb-1.5">
+                    <span className="text-xs text-[var(--fg-faint)] block mb-1.5">
                       {product.category.toUpperCase()} INSTANCE
                     </span>
                     <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)]">{product.name}</h3>
                   </div>
-                  <div className="px-3 py-1.5 border border-[var(--line)] text-xs font-mono text-[var(--fg)] flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[var(--accent-bright)]" />
+                  <div className="px-3 py-1.5 rounded border border-[var(--line)] text-xs font-mono text-[var(--fg-secondary)] flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
                     {locale === 'de' ? `${trialDays}-Tage-Testversion` : `${trialDays}-Day Free Trial`}
                   </div>
                 </div>
@@ -386,7 +396,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                         </span>
                         <div className="flex items-baseline gap-2 font-mono">
                           <span className="text-sm line-through text-[var(--fg-faint)]">€{monthlyPriceVat}</span>
-                          <span className="text-2xl font-bold text-emerald-500">€0.00</span>
+                          <span className="text-2xl font-bold text-[var(--fg)]">€0.00</span>
                         </div>
                       </div>
                       <p className="text-xs text-[var(--fg-faint)] sm:text-right">
@@ -405,7 +415,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                         {locale === 'de' ? 'Tarif-Gebühr:' : 'Plan Price:'}
                       </span>
                       <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-bold text-emerald-500 font-mono">
+                        <span className="text-2xl font-bold text-[var(--fg)] font-mono">
                           {locale === 'de' ? 'Kostenlos' : 'Free'}
                         </span>
                       </div>
@@ -423,7 +433,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
               >
                 <div>
                   <div className="flex items-center gap-2 mb-2 text-[var(--fg)]">
-                    <Zap className="w-5 h-5 text-[var(--accent-bright)]" />
+                    <Zap className="w-4 h-4 text-[var(--fg-secondary)]" />
                     <h4 className="text-xl font-semibold text-[var(--fg)]">
                       {locale === 'de' ? 'Jetzt Testzugang sichern' : 'Claim Trial Access'}
                     </h4>
@@ -495,7 +505,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                         <div className="py-3 text-xs text-[var(--fg-muted)] space-y-1.5">
                           <div className="flex justify-between">
                             <span>{locale === 'de' ? 'Fällig heute:' : 'Due today:'}</span>
-                            <span className="font-semibold text-emerald-500 font-mono">€0.00</span>
+                            <span className="font-semibold text-[var(--fg)] font-mono">€0.00</span>
                           </div>
                           <div className="flex justify-between">
                             <span>{locale === 'de' ? 'Testdauer:' : 'Trial duration:'}</span>
@@ -551,11 +561,11 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                 {/* Trust guarantee micro-copy */}
                 <div className="pt-6 mt-6 space-y-2 text-xs text-[var(--fg-muted)]">
                   <div className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[var(--accent-bright)] shrink-0" />
                     <span>{locale === 'de' ? 'Keine Zahlungsdaten heute erforderlich' : 'Zero payment due today'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[var(--accent-bright)] shrink-0" />
                     <span>{locale === 'de' ? '1-Klick Kündigung direkt im Dashboard' : '1-click cancellation in dashboard'}</span>
                   </div>
                 </div>
@@ -564,9 +574,9 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
           )}
 
           {/* Guarantees / Features Open Grid */}
-          <div className="grid md:grid-cols-3 gap-10 lg:gap-12 mt-20">
+          <div className="grid md:grid-cols-3 gap-10 lg:gap-12 mt-20 pt-14 border-t border-[var(--line)]">
             <div>
-              <ShieldCheck className="w-5 h-5 text-[var(--accent-bright)] mb-3" />
+              <ShieldCheck className="w-4 h-4 text-[var(--fg-secondary)] mb-3" />
               <h5 className="font-semibold text-base text-[var(--fg)] mb-1.5">
                 {locale === 'de' ? 'Europäische Datensouveränität' : 'European Data Sovereignty'}
               </h5>
@@ -578,7 +588,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
             </div>
 
             <div>
-              <Server className="w-5 h-5 text-[var(--accent-bright)] mb-3" />
+              <Server className="w-4 h-4 text-[var(--fg-secondary)] mb-3" />
               <h5 className="font-semibold text-base text-[var(--fg)] mb-1.5">
                 {locale === 'de' ? 'Dedizierte Ressourcen' : 'Unthrottled Evaluation'}
               </h5>
@@ -590,7 +600,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
             </div>
 
             <div>
-              <Zap className="w-5 h-5 text-[var(--accent-bright)] mb-3" />
+              <Zap className="w-4 h-4 text-[var(--fg-secondary)] mb-3" />
               <h5 className="font-semibold text-base text-[var(--fg)] mb-1.5">
                 {locale === 'de' ? 'Automatisiertes Provisioning' : 'Automated Provisioning'}
               </h5>

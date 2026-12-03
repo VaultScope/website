@@ -11,7 +11,7 @@ import { api } from '../../lib/api';
 const mockGet = vi.mocked(api.get);
 
 const mockCatalog = [
-  { id: 'prod-ds', name: 'DS Enterprise', category: 'ds', specs: { location: 'Helsinki', ram: '64 GB', server_type: 'AMD EPYC 7763', disk: '2x 1TB NVMe' } },
+  { id: 'prod-ds', name: 'DS Enterprise', category: 'ds', specs: { location: 'Helsinki', ram: '64 GB', server_type: 'AMD EPYC 7763', disk: '2x 4TB Enterprise HDD' } },
   { id: 'prod-vps', name: 'VPS Basic', category: 'vps', specs: {} },
 ];
 

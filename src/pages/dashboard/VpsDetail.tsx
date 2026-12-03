@@ -17,6 +17,7 @@ import {
 import { api } from '../../lib/api';
 import { sanitizeSafeUrl } from '../../lib/auth';
 import { useToast } from '../../components/Toast';
+import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
 
 function maskIp(ip?: string) {
   if (!ip || ip === 'Unassigned') return ip || 'Unassigned';
@@ -199,7 +200,14 @@ export function VpsDetail() {
       </Link>
 
       {/* Instance Header & Power Control Dock */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <OcdGlassPanel
+        material="clear"
+        radius={20}
+        refraction={44}
+        filaments="subtle"
+        className="p-6 sm:p-8"
+        contentClassName="flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-3">
             <span
@@ -311,7 +319,7 @@ export function VpsDetail() {
             Delete
           </button>
         </div>
-      </div>
+      </OcdGlassPanel>
 
       {service.cancel_at_period_end && (
         <div className="rounded-xl bg-[var(--warn-bg)] border border-[var(--warn)]/25 px-5 py-4 flex items-center gap-3 text-xs text-[var(--warn)]">
@@ -324,7 +332,7 @@ export function VpsDetail() {
       )}
 
       {/* Telemetry & Hardware Specs Grid */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
+      <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
         <div className="p-6 space-y-5">
           <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">Network & Identifiers</h2>
           <div className="divide-y divide-[var(--line)]">
@@ -402,9 +410,9 @@ export function VpsDetail() {
               </span>
             </div>
             <div className="flex items-center justify-between gap-4 py-3">
-              <span className="text-xs text-[var(--fg-muted)]">NVMe Storage</span>
+              <span className="text-xs text-[var(--fg-muted)]">Disk Storage</span>
               <span className="text-xs font-mono text-[var(--fg)]">
-                {specs.disk || (specs.storage_gb ? `${specs.storage_gb} GB NVMe` : 'Standard')}
+                {specs.disk || (specs.storage_gb ? `${specs.storage_gb} GB Storage` : 'Standard')}
               </span>
             </div>
             <div className="flex items-center justify-between gap-4 pt-3">
@@ -423,9 +431,9 @@ export function VpsDetail() {
           role="dialog"
           aria-modal="true"
           aria-label="Cancel at Period End"
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="vs-modal-backdrop"
         >
-          <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+          <div className="vs-modal-panel max-w-md p-6 space-y-4">
             <h3 className="text-base font-semibold text-[var(--fg)]">Cancel at Period End</h3>
             <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
               Your VPS will remain online until{' '}
@@ -460,12 +468,12 @@ export function VpsDetail() {
           role="dialog"
           aria-modal="true"
           aria-label="Reinstall Operating System"
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="vs-modal-backdrop"
         >
-          <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+          <div className="vs-modal-panel max-w-md p-6 space-y-4">
             <h3 className="text-base font-semibold text-[var(--fg)]">Reinstall Operating System</h3>
             <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-              Reinstalling will format the primary NVMe volume on{' '}
+              Reinstalling will format the primary disk volume on{' '}
               <span className="text-[var(--fg)] font-mono">
                 {service.hostname || service.id.slice(0, 8)}
               </span>{' '}
@@ -497,9 +505,9 @@ export function VpsDetail() {
           role="dialog"
           aria-modal="true"
           aria-label="Delete Instance Immediately"
-          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="vs-modal-backdrop"
         >
-          <div className="bg-[var(--bg-elevated)] border border-[var(--line)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+          <div className="vs-modal-panel max-w-md p-6 space-y-4">
             <h3 className="text-base font-semibold text-[var(--err)]">Delete Instance Immediately</h3>
             <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
               This will immediately destroy{' '}

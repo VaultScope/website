@@ -69,8 +69,8 @@ npm run dev`;
     <div className="space-y-8">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
-          { label: 'Storefront', path: '/docs/projects/storefront' },
+          { label: 'Systems', path: '/docs/systems' },
+          { label: 'Storefront', path: '/docs/systems/storefront' },
           { label: 'Installation' },
         ]}
         title="Storefront Installation"
@@ -159,8 +159,8 @@ npm run dev`;
           </section>
 
           <DocPagination
-            prev={{ title: 'Storefront Overview', path: '/docs/projects/storefront' }}
-            next={{ title: 'Storefront Configuration', path: '/docs/projects/storefront/config' }}
+            prev={{ title: 'Storefront Overview', path: '/docs/systems/storefront' }}
+            next={{ title: 'Storefront Configuration', path: '/docs/systems/storefront/config' }}
           />
         </div>
     </div>

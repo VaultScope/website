@@ -2,16 +2,6 @@ import { useEffect } from 'react';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
 import { Callout } from '../components/Callout';
-import { HelpCircle, MessageSquare, AlertTriangle, Image, Clock, Mail } from 'lucide-react';
-
-const TOC = [
-  { id: 'submitting-tickets', label: 'Opening a Support Ticket' },
-  { id: 'priority-slas', label: 'Priority Levels & Target Response Times' },
-  { id: 'realtime-updates', label: 'Real-Time Messaging & Updates' },
-  { id: 'file-attachments', label: 'Diagnostic File Attachments (10MB)' },
-  { id: 'smtp-alerts', label: 'Automated Email Notifications' },
-  { id: 'outage-escalation', label: 'Outage Status & Escalation' },
-];
 
 export const SupportGuide = () => {
   useEffect(() => {
@@ -19,172 +9,137 @@ export const SupportGuide = () => {
   }, []);
 
   return (
-    <div className="space-y-8">
+    <article>
       <DocHeader
         breadcrumbs={[
           { label: 'Customer Guides', path: '/docs' },
           { label: 'Support Desk' },
         ]}
         title="Support Desk Guide"
-        badge={{ label: 'Customer Support', variant: 'blue' }}
         description="Handbook for contacting VaultScope support, understanding priority target response times, utilizing live ticket updates, and attaching diagnostic screenshots up to 10MB."
-        tocItems={TOC}
       />
 
-      <div className="space-y-12 text-sm leading-relaxed">
-        {/* Opening a Ticket */}
+      <div className="space-y-12">
         <section id="submitting-tickets" className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground tracking-tight flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-[var(--text)]" />
-            <span>Opening a Support Ticket</span>
-          </h2>
-          <p className="text-foreground/80">
-            VaultScope provides direct technical support without outsourced first-tier call centers or automated chatbots.
+          <h2>Opening a Support Ticket</h2>
+          <p>
+            VaultScope provides direct technical support without outsourced first-tier call centers or automated chatbots. To submit a request, navigate to <strong>Dashboard &rarr; Support &rarr; Open New Ticket</strong>:
           </p>
-          <p className="text-foreground/80">
-            To submit a request, navigate to <strong>Dashboard &rarr; Support Desk &rarr; Open New Ticket</strong>:
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 not-prose my-4">
-            <div className="p-4 rounded-lg border border-border bg-foreground/[0.01]">
-              <h3 className="text-sm font-semibold text-foreground mb-1">1. Select Category</h3>
-              <p className="text-xs text-foreground/60">
-                Choose between Technical Infrastructure, Dedicated Bare-Metal, SFTP Storage, Billing & Accounting, or General Inquiry.
-              </p>
-            </div>
-            <div className="p-4 rounded-lg border border-border bg-foreground/[0.01]">
-              <h3 className="text-sm font-semibold text-foreground mb-1">2. Link Service ID</h3>
-              <p className="text-xs text-foreground/60">
-                Optionally link your ticket directly to the affected Cloud VPS or Dedicated Server. This immediately feeds hardware telemetries to our engineers.
-              </p>
-            </div>
-            <div className="p-4 rounded-lg border border-border bg-foreground/[0.01]">
-              <h3 className="text-sm font-semibold text-foreground mb-1">3. Detailed Symptoms</h3>
-              <p className="text-xs text-foreground/60">
-                Include reproduction steps, timestamps of occurrence, ping/traceroute outputs, or relevant kernel/dmesg log extracts.
-              </p>
-            </div>
-          </div>
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>
+              <strong>Select Category:</strong> Choose Technical Infrastructure, Dedicated Bare-Metal, SFTP Storage, Billing &amp; Accounting, or General Inquiry.
+            </li>
+            <li>
+              <strong>Link Service ID:</strong> Optionally link your ticket directly to the affected service so diagnostic context is attached automatically.
+            </li>
+            <li>
+              <strong>Include Symptoms:</strong> Provide reproduction steps, timestamps, ping/traceroute outputs, or relevant log extracts.
+            </li>
+          </ol>
         </section>
 
-        {/* Priority Levels & Target Response Times */}
         <section id="priority-slas" className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground tracking-tight flex items-center gap-2">
-            <Clock className="w-5 h-5 text-amber-400" />
-            <span>Priority Levels &amp; Target Response Times (Non-Binding)</span>
-          </h2>
-          <p className="text-foreground/80">
+          <h2>Priority Levels &amp; Target Response Times</h2>
+          <p>
             Tickets are triaged according to impact. Listed response times are non-binding target windows rather than contractual SLA guarantees:
           </p>
 
-          <div className="border border-border rounded-lg overflow-hidden not-prose my-3">
-            <table className="w-full text-xs">
-              <thead className="bg-foreground/5 text-foreground/70 font-mono border-b border-border text-left">
+          <div className="overflow-x-auto">
+            <table>
+              <thead>
                 <tr>
-                  <th className="p-3">Severity</th>
-                  <th className="p-3">Target Response Window</th>
-                  <th className="p-3">Definition &amp; Typical Scope</th>
+                  <th>Severity</th>
+                  <th>Target Response Window</th>
+                  <th>Definition &amp; Typical Scope</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 <tr>
-                  <td className="p-3 font-semibold text-rose-500">Urgent</td>
-                  <td className="p-3 font-mono font-bold text-foreground">Best-effort priority</td>
-                  <td className="p-3 text-foreground/70">Total service outage, unbootable instance, or unreachable node.</td>
+                  <td className="font-medium text-[var(--fg)]">Urgent</td>
+                  <td className="font-mono text-[var(--fg)]">Best-effort priority</td>
+                  <td>Total service outage, unbootable instance, or unreachable node.</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-semibold text-amber-500">High</td>
-                  <td className="p-3 font-mono font-medium text-foreground">Same day target</td>
-                  <td className="p-3 text-foreground/70">Severe performance degradation or connectivity issues.</td>
+                  <td className="font-medium text-[var(--fg)]">High</td>
+                  <td className="font-mono text-[var(--fg)]">Same day target</td>
+                  <td>Severe performance degradation or connectivity issues.</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-semibold text-[var(--text)]">Normal</td>
-                  <td className="p-3 font-mono text-foreground">Within 24 hours</td>
-                  <td className="p-3 text-foreground/70">Standard operational requests, technical questions, and configuration help.</td>
+                  <td className="font-medium text-[var(--fg)]">Normal</td>
+                  <td className="font-mono text-[var(--fg)]">Within 24 hours</td>
+                  <td>Standard operational requests, technical questions, and configuration help.</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-semibold text-foreground/60">Low</td>
-                  <td className="p-3 font-mono text-foreground">Within 48 hours</td>
-                  <td className="p-3 text-foreground/70">General product inquiries, billing questions, or documentation feedback.</td>
+                  <td className="font-medium text-[var(--fg)]">Low</td>
+                  <td className="font-mono text-[var(--fg)]">Within 48 hours</td>
+                  <td>General product inquiries, billing questions, or documentation feedback.</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        {/* Real-Time Messaging */}
         <section id="realtime-updates" className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground tracking-tight flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-emerald-400" />
-            <span>Real-Time Messaging &amp; Updates</span>
-          </h2>
-          <p className="text-foreground/80">
-            VaultScope's support desk uses Server-Sent Events (SSE) live streaming for ticket updates:
-          </p>
-          <ul className="list-disc pl-5 space-y-1.5 text-foreground/80 text-xs">
-            <li><strong>Zero Manual Page Reloads:</strong> Incoming staff responses appear instantaneously in the conversation stream.</li>
-            <li><strong>Live Status Indicators:</strong> Watch status transitions in real time as tickets transition from <em>Awaiting Staff Response</em> to <em>In Progress</em> or <em>Resolved</em>.</li>
-            <li><strong>Markdown & Code Formatting:</strong> Format console logs, bash snippets, and configuration extracts using standard markdown fenced code blocks.</li>
+          <h2>Real-Time Messaging &amp; Updates</h2>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>
+              <strong>Live Updates:</strong> Incoming staff responses appear directly in the ticket conversation view.
+            </li>
+            <li>
+              <strong>Status Tracking:</strong> Follow ticket state transitions from <em>Open</em> to <em>In Progress</em> and <em>Resolved</em>.
+            </li>
+            <li>
+              <strong>Code Formatting:</strong> Format console logs and configuration snippets using standard fenced code blocks.
+            </li>
           </ul>
         </section>
 
-        {/* Diagnostic File Attachments */}
         <section id="file-attachments" className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground tracking-tight flex items-center gap-2">
-            <Image className="w-5 h-5 text-[var(--text-muted)]" />
-            <span>Diagnostic File Attachments (10MB Limit)</span>
-          </h2>
-          <p className="text-foreground/80">
-            To rapidly diagnose kernel panics, IPMI console errors, or routing issues, you can upload diagnostic attachments directly to any ticket message.
+          <h2>Diagnostic File Attachments (10MB Limit)</h2>
+          <p>
+            You can upload diagnostic screenshots directly to any ticket message to help diagnose kernel panics, IPMI console errors, or routing issues.
           </p>
-
           <Callout type="info" title="Attachment Security Requirements">
-            <ul className="list-disc pl-5 space-y-1 text-xs text-foreground/80">
-              <li><strong>Maximum File Size:</strong> 10 Megabytes (10MB) per attachment.</li>
-              <li><strong>Allowed File Types:</strong> Diagnostic images only &mdash; PNG (<code className="font-mono bg-foreground/5 px-1 py-0.5 rounded">.png</code>), JPEG (<code className="font-mono bg-foreground/5 px-1 py-0.5 rounded">.jpg, .jpeg</code>), WebP (<code className="font-mono bg-foreground/5 px-1 py-0.5 rounded">.webp</code>), and GIF (<code className="font-mono bg-foreground/5 px-1 py-0.5 rounded">.gif</code>).</li>
-              <li><strong>Binary Safety:</strong> Executable binaries (<code className="font-mono bg-foreground/5 px-1 py-0.5 rounded">.exe, .sh, .bat</code>) and archives (<code className="font-mono bg-foreground/5 px-1 py-0.5 rounded">.zip, .tar.gz</code>) are strictly blocked by our security gateway to prevent malware execution. Paste log text directly into the message body instead.</li>
-            </ul>
+            Maximum file size is 10MB per attachment. Allowed formats are diagnostic images (<code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.webp</code>, <code>.gif</code>). Paste log text directly into the message body rather than uploading executable binaries or archives.
           </Callout>
         </section>
 
-        {/* Automated Email Alerts */}
         <section id="smtp-alerts" className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground tracking-tight flex items-center gap-2">
-            <Mail className="w-5 h-5 text-[var(--text-muted)]" />
-            <span>Automated Email Notification Alerts</span>
-          </h2>
-          <p className="text-foreground/80">
-            You don't need to keep your browser tab open. Whenever an engineer replies to your ticket, an automated SMTP notification email containing the full response and a direct deep link to the ticket is dispatched to your registered account email.
+          <h2>Automated Email Notification Alerts</h2>
+          <p>
+            Whenever an engineer replies to your ticket, an automated SMTP notification email with a direct link to the thread is sent to your registered account email.
           </p>
         </section>
 
-        {/* Outage Status & Escalation */}
         <section id="outage-escalation" className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground tracking-tight flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-rose-400" />
-            <span>Outage Status &amp; Escalation</span>
-          </h2>
-          <p className="text-foreground/80">
-            For urgent infrastructure incidents affecting active services:
-          </p>
-          <ol className="list-decimal pl-5 space-y-1.5 text-foreground/80 text-xs">
-            <li>Open a ticket marked with <strong>Urgent</strong> priority in your Support Dashboard or email <code className="font-mono bg-foreground/5 px-1 py-0.5 rounded">support@vaultscope.de</code>.</li>
-            <li>Include the affected Service ID, IP/hostname, and relevant error outputs so we can investigate and coordinate with the upstream datacenter provider if hardware intervention is required.</li>
-            <li>Service status notices are published on our status portal at <a href="https://status.vaultscope.de/status/vs" target="_blank" rel="noreferrer" className="underline hover:text-foreground">status.vaultscope.de</a>.</li>
+          <h2>Outage Status &amp; Escalation</h2>
+          <ol className="list-decimal pl-5 space-y-1.5">
+            <li>
+              Open a ticket marked with <strong>Urgent</strong> priority in your Support Dashboard or email <code>support@vaultscope.de</code>.
+            </li>
+            <li>
+              Include the affected Service ID, IP/hostname, and relevant error outputs.
+            </li>
+            <li>
+              Service status notices are published at{' '}
+              <a
+                href="https://status.vaultscope.de/status/vs"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
+              >
+                status.vaultscope.de
+              </a>
+              .
+            </li>
           </ol>
         </section>
 
         <DocPagination
-          prev={{
-            title: 'Billing, VAT & GoBD Invoices',
-            path: '/docs/customer/billing',
-          }}
-          next={{
-            title: 'Documentation Overview',
-            path: '/docs',
-          }}
+          prev={{ title: 'Billing, VAT & GoBD Invoices', path: '/docs/customer/billing' }}
+          next={{ title: 'Documentation Overview', path: '/docs' }}
         />
       </div>
-    </div>
+    </article>
   );
 };

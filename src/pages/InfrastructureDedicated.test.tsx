@@ -58,7 +58,7 @@ describe('InfrastructureDedicated', () => {
         specs: {
           cpu: 'AMD EPYC 7443P',
           ram: '128 GB ECC',
-          storage: '2x 1.92 TB NVMe',
+          storage: '2x 4 TB Enterprise HDD',
         },
       },
     ]);

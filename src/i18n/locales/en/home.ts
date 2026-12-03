@@ -14,7 +14,7 @@ export const home = {
     stats: [
       { value: 'DE', label: 'Hosted in Germany' },
       { value: 'DE / EU', label: 'Data Residency (GDPR)' },
-      { value: 'NVMe', label: 'Fast Storage' },
+      { value: 'ZFS RAID', label: 'Enterprise Storage' },
       { value: '24/7', label: 'Monitoring' },
     ],
   },
@@ -36,8 +36,8 @@ export const home = {
       {
         title: 'Cloud VPS',
         status: 'In Preparation',
-        desc: 'KVM-isolated Linux virtual servers backed by local NVMe storage and consistent compute performance.',
-        specs: ['KVM Isolation', 'NVMe SSDs', 'Root Access'],
+        desc: 'KVM-isolated Linux virtual servers backed by local Enterprise storage and consistent compute performance.',
+        specs: ['KVM Isolation', 'Enterprise Storage', 'Root Access'],
         href: '/infrastructure/cloud/',
         cta: 'Learn More',
       },

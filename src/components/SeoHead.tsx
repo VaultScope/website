@@ -17,7 +17,7 @@ export interface SeoHeadProps {
 
 const DEFAULT_TITLE = 'VaultScope — Infrastructure and Software, Engineered Together';
 const DEFAULT_DESCRIPTION =
-  'VaultScope builds Cloud VPS, Dedicated Servers, and software on transparent, open-source infrastructure. German engineering. EU infrastructure.';
+  'VaultScope builds and operates European cloud infrastructure, dedicated servers, encrypted SFTP storage, One-Click Deploy (OCD), and open-source software in Germany.';
 const DEFAULT_IMAGE = 'https://vaultscope.de/og-image.png';
 const DOMAIN = 'https://vaultscope.de';
 
@@ -35,7 +35,7 @@ function normalizeLocalizedPaths(rawPath: string, locale: 'en' | 'de') {
   return {
     enUrl: `${DOMAIN}${enPath === '/' ? '/' : enPath}`,
     deUrl: `${DOMAIN}${dePath}`,
-    canonicalUrl: `${DOMAIN}${canonicalPath === '/' ? '/' : canonicalPath}`,
+    canonicalUrl: `${DOMAIN}${canonicalPath === '/' ? '' : canonicalPath}` || `${DOMAIN}/`,
   };
 }
 
@@ -81,7 +81,6 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
 
   return (
     <Helmet>
-      {/* Basic metadata */}
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={canonicalUrl} />
@@ -98,11 +97,9 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
         <meta name="robots" content="index, follow" />
       )}
 
-      {/* Theme Color */}
-      <meta name="theme-color" content="#0A0B0D" />
-      <meta name="msapplication-TileColor" content="#0A0B0D" />
+      <meta name="theme-color" content="#000000" />
+      <meta name="msapplication-TileColor" content="#000000" />
 
-      {/* Open Graph (Facebook, Discord, Telegram, WhatsApp, LinkedIn) */}
       <meta property="og:site_name" content="VaultScope" />
       <meta property="og:type" content={type} />
       <meta property="og:locale" content={locale === 'de' ? 'de_DE' : 'en_US'} />
@@ -113,14 +110,12 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
 
-      {/* Twitter / X Cards */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content="@vaultscope" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={fullImageUrl} />
 
-      {/* Article specific metadata */}
       {type === 'article' && publishedTime && (
         <meta property="article:published_time" content={publishedTime} />
       )}

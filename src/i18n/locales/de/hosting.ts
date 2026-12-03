@@ -8,7 +8,7 @@ export const hosting = {
   heroDescription: 'Zwei leistungsstarke Infrastruktur-Modelle in europäischen Rechenzentren. Derzeit in Vorbereitung – tragen Sie sich für unseren Newsletter ein, um direkt zum Start informiert zu werden.',
   cloudVps: {
     title: 'Cloud VPS',
-    description: 'Flexible virtuelle Server für Anwendungen, APIs und Entwicklungsumgebungen. Auf Basis moderner KVM-Virtualisierung bieten unsere Instanzen saubere Ressourcenisolierung, schnellen NVMe-Speicher und verlässliche Performance.',
+    description: 'Flexible virtuelle Server für Anwendungen, APIs und Entwicklungsumgebungen. Auf Basis moderner KVM-Virtualisierung bieten unsere Instanzen saubere Ressourcenisolierung, zuverlässigen Enterprise-Speicher und verlässliche Performance.',
     features: [
       'Virtuelle Instanzen auf Enterprise-Hardware',
       'Saubere Ressourcenisolierung pro Instanz',
@@ -22,7 +22,7 @@ export const hosting = {
     description: 'Exklusive physische Server mit voller Hardware-Hoheit. Keine geteilten Ressourcen, kein Hypervisor-Overhead – konzipiert für anspruchsvolle Workloads, die konstant maximale Leistung und direkten Hardware-Zugriff erfordern.',
     features: [
       'Exklusive physische Hardware ohne Nachbarschaftseffekte',
-      'Ungeteilte CPU-, RAM- und NVMe-Ressourcen',
+      'Ungeteilte CPU-, RAM- und Speicher-Ressourcen',
       'Voller Root- und Out-of-Band-Zugriff',
       'Entwickelt für rechen- und datenintensive Workloads',
       'Standorte in der Europäischen Union',

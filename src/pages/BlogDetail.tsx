@@ -162,7 +162,7 @@ export function BlogDetail() {
             name: 'VaultScope',
             logo: {
               '@type': 'ImageObject',
-              url: 'https://vaultscope.de/logos/logo-picture.png',
+              url: 'https://vaultscope.de/logos/vaultscope-mark.png',
             },
           },
           mainEntityOfPage: `https://vaultscope.de/resources/blog/${article.slug}`,
@@ -186,8 +186,8 @@ export function BlogDetail() {
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span className="text-emerald-500">Link Copied!</span>
+                  <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
+                  <span className="text-[var(--ok)]">Link Copied!</span>
                 </>
               ) : (
                 <>

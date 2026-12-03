@@ -75,7 +75,7 @@ describe('catalog normalization & hook', () => {
       expect(normalized.hasTrial).toBe(true);
       expect(normalized.cpu).toBe('4 vCPU');
       expect(normalized.ram).toBe('8 GB');
-      expect(normalized.storage).toBe('160 GB NVMe');
+      expect(normalized.storage).toBe('160 GB Storage');
       expect(normalized.bandwidth).toBe('20 TB');
       expect(normalized.location).toBe('Falkenstein, DE');
       expect(normalized.features).toEqual(['IPv4', 'IPv6']);
@@ -119,7 +119,7 @@ describe('catalog normalization & hook', () => {
 
       expect(normalized.cpu).toBe('—');
       expect(normalized.ram).toBe('—');
-      expect(normalized.storage).toBe('250 GB NVMe');
+      expect(normalized.storage).toBe('250 GB Storage');
       expect(normalized.bandwidth).toBe('—');
       expect(normalized.location).toBe('Germany (EU-Central)');
       expect(normalized.description).toBeUndefined();

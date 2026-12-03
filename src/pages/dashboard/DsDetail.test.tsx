@@ -24,7 +24,7 @@ const mockService = {
 };
 
 const mockCatalog = [
-  { id: 'prod-ds-1', name: 'DS Enterprise', category: 'ds', specs: { location: 'Helsinki', ram: '128 GB', server_type: 'AMD EPYC 7763', disk: '4x 1TB NVMe' } },
+  { id: 'prod-ds-1', name: 'DS Enterprise', category: 'ds', specs: { location: 'Helsinki', ram: '128 GB', server_type: 'AMD EPYC 7763', disk: '4x 4TB Enterprise HDD' } },
 ];
 
 function renderComponent() {

@@ -103,7 +103,7 @@ export const CloudVPSVisual = ({ progress }: { progress?: MotionValue<number> })
       <div className="px-5 pt-5 pb-4">
         <MetricBar label="CPU (KVM vCore)" value="78%" pct={cpuPct} delay={0.0} />
         <MetricBar label="Memory (ECC)" value="62%" pct={ramPct} delay={0.1} />
-        <MetricBar label="NVMe Storage" value="41%" pct={dskPct} delay={0.2} />
+        <MetricBar label="Enterprise Storage" value="41%" pct={dskPct} delay={0.2} />
       </div>
 
       {/* Network sparkline */}
@@ -181,7 +181,7 @@ export const DedicatedVisual = ({ progress }: { progress?: MotionValue<number> }
         </p>
         <MetricBar label="Physical CPU Cores" value="100%" pct={cpuPct} accent delay={0.0} />
         <MetricBar label="ECC DDR5 Memory" value="100%" pct={ramPct} accent delay={0.1} />
-        <MetricBar label="Enterprise NVMe RAID" value="100%" pct={dskPct} accent delay={0.2} />
+        <MetricBar label="Enterprise Storage RAID" value="100%" pct={dskPct} accent delay={0.2} />
         <MetricBar label="10 GbE Uplinks" value="100%" pct={ioPct} accent delay={0.3} />
       </div>
 
@@ -192,7 +192,7 @@ export const DedicatedVisual = ({ progress }: { progress?: MotionValue<number> }
           <p className="text-xs font-medium text-[var(--text)]">Zero noisy neighbors</p>
         </div>
         <p className="text-xs text-[var(--text-muted)]">
-          Every core, memory channel, and NVMe lane on this chassis belongs exclusively to your workload.
+          Every core, memory channel, and storage controller on this chassis belongs exclusively to your workload.
         </p>
       </div>
 

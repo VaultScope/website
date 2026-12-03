@@ -1,12 +1,21 @@
-// Apply saved light/dark theme class immediately on entry module execution
 try {
-  const storedTheme = localStorage.getItem('vs-theme');
-  if (storedTheme === 'light') {
-    document.documentElement.classList.remove('dark');
-    document.documentElement.classList.add('light');
-  } else {
-    document.documentElement.classList.add('dark');
+  const stored = localStorage.getItem('vs-theme');
+  let theme: 'dark' | 'light' = 'dark';
+  if (stored === 'light' || stored === 'dark') {
+    theme = stored;
+  } else if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: light)').matches
+  ) {
+    theme = 'light';
   }
+  document.documentElement.classList.remove('dark', 'light');
+  document.documentElement.classList.add(theme);
+  document.documentElement.setAttribute('data-theme', theme);
 } catch {
-  // Ignore storage access errors in restricted contexts
+  document.documentElement.classList.add('dark');
+  document.documentElement.setAttribute('data-theme', 'dark');
 }
+
+export {};

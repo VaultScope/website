@@ -201,7 +201,7 @@ export function ForumThread() {
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs font-mono text-[var(--accent-bright)]">{categoryName}</span>
               {thread.status === 'solved' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-500 uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--ok)] uppercase tracking-wider">
                   <CheckCircle2 className="w-3 h-3" />
                   Solved
                 </span>
@@ -227,7 +227,7 @@ export function ForumThread() {
                   <article
                     key={post.id}
                     className={`py-6 transition-colors ${
-                      post.isSolution ? 'pl-4 border-l-2 border-emerald-500' : ''
+                      post.isSolution ? 'pl-4 border-l-2 border-[var(--ok)]' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between gap-4 pb-3 mb-4 text-xs font-mono">
@@ -240,7 +240,7 @@ export function ForumThread() {
                             </span>
                           )}
                           {post.isSolution && (
-                            <span className="text-[10px] text-emerald-500 uppercase tracking-wider">
+                            <span className="text-[10px] text-[var(--ok)] uppercase tracking-wider">
                               Solution
                             </span>
                           )}

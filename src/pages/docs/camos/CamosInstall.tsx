@@ -78,8 +78,8 @@ npm run dev`;
     <div className="space-y-8">
       <DocHeader
         breadcrumbs={[
-          { label: 'Projects', path: '/docs/projects' },
-          { label: 'CAMOS', path: '/docs/projects/camos' },
+          { label: 'Systems', path: '/docs/systems' },
+          { label: 'CAMOS', path: '/docs/systems/camos' },
           { label: 'Installation' },
         ]}
         title="CAMOS Installation"
@@ -156,8 +156,8 @@ npm run dev`;
           </section>
 
           <DocPagination
-            prev={{ title: 'CAMOS Overview', path: '/docs/projects/camos' }}
-            next={{ title: 'CAMOS Configuration', path: '/docs/projects/camos/config' }}
+            prev={{ title: 'CAMOS Overview', path: '/docs/systems/camos' }}
+            next={{ title: 'CAMOS Configuration', path: '/docs/systems/camos/config' }}
           />
         </div>
     </div>
