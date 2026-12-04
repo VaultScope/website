@@ -149,6 +149,81 @@ describe('Odp', () => {
     expect(screen.getByRole('menuitem', { name: /Übersicht/i })).toBeInTheDocument();
   });
 
+  it('renders OCD tiers (Starter, Standard, Pro Stack) and Fair Pricing breakdown in EN and DE', async () => {
+    const { Odp } = await import('./Odp');
+    render(
+      <MemoryRouter initialEntries={['/deploy']}>
+        <LanguageProvider>
+          <Odp />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    const tiers = document.getElementById('ocd-tiers');
+    expect(tiers).not.toBeNull();
+    const scopedTiers = within(tiers!);
+    expect(scopedTiers.getByText('OCD Container Starter')).toBeInTheDocument();
+    expect(scopedTiers.getByText('OCD Container Standard')).toBeInTheDocument();
+    expect(scopedTiers.getByText('OCD Container Pro Stack')).toBeInTheDocument();
+    expect(scopedTiers.getByText('€2.49')).toBeInTheDocument();
+    expect(scopedTiers.getByText('€5.99')).toBeInTheDocument();
+    expect(scopedTiers.getByText('€9.99')).toBeInTheDocument();
+    expect(scopedTiers.queryByText(/free trial/i)).not.toBeInTheDocument();
+
+    const fairPricing = document.getElementById('fair-pricing');
+    expect(fairPricing).not.toBeNull();
+    expect(fairPricing).toHaveTextContent(/Accessible €2\.49 Entry Tier/i);
+    expect(fairPricing).toHaveTextContent(/Shared Compute Economics/i);
+    expect(fairPricing).toHaveTextContent(/Zero Egress or Per-Domain Fees/i);
+    expect(fairPricing).toHaveTextContent(/Honest Sizing & Free Exit/i);
+  });
+
+  it('renders German OCD tiers and Fair Pricing copy on /de/deploy', async () => {
+    const { Odp } = await import('./Odp');
+    render(
+      <MemoryRouter initialEntries={['/de/deploy']}>
+        <LanguageProvider>
+          <Odp />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: /OCD-Container-Tarife & faire Preisgestaltung\./i }),
+    ).toBeInTheDocument();
+    const fairPricing = document.getElementById('fair-pricing');
+    expect(fairPricing).not.toBeNull();
+    expect(fairPricing).toHaveTextContent(/Planbare Container-Preise ohne Traffic- oder Gebührenfallen\./i);
+  });
+
+  it('filters app directory by minimum supported tier', async () => {
+    const { Odp } = await import('./Odp');
+    render(
+      <MemoryRouter initialEntries={['/deploy']}>
+        <LanguageProvider>
+          <Odp />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    const store = document.getElementById('app-store')!;
+    const tierSelect = within(store).getByLabelText(/Filter by minimum supported tier/i);
+
+    fireEvent.change(tierSelect, { target: { value: 'standard' } });
+    expect(within(store).getByRole('heading', { name: 'PostgreSQL' })).toBeInTheDocument();
+    expect(within(store).queryByRole('heading', { name: 'Nodvard Deck' })).not.toBeInTheDocument();
+
+    fireEvent.change(tierSelect, { target: { value: 'starter' } });
+    expect(within(store).getByRole('heading', { name: 'Nodvard Deck' })).toBeInTheDocument();
+    expect(within(store).queryByRole('heading', { name: 'PostgreSQL' })).not.toBeInTheDocument();
+
+    fireEvent.change(tierSelect, { target: { value: 'pro' } });
+    expect(within(store).getByText(/No applications match the active search/i)).toBeInTheDocument();
+    fireEvent.click(within(store).getByRole('button', { name: /Reset Filters/i }));
+    expect(within(store).getByRole('heading', { name: 'Nodvard Deck' })).toBeInTheDocument();
+    expect(within(store).getByRole('heading', { name: 'PostgreSQL' })).toBeInTheDocument();
+  });
+
   it('sets document title', async () => {
     const { Odp } = await import('./Odp');
     render(

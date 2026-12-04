@@ -28,7 +28,7 @@ import { LocaleLink } from '../i18n/LocaleLink';
 import { useCatalogProducts } from '../lib/catalog';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { api } from '../lib/api';
-import { getAppTierCompatibility, OCD_TIER_SPECS } from '../lib/ocdTiers';
+import { getAppTierCompatibility, OCD_TIER_SPECS, parseOcdPlanSpecs, type OcdTierKey } from '../lib/ocdTiers';
 
 export interface SelfHostedCatalogApp {
   id: string;
@@ -354,9 +354,10 @@ const CAPABILITY_TELEMETRY: Record<
 export function Odp() {
   const { t, locale } = useLanguage();
   const isDe = locale === 'de';
-  const { products: odpPlans, loading, error, reload } = useCatalogProducts('odp');
+  const { products: odpPlans, taxConfig, loading, error, reload } = useCatalogProducts('odp');
   const [appSearch, setAppSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedMinTier, setSelectedMinTier] = useState<'all' | OcdTierKey>('all');
   const [apiTemplates, setApiTemplates] = useState<SelfHostedCatalogApp[]>([]);
 
   useEffect(() => {
@@ -398,6 +399,69 @@ export function Odp() {
     description: t.deploy.metaDescription,
   });
 
+  const orderedTiers = useMemo(() => {
+    const byTier = new Map<OcdTierKey, (typeof odpPlans)[number]>();
+    const extras: Array<(typeof odpPlans)[number]> = [];
+
+    for (const plan of odpPlans) {
+      const parsed = parseOcdPlanSpecs(plan.raw ?? plan);
+      if (parsed.tierKey && !byTier.has(parsed.tierKey)) {
+        byTier.set(parsed.tierKey, plan);
+      } else {
+        extras.push(plan);
+      }
+    }
+
+    const taxMultiplier = taxConfig.smallBusinessExempt
+      ? 1
+      : 1 + Math.max(0, taxConfig.taxRatePercent || 0) / 100;
+
+    const canonical: Array<{
+      key: OcdTierKey;
+      defaultNet: number;
+      defaultTrialDays: number;
+      recommended?: boolean;
+    }> = [
+      { key: 'starter', defaultNet: 2.49, defaultTrialDays: 0 },
+      { key: 'standard', defaultNet: 5.99, defaultTrialDays: 0, recommended: true },
+      { key: 'pro', defaultNet: 9.99, defaultTrialDays: 0 },
+    ];
+
+    const tiers = canonical.map(({ key, defaultNet, defaultTrialDays, recommended }) => {
+      const spec = OCD_TIER_SPECS[key];
+      const livePlan = byTier.get(key);
+      const netMonthly = livePlan ? livePlan.netMonthly : defaultNet;
+      const grossMonthly = livePlan
+        ? livePlan.grossMonthly
+        : Math.round(defaultNet * taxMultiplier * 100) / 100;
+      const trialDays = livePlan ? livePlan.trialDays : defaultTrialDays;
+      const ramGb = spec.ramMb >= 1024 ? `${spec.ramMb / 1024} GB` : `${spec.ramMb} MB`;
+
+      return {
+        key,
+        recommended: Boolean(recommended),
+        id: livePlan?.id ?? null,
+        name: livePlan?.name || spec.label,
+        cpu: livePlan && livePlan.cpu !== '—' ? livePlan.cpu : `${spec.cpuCores} vCPU (Shared)`,
+        ram: livePlan && livePlan.ram !== '—' ? livePlan.ram : `${ramGb} RAM (Shared)`,
+        storage:
+          livePlan && livePlan.storage !== '—'
+            ? livePlan.storage
+            : `${spec.diskGb} GB Enterprise HDD`,
+        netMonthly,
+        grossMonthly,
+        trialDays,
+        inStock: livePlan ? livePlan.inStock : true,
+        deployHref: livePlan
+          ? `/dashboard/new?product=${encodeURIComponent(livePlan.id)}`
+          : `/dashboard/new?category=odp&tier=${key}`,
+        copy: t.deploy.plans.tiers[key],
+      };
+    });
+
+    return { tiers, extras };
+  }, [odpPlans, taxConfig, t.deploy.plans.tiers]);
+
   const appCategories = useMemo(() => {
     const set = new Set<string>();
     for (const app of effectiveCatalog) set.add(app.category);
@@ -408,6 +472,10 @@ export function Odp() {
     return effectiveCatalog
       .filter((app) => {
         if (selectedCategory !== 'all' && app.category !== selectedCategory) return false;
+        if (selectedMinTier !== 'all') {
+          const { verifiedMinTier } = getAppTierCompatibility(app, isDe);
+          if (verifiedMinTier !== selectedMinTier) return false;
+        }
         if (appSearch.trim()) {
           const q = appSearch.toLowerCase();
           const hay = `${app.name} ${app.category} ${app.imageTag} ${app.spdxLicense || ''} ${app.description || ''}`.toLowerCase();
@@ -420,7 +488,7 @@ export function Odp() {
         if (b.id === 'nodvard-deck') return 1;
         return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
       });
-  }, [appSearch, selectedCategory, effectiveCatalog]);
+  }, [appSearch, selectedCategory, selectedMinTier, effectiveCatalog, isDe]);
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] relative overflow-x-clip">
@@ -472,6 +540,25 @@ export function Odp() {
                     {cat === 'all' ? t.deploy.appDirectory.allCategories : cat}
                   </option>
                 ))}
+              </select>
+              <select
+                value={selectedMinTier}
+                onChange={(e) => setSelectedMinTier(e.target.value as 'all' | OcdTierKey)}
+                aria-label={t.deploy.appDirectory.tierFilterAriaLabel}
+                className="h-10 rounded-md bg-[var(--bg-surface)] border border-[var(--line)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+              >
+                <option value="all" className="bg-[var(--bg-surface)] text-[var(--fg)]">
+                  {t.deploy.appDirectory.allTiers}
+                </option>
+                <option value="starter" className="bg-[var(--bg-surface)] text-[var(--fg)]">
+                  {t.deploy.appDirectory.tierStarter}
+                </option>
+                <option value="standard" className="bg-[var(--bg-surface)] text-[var(--fg)]">
+                  {t.deploy.appDirectory.tierStandard}
+                </option>
+                <option value="pro" className="bg-[var(--bg-surface)] text-[var(--fg)]">
+                  {t.deploy.appDirectory.tierPro}
+                </option>
               </select>
               <LocaleLink
                 to="/dashboard/new?category=odp&app=custom-compose"
@@ -598,6 +685,24 @@ export function Odp() {
               </div>
               );
             })}
+            {filteredStoreApps.length === 0 && (
+              <div className="lg:col-span-2 p-10 border-r border-b border-[var(--line)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-sm text-[var(--fg-secondary)]">
+                  {t.deploy.appDirectory.emptyFiltered}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppSearch('');
+                    setSelectedCategory('all');
+                    setSelectedMinTier('all');
+                  }}
+                  className="vs-btn-secondary h-9 px-3.5 text-xs shrink-0"
+                >
+                  {t.deploy.appDirectory.resetFilters}
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[var(--fg-muted)]">
@@ -650,26 +755,174 @@ export function Odp() {
         </div>
       </section>
 
-      {/* E & F. Managed Hosting Plans & Pricing */}
+      {/* E & F. Managed Hosting Tiers & Fair Pricing */}
       <section
         id="plans"
         className="py-20 lg:py-28 bg-[var(--bg)] border-b border-[var(--line)]"
       >
-        <div className="vs-container space-y-10">
-          <div className="max-w-2xl space-y-2.5">
-            <h2 className="text-display-m text-[var(--fg)]">
-              {t.deploy.plans.title}
-            </h2>
-            <p className="text-body-m text-[var(--fg-secondary)]">
-              {t.deploy.plans.subtitle}
-            </p>
+        <div className="vs-container space-y-14">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-2.5">
+              <span className="vs-eyebrow block">{t.deploy.plans.eyebrow}</span>
+              <h2 className="text-display-m text-[var(--fg)]">
+                {t.deploy.plans.title}
+              </h2>
+              <p className="text-body-m text-[var(--fg-secondary)]">
+                {t.deploy.plans.subtitle}
+              </p>
+            </div>
+
+            <div className="text-xs text-[var(--fg-faint)] font-mono shrink-0">
+              {loading
+                ? t.deploy.plans.loading
+                : taxConfig.smallBusinessExempt || taxConfig.taxRatePercent <= 0
+                  ? t.deploy.plans.vatExemptNote
+                  : `${t.deploy.plans.vatInclPrefix} ${taxConfig.taxRatePercent}% VAT · ${t.deploy.plans.setupZero}`}
+            </div>
           </div>
 
-          {loading ? (
-            <div className="py-8 border-t border-[var(--line)] text-sm font-mono text-[var(--fg-muted)]">
-              {t.deploy.plans.loading}
+          {/* 3-Column Canonical OCD Tier Comparison */}
+          <div
+            id="ocd-tiers"
+            className="grid grid-cols-1 lg:grid-cols-3 border-t border-l border-[var(--line)]"
+          >
+            {orderedTiers.tiers.map((tier) => (
+              <div
+                key={tier.key}
+                data-ocd-tier={tier.key}
+                className={`p-6 sm:p-8 border-r border-b border-[var(--line)] flex flex-col justify-between gap-8 transition-colors ${
+                  tier.recommended ? 'bg-[var(--bg-elevated)]/40' : 'bg-[var(--bg)]'
+                }`}
+              >
+                <div className="space-y-6">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[var(--fg-faint)]">
+                        {tier.copy.badge}
+                      </span>
+                    </div>
+
+                    <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight">
+                      {tier.name}
+                    </h3>
+
+                    <div className="flex items-baseline gap-2 pt-1">
+                      <span className="font-mono text-3xl font-semibold text-[var(--fg)] tabular-nums">
+                        €{tier.grossMonthly.toFixed(2)}
+                      </span>
+                      <span className="font-mono text-xs text-[var(--fg-faint)]">
+                        {t.deploy.plans.perMonth}
+                      </span>
+                      {tier.netMonthly !== tier.grossMonthly && (
+                        <span className="font-mono text-xs text-[var(--fg-faint)]">
+                          (€{tier.netMonthly.toFixed(2)} {t.deploy.plans.netPerMonth})
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
+                      {tier.copy.summary}
+                    </p>
+                  </div>
+
+                  <dl className="border-t border-[var(--line)] pt-5 space-y-3 text-xs">
+                    <div className="flex items-start justify-between gap-3">
+                      <dt className="shrink-0 text-[var(--fg-faint)]">{t.deploy.plans.cpuLabel}</dt>
+                      <dd className="font-mono text-[var(--fg)] text-right">{tier.cpu}</dd>
+                    </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <dt className="shrink-0 text-[var(--fg-faint)]">{t.deploy.plans.ramLabel}</dt>
+                      <dd className="font-mono text-[var(--fg)] text-right">{tier.ram}</dd>
+                    </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <dt className="shrink-0 text-[var(--fg-faint)]">{t.deploy.plans.storageLabel}</dt>
+                      <dd className="font-mono text-[var(--fg)] text-right">{tier.storage}</dd>
+                    </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <dt className="shrink-0 text-[var(--fg-faint)]">{t.deploy.plans.ingressLabel}</dt>
+                      <dd className="font-mono text-[var(--fg-secondary)] text-right">
+                        {t.deploy.plans.ingressValue}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="space-y-3 pt-2 border-t border-[var(--line)]">
+                  <div className="text-xs text-[var(--fg-muted)]">{tier.copy.highlight}</div>
+                  {tier.inStock ? (
+                    <LocaleLink
+                      to={tier.deployHref}
+                      className={`w-full justify-between h-10 px-4 text-xs font-medium ${
+                        tier.recommended ? 'vs-btn-primary' : 'vs-btn-secondary'
+                      }`}
+                    >
+                      <span>
+                        {t.deploy.plans.deploy} {tier.name.replace(/^OCD Container\s+/i, '')}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </LocaleLink>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="vs-btn-secondary w-full justify-center h-10 px-4 text-xs opacity-50 cursor-not-allowed"
+                    >
+                      {t.deploy.plans.outOfStock}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {orderedTiers.extras.length > 0 && (
+            <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
+              {orderedTiers.extras.map((plan) => (
+                <div
+                  key={plan.id}
+                  className="py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center hover:bg-[var(--bg-hover)] transition-colors px-2 -mx-2"
+                >
+                  <div className="lg:col-span-5">
+                    <h3 className="text-base font-semibold text-[var(--fg)] tracking-tight">
+                      {plan.name}
+                    </h3>
+                    {plan.description && (
+                      <p className="text-sm text-[var(--fg-secondary)] leading-relaxed mt-1">
+                        {plan.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="lg:col-span-4 text-xs text-[var(--fg-muted)] space-y-1">
+                    <div className="font-mono text-[13px] text-[var(--fg)]">
+                      {[plan.cpu, plan.ram, plan.storage]
+                        .filter((x) => x && x !== '—')
+                        .join(' · ')}
+                    </div>
+                    <div className="text-[var(--fg-faint)]">{t.deploy.plans.freeSubdomain}</div>
+                  </div>
+                  <div className="lg:col-span-3 flex flex-wrap sm:flex-row lg:flex-col items-center lg:items-end justify-between gap-4">
+                    <div className="lg:text-right">
+                      <div className="font-mono text-2xl font-semibold text-[var(--fg)] tabular-nums">
+                        €{plan.grossMonthly.toFixed(2)}
+                      </div>
+                      <div className="font-mono text-xs text-[var(--fg-faint)] tabular-nums">
+                        €{plan.netMonthly.toFixed(2)} {t.deploy.plans.netPerMonth}
+                      </div>
+                    </div>
+                    <LocaleLink
+                      to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}
+                      className="vs-btn-primary h-9 px-4 text-xs font-medium"
+                    >
+                      <span>{t.deploy.plans.deploy}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </LocaleLink>
+                  </div>
+                </div>
+              ))}
             </div>
-          ) : error ? (
+          )}
+
+          {!loading && error && (
             <CatalogErrorState
               locale={locale}
               productLabel={t.deploy.plans.productLabel}
@@ -678,97 +931,64 @@ export function Odp() {
               fallbackHref="/company/contact/"
               fallbackLabel={t.common.getInTouch}
             />
-          ) : odpPlans.length > 0 ? (
-            <div>
-              <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
-                {odpPlans.map((plan) => (
-                  <div
-                    key={plan.id}
-                    className="py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center hover:bg-[var(--bg-hover)] transition-colors px-2 -mx-2"
-                  >
-                    <div className="lg:col-span-5">
-                      <h3 className="text-base font-semibold text-[var(--fg)] tracking-tight">
-                        {plan.name}
-                      </h3>
-                      {plan.description && (
-                        <p className="text-sm text-[var(--fg-secondary)] leading-relaxed mt-1">
-                          {plan.description}
-                        </p>
-                      )}
-                    </div>
+          )}
 
-                    <div className="lg:col-span-4 text-xs text-[var(--fg-muted)] space-y-1">
-                      <div className="font-mono text-[13px] text-[var(--fg)]">
-                        {[plan.cpu, plan.ram, plan.storage]
-                          .filter((x) => x && x !== '—')
-                          .join(' · ')}
-                      </div>
-                      <div className="text-[var(--fg-faint)]">
-                        {t.deploy.plans.freeSubdomain}
-                      </div>
-                    </div>
+          {/* Optional Account Domain Add-On (€1.99/mo) */}
+          <div className="pt-2 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-1.5">
+              <span className="vs-eyebrow block">
+                {t.deploy.plans.domainAddonEyebrow}
+              </span>
+              <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight">
+                {t.deploy.plans.domainAddonTitle}
+              </h3>
+              <p className="text-sm text-[var(--fg-secondary)] leading-relaxed max-w-2xl">
+                {t.deploy.plans.domainAddonDesc}
+              </p>
+            </div>
 
-                    <div className="lg:col-span-3 flex flex-wrap sm:flex-row lg:flex-col items-center lg:items-end justify-between gap-4">
-                      <div className="lg:text-right">
-                        <div className="font-mono text-2xl font-semibold text-[var(--fg)] tabular-nums">
-                          €{plan.grossMonthly.toFixed(2)}
-                        </div>
-                        <div className="font-mono text-xs text-[var(--fg-faint)] tabular-nums">
-                          €{plan.netMonthly.toFixed(2)} {t.deploy.plans.netPerMonth}
-                        </div>
-                      </div>
-
-                      <LocaleLink
-                        to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}
-                        className="vs-btn-primary h-9 px-4 text-xs font-medium"
-                      >
-                        <span>{t.deploy.plans.deploy}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </LocaleLink>
-                    </div>
-                  </div>
-                ))}
+            <div className="lg:col-span-4 lg:text-right">
+              <div className="font-mono text-2xl font-semibold text-[var(--fg)] tabular-nums">
+                €1.99
               </div>
+              <div className="font-mono text-xs text-[var(--fg-faint)] mt-0.5">
+                {t.deploy.plans.domainAddonPricePeriod}
+              </div>
+            </div>
+          </div>
 
-              {/* Optional Account Domain Add-On (€1.99/mo) */}
-              <div className="pt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-8 space-y-1.5">
-                  <span className="vs-eyebrow block">
-                    {t.deploy.plans.domainAddonEyebrow}
-                  </span>
-                  <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight">
-                    {t.deploy.plans.domainAddonTitle}
-                  </h3>
-                  <p className="text-sm text-[var(--fg-secondary)] leading-relaxed max-w-2xl">
-                    {t.deploy.plans.domainAddonDesc}
+          {/* Fair Pricing Segment */}
+          <div
+            id="fair-pricing"
+            className="pt-14 border-t border-[var(--line)] space-y-8"
+          >
+            <div className="max-w-2xl space-y-2.5">
+              <span className="vs-eyebrow block">{t.deploy.plans.fairPricing.eyebrow}</span>
+              <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)]">
+                {t.deploy.plans.fairPricing.title}
+              </h3>
+              <p className="text-body-m text-[var(--fg-secondary)]">
+                {t.deploy.plans.fairPricing.subtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[var(--line)]">
+              {t.deploy.plans.fairPricing.items.map((item) => (
+                <div
+                  key={item.code}
+                  className="p-6 border-r border-b border-[var(--line)] space-y-2.5"
+                >
+                  <div className="font-mono text-xs text-[var(--fg-faint)]">{item.code}</div>
+                  <h4 className="text-sm font-semibold text-[var(--fg)] tracking-tight">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-[var(--fg-secondary)] leading-relaxed">
+                    {item.desc}
                   </p>
                 </div>
-
-                <div className="lg:col-span-4 lg:text-right">
-                  <div className="font-mono text-2xl font-semibold text-[var(--fg)] tabular-nums">
-                    €1.99
-                  </div>
-                  <div className="font-mono text-xs text-[var(--fg-faint)] mt-0.5">
-                    {t.deploy.plans.domainAddonPricePeriod}
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
-          ) : (
-            <div className="pt-8 border-t border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-base font-semibold text-[var(--fg)] mb-1">
-                  {t.deploy.plans.emptyTitle}
-                </h3>
-                <p className="text-sm text-[var(--fg-secondary)]">{t.deploy.plans.emptyDesc}</p>
-              </div>
-              <LocaleLink to="/company/contact/" className="shrink-0">
-                <Button variant="outline" size="sm">
-                  {t.common.getInTouch}
-                </Button>
-              </LocaleLink>
-            </div>
-          )}
+          </div>
         </div>
       </section>
 
