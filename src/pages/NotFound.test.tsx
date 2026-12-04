@@ -4,9 +4,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { NotFound } from './NotFound';
 import { LanguageProvider } from '../i18n';
 
-function renderComponent() {
+function renderComponent(route = '/missing-route') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[route]}>
       <LanguageProvider>
         <NotFound />
       </LanguageProvider>
@@ -15,9 +15,9 @@ function renderComponent() {
 }
 
 describe('NotFound', () => {
-  it('renders 404 text', () => {
+  it('renders "404" badge even when animated scene also shows 404', () => {
     renderComponent();
-    expect(screen.getByText('404')).toBeDefined();
+    expect(screen.getAllByText('404').length).toBeGreaterThanOrEqual(1);
   });
 
   it('renders "Page not found" heading in English', () => {
@@ -38,6 +38,22 @@ describe('NotFound', () => {
   it('renders "Contact Us" button', () => {
     renderComponent();
     expect(screen.getByText('Contact Us')).toBeDefined();
+  });
+
+  it('renders animated searching scene, attempted path, and quick destination links', () => {
+    renderComponent('/lost/container-path');
+    expect(screen.getByLabelText('Animated route search scene for 404')).toBeDefined();
+    expect(screen.getAllByText('/lost/container-path').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('One-Click Deploy (OCD)')).toBeDefined();
+    expect(screen.getByText('Infrastructure')).toBeDefined();
+    expect(screen.getByText('Documentation')).toBeDefined();
+  });
+
+  it('renders German copy and German search scene on /de/* paths', () => {
+    renderComponent('/de/unknown-page');
+    expect(screen.getByText('Seite nicht gefunden.')).toBeDefined();
+    expect(screen.getByLabelText('Animierte Routen-Suche für Fehler 404')).toBeDefined();
+    expect(screen.getByText('Zur Startseite')).toBeDefined();
   });
 
   it('sets document title to 404', () => {
