@@ -60,4 +60,19 @@ describe('NotFound', () => {
     renderComponent();
     expect(document.title).toBe('404 — VaultScope');
   });
+
+  it('adapts cleanly to both light and dark themes without hardcoded dark surface overrides', () => {
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('light');
+    localStorage.setItem('vs-theme', 'light');
+    const { container, unmount } = renderComponent('/missing-light');
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.className).toContain('bg-[var(--bg)]');
+    expect(wrapper.className).not.toContain('bg-[#000000]');
+    expect(wrapper.className).not.toContain('[--bg:#000000]');
+    unmount();
+    localStorage.removeItem('vs-theme');
+    document.documentElement.classList.remove('light');
+    document.documentElement.classList.add('dark');
+  });
 });
