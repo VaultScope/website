@@ -93,6 +93,111 @@ function formatPostTrialTaxNote(
     : `incl. ${taxRatePercent}% VAT (€${netPrice.toFixed(2)} net)`;
 }
 
+const IGNORED_SPEC_KEYS = new Set([
+  'detail',
+  'cpu_cores',
+  'ram_mb',
+  'disk_gb',
+  'tier_key',
+  'egg_id',
+  'description',
+  'desc',
+  'trial_days',
+  'trial_quota_gb',
+  'quota_gb',
+]);
+
+const SPEC_PRIORITY_ORDER = [
+  'cpu',
+  'vcpu',
+  'ram',
+  'memory',
+  'disk',
+  'storage',
+  'traffic',
+  'bandwidth',
+  'uplink',
+  'location',
+  'runtime',
+  'subdomains',
+  'backups',
+];
+
+function stripHtmlTags(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/<br\s*\/?>/gi, ' · ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getSpecLabel(key: string, isDe: boolean): string {
+  switch (key) {
+    case 'cpu':
+    case 'vcpu':
+      return isDe ? 'Rechenleistung' : 'Compute';
+    case 'ram':
+    case 'memory':
+      return isDe ? 'Arbeitsspeicher' : 'Memory';
+    case 'disk':
+    case 'storage':
+      return isDe ? 'Speicherplatz' : 'Storage';
+    case 'traffic':
+    case 'bandwidth':
+      return isDe ? 'Datenvolumen' : 'Traffic';
+    case 'uplink':
+      return isDe ? 'Netzanbindung' : 'Network Uplink';
+    case 'location':
+      return isDe ? 'Standort' : 'Location';
+    case 'runtime':
+      return isDe ? 'Plattform' : 'Runtime';
+    case 'subdomains':
+      return isDe ? 'Inkludierte Domains' : 'Included Domains';
+    case 'backups':
+      return isDe ? 'Datensicherung' : 'Backups';
+    default:
+      return key.replace(/_/g, ' ');
+  }
+}
+
+function buildCleanDisplaySpecs(
+  rawSpecs: Record<string, any>,
+  partner: PartnerInfo,
+  isDe: boolean,
+): Array<{ key: string; label: string; value: string }> {
+  const entries: Array<{ key: string; label: string; value: string }> = [];
+
+  if (partner.ocd_template_slug) {
+    entries.push({
+      key: 'ocd_template',
+      label: isDe ? 'Vorkonfigurierte App' : 'Pre-configured App',
+      value: partner.ocd_template_slug,
+    });
+  }
+
+  const seenKeys = new Set<string>();
+  const addKey = (k: string) => {
+    const lower = k.toLowerCase();
+    if (IGNORED_SPEC_KEYS.has(lower) || seenKeys.has(lower)) return;
+    const rawVal = rawSpecs[k];
+    if (rawVal === null || rawVal === undefined || typeof rawVal === 'object') return;
+    const cleanVal = stripHtmlTags(rawVal);
+    if (!cleanVal || cleanVal === '—') return;
+    seenKeys.add(lower);
+    entries.push({ key: k, label: getSpecLabel(lower, isDe), value: cleanVal });
+  };
+
+  for (const preferred of SPEC_PRIORITY_ORDER) {
+    const matched = Object.keys(rawSpecs).find((k) => k.toLowerCase() === preferred);
+    if (matched) addKey(matched);
+  }
+  for (const remaining of Object.keys(rawSpecs).sort()) {
+    addKey(remaining);
+  }
+
+  return entries;
+}
+
 export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: string } = {}) {
   const { partner: routeSlug } = useParams<{ partner: string }>();
   const slug = routeSlug || defaultPartnerSlug;
@@ -255,6 +360,8 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
   const billingLabel = getBillingPeriodLabel(product.billing_cycle, isDe);
   const taxNote = formatPostTrialTaxNote(smallBusinessExempt, taxRatePercent, priceNum, isDe);
   const specs = (product.specs || {}) as Record<string, any>;
+  const displaySpecs = buildCleanDisplaySpecs(specs, partner, isDe);
+  const formattedPostTrialPrice = `€${monthlyPriceVat} ${billingLabel}`;
   const isStorageProduct =
     (product.category || '').toLowerCase().includes('storage') ||
     (product.category || '').toLowerCase().includes('sftp') ||
@@ -377,44 +484,59 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4 }}
-                className="lg:col-span-7 flex flex-col justify-between"
+                className="lg:col-span-7 flex flex-col gap-8"
               >
                 {/* Header */}
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6">
+                <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--line)]">
                   <div>
-                    <span className="text-xs text-[var(--fg-faint)] block mb-1.5">
-                      {product.category.toUpperCase()} INSTANCE
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--fg-faint)] block mb-1.5">
+                      {product.category.toUpperCase()} {isDe ? 'TARIF' : 'INSTANCE'}
                     </span>
-                    <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)]">{product.name}</h3>
+                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)]">{product.name}</h2>
                   </div>
-                  <div className="px-3 py-1.5 rounded border border-[var(--line)] text-xs font-mono text-[var(--fg-secondary)] flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 border border-[var(--line)] text-xs font-mono text-[var(--fg)] flex items-center gap-1.5 shrink-0">
                     <Clock className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
-                    {locale === 'de' ? `${trialDays}-Tage-Testversion` : `${trialDays}-Day Free Trial`}
+                    <span>{isDe ? `${trialDays}-Tage-Testphase` : `${trialDays}-Day Free Trial`}</span>
                   </div>
                 </div>
 
-                {/* Specs list */}
-                <div className="space-y-3 mb-8">
-                  <div className="text-xs uppercase tracking-wider text-[var(--fg-faint)] font-mono">
-                    {locale === 'de' ? 'Spezifikationen' : 'Specifications'}
+                {/* Curated Specification Grid */}
+                <div className="space-y-3">
+                  <div className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono">
+                    {isDe ? 'Technische Spezifikationen' : 'Technical Specifications'}
                   </div>
-                  <div className="divide-y divide-[var(--line)]">
-                    {specs && Object.keys(specs).length > 0 ? (
-                      Object.entries(specs).map(([key, val]) => (
-                        <div key={key} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
-                          <span className="text-xs text-[var(--fg-muted)] capitalize">{key.replace('_', ' ')}</span>
-                          <span className="text-sm font-medium font-mono text-[var(--fg)] break-words">{String(val)}</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-[var(--line)]">
+                    {displaySpecs.length > 0 ? (
+                      displaySpecs.map((item) => (
+                        <div
+                          key={item.key}
+                          className="p-4 border-r border-b border-[var(--line)] flex flex-col gap-1"
+                        >
+                          <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono">
+                            {item.label}
+                          </span>
+                          <span className="text-sm font-medium font-mono text-[var(--fg)] break-words">
+                            {item.value}
+                          </span>
                         </div>
                       ))
                     ) : (
                       <>
-                        <div className="py-3 flex items-center justify-between gap-4">
-                          <span className="text-xs text-[var(--fg-muted)]">{locale === 'de' ? 'Kategorie' : 'Category'}</span>
-                          <span className="text-sm font-medium font-mono uppercase text-[var(--fg)]">{product.category}</span>
+                        <div className="p-4 border-r border-b border-[var(--line)] flex flex-col gap-1">
+                          <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono">
+                            {isDe ? 'Kategorie' : 'Category'}
+                          </span>
+                          <span className="text-sm font-medium font-mono uppercase text-[var(--fg)]">
+                            {product.category}
+                          </span>
                         </div>
-                        <div className="py-3 flex items-center justify-between gap-4">
-                          <span className="text-xs text-[var(--fg-muted)]">{locale === 'de' ? 'Abrechnung' : 'Billing Cycle'}</span>
-                          <span className="text-sm font-medium font-mono text-[var(--fg)]">{product.billing_cycle || 'monthly'}</span>
+                        <div className="p-4 border-r border-b border-[var(--line)] flex flex-col gap-1">
+                          <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono">
+                            {isDe ? 'Abrechnung' : 'Billing Cycle'}
+                          </span>
+                          <span className="text-sm font-medium font-mono text-[var(--fg)]">
+                            {product.billing_cycle || 'monthly'}
+                          </span>
                         </div>
                       </>
                     )}
@@ -423,22 +545,22 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
 
                 {/* Storage Quota Information */}
                 {isStorageProduct && (
-                  <div className="pt-4 mb-6 space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[var(--fg)] uppercase tracking-wider">
+                  <div className="border border-[var(--line)] p-4 sm:p-5 space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[var(--fg)] uppercase tracking-wider font-mono">
                       <HardDrive className="w-3.5 h-3.5 text-[var(--accent-bright)] shrink-0" />
-                      <span>{locale === 'de' ? 'Speicherkapazität & Automatisches Upgrade' : 'Storage Quota & Automatic Upgrade'}</span>
+                      <span>{isDe ? 'Speicherkapazität & Automatisches Upgrade' : 'Storage Quota & Automatic Upgrade'}</span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                       <span className="text-[var(--fg-muted)]">
-                        {locale === 'de' ? `Speicherplatz während der ${trialDays}-Tage-Testphase:` : `Storage during ${trialDays}-day trial:`}
+                        {isDe ? `Speicherplatz während der ${trialDays}-Tage-Testphase:` : `Storage during ${trialDays}-day trial:`}
                       </span>
                       <strong className="font-mono text-[var(--fg)] text-sm">
                         {partner.trial_quota_gb || 25} GB
                       </strong>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[var(--line)]">
                       <span className="text-[var(--fg-muted)]">
-                        {locale === 'de' ? 'Automatisches Upgrade auf regulären Tarif:' : 'Automatic upgrade to regular plan:'}
+                        {isDe ? 'Automatisches Upgrade auf regulären Tarif:' : 'Automatic upgrade to regular plan:'}
                       </span>
                       <strong className="font-mono text-[var(--fg)] text-sm">
                         {product.quota_gb || 150} GB
@@ -447,47 +569,45 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                   </div>
                 )}
 
-                {/* Pricing summary */}
-                <div className="pt-4 mt-auto border-t border-b border-[var(--line)] divide-y divide-[var(--line)]">
+                {/* Two-Column Trial vs Post-Trial Pricing Ledger */}
+                <div className="border border-[var(--line)]">
                   {priceNum > 0 ? (
-                    <>
-                      <div className="py-3.5 flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="text-sm text-[var(--fg-muted)]">
-                          {isDe ? `Während der ${trialDays}-Tage-Testphase:` : `During ${trialDays}-day trial period:`}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)]">
+                      <div className="p-5 space-y-2">
+                        <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono block">
+                          {isDe ? `Während ${trialDays}-Tage-Test` : `During ${trialDays}-day trial period`}
                         </span>
-                        <div className="flex items-baseline gap-2 font-mono">
-                          <span className="text-sm line-through text-[var(--fg-faint)]">€{monthlyPriceVat}</span>
-                          <span className="text-2xl font-bold text-[var(--fg)]">€0.00</span>
+                        <div className="flex items-baseline gap-2.5 font-mono">
+                          <span className="text-2xl font-bold text-[var(--fg)] tabular-nums">€0.00</span>
+                          <span className="text-sm line-through text-[var(--fg-faint)] tabular-nums">€{monthlyPriceVat}</span>
                         </div>
+                        <p className="text-xs text-[var(--fg-muted)]">
+                          {isDe ? 'Keine Vorauszahlung heute' : 'Zero payment due today'}
+                        </p>
                       </div>
-                      <div className="py-3.5 flex flex-wrap items-baseline justify-between gap-2">
-                        <div>
-                          <span className="text-sm font-medium text-[var(--fg)] block">
-                            {isDe
-                              ? `Regulärer Preis nach der ${trialDays}-Tage-Testphase:`
-                              : `Regular price after ${trialDays}-day trial:`}
-                          </span>
-                          <span className="text-xs text-[var(--fg-muted)]">
-                            {taxNote} ·{' '}
-                            {isDe ? 'jederzeit vor Verlängerung kündbar' : 'cancel anytime before renewal'}
-                          </span>
+
+                      <div className="p-5 space-y-2 bg-[var(--bg-hover)]/40">
+                        <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono block">
+                          {isDe
+                            ? `Regulärer Preis nach ${trialDays}-Tage-Test`
+                            : `Regular price after ${trialDays}-day trial`}
+                        </span>
+                        <div className="font-mono text-2xl font-bold text-[var(--fg)] tabular-nums">
+                          {formattedPostTrialPrice}
                         </div>
-                        <div className="font-mono text-right">
-                          <span className="text-xl font-bold text-[var(--fg)]">€{monthlyPriceVat}</span>
-                          <span className="text-xs text-[var(--fg-muted)] ml-1">{billingLabel}</span>
-                        </div>
+                        <p className="text-xs text-[var(--fg-muted)]">
+                          {taxNote} · {isDe ? 'jederzeit vor Verlängerung kündbar' : 'cancel anytime before renewal'}
+                        </p>
                       </div>
-                    </>
+                    </div>
                   ) : (
-                    <div className="py-3.5 flex items-baseline justify-between">
+                    <div className="p-5 flex items-baseline justify-between">
                       <span className="text-sm text-[var(--fg-muted)]">
                         {isDe ? 'Tarif-Gebühr:' : 'Plan Price:'}
                       </span>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-bold text-[var(--fg)] font-mono">
-                          {isDe ? 'Kostenlos' : 'Free'}
-                        </span>
-                      </div>
+                      <span className="text-2xl font-bold text-[var(--fg)] font-mono">
+                        {isDe ? 'Kostenlos' : 'Free'}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -498,7 +618,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                 initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4 }}
-                className="lg:col-span-5 flex flex-col justify-between"
+                className="lg:col-span-5 border border-[var(--line)] p-6 sm:p-7 flex flex-col justify-between bg-[var(--bg)]"
               >
                 <div>
                   <div className="flex items-center gap-2 mb-2 text-[var(--fg)]">
@@ -551,8 +671,8 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                           <span className="text-[var(--fg)] font-medium">
                             {isDe ? `Nach ${trialDays}-Tage-Test:` : `After ${trialDays}-day trial:`}
                           </span>
-                          <span className="font-semibold text-[var(--fg)] font-mono">
-                            €{monthlyPriceVat} {billingLabel}
+                          <span className="font-semibold text-[var(--fg)] font-mono tabular-nums">
+                            {formattedPostTrialPrice}
                           </span>
                         </div>
                         <div className="text-[11px] text-[var(--fg-faint)] text-right">
