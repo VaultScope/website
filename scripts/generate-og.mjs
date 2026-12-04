@@ -1,45 +1,24 @@
 /**
- * Generates public/og-image.png
- * 1200×630 dark background (#1a1a1a) with the VaultScope darkmode logo centred.
+ * Generates public/og-image.png (1200x675) from public/assets/seo/seo-template.png
+ * using the centered OpenGraph card renderer.
  *
- * Run once:  node scripts/generate-og.mjs
+ * Run: node scripts/generate-og.mjs
  */
 
-import sharp from 'sharp';
-import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { renderSeoCard } from './render-seo-card.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const root      = join(__dirname, '..');
+const outPath = join(__dirname, '..', 'public', 'og-image.png');
 
-const OG_W = 1200;
-const OG_H = 630;
-const BG   = { r: 26, g: 26, b: 26 };   // #1a1a1a — matches dark theme background
+const result = await renderSeoCard({
+  eyebrow: '/',
+  title: 'Infrastructure and Software, Engineered Together',
+  description:
+    'Cloud VPS, Dedicated Servers, and managed open-source containers on sovereign European infrastructure.',
+  outPath,
+  width: 1200,
+});
 
-// Scale the logo so its width is 55% of the canvas width, preserve aspect ratio
-const LOGO_TARGET_W = Math.round(OG_W * 0.55);
-
-const logoPath = join(root, 'public', 'logos', 'darkmode-logo.png');
-const outPath  = join(root, 'public', 'og-image.png');
-
-const logo = await sharp(readFileSync(logoPath))
-  .resize({ width: LOGO_TARGET_W })
-  .toBuffer({ resolveWithObject: true });
-
-const left = Math.round((OG_W - logo.info.width)  / 2);
-const top  = Math.round((OG_H - logo.info.height) / 2);
-
-await sharp({
-  create: {
-    width:      OG_W,
-    height:     OG_H,
-    channels:   3,
-    background: BG,
-  },
-})
-  .composite([{ input: logo.data, left, top }])
-  .png()
-  .toFile(outPath);
-
-console.log(`✓ og-image.png generated (${OG_W}×${OG_H}) → public/og-image.png`);
+console.log(`✓ og-image.png generated (${result.width}x${result.height}) -> public/og-image.png`);

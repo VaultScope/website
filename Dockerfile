@@ -1,6 +1,7 @@
 # Build stage
 FROM node:22-slim AS build
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-inter fonts-jetbrains-mono fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && fc-cache -f
 COPY package*.json ./
 RUN npm ci
 

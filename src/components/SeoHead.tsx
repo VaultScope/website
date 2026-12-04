@@ -20,6 +20,7 @@ const DEFAULT_DESCRIPTION =
   'VaultScope builds and operates European cloud infrastructure, dedicated servers, encrypted SFTP storage, One-Click Deploy (OCD), and open-source software in Germany.';
 const DEFAULT_IMAGE = 'https://vaultscope.de/og-image.png';
 const DOMAIN = 'https://vaultscope.de';
+const DYNAMIC_IMAGE_FALLBACK_PREFIXES = ['/ps/', '/dashboard', '/admin', '/auth', '/login', '/register', '/checkout', '/verify'];
 
 function normalizeLocalizedPaths(rawPath: string, locale: 'en' | 'de') {
   const clean = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
@@ -35,15 +36,30 @@ function normalizeLocalizedPaths(rawPath: string, locale: 'en' | 'de') {
   return {
     enUrl: `${DOMAIN}${enPath === '/' ? '/' : enPath}`,
     deUrl: `${DOMAIN}${dePath}`,
+    canonicalPath: canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, ''),
     canonicalUrl: `${DOMAIN}${canonicalPath === '/' ? '' : canonicalPath}` || `${DOMAIN}/`,
   };
+}
+
+function resolveDefaultSeoImage(canonicalPath: string, noIndex: boolean): string {
+  if (noIndex) return DEFAULT_IMAGE;
+  if (canonicalPath === '/') return `${DOMAIN}/seo/home.png`;
+  if (DYNAMIC_IMAGE_FALLBACK_PREFIXES.some((prefix) => canonicalPath.startsWith(prefix) || canonicalPath.startsWith(`/de${prefix}`))) {
+    return DEFAULT_IMAGE;
+  }
+  const safeSegments = canonicalPath
+    .replace(/^\/+/, '')
+    .split('/')
+    .filter((seg) => seg && seg !== '.' && seg !== '..')
+    .map((seg) => seg.replace(/[^a-zA-Z0-9._-]/g, '-'));
+  return safeSegments.length > 0 ? `${DOMAIN}/seo/${safeSegments.join('/')}.png` : DEFAULT_IMAGE;
 }
 
 export const SeoHead: React.FC<SeoHeadProps> = ({
   title,
   description = DEFAULT_DESCRIPTION,
   path,
-  image = DEFAULT_IMAGE,
+  image,
   type = 'website',
   publishedTime,
   author,
@@ -53,7 +69,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   const location = useLocation();
   const { locale } = useLanguage();
   const rawPath = path ?? location.pathname;
-  const { enUrl, deUrl, canonicalUrl } = normalizeLocalizedPaths(rawPath, locale);
+  const { enUrl, deUrl, canonicalPath, canonicalUrl } = normalizeLocalizedPaths(rawPath, locale);
 
   const fullTitle = title
     ? title.includes('VaultScope')
@@ -61,9 +77,10 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
       : `${title} — VaultScope`
     : DEFAULT_TITLE;
 
-  const fullImageUrl = image.startsWith('http')
-    ? image
-    : `${DOMAIN}${image.startsWith('/') ? '' : '/'}${image}`;
+  const selectedImage = image ?? resolveDefaultSeoImage(canonicalPath, noIndex);
+  const fullImageUrl = selectedImage.startsWith('http')
+    ? selectedImage
+    : `${DOMAIN}${selectedImage.startsWith('/') ? '' : '/'}${selectedImage}`;
 
   const jsonLdSerialized = jsonLd ? JSON.stringify(Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : '';
 
@@ -109,7 +126,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
       <meta property="og:description" content={description} />
       <meta property="og:image" content={fullImageUrl} />
       <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
+      <meta property="og:image:height" content="675" />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content="@vaultscope" />

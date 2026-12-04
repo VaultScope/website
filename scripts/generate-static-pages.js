@@ -1,11 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { formatRouteEyebrow, renderSeoCard, routeToSeoImagePath } from './render-seo-card.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const distDir = path.resolve(__dirname, '../dist');
 const indexHtmlPath = path.join(distDir, 'index.html');
+const seoTemplatePath = path.resolve(__dirname, '../public/assets/seo/seo-template.png');
+
+const SEO_IMAGE_WIDTH = 1200;
+const SEO_IMAGE_HEIGHT = 675;
 
 if (!fs.existsSync(indexHtmlPath)) {
   console.error(`[generate-static-pages] index.html not found at ${indexHtmlPath}. Run vite build first.`);
@@ -732,12 +737,21 @@ function buildRouteJsonLd(route, fullTitle, canonicalUrl, isDe) {
   return schemas;
 }
 
+function resolveStaticRouteImage(route) {
+  if (route.image) {
+    return route.image.startsWith('http')
+      ? route.image
+      : `${DOMAIN}${route.image.startsWith('/') ? '' : '/'}${route.image}`;
+  }
+  return `${DOMAIN}${routeToSeoImagePath(route.path)}`;
+}
+
 function generateHtml(route) {
   const fullTitle = route.title.includes('VaultScope')
     ? route.title
     : `${route.title} — VaultScope`;
   const { isDe, enUrl, deUrl, canonicalUrl } = getLocaleUrls(route.path);
-  const image = route.image || `${DOMAIN}/og-image.png`;
+  const image = resolveStaticRouteImage(route);
   const type = route.type || 'website';
 
   let html = template;
@@ -770,8 +784,8 @@ function generateHtml(route) {
     `<meta property="og:title" content="${escapeHtml(fullTitle)}" />`,
     `<meta property="og:description" content="${escapeHtml(route.description)}" />`,
     `<meta property="og:image" content="${escapeHtml(image)}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:width" content="${SEO_IMAGE_WIDTH}" />`,
+    `<meta property="og:image:height" content="${SEO_IMAGE_HEIGHT}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:site" content="@vaultscope" />`,
     `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`,
@@ -890,6 +904,54 @@ async function fetchDynamicBlogRoutes() {
   }
 }
 
+async function generateSeoImages(routes) {
+  if (process.env.SKIP_SEO_IMAGES === '1') {
+    console.log('[generate-static-pages] Skipping SEO image generation (SKIP_SEO_IMAGES=1).');
+    return 0;
+  }
+  if (!fs.existsSync(seoTemplatePath)) {
+    throw new Error(`SEO template not found at ${seoTemplatePath}`);
+  }
+
+  const resolvedDistRoot = path.resolve(distDir);
+  const batchSize = 8;
+  let imageCount = 0;
+
+  for (let i = 0; i < routes.length; i += batchSize) {
+    const batch = routes.slice(i, i + batchSize);
+    await Promise.all(
+      batch.map(async (route) => {
+        if (route.image) return;
+        const relImagePath = routeToSeoImagePath(route.path).replace(/^\//, '');
+        const targetImage = path.resolve(distDir, relImagePath);
+        if (!targetImage.startsWith(resolvedDistRoot + path.sep)) {
+          throw new Error(`Refusing to write SEO image outside distDir: ${route.path}`);
+        }
+
+        const fullTitle = route.title.includes('VaultScope')
+          ? route.title
+          : `${route.title} — VaultScope`;
+
+        await renderSeoCard({
+          eyebrow: formatRouteEyebrow(route.path),
+          title: fullTitle,
+          description: route.description,
+          templatePath: seoTemplatePath,
+          outPath: targetImage,
+          width: SEO_IMAGE_WIDTH,
+        });
+
+        if (route.path === '/') {
+          fs.copyFileSync(targetImage, path.join(distDir, 'og-image.png'));
+        }
+        imageCount++;
+      }),
+    );
+  }
+
+  return imageCount;
+}
+
 async function main() {
   const dynamicRoutes = await fetchDynamicBlogRoutes();
   const seen = new Set();
@@ -924,10 +986,14 @@ async function main() {
     count++;
   }
 
+  const imageCount = await generateSeoImages(ALL_ROUTES);
+
   const sitemapXml = generateSitemapXml(ALL_ROUTES);
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
 
-  console.log(`[generate-static-pages] Successfully generated ${count} HTML pages and dist/sitemap.xml!`);
+  console.log(
+    `[generate-static-pages] Successfully generated ${count} HTML pages, ${imageCount} SEO PNG cards, and dist/sitemap.xml!`,
+  );
 }
 
 main();

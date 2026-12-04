@@ -1,11 +1,11 @@
 /**
- * VaultScope SEO / OpenGraph Image Generator & Layout Tester
- * Composites dynamic eyebrow, responsive title, and concise description
- * onto public/assets/seo/seo-template.png (1672x941) for Discord/Twitter embeds.
+ * VaultScope SEO / OpenGraph Image Generator
+ * Composites centered route path (/[page] without domain), responsive title,
+ * and concise description onto public/assets/seo/seo-template.png (1672x941).
  *
  * Usage:
- *   node scripts/render-seo-card.mjs --test --out-dir ./tmp/seo-previews
- *   node scripts/render-seo-card.mjs --title "Cloud VPS" --desc "..." --eyebrow "VAULTSCOPE.DE / INFRASTRUCTURE" --out ./out.png
+ *   node scripts/render-seo-card.mjs --test --out-dir ./tmp/seo-previews --width 1200
+ *   node scripts/render-seo-card.mjs --title "Cloud VPS" --desc "..." --eyebrow "/infrastructure/cloud" --out ./out.png --width 1200
  */
 
 import fs from 'node:fs';
@@ -20,10 +20,22 @@ const DEFAULT_TEMPLATE = path.join(ROOT_DIR, 'public', 'assets', 'seo', 'seo-tem
 
 const CANVAS_W = 1672;
 const CANVAS_H = 941;
+const CENTER_X = Math.round(CANVAS_W / 2);
 
-// Safe content zone cleanly aligned with bottom-left V (x=50) and above bottom-right wordmark (y=816..888)
-const PAD_X = 96;
-const SAFE_BOTTOM_Y = 710;
+// Open black field sits safely between top padding (84) and bottom logos (y=776+)
+const SAFE_TOP_Y = 84;
+const SAFE_BOTTOM_Y = 736;
+
+const cachedTemplates = new Map();
+
+function getTemplateBuffer(templatePath) {
+  let buf = cachedTemplates.get(templatePath);
+  if (!buf) {
+    buf = fs.readFileSync(templatePath);
+    cachedTemplates.set(templatePath, buf);
+  }
+  return buf;
+}
 
 function escapeXml(str) {
   return String(str)
@@ -35,7 +47,43 @@ function escapeXml(str) {
 }
 
 /**
- * Wraps plain text into lines by approximate character width so SVG <text> stays cleanly bounded.
+ * Strips redundant site suffix from HTML titles since the VAULTSCOPE mark is already on the template.
+ */
+export function cleanCardTitle(rawTitle) {
+  return String(rawTitle || 'VaultScope')
+    .replace(/\s*[—|-]\s*VaultScope(?:\s+(?:Docs|Documentation|Blog))?$/i, '')
+    .trim() || 'VaultScope';
+}
+
+/**
+ * Normalizes a route path so the eyebrow strictly shows `/[page]` without any domain.
+ */
+export function formatRouteEyebrow(routePath) {
+  const raw = String(routePath || '/').trim();
+  if (!raw || raw === '/') return '/';
+  const withoutDomain = raw.replace(/^https?:\/\/[^/]+/i, '');
+  const prefixed = withoutDomain.startsWith('/') ? withoutDomain : `/${withoutDomain}`;
+  return prefixed.length > 1 ? prefixed.replace(/\/+$/, '') : '/';
+}
+
+/**
+ * Maps a storefront route path to its static OpenGraph PNG path under /seo/.
+ * Root maps to /seo/home.png so it stays clean alongside nested routes.
+ */
+export function routeToSeoImagePath(routePath) {
+  const clean = formatRouteEyebrow(routePath).split(/[?#]/)[0];
+  if (!clean || clean === '/') return '/seo/home.png';
+  const safeSegments = clean
+    .replace(/^\/+/, '')
+    .split('/')
+    .filter((seg) => seg && seg !== '.' && seg !== '..')
+    .map((seg) => seg.replace(/[^a-zA-Z0-9._-]/g, '-'));
+  if (safeSegments.length === 0) return '/seo/home.png';
+  return `/seo/${safeSegments.join('/')}.png`;
+}
+
+/**
+ * Wraps plain text into lines by approximate character count so SVG <text> stays bounded.
  */
 function wrapText(text, maxCharsPerLine, maxLines) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
@@ -56,12 +104,10 @@ function wrapText(text, maxCharsPerLine, maxLines) {
         lines.push(current);
         current = word;
       } else {
-        // Single long token fallback
         lines.push(word.slice(0, maxCharsPerLine - 1) + '…');
         current = '';
       }
       if (lines.length === maxLines) {
-        // Append ellipsis to last line if words remain
         const last = lines[maxLines - 1];
         if (!last.endsWith('…')) {
           lines[maxLines - 1] =
@@ -91,87 +137,68 @@ function wrapText(text, maxCharsPerLine, maxLines) {
   return lines;
 }
 
-/**
- * Selects typographic scale dynamically based on title length ("small", "medium", "big", "xl").
- */
 function pickTitleMetrics(title) {
   const len = title.trim().length;
-
-  if (len <= 18) {
-    return { fontSize: 114, lineHeight: 120, letterSpacing: -3.2, maxChars: 24, maxLines: 2 };
+  if (len <= 20) {
+    return { fontSize: 96, lineHeight: 108, letterSpacing: -2.4, maxChars: 24, maxLines: 2 };
   }
-  if (len <= 34) {
-    return { fontSize: 96, lineHeight: 104, letterSpacing: -2.6, maxChars: 29, maxLines: 2 };
+  if (len <= 36) {
+    return { fontSize: 78, lineHeight: 88, letterSpacing: -2.0, maxChars: 28, maxLines: 2 };
   }
-  if (len <= 58) {
-    return { fontSize: 78, lineHeight: 88, letterSpacing: -2.0, maxChars: 36, maxLines: 3 };
+  if (len <= 56) {
+    return { fontSize: 64, lineHeight: 74, letterSpacing: -1.5, maxChars: 34, maxLines: 3 };
   }
-  return { fontSize: 64, lineHeight: 74, letterSpacing: -1.6, maxChars: 42, maxLines: 3 };
+  return { fontSize: 54, lineHeight: 64, letterSpacing: -1.2, maxChars: 40, maxLines: 3 };
 }
 
 function buildOverlaySvg({ title, description, eyebrow, badge }) {
-  const titleMetrics = pickTitleMetrics(title);
-  const titleLines = wrapText(title, titleMetrics.maxChars, titleMetrics.maxLines);
+  const displayTitle = cleanCardTitle(title);
+  const titleMetrics = pickTitleMetrics(displayTitle);
+  const titleLines = wrapText(displayTitle, titleMetrics.maxChars, titleMetrics.maxLines);
 
-  const descFontSize = 34;
-  const descLineHeight = 49;
-  const descLines = wrapText(description, 76, 3);
+  const descFontSize = 30;
+  const descLineHeight = 44;
+  const descLines = wrapText(description, 64, 2);
 
-  const eyebrowHeight = eyebrow ? 46 : 0;
-  const gapAfterEyebrow = eyebrow ? 28 : 0;
+  const routeText = eyebrow ? formatRouteEyebrow(eyebrow) : '';
+  const pillHeight = routeText ? 42 : 0;
+  const gapAfterPill = routeText ? 34 : 0;
   const titleBlockH = titleLines.length * titleMetrics.lineHeight;
-  const gapAfterTitle = descLines.length > 0 ? 34 : 0;
+  const gapAfterTitle = descLines.length > 0 ? 28 : 0;
   const descBlockH = descLines.length * descLineHeight;
 
-  const totalBlockH = eyebrowHeight + gapAfterEyebrow + titleBlockH + gapAfterTitle + descBlockH;
-
-  // Vertically center within the upper open field (y: 80 .. SAFE_BOTTOM_Y), biased slightly upward
-  const startY = Math.max(115, Math.round((SAFE_BOTTOM_Y - totalBlockH) / 2) + 28);
+  const totalBlockH = pillHeight + gapAfterPill + titleBlockH + gapAfterTitle + descBlockH;
+  const startY = Math.max(SAFE_TOP_Y, Math.round((SAFE_TOP_Y + SAFE_BOTTOM_Y - totalBlockH) / 2));
 
   const parts = [];
-
-  // Subtle architectural hairline divider above footer logos (aligned with bottom logos at x=50..1622)
-  parts.push(
-    `<line x1="50" y1="776" x2="${CANVAS_W - 50}" y2="776" stroke="#1E1E22" stroke-width="1" />`,
-  );
-
   let cursorY = startY;
 
-  if (eyebrow) {
-    const eyebrowText = escapeXml(eyebrow.toUpperCase());
-    parts.push(`<rect x="${PAD_X}" y="${cursorY + 6}" width="10" height="10" fill="#8152F5" />`);
+  if (routeText) {
+    const labelStr = badge ? `${routeText}  ·  ${badge}` : routeText;
+    const pillW = Math.max(120, Math.min(1200, Math.round(labelStr.length * 14.2 + 56)));
+    const pillX = CENTER_X - Math.round(pillW / 2);
     parts.push(
-      `<text x="${PAD_X + 24}" y="${cursorY + 18}" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="20" font-weight="400" letter-spacing="2.5" fill="#A1A1AA">${eyebrowText}</text>`,
+      `<rect x="${pillX}" y="${cursorY}" width="${pillW}" height="${pillHeight}" rx="21" fill="#8152F5" fill-opacity="0.12" stroke="#8152F5" stroke-opacity="0.45" stroke-width="1.2" />`,
     );
-
-    if (badge) {
-      const badgeLabel = escapeXml(badge);
-      const badgeW = Math.max(66, badge.length * 12 + 28);
-      const badgeX = CANVAS_W - PAD_X - badgeW;
-      parts.push(
-        `<rect x="${badgeX}" y="${cursorY - 2}" width="${badgeW}" height="30" rx="15" fill="#8152F5" fill-opacity="0.14" stroke="#8152F5" stroke-opacity="0.45" stroke-width="1" />`,
-      );
-      parts.push(
-        `<text x="${badgeX + badgeW / 2}" y="${cursorY + 19}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#9D7BFF">${badgeLabel}</text>`,
-      );
-    }
-
-    cursorY += eyebrowHeight + gapAfterEyebrow;
+    parts.push(
+      `<text x="${CENTER_X}" y="${cursorY + 28}" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="21" font-weight="500" letter-spacing="0.4" fill="#C4B5FD">${escapeXml(labelStr)}</text>`,
+    );
+    cursorY += pillHeight + gapAfterPill;
   }
 
   for (let i = 0; i < titleLines.length; i++) {
-    const lineY = cursorY + Math.round(titleMetrics.fontSize * 0.85) + i * titleMetrics.lineHeight;
+    const lineY = cursorY + Math.round(titleMetrics.fontSize * 0.86) + i * titleMetrics.lineHeight;
     parts.push(
-      `<text x="${PAD_X}" y="${lineY}" font-family="Segoe UI, Arial, sans-serif" font-size="${titleMetrics.fontSize}" font-weight="600" letter-spacing="${titleMetrics.letterSpacing}" fill="#FAFAFA">${escapeXml(titleLines[i])}</text>`,
+      `<text x="${CENTER_X}" y="${lineY}" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="${titleMetrics.fontSize}" font-weight="600" letter-spacing="${titleMetrics.letterSpacing}" fill="#FAFAFA">${escapeXml(titleLines[i])}</text>`,
     );
   }
 
   cursorY += titleBlockH + gapAfterTitle;
 
   for (let i = 0; i < descLines.length; i++) {
-    const lineY = cursorY + Math.round(descFontSize * 0.85) + i * descLineHeight;
+    const lineY = cursorY + Math.round(descFontSize * 0.86) + i * descLineHeight;
     parts.push(
-      `<text x="${PAD_X}" y="${lineY}" font-family="Segoe UI, Arial, sans-serif" font-size="${descFontSize}" font-weight="400" fill="#A1A1AA">${escapeXml(descLines[i])}</text>`,
+      `<text x="${CENTER_X}" y="${lineY}" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="${descFontSize}" font-weight="400" fill="#A1A1AA">${escapeXml(descLines[i])}</text>`,
     );
   }
 
@@ -183,56 +210,52 @@ function buildOverlaySvg({ title, description, eyebrow, badge }) {
 export async function renderSeoCard({
   title,
   description = '',
-  eyebrow = 'VAULTSCOPE.DE',
+  eyebrow = '/',
   badge = '',
   templatePath = DEFAULT_TEMPLATE,
   outPath,
-  width,
+  width = 1200,
 }) {
   const svg = buildOverlaySvg({ title, description, eyebrow, badge });
-  let pipeline = sharp(templatePath).composite([{ input: Buffer.from(svg), top: 0, left: 0 }]);
+  const tplBuf = getTemplateBuffer(templatePath);
 
+  // Composite at full template resolution first, then resize cleanly to avoid mismatch errors
+  const compositedBuf = await sharp(tplBuf)
+    .composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
+    .png()
+    .toBuffer();
+
+  let finalPipeline = sharp(compositedBuf);
   if (width && width !== CANVAS_W) {
-    pipeline = pipeline.resize({ width });
+    finalPipeline = finalPipeline.resize({ width });
   }
 
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  await pipeline.png({ compressionLevel: 9 }).toFile(outPath);
-  return { outPath, width: width || CANVAS_W, height: width ? Math.round((width * CANVAS_H) / CANVAS_W) : CANVAS_H };
+  await finalPipeline.png({ compressionLevel: 9 }).toFile(outPath);
+
+  const finalWidth = width || CANVAS_W;
+  const finalHeight = width ? Math.round((width * CANVAS_H) / CANVAS_W) : CANVAS_H;
+  return { outPath, width: finalWidth, height: finalHeight };
 }
 
 const TEST_CASES = [
   {
-    file: '01-small-title.png',
-    eyebrow: 'VAULTSCOPE.DE / DEPLOY',
-    badge: 'Beta',
-    title: 'One-Click Deploy',
-    description: 'Deploy and migrate self-hosted containers across managed EU nodes or your own servers.',
+    file: '01-home.png',
+    eyebrow: '/',
+    title: 'Infrastructure and Software, Engineered Together',
+    description: 'Cloud VPS, Dedicated Servers, and managed open-source containers on sovereign European infrastructure.',
   },
   {
-    file: '02-medium-title.png',
-    eyebrow: 'VAULTSCOPE.DE / INFRASTRUCTURE / DEDICATED',
-    badge: 'Beta',
+    file: '02-deploy.png',
+    eyebrow: '/deploy',
+    title: 'One-Click Container Deploy (€2.49–€9.99/mo)',
+    description: 'Deploy 102+ open-source apps on Falkenstein containers or export portable compose stacks with *.vaultscope.dev TLS.',
+  },
+  {
+    file: '03-dedicated.png',
+    eyebrow: '/infrastructure/dedicated',
     title: 'Dedicated Bare-Metal Servers',
-    description: '100% single-tenant physical hardware with full root access in European partner datacentres.',
-  },
-  {
-    file: '03-big-title.png',
-    eyebrow: 'VAULTSCOPE.DE / INFRASTRUCTURE / STORAGE',
-    title: 'Encrypted SFTP & Enterprise HDD Storage',
-    description: 'Chroot-isolated ZFS backup vaults for BorgBackup, Restic, rsync, and automated pipelines with zero egress fees.',
-  },
-  {
-    file: '04-extra-long-title.png',
-    eyebrow: 'VAULTSCOPE.DE / GUIDES / EU-CLOUD-VPS',
-    title: 'GDPR-Compliant European Cloud Architecture & Autonomous Provisioning in Germany',
-    description: 'How VAMOS and CAMOS orchestrate European compute, transparent GoBD billing, and sovereign storage infrastructure.',
-  },
-  {
-    file: '05-minimal-short.png',
-    eyebrow: 'VAULTSCOPE.DE',
-    title: 'VaultScope',
-    description: 'European infrastructure and open-source software, engineered in Germany.',
+    description: 'Single-tenant physical hardware with NVMe storage and automated DDoS mitigation in European datacenters.',
   },
 ];
 
@@ -259,7 +282,7 @@ if (isMain) {
 
   if (args.test) {
     const outDir = path.resolve(args['out-dir'] || path.join(ROOT_DIR, 'seo-test-output'));
-    const width = args.width ? Number(args.width) : undefined;
+    const width = args.width ? Number(args.width) : 1200;
     for (const tc of TEST_CASES) {
       const res = await renderSeoCard({
         ...tc,
@@ -273,15 +296,15 @@ if (isMain) {
     const res = await renderSeoCard({
       title: args.title,
       description: args.desc || '',
-      eyebrow: args.eyebrow || 'VAULTSCOPE.DE',
+      eyebrow: args.eyebrow || '/',
       badge: args.badge || '',
       outPath,
-      width: args.width ? Number(args.width) : undefined,
+      width: args.width ? Number(args.width) : 1200,
     });
     console.log(`✓ Generated SEO image (${res.width}x${res.height}) → ${res.outPath}`);
   } else {
     console.log('Usage:');
     console.log('  node scripts/render-seo-card.mjs --test [--out-dir ./seo-test-output] [--width 1200]');
-    console.log('  node scripts/render-seo-card.mjs --title "Title" --desc "Description" [--eyebrow "VAULTSCOPE.DE"] [--badge "Beta"] --out ./card.png');
+    console.log('  node scripts/render-seo-card.mjs --title "Title" --desc "Description" [--eyebrow "/deploy"] --out ./card.png');
   }
 }
