@@ -10,24 +10,19 @@ function renderComponent(route = '/missing-route') {
       <LanguageProvider>
         <NotFound />
       </LanguageProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
 describe('NotFound', () => {
-  it('renders "404" badge even when animated scene also shows 404', () => {
+  it('renders exact "404 Page not found" heading in English', () => {
     renderComponent();
-    expect(screen.getAllByText('404').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('heading', { name: '404 Page not found' })).toBeDefined();
   });
 
-  it('renders "Page not found" heading in English', () => {
+  it('renders exact "A black hole might got it..." subtitle', () => {
     renderComponent();
-    expect(screen.getByText('Page not found.')).toBeDefined();
-  });
-
-  it('renders description text', () => {
-    renderComponent();
-    expect(screen.getByText(/doesn't exist or has been moved/)).toBeDefined();
+    expect(screen.getByText('A black hole might got it...')).toBeDefined();
   });
 
   it('renders "Go Home" button', () => {
@@ -40,19 +35,24 @@ describe('NotFound', () => {
     expect(screen.getByText('Contact Us')).toBeDefined();
   });
 
-  it('renders animated searching scene, attempted path, and quick destination links', () => {
+  it('renders animated purple-haloed black hole scene, attempted path, and quick links', () => {
     renderComponent('/lost/container-path');
-    expect(screen.getByLabelText('Animated route search scene for 404')).toBeDefined();
+    expect(
+      screen.getByLabelText('Animated purple-haloed black hole scene for 404'),
+    ).toBeDefined();
     expect(screen.getAllByText('/lost/container-path').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('One-Click Deploy (OCD)')).toBeDefined();
     expect(screen.getByText('Infrastructure')).toBeDefined();
     expect(screen.getByText('Documentation')).toBeDefined();
   });
 
-  it('renders German copy and German search scene on /de/* paths', () => {
+  it('renders German copy and German black hole scene on /de/* paths', () => {
     renderComponent('/de/unknown-page');
-    expect(screen.getByText('Seite nicht gefunden.')).toBeDefined();
-    expect(screen.getByLabelText('Animierte Routen-Suche für Fehler 404')).toBeDefined();
+    expect(screen.getByRole('heading', { name: '404 Seite nicht gefunden' })).toBeDefined();
+    expect(screen.getByText('Ein Schwarzes Loch hat sie wohl verschluckt...')).toBeDefined();
+    expect(
+      screen.getByLabelText('Animiertes Schwarzes Loch mit violettem Lichtring für Fehler 404'),
+    ).toBeDefined();
     expect(screen.getByText('Zur Startseite')).toBeDefined();
   });
 

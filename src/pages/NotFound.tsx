@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '../components/Shared';
-import { NotFoundSearchScene } from '../components/NotFoundSearchScene';
+import { NotFoundBlackHoleScene } from '../components/NotFoundBlackHoleScene';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
 
@@ -22,35 +22,46 @@ export const NotFound = () => {
   ];
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-6 pt-28 pb-24 bg-[var(--bg)] text-[var(--fg)]">
-      <div className="vs-container w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        {/* Left: Editorial Copy & Recovery Actions */}
-        <div className="lg:col-span-6 border-t-2 border-[var(--accent)] pt-8 md:pt-10">
-          <div className="flex items-center gap-3 mb-4">
-            <p className="font-mono text-xs font-semibold text-[var(--accent-bright)]">
-              404
-            </p>
-            <span className="text-xs font-mono text-[var(--fg-faint)]">
-              · {isDe ? 'Route nicht im Index' : 'Unindexed route'}
-            </span>
-          </div>
+    <div
+      className="relative flex-1 flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] overflow-hidden px-6 pt-24 pb-20 bg-[#000000] text-[#FAFAFA] [--bg:#000000] [--bg-surface:#07050D] [--bg-elevated:#0E0A18] [--bg-hover:#161026] [--fg:#FAFAFA] [--fg-secondary:#D4D4D8] [--fg-muted:#A1A1AA] [--fg-faint:#71717A] [--line:rgba(255,255,255,0.12)] [--line-strong:rgba(157,123,255,0.34)] [--cta-bg:#FAFAFA] [--cta-fg:#000000] [--cta-hover:#E4E4E7]"
+    >
+      {/* Full-viewport cosmic purple surrounding aura */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 75% 58% at 50% 34%, rgba(129, 82, 245, 0.22) 0%, rgba(105, 59, 208, 0.11) 38%, rgba(46, 16, 101, 0.05) 68%, rgba(0, 0, 0, 0) 100%)',
+        }}
+      />
 
-          <h1 className="text-3xl md:text-5xl font-semibold tracking-[-0.03em] text-[var(--fg)] mb-4">
-            {isDe ? 'Seite nicht gefunden.' : 'Page not found.'}
+      <div className="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center text-center">
+        {/* Interactive Black Hole with Purple Surrounding Lensing Halo */}
+        <NotFoundBlackHoleScene requestedPath={location.pathname || '/'} isDe={isDe} />
+
+        {/* Requested Copy & Attempted Path */}
+        <div className="mt-2 sm:mt-4 flex flex-col items-center">
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#FAFAFA]">
+            {isDe ? '404 Seite nicht gefunden' : '404 Page not found'}
           </h1>
 
-          <p className="text-sm sm:text-base text-[var(--fg-muted)] leading-relaxed max-w-[46ch] mb-6">
-            {isDe
-              ? 'Die gesuchte Seite existiert nicht oder wurde verschoben.'
-              : "The page you're looking for doesn't exist or has been moved."}
+          <p className="mt-3 text-base sm:text-lg text-[#C4B5FD]/85 max-w-[44ch]">
+            {isDe ? 'Ein Schwarzes Loch hat sie wohl verschluckt...' : 'A black hole might got it...'}
           </p>
 
-          <div className="mb-8 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--bg-surface)] font-mono text-xs text-[var(--fg-secondary)] max-w-full overflow-hidden">
-            <Compass className="w-3.5 h-3.5 text-[var(--accent-bright)] shrink-0" />
+          <div className="mt-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#8152F5]/35 bg-[#8152F5]/10 font-mono text-xs text-[#DDD6FE] max-w-full overflow-hidden">
+            <Sparkles className="w-3.5 h-3.5 text-[#9D7BFF] shrink-0" />
             <span className="truncate">{location.pathname || '/'}</span>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-5 border-t border-[var(--line)]">
+          <p className="mt-3 font-mono text-[11px] text-[#71717A]">
+            {isDe
+              ? 'Maus bewegen zum Neigen · Klicken für mehr Materie'
+              : 'Move pointer to warp orbit · Click to feed particles'}
+          </p>
+
+          {/* Primary Recovery Actions */}
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <LocaleLink to="/">
               <Button>
                 <span>{isDe ? 'Zur Startseite' : 'Go Home'}</span>
@@ -62,26 +73,21 @@ export const NotFound = () => {
             </LocaleLink>
           </div>
 
-          {/* Quick Jump Links */}
-          <div className="mt-8 pt-6 border-t border-[var(--line)] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-            <span className="font-mono uppercase tracking-wider text-[var(--fg-faint)]">
+          {/* Discrete Quick Links */}
+          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
+            <span className="font-mono uppercase tracking-wider text-[#71717A]">
               {isDe ? 'Schnellzugriff:' : 'Try instead:'}
             </span>
             {quickDestinations.map((dest) => (
               <LocaleLink
                 key={dest.to}
                 to={dest.to}
-                className="text-[var(--fg-secondary)] hover:text-[var(--fg)] underline underline-offset-4 transition-colors"
+                className="text-[#D4D4D8] hover:text-white underline underline-offset-4 transition-colors"
               >
                 {dest.label}
               </LocaleLink>
             ))}
           </div>
-        </div>
-
-        {/* Right: Interactive Animated Scout Search Scene */}
-        <div className="lg:col-span-6">
-          <NotFoundSearchScene requestedPath={location.pathname || '/'} isDe={isDe} />
         </div>
       </div>
     </div>
