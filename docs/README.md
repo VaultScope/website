@@ -25,4 +25,5 @@ The Storefront serves two strictly separated documentation portals inside the we
 - **[Authentication](../documentation/AUTHENTICATION.md)** — Local auth, OIDC, TOTP 2FA, and CSRF protection.
 - **[Internationalization (i18n)](../documentation/I18N.md)** — English and German (`/de/`) routing and translation dictionaries.
 - **[Configuration](../documentation/CONFIGURATION.md)** — Build-time `VITE_*` variables and Caddy setup.
+- **[SEO, Structured Data & MCP](../documentation/SEO_AND_MCP.md)** — Static HTML pre-rendering, JSON-LD schemas, social/Discord preview pipeline, `llms.txt`, and `mcp.vaultscope.dev` integration.
 - **[Testing](../documentation/TESTING.md)** — Vitest unit tests and Playwright E2E tests.

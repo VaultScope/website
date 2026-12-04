@@ -63,6 +63,7 @@ npm run dev
 ## 📚 Documentation
 
 - **[Documentation Index](docs/README.md)** — Overview of customer and systems documentation.
+- **[SEO, Structured Data & MCP](documentation/SEO_AND_MCP.md)** — Static pre-rendering, Schema.org JSON-LD, Discord/social link previews, `llms.txt`, and `mcp.vaultscope.dev`.
 - **[API Integration Guide](documentation/API_INTEGRATION.md)** — Complete reference for `/api/storefront/*` and `/api/storefront/ocd/*` endpoints.
 - **[In-App Systems Documentation (`/docs/systems`)](src/pages/docs/Projects.tsx)** — Interactive documentation for **Storefront**, **VAMOS**, and **CAMOS** (accessible via `/company/open-source` → **Systems Documentation**).
 
@@ -92,3 +93,4 @@ Licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** 
 
 - **[VAMOS (`VaultScope-API`)](https://github.com/VaultScope/vamos)** — Rust/Axum backend API & provisioning engine
 - **[CAMOS (`VaultScope-Admin`)](https://github.com/VaultScope/camos)** — Administrative control plane
+- **[VaultScope MCP (`@vaultscope/mcp`)](https://github.com/VaultScope/mcp)** — AGPL-3.0 Streamable HTTP & stdio Model Context Protocol server (`https://mcp.vaultscope.dev/mcp`)
