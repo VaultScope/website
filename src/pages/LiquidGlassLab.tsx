@@ -47,16 +47,16 @@ export function LiquidGlassLab() {
 
       <div className="relative z-10 vs-container space-y-10">
         <header className="max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#C4B5FD]">
-            <Sparkles className="w-3.5 h-3.5 text-[#A855F7]" />
+          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--accent-bright)]">
+            <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>{lab.eyebrow}</span>
           </div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+          <h1 className="font-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--fg)]">
             {lab.title}
           </h1>
           <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
             {lab.subtitlePrefix}
-            <code className="font-mono text-[#DCD0FF]">&lt;GlassContent&gt;</code>
+            <code className="font-mono text-[var(--accent-bright)]">&lt;GlassContent&gt;</code>
             {lab.subtitleSuffix}
           </p>
         </header>

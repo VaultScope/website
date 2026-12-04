@@ -57,6 +57,13 @@ function escapeXml(str) {
  */
 export function sanitizeCardText(raw) {
   let s = String(raw || '');
+  // Strip disallowed XML 1.0 control characters while preserving tabs/newlines before normalization
+  s = [...s]
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code === 9 || code === 10 || code === 13 || (code >= 32 && code !== 127);
+    })
+    .join('');
   s = s
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
@@ -209,7 +216,7 @@ function wrapByPixelWidth(text, fontSize, maxWidthPx, maxLines, weightScale = 1)
  */
 function balanceTwoLineSplit(text, fontSize, maxWidthPx, weightScale = 1.04) {
   const words = text.split(' ').filter(Boolean);
-  if (words.length < 3) return null;
+  if (words.length < 3 || words.length > 16) return null;
 
   let bestSplit = null;
   let bestDiff = Infinity;

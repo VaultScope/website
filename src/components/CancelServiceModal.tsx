@@ -66,7 +66,7 @@ export function CancelServiceModal({
       aria-labelledby="cancel-service-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
     >
-      <div className="bg-card border border-border w-full max-w-lg rounded-xl shadow-2xl overflow-visible animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-card border border-border w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">

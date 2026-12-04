@@ -125,7 +125,7 @@ export function OcdHowItWorksSection(_props: OcdHowItWorksSectionProps) {
         material="clear"
         appearance="dark"
         backdropContent={fluidCoreBackdrop}
-        className="lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)] min-h-[760px] overflow-hidden"
+        className="lg:sticky lg:top-14 lg:h-[calc(100svh-3.5rem)] min-h-[760px] overflow-hidden"
       >
         <div className="w-full h-full min-h-[760px] flex flex-col justify-between relative pointer-events-none">
           {/* Subtle Top & Bottom Framing Vignette — keeps the center sculpture pure and unobstructed */}

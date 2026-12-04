@@ -174,6 +174,7 @@ describe('sanitizeSafeUrl', () => {
     expect(sanitizeSafeUrl('wss://console.example.com/1', true, ['https:', 'http:', 'wss:'])).toBe(
       'wss://console.example.com/1',
     );
+    expect(sanitizeSafeUrl('https://user:pass@evil.com/path')).toBeNull();
   });
 });
 

@@ -46,6 +46,9 @@ function syncThemeClassesOnly(dark: boolean) {
   root.classList.remove('dark', 'light');
   root.classList.add(dark ? 'dark' : 'light');
   root.setAttribute('data-theme', dark ? 'dark' : 'light');
+  const metaColor = dark ? '#000000' : '#FFFFFF';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', metaColor);
+  document.querySelector('meta[name="msapplication-TileColor"]')?.setAttribute('content', metaColor);
 }
 
 export function useTheme() {

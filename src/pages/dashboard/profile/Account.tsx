@@ -687,14 +687,14 @@ export function ProfileAccount() {
           </div>
         )}
 
-        <div className="flex items-center gap-2 max-w-md">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 max-w-md">
           <input
             type="email"
             aria-label="Additional invoice email address"
             value={newBillingEmail}
             onChange={(e) => setNewBillingEmail(e.target.value)}
             placeholder="accounting@company.de"
-            className="flex-1 h-8 rounded-lg bg-[var(--bg)] border border-[var(--line)] px-3 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
+            className="flex-1 min-w-0 h-8 rounded-lg bg-[var(--bg)] border border-[var(--line)] px-3 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
           />
           <button
             type="button"

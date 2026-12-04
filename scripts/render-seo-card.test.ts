@@ -57,6 +57,7 @@ describe('SEO card renderer & dynamic server', () => {
     expect(sanitizeCardText('Connect `stdio` or **HTTP** under *.vaultscope.dev')).toBe(
       'Connect stdio or HTTP under *.vaultscope.dev',
     );
+    expect(sanitizeCardText('Clean\x00Title\x1FText')).toBe('CleanTitleText');
   });
 
   it('maps routes cleanly to /seo/*.png and reverses URL paths accurately', () => {
@@ -73,6 +74,7 @@ describe('SEO card renderer & dynamic server', () => {
     expect(imageUrlPathToRoute('/seo/de/resources/blog/redesign-2026.png')).toBe(
       '/de/resources/blog/redesign-2026',
     );
+    expect(() => imageUrlPathToRoute('/seo/%E0%A4%A.png')).toThrow('Invalid URL encoding');
   });
 
   it('renders a 1200x675 PNG buffer & file composited on public/assets/seo/seo-template.png', async () => {
@@ -97,8 +99,31 @@ describe('SEO card renderer & dynamic server', () => {
     expect(meta.height).toBe(675);
   });
 
-  it('dynamically serves valid 1200x675 PNGs from the SEO HTTP server', async () => {
-    const server = createSeoServer();
+  it('dynamically serves valid 1200x675 PNGs from the SEO HTTP server and rejects unknown or malformed routes', async () => {
+    const seenHeaders: Record<string, string | undefined>[] = [];
+    const server = createSeoServer({
+      staticRoutes: {
+        '/deploy': {
+          title: 'VaultScope OCD — One-Click Container Deploy',
+          description: 'Deploy containers with managed TLS.',
+        },
+      },
+      fetchApi: async (endpointPath, extraHeaders = {}) => {
+        seenHeaders.push({ endpointPath, meta: extraHeaders['X-VaultScope-Meta'] });
+        if (endpointPath === '/storefront/partners/fthr') {
+          return {
+            partner: {
+              name: 'FTHR',
+              headline: 'FTHR Partner Campaign',
+              trial_days: 31,
+              trial_quota_gb: 40,
+            },
+            product: { trial_days: 31, trial_quota_gb: 40 },
+          };
+        }
+        return null;
+      },
+    });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
 
     try {
@@ -108,15 +133,27 @@ describe('SEO card renderer & dynamic server', () => {
       const healthRes = await fetch(`http://127.0.0.1:${port}/health`);
       expect(healthRes.status).toBe(200);
 
-      const dynamicRes = await fetch(`http://127.0.0.1:${port}/seo/custom/dynamic-test-route.png`);
-      expect(dynamicRes.status).toBe(200);
-      expect(dynamicRes.headers.get('content-type')).toBe('image/png');
+      const staticRes = await fetch(`http://127.0.0.1:${port}/seo/deploy.png`);
+      expect(staticRes.status).toBe(200);
+      expect(staticRes.headers.get('content-type')).toBe('image/png');
+      const staticArr = new Uint8Array(await staticRes.arrayBuffer());
+      const staticMeta = await sharp(Buffer.from(staticArr)).metadata();
+      expect(staticMeta.format).toBe('png');
+      expect(staticMeta.width).toBe(1200);
+      expect(staticMeta.height).toBe(675);
 
-      const arr = new Uint8Array(await dynamicRes.arrayBuffer());
-      const meta = await sharp(Buffer.from(arr)).metadata();
-      expect(meta.format).toBe('png');
-      expect(meta.width).toBe(1200);
-      expect(meta.height).toBe(675);
+      const partnerRes = await fetch(`http://127.0.0.1:${port}/seo/ps/fthr.png`);
+      expect(partnerRes.status).toBe(200);
+      expect(seenHeaders).toContainEqual({
+        endpointPath: '/storefront/partners/fthr',
+        meta: '1',
+      });
+
+      const unknownRes = await fetch(`http://127.0.0.1:${port}/seo/custom/dynamic-test-route.png`);
+      expect(unknownRes.status).toBe(404);
+
+      const badEncodingRes = await fetch(`http://127.0.0.1:${port}/seo/%E0%A4%A.png`);
+      expect(badEncodingRes.status).toBe(400);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }

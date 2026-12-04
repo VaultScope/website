@@ -13,6 +13,8 @@ try {
   document.documentElement.classList.remove('dark', 'light');
   document.documentElement.classList.add(theme);
   document.documentElement.setAttribute('data-theme', theme);
+  const metaColor = theme === 'light' ? '#FFFFFF' : '#000000';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', metaColor);
 } catch {
   document.documentElement.classList.add('dark');
   document.documentElement.setAttribute('data-theme', 'dark');

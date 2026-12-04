@@ -19,6 +19,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from 'lucide-react';
+import { api } from '../../lib/api';
 import { useTheme } from '../../hooks/useTheme';
 import { getStoredUsername } from '../../lib/quickNav';
 import {
@@ -45,41 +46,89 @@ export function DashboardLayout() {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [impersonationError, setImpersonationError] = useState<string | null>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  if (typeof window !== 'undefined' && window.location.hash.includes('impersonate_token=')) {
+  const [pendingImpersonateCode, setPendingImpersonateCode] = useState<string | null>(() => {
+    if (typeof window === 'undefined' || !window.location.hash) return null;
     try {
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-      const impToken = hashParams.get('impersonate_token');
-      const impUsername = hashParams.get('username') || '';
-      const impName = hashParams.get('name') || '';
-      if (impToken) {
-        const tokenParts = impToken.split('.');
-        const base64Url = tokenParts[1] || '';
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-        const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
-        const decoded = JSON.parse(new TextDecoder().decode(bytes));
+      const code = hashParams.get('impersonate_code')?.trim() || null;
+      if (code || hashParams.has('impersonate_token')) {
+        // Always strip impersonation parameters immediately from browser URL history
+        window.history.replaceState({}, '', window.location.pathname + window.location.search);
+      }
+      return code;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    if (!pendingImpersonateCode) return;
+    let cancelled = false;
+
+    const exchangeCode = async () => {
+      try {
+        const hasActiveOwnSession =
+          Boolean(localStorage.getItem('vs_token')) &&
+          isAuthenticated() &&
+          localStorage.getItem('vs_impersonating') !== 'true';
         if (
-          decoded &&
-          decoded.audience === 'storefront' &&
-          typeof decoded.exp === 'number' &&
-          decoded.exp * 1000 > Date.now()
+          hasActiveOwnSession &&
+          !window.confirm(
+            'You are currently signed in to an account. Replace your active session with this support impersonation session?',
+          )
         ) {
-          localStorage.setItem('vs_token', impToken);
+          if (!cancelled) setPendingImpersonateCode(null);
+          return;
+        }
+
+        const res = await api.post<{
+          token: string;
+          claims: AuthClaims & { username?: string };
+          username?: string;
+          name?: string;
+        }>('/auth/impersonate/exchange', { code: pendingImpersonateCode });
+
+        if (cancelled) return;
+        if (
+          res?.token &&
+          res?.claims &&
+          res.claims.audience === 'storefront' &&
+          typeof res.claims.exp === 'number' &&
+          res.claims.exp * 1000 > Date.now()
+        ) {
+          localStorage.setItem('vs_token', res.token);
           localStorage.setItem('vs_impersonating', 'true');
-          if (impName) localStorage.setItem('vs_user_name', impName);
+          if (res.name) localStorage.setItem('vs_user_name', res.name);
+          if (res.username || res.claims.username) {
+            localStorage.setItem('vs_username', res.username || res.claims.username || '');
+          }
           localStorage.setItem(
             'vs_claims',
-            JSON.stringify({ ...decoded, username: impUsername || decoded.username }),
+            JSON.stringify({ ...res.claims, username: res.username || res.claims.username }),
+          );
+          setImpersonationError(null);
+        } else {
+          setImpersonationError('Invalid impersonation session returned by server.');
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setImpersonationError(
+            err instanceof Error ? err.message : 'Impersonation code expired or invalid.',
           );
         }
+      } finally {
+        if (!cancelled) setPendingImpersonateCode(null);
       }
-      window.history.replaceState({}, '', window.location.pathname + window.location.search);
-    } catch {
-      // Ignore malformed hash
-    }
-  }
+    };
+
+    void exchangeCode();
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingImpersonateCode]);
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('vs_token') : null;
   const isImpersonating =
@@ -140,6 +189,19 @@ export function DashboardLayout() {
     navigate('/login');
   };
 
+  if (pendingImpersonateCode) {
+    return (
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex items-center justify-center p-6">
+        <div className="w-full max-w-md vs-card p-8 sm:p-10 text-center space-y-4">
+          <div className="w-6 h-6 border-2 border-[var(--line-strong)] border-t-[var(--fg)] rounded-full animate-spin mx-auto" />
+          <p className="text-sm text-[var(--fg-muted)] font-mono">
+            Establishing support session...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex items-center justify-center p-6">
@@ -147,6 +209,11 @@ export function DashboardLayout() {
           <div className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-[var(--bg-elevated)] border border-[var(--line)] text-[var(--fg)] mx-auto">
             <LayoutDashboard className="w-4 h-4" />
           </div>
+          {impersonationError && (
+            <div className="rounded-[5px] border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-300">
+              {impersonationError}
+            </div>
+          )}
           <div className="space-y-2">
             <h1 className="text-xl font-semibold tracking-tight text-[var(--fg)]">
               VaultScope Dashboard
@@ -204,11 +271,11 @@ export function DashboardLayout() {
 
       {/* Operational Control-Plane Top Bar */}
       <header className="sticky top-0 left-0 right-0 h-14 z-50 bg-[var(--bg)] border-b border-[var(--line)]">
-        <div className="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 xl:gap-6 h-full min-w-0">
+        <div className="w-full px-3 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-3 xl:gap-6 h-full min-w-0">
             <Link
               to="/"
-              className="inline-flex items-center h-full select-none shrink-0 -ml-1.5 sm:-ml-2"
+              className="inline-flex items-center h-full select-none shrink-0 -ml-1 sm:-ml-2"
               title="Back to Storefront"
             >
               <img
@@ -220,7 +287,7 @@ export function DashboardLayout() {
                 alt="VaultScope"
                 width={1705}
                 height={370}
-                className="h-[36px] sm:h-[40px] xl:h-[44px] w-auto aspect-[1705/370] object-contain shrink-0"
+                className="h-[28px] sm:h-[40px] xl:h-[44px] w-auto aspect-[1705/370] object-contain shrink-0"
               />
             </Link>
 
@@ -380,7 +447,7 @@ export function DashboardLayout() {
 
         {/* Mobile Operational Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden px-4 pb-4 pt-2 bg-[var(--bg)] border-b border-[var(--line)] space-y-1 shadow-lg">
+          <div className="lg:hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-4 pb-4 pt-2 bg-[var(--bg)] border-b border-[var(--line)] space-y-1 shadow-lg">
             {navItems.map((item) => {
               const active = isItemActive(item);
               const Icon = item.icon;

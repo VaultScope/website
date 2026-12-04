@@ -562,7 +562,7 @@ export function OdpDetail() {
               disabled={!!actionLoading}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-all duration-150 active:scale-95 disabled:opacity-50 cursor-pointer ${
                 actionFeedback === 'start'
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
+                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
                   : 'bg-[var(--ok-bg)] text-[var(--ok)] border-[var(--ok)]/25 hover:bg-[var(--ok)]/20'
               }`}
             >
@@ -587,12 +587,12 @@ export function OdpDetail() {
                 disabled={!!actionLoading}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-all duration-150 active:scale-95 disabled:opacity-50 cursor-pointer ${
                   actionFeedback === 'restart'
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
+                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
                     : 'bg-[var(--bg)] border-[var(--line)] hover:border-[var(--line-bright)] text-[var(--fg)]'
                 }`}
               >
                 {actionFeedback === 'restart' && actionLoading !== 'restart' ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-300" />
+                  <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                 ) : (
                   <RotateCw
                     className={`w-3.5 h-3.5 ${actionLoading === 'restart' ? 'animate-spin' : ''}`}
@@ -610,7 +610,7 @@ export function OdpDetail() {
                 disabled={!!actionLoading}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-all duration-150 active:scale-95 disabled:opacity-50 cursor-pointer ${
                   actionFeedback === 'stop'
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
+                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
                     : 'bg-[var(--err-bg)] text-[var(--err)] border-[var(--err)]/25 hover:bg-[var(--err)]/20'
                 }`}
               >
@@ -633,8 +633,8 @@ export function OdpDetail() {
                 disabled={!!actionLoading}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-all duration-150 active:scale-95 disabled:opacity-50 cursor-pointer ${
                   actionFeedback === 'kill'
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
-                    : 'bg-rose-500/10 text-rose-400 border-rose-500/30 hover:bg-rose-500/20'
+                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
+                    : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20'
                 }`}
               >
                 {actionLoading === 'kill' ? (
@@ -673,12 +673,12 @@ export function OdpDetail() {
             disabled={!!actionLoading}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border transition-all duration-150 active:scale-95 disabled:opacity-50 cursor-pointer ${
               actionFeedback === 'reinstall'
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
+                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 ring-2 ring-emerald-500/20'
                 : 'bg-[var(--bg)] border-[var(--line)] hover:border-[var(--line-bright)] text-[var(--fg-muted)] hover:text-[var(--fg)]'
             }`}
           >
             {actionFeedback === 'reinstall' && actionLoading !== 'reinstall' ? (
-              <Check className="w-3.5 h-3.5 text-emerald-300" />
+              <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
             ) : (
               <RotateCw className={`w-3.5 h-3.5 ${actionLoading === 'reinstall' ? 'animate-spin' : ''}`} />
             )}
@@ -736,9 +736,9 @@ export function OdpDetail() {
       {planCompatibility && !planCompatibility.compatible && planCompatibility.warning && (
         <div
           role="alert"
-          className="rounded-xl bg-amber-500/10 border border-amber-500/35 px-5 py-4 flex items-start gap-3 text-xs text-amber-200"
+          className="rounded-xl bg-amber-500/10 border border-amber-500/35 px-5 py-4 flex items-start gap-3 text-xs text-amber-800 dark:text-amber-200"
         >
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <span>{planCompatibility.warning}</span>
         </div>
       )}
@@ -1481,7 +1481,7 @@ export function OdpDetail() {
           </div>
 
           {pelicanInfo?.pelican_configured && dbHosts.length === 0 && (
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
               No shared Pelican database host is attached to this node yet. Deploy a dedicated <strong>PostgreSQL</strong> or <strong>MariaDB</strong> container from the OCD App Store and link both apps via an <strong>OCD Group</strong>.
             </div>
           )}
@@ -1579,7 +1579,7 @@ export function OdpDetail() {
           aria-label="Migrate Application to VPS"
           className="vs-modal-backdrop"
         >
-          <div className="vs-modal-panel max-w-lg p-6 space-y-4 overflow-hidden">
+          <div className="vs-modal-panel max-w-lg p-5 sm:p-6 space-y-4">
             <div className="rounded-lg border border-[var(--line)] bg-[var(--bg-elevated)] p-4">
               <div className="space-y-1">
                 <h3 className="text-base font-semibold text-[var(--fg)]">
@@ -1591,7 +1591,7 @@ export function OdpDetail() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {[
                 { id: 'vaultscope_vps', label: 'VaultScope VPS' },
                 { id: 'external_vps', label: 'External VPS (SSH)' },
@@ -1767,7 +1767,7 @@ export function OdpDetail() {
           className="vs-modal-backdrop"
         >
           <div className="vs-modal-panel max-w-md p-6 space-y-4">
-            <h3 className="text-base font-semibold text-amber-300">Reinstall Container</h3>
+            <h3 className="text-base font-semibold text-amber-700 dark:text-amber-300">Reinstall Container</h3>
             <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
               This will re-run the Pelican installation script for{' '}
               <span className="text-[var(--fg)] font-mono">

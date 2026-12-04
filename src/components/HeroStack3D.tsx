@@ -364,10 +364,11 @@ export const HeroStack3D = () => {
       const width = container.clientWidth || 420;
       const height = container.clientHeight || 420;
       const aspect = width / height;
-      camera.left = (-frustumSize * aspect) / 2;
-      camera.right = (frustumSize * aspect) / 2;
-      camera.top = frustumSize / 2;
-      camera.bottom = -frustumSize / 2;
+      const effectiveFrustum = aspect < 1 ? frustumSize / Math.max(aspect, 0.72) : frustumSize;
+      camera.left = (-effectiveFrustum * aspect) / 2;
+      camera.right = (effectiveFrustum * aspect) / 2;
+      camera.top = effectiveFrustum / 2;
+      camera.bottom = -effectiveFrustum / 2;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };

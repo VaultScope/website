@@ -128,31 +128,31 @@ export function VncConsoleModal({ isOpen, onClose, service }: VncConsoleModalPro
       <div
         ref={modalRef}
         className={`bg-card border border-border w-full flex flex-col shadow-2xl overflow-hidden transition-all duration-200 rounded-lg ${
-          isFullscreen ? 'fixed inset-2 z-50 max-w-none max-h-none h-[calc(100vh-1rem)]' : 'max-w-4xl h-[720px]'
+          isFullscreen ? 'fixed inset-2 z-50 max-w-none max-h-none h-[calc(100dvh-1rem)]' : 'max-w-4xl h-[min(720px,88dvh)]'
         }`}
       >
         {/* Header Toolbar */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-secondary/30">
-          <div className="flex items-center gap-3">
-            <div className="p-1.5 rounded bg-primary/10 text-primary">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border bg-secondary/30">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-1.5 rounded bg-primary/10 text-primary shrink-0">
               <Terminal className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 id="vnc-console-modal-title" className="text-sm font-semibold text-foreground">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <h3 id="vnc-console-modal-title" className="text-sm font-semibold text-foreground truncate">
                   KVM Out-of-Band Console
                 </h3>
-                <span className="text-[10px] text-muted-foreground font-mono">
+                <span className="text-[10px] text-muted-foreground font-mono shrink-0">
                   · {session?.is_simulated ? 'SIMULATED KVM' : 'HETZNER VNC'}
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground font-mono">
+              <p className="text-[11px] text-muted-foreground font-mono truncate">
                 {service.name} {service.ip ? `(${service.ip})` : ''}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
             <Button
               variant="outline"
               size="sm"
@@ -161,9 +161,11 @@ export function VncConsoleModal({ isOpen, onClose, service }: VncConsoleModalPro
                 setShowCredentials(false);
               }}
               className="h-8 px-2.5 text-xs gap-1.5"
+              title="Clipboard"
+              aria-label="Toggle clipboard drawer"
             >
               <Clipboard className="w-3.5 h-3.5" />
-              Clipboard
+              <span className="hidden sm:inline">Clipboard</span>
             </Button>
             <Button
               variant="outline"
@@ -173,9 +175,11 @@ export function VncConsoleModal({ isOpen, onClose, service }: VncConsoleModalPro
                 setShowClipboard(false);
               }}
               className="h-8 px-2.5 text-xs gap-1.5"
+              title="Credentials"
+              aria-label="Toggle credentials drawer"
             >
               <KeyRound className="w-3.5 h-3.5" />
-              Credentials
+              <span className="hidden sm:inline">Credentials</span>
             </Button>
             <Button
               variant="outline"
@@ -274,8 +278,8 @@ export function VncConsoleModal({ isOpen, onClose, service }: VncConsoleModalPro
         {/* Screen / Terminal Area */}
         <div className="flex-1 bg-black flex flex-col justify-between p-4 font-mono text-sm relative overflow-hidden select-text">
           {loading ? (
-            <div className="m-auto flex flex-col items-center gap-3 text-muted-foreground">
-              <RefreshCw className="w-6 h-6 animate-spin text-primary" />
+            <div className="m-auto flex flex-col items-center gap-3 text-zinc-400">
+              <RefreshCw className="w-6 h-6 animate-spin text-zinc-100" />
               <span className="text-xs">Negotiating RFB session with Hetzner hypervisor...</span>
             </div>
           ) : error ? (
@@ -383,7 +387,7 @@ export function VncConsoleModal({ isOpen, onClose, service }: VncConsoleModalPro
                       </Button>
                     ))}
                     {(() => {
-                      const safeViewerUrl = sanitizeSafeUrl(session.wss_url, true, ['https:', 'http:', 'wss:']);
+                      const safeViewerUrl = sanitizeSafeUrl(session.wss_url, true, ['https:', 'wss:']);
                       return (
                         <Button
                           variant="outline"

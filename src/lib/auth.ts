@@ -123,6 +123,9 @@ export function sanitizeSafeUrl(
 
   try {
     const parsed = new URL(trimmed);
+    if (parsed.username || parsed.password) {
+      return null;
+    }
     if (!allowedProtocols.includes(parsed.protocol.toLowerCase())) {
       return null;
     }

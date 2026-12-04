@@ -1722,7 +1722,7 @@ export function OdpList() {
                             {tierCompat.verifiedMinTier !== 'starter' && (
                               <span
                                 title={tierCompat.tierWarnings.starter || tierCompat.summary || undefined}
-                                className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-300"
+                                className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
                               >
                                 <AlertTriangle className="w-3 h-3" />
                                 Min: {reqTier.label.replace('OCD Container ', '')}
@@ -1736,7 +1736,7 @@ export function OdpList() {
                           </p>
                         )}
                         {tierCompat.verifiedMinTier !== 'starter' && tierCompat.tierWarnings.starter && (
-                          <p className="text-[11px] text-amber-300/90 leading-relaxed flex items-start gap-1.5">
+                          <p className="text-[11px] text-amber-800 dark:text-amber-300/90 leading-relaxed flex items-start gap-1.5">
                             <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
                             <span>{tierCompat.tierWarnings.starter}</span>
                           </p>
@@ -1775,7 +1775,7 @@ export function OdpList() {
                                 setShowAppStoreModal(false);
                                 openMigrationWizard('stack', [], 'export_bundle');
                               }}
-                              className="px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 cursor-pointer"
                               title="Restricted by upstream license to unmanaged BYO VPS deployment"
                             >
                               BYO VPS Export Only

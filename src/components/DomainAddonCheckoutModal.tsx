@@ -162,7 +162,7 @@ export function DomainAddonCheckoutModal({
 
   return (
     <div className="vs-modal-backdrop">
-      <div className="vs-modal-panel max-w-md overflow-hidden p-6 space-y-4">
+      <div className="vs-modal-panel max-w-md p-5 sm:p-6 space-y-4">
         <div className="relative z-10 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">

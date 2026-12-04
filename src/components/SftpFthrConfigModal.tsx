@@ -67,7 +67,7 @@ export function SftpFthrConfigModal({
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className="bg-card border border-red-500/30 w-full max-w-xl rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-card border border-red-500/30 w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-150">
         {/* Top Warning Stripe */}
         <div className="h-1 w-full bg-red-500" />
 
@@ -163,7 +163,7 @@ export function SftpFthrConfigModal({
               <p className="text-xs text-muted-foreground">
                 If the initial password is no longer stored in session memory, enter it below to include it in the copied JSON.
               </p>
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
                 <div className="relative flex-1">
                   <input
                     type={showPassword ? 'text' : 'password'}

@@ -634,7 +634,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                   </p>
 
                   {orderError && (
-                    <div className="text-red-400 text-xs py-2 mb-5 flex items-start gap-2">
+                    <div className="text-red-600 dark:text-red-400 text-xs py-2 mb-5 flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{orderError}</span>
                     </div>
@@ -685,7 +685,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                   {isAuth ? (
                     alreadyClaimedTrial && data.partner.limit_one_per_user !== false ? (
                       <div className="space-y-4">
-                        <div className="text-amber-400 text-xs py-3 space-y-2">
+                        <div className="text-amber-700 dark:text-amber-400 text-xs py-3 space-y-2">
                           <div className="flex items-center gap-2 font-semibold">
                             <AlertCircle className="w-4 h-4 shrink-0" />
                             <span>{locale === 'de' ? 'Testphasen-Limit erreicht (1 pro Person)' : 'Trial Limit Reached (1 per Person)'}</span>
@@ -729,7 +729,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                         >
                           {ordering ? (
                             <>
-                              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                              <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
                               <span>{locale === 'de' ? 'Wird aktiviert...' : 'Activating trial...'}</span>
                             </>
                           ) : (

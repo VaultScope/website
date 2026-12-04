@@ -240,8 +240,8 @@ export default function SftpStorage() {
                 className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-8 space-y-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <FolderLock className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
                       <h3 className="text-base font-semibold text-[var(--fg)]">{s.name}</h3>
                       <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--ok-bg)] text-[var(--ok)]">

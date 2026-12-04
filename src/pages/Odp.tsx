@@ -675,14 +675,14 @@ export function Odp() {
                       {isStarterCompat ? (
                         <span
                           title={tierCompat.summary || undefined}
-                          className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                          className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                         >
                           {isDe ? 'Verifiziert: Starter+' : 'Verified: Starter+'}
                         </span>
                       ) : (
                         <span
                           title={tierCompat.tierWarnings.starter || tierCompat.summary || undefined}
-                          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-300"
+                          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
                         >
                           <AlertTriangle className="w-3 h-3" />
                           {isDe ? 'Min:' : 'Min:'} {reqTier.label.replace('OCD Container ', '')} ({Math.round(reqTier.ramMb / 1024)} GB / {reqTier.diskGb} GB)
@@ -699,7 +699,7 @@ export function Odp() {
                     </p>
                   )}
                   {!isStarterCompat && tierCompat.tierWarnings.starter && (
-                    <p className="text-xs text-amber-300/90 leading-relaxed flex items-start gap-1.5 pt-1">
+                    <p className="text-xs text-amber-800 dark:text-amber-300/90 leading-relaxed flex items-start gap-1.5 pt-1">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                       <span>{tierCompat.tierWarnings.starter}</span>
                     </p>

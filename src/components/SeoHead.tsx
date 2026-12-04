@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../i18n';
 
 export interface SeoHeadProps {
@@ -68,6 +69,8 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
 }) => {
   const location = useLocation();
   const { locale } = useLanguage();
+  const { isDark } = useTheme();
+  const themeColor = isDark ? '#000000' : '#FFFFFF';
   const rawPath = path ?? location.pathname;
   const { enUrl, deUrl, canonicalPath, canonicalUrl } = normalizeLocalizedPaths(rawPath, locale);
 
@@ -114,8 +117,8 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
         <meta name="robots" content="index, follow" />
       )}
 
-      <meta name="theme-color" content="#000000" />
-      <meta name="msapplication-TileColor" content="#000000" />
+      <meta name="theme-color" content={themeColor} />
+      <meta name="msapplication-TileColor" content={themeColor} />
 
       <meta property="og:site_name" content="VaultScope" />
       <meta property="og:type" content={type} />

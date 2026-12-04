@@ -98,4 +98,41 @@ describe('DashboardLayout auth & session hygiene', () => {
     expect(sessionStorage.getItem('vs_redirect')).toBeNull();
     expect(screen.getByText('Login Page')).toBeDefined();
   });
+
+  it('strips impersonate_code hash immediately and exchanges it via POST without reading raw hash JWTs', async () => {
+    window.history.replaceState({}, '', '/dashboard#impersonate_code=abc1234567890abcdef');
+
+    const expFuture = Math.floor(Date.now() / 1000) + 3600;
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        token: 'exchanged.jwt.token',
+        username: 'client1',
+        name: 'Client One',
+        claims: {
+          sub: 'u-imp',
+          email: 'client1@example.com',
+          username: 'client1',
+          role: 'customer',
+          audience: 'storefront',
+          exp: expFuture,
+          iat: Math.floor(Date.now() / 1000),
+        },
+      }),
+    } as Response);
+
+    renderLayout();
+
+    expect(window.location.hash).toBe('');
+    await screen.findByText('Dashboard Content');
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/impersonate/exchange'),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ code: 'abc1234567890abcdef' }),
+      }),
+    );
+    expect(localStorage.getItem('vs_token')).toBe('exchanged.jwt.token');
+    expect(localStorage.getItem('vs_impersonating')).toBe('true');
+  });
 });

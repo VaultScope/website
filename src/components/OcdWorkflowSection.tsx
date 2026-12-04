@@ -55,7 +55,7 @@ export const OcdWorkflowSection: React.FC = () => {
           <div
             role="tablist"
             aria-label={wf.tabListLabel}
-            className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--bg-surface)] border border-[var(--line)] self-start lg:self-auto"
+            className="inline-flex flex-wrap sm:flex-nowrap max-w-full overflow-x-auto items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[var(--bg-surface)] border border-[var(--line)] self-start lg:self-auto"
           >
             {(
               [
@@ -176,7 +176,7 @@ export const OcdWorkflowSection: React.FC = () => {
                 <label className="block text-xs font-medium text-[var(--fg-secondary)]">
                   {wf.deploy.computeLabel}
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {COMPUTE_PROFILES.map((prof, idx) => {
                     const active = computeIdx === idx;
                     return (

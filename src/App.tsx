@@ -392,7 +392,7 @@ function AppContent() {
           <Suspense fallback={
             <div className="flex-1 flex items-center justify-center min-h-[40vh] p-8">
               <div className="flex flex-col items-center gap-3 text-[var(--text-muted)]">
-                <div className="w-5 h-5 border border-white/20 border-t-white rounded-full animate-spin" />
+                <div className="w-5 h-5 border border-[var(--line-strong)] border-t-[var(--fg)] rounded-full animate-spin" />
                 <span className="text-[11px] font-mono text-[var(--text-faint)]">{t.common.loading}</span>
               </div>
             </div>

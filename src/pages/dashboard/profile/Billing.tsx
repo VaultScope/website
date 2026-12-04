@@ -530,7 +530,7 @@ export function ProfileBilling() {
             {billingInfo.subscriptions.map((sub: any) => (
               <div
                 key={sub.id}
-                className="py-3.5 flex items-center justify-between gap-4"
+                className="py-3.5 flex flex-wrap items-center justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -603,7 +603,7 @@ export function ProfileBilling() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span className="text-xs font-mono font-semibold text-[var(--fg)] mr-1">
                       €{inv.total ?? inv.amount ?? '0.00'}
                     </span>

@@ -10,6 +10,7 @@ import {
   useElements,
 } from '@stripe/react-stripe-js';
 import { api } from '../../lib/api';
+import { sanitizeSafeUrl } from '../../lib/auth';
 import { checkAppOnPlan, getAppTierCompatibility, OCD_TIER_SPECS } from '../../lib/ocdTiers';
 import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
 
@@ -947,7 +948,7 @@ export function NewService() {
                             </span>
                             <span className="text-sm font-semibold text-[var(--fg)]">{plan.name}</span>
                             {tierCheck && !tierCheck.compatible && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border border-amber-500/40 bg-amber-500/10 text-amber-300">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300">
                                 <AlertTriangle className="w-3 h-3" />
                                 Min: {tierCheck.requiredTier.label.replace('OCD Container ', '')}
                               </span>
@@ -985,9 +986,9 @@ export function NewService() {
               {activeOcdPlanCheck && !activeOcdPlanCheck.compatible && activeOcdPlanCheck.warning && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5"
+                  className="mt-4 rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5"
                 >
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <span>{activeOcdPlanCheck.warning}</span>
                 </div>
               )}
@@ -1147,9 +1148,9 @@ export function NewService() {
                   {ocdMode === 'custom_compose' && (
                     <div
                       role="alert"
-                      className="rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5"
+                      className="rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5"
                     >
-                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <span>
                         Custom multi-container <code>docker-compose.yml</code> stacks require your own BYO VPS target. VaultScope Managed Cloud executes single-container Pelican Eggs only.
                       </span>
@@ -1159,9 +1160,9 @@ export function NewService() {
                   {activeOcdPlanCheck && !activeOcdPlanCheck.compatible && activeOcdPlanCheck.warning && (
                     <div
                       role="alert"
-                      className="rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5"
+                      className="rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5"
                     >
-                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <span>{activeOcdPlanCheck.warning}</span>
                     </div>
                   )}
@@ -1215,7 +1216,7 @@ export function NewService() {
                             ))}
                           </div>
                           {parsedCustomCompose.warnings.length > 0 && (
-                            <div className="space-y-1 text-amber-300 text-[11px]">
+                            <div className="space-y-1 text-amber-800 dark:text-amber-300 text-[11px]">
                               {parsedCustomCompose.warnings.map((w, wi) => (
                                 <div key={wi}>⚠ {w}</div>
                               ))}
@@ -1274,16 +1275,19 @@ export function NewService() {
                             <span className="font-semibold text-[var(--fg)]">{activeOcdTemplate.name}</span> · SPDX License:{' '}
                             <code className="vs-tag-spdx">{activeOcdTemplate.spdx_license}</code>
                           </div>
-                          {activeOcdTemplate.source_code_url && (
-                            <a
-                              href={activeOcdTemplate.source_code_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[var(--accent-bright)] underline"
-                            >
-                              Upstream Source Repository
-                            </a>
-                          )}
+                          {(() => {
+                            const safeSourceUrl = sanitizeSafeUrl(activeOcdTemplate.source_code_url, false, ['https:', 'http:']);
+                            return safeSourceUrl ? (
+                              <a
+                                href={safeSourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[var(--accent-bright)] underline"
+                              >
+                                Upstream Source Repository
+                              </a>
+                            ) : null;
+                          })()}
                         </div>
                       )}
 
@@ -1685,9 +1689,9 @@ export function NewService() {
               {activeOcdPlanCheck && !activeOcdPlanCheck.compatible && activeOcdPlanCheck.warning && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex items-start gap-2.5"
+                  className="mt-4 rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5"
                 >
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <span>{activeOcdPlanCheck.warning}</span>
                 </div>
               )}

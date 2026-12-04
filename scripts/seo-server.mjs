@@ -34,6 +34,37 @@ const STATIC_CACHE_TTL_MS = 60 * 60 * 1000;
 const DYNAMIC_CACHE_TTL_MS = 2 * 60 * 1000;
 const BLOG_LIST_TTL_MS = 60 * 1000;
 const MAX_CACHE_ENTRIES = 320;
+const DYNAMIC_RATE_WINDOW_MS = 60 * 1000;
+const DYNAMIC_RATE_MAX_RENDERS = 60;
+
+class HttpError extends Error {
+  constructor(statusCode, message) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
+
+function isTrustedProxyAddress(rawAddr) {
+  const addr = String(rawAddr || '').replace(/^::ffff:/i, '');
+  if (!addr) return false;
+  if (addr === '127.0.0.1' || addr === '::1') return true;
+  if (addr.startsWith('10.') || addr.startsWith('192.168.')) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(addr)) return true;
+  if (/^f[cd][0-9a-f]{2}:/i.test(addr)) return true;
+  return false;
+}
+
+function resolveClientIp(req) {
+  const remote = req.socket?.remoteAddress || 'unknown';
+  if (isTrustedProxyAddress(remote)) {
+    const xff = req.headers['x-forwarded-for'];
+    if (typeof xff === 'string' && xff.trim()) {
+      const first = xff.split(',')[0].trim();
+      if (first) return first;
+    }
+  }
+  return remote;
+}
 
 let staticRoutes = {};
 try {
@@ -68,7 +99,7 @@ function setCachedPng(key, buffer, ttlMs, isDynamic) {
   pngCache.set(key, { buffer, ttlMs, isDynamic, at: Date.now() });
 }
 
-async function fetchApiJson(endpointPath) {
+async function fetchApiJson(endpointPath, extraHeaders = {}) {
   const bases = INTERNAL_API_BASE === FALLBACK_API_BASE
     ? [INTERNAL_API_BASE]
     : [INTERNAL_API_BASE, FALLBACK_API_BASE];
@@ -77,7 +108,10 @@ async function fetchApiJson(endpointPath) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 1800);
     try {
-      const res = await fetch(`${base}${endpointPath}`, { signal: controller.signal });
+      const res = await fetch(`${base}${endpointPath}`, {
+        headers: extraHeaders,
+        signal: controller.signal,
+      });
       clearTimeout(timer);
       if (res.ok) {
         return await res.json();
@@ -90,11 +124,11 @@ async function fetchApiJson(endpointPath) {
   return null;
 }
 
-async function getBlogPosts() {
+async function getBlogPosts(fetchApi = fetchApiJson) {
   if (Date.now() - cachedBlogList.at < BLOG_LIST_TTL_MS && cachedBlogList.items.length > 0) {
     return cachedBlogList.items;
   }
-  const posts = await fetchApiJson('/storefront/blog');
+  const posts = await fetchApi('/storefront/blog');
   if (Array.isArray(posts)) {
     cachedBlogList = { at: Date.now(), items: posts };
     return posts;
@@ -106,7 +140,16 @@ async function getBlogPosts() {
  * Converts an incoming /seo/...png or /og-image.png path back to the storefront route path.
  */
 export function imageUrlPathToRoute(urlPath) {
-  const cleanPath = decodeURIComponent(String(urlPath || '').split(/[?#]/)[0]);
+  const rawSegment = String(urlPath || '').split(/[?#]/)[0];
+  let cleanPath;
+  try {
+    cleanPath = decodeURIComponent(rawSegment);
+  } catch {
+    throw new HttpError(400, 'Invalid URL encoding');
+  }
+  if (cleanPath.includes('\0') || cleanPath.includes('\\')) {
+    throw new HttpError(400, 'Invalid URL path');
+  }
   if (!cleanPath || cleanPath === '/' || cleanPath === '/og-image.png' || cleanPath === '/seo/home.png') {
     return '/';
   }
@@ -134,7 +177,7 @@ function titleFromSegments(routePath, isDe) {
   return last || 'VaultScope';
 }
 
-async function resolveRouteMeta(routePath) {
+async function resolveRouteMeta(routePath, { routeManifest = staticRoutes, fetchApi = fetchApiJson } = {}) {
   const isDe = routePath === '/de' || routePath.startsWith('/de/');
   const unlocalized = isDe ? routePath.slice(3) || '/' : routePath;
 
@@ -147,7 +190,9 @@ async function resolveRouteMeta(routePath) {
   if (partnerMatch) {
     const slug = partnerMatch[1].toLowerCase();
     const eyebrow = `${isDe ? '/de' : ''}/ps/${slug}`;
-    const payload = await fetchApiJson(`/storefront/partners/${encodeURIComponent(slug)}`);
+    const payload = await fetchApi(`/storefront/partners/${encodeURIComponent(slug)}`, {
+      'X-VaultScope-Meta': '1',
+    });
 
     if (payload?.partner) {
       const p = payload.partner;
@@ -168,15 +213,7 @@ async function resolveRouteMeta(routePath) {
       };
     }
 
-    return {
-      isDynamic: true,
-      ttlMs: DYNAMIC_CACHE_TTL_MS,
-      eyebrow,
-      title: isDe ? 'Exklusives Partnerangebot' : 'Exclusive Partner Offer',
-      description: isDe
-        ? 'Sichere dir exklusive Cloud-Infrastruktur- und Container-Angebote mit VaultScope.'
-        : 'Claim exclusive high-performance cloud infrastructure and container offers with VaultScope.',
-    };
+    return null;
   }
 
   // 2. Dynamic Blog Articles & Unlisted CMS Guides (/resources/blog/:slug, /blog/:slug, /guides/:slug)
@@ -187,7 +224,7 @@ async function resolveRouteMeta(routePath) {
 
   if (articleMatch) {
     const slug = articleMatch[1];
-    const posts = await getBlogPosts();
+    const posts = await getBlogPosts(fetchApi);
     const matched = posts.find(
       (post) => typeof post?.slug === 'string' && post.slug.toLowerCase() === slug.toLowerCase(),
     );
@@ -211,10 +248,11 @@ async function resolveRouteMeta(routePath) {
             : 'Technical article and infrastructure insight from VaultScope.'),
       };
     }
+    return null;
   }
 
-  // 3. Authoritative static storefront route manifest
-  const exactStatic = staticRoutes[routePath];
+  // 3. Authoritative static storefront route manifest (no wildcard preview spoofing)
+  const exactStatic = routeManifest[routePath];
   if (exactStatic) {
     return {
       isDynamic: false,
@@ -225,16 +263,7 @@ async function resolveRouteMeta(routePath) {
     };
   }
 
-  // 4. Dynamic fallback for any unlisted or future route (never returns wrong home image!)
-  return {
-    isDynamic: true,
-    ttlMs: DYNAMIC_CACHE_TTL_MS,
-    eyebrow: formatRouteEyebrow(routePath),
-    title: titleFromSegments(routePath, isDe),
-    description: isDe
-      ? 'Souveräne europäische Cloud-VPS, Dedizierte Server, SFTP-Storage und One-Click Container Deploy.'
-      : 'Sovereign European Cloud VPS, Dedicated Bare-Metal Servers, SFTP Storage, and One-Click Container Deploy.',
-  };
+  return null;
 }
 
 function readPrewarmedDiskPng(routePath) {
@@ -250,7 +279,28 @@ function readPrewarmedDiskPng(routePath) {
   }
 }
 
-export function createSeoServer() {
+export function createSeoServer(options = {}) {
+  const routeManifest = options.staticRoutes ?? staticRoutes;
+  const fetchApi = options.fetchApi ?? fetchApiJson;
+  const dynamicRenderBuckets = new Map();
+
+  function consumeDynamicQuota(ip) {
+    const now = Date.now();
+    const cutoff = now - DYNAMIC_RATE_WINDOW_MS;
+    const prev = dynamicRenderBuckets.get(ip) || [];
+    const recent = prev.filter((ts) => ts > cutoff);
+    if (recent.length >= DYNAMIC_RATE_MAX_RENDERS) {
+      dynamicRenderBuckets.set(ip, recent);
+      return false;
+    }
+    recent.push(now);
+    if (dynamicRenderBuckets.size > 2000) {
+      dynamicRenderBuckets.clear();
+    }
+    dynamicRenderBuckets.set(ip, recent);
+    return true;
+  }
+
   return http.createServer(async (req, res) => {
     try {
       const urlPath = (req.url || '/').split('?')[0];
@@ -281,7 +331,16 @@ export function createSeoServer() {
         return;
       }
 
-      const meta = await resolveRouteMeta(routePath);
+      const meta = await resolveRouteMeta(routePath, { routeManifest, fetchApi });
+      if (!meta) {
+        res.writeHead(404, {
+          'Content-Type': 'text/plain',
+          'X-Content-Type-Options': 'nosniff',
+          'X-Robots-Tag': 'noindex',
+        });
+        res.end('SEO card route not found');
+        return;
+      }
 
       // Use pre-rendered disk PNG cleanly for non-CMS static routes when available
       let pngBuf = null;
@@ -290,6 +349,15 @@ export function createSeoServer() {
       }
 
       if (!pngBuf) {
+        if (!consumeDynamicQuota(resolveClientIp(req))) {
+          res.writeHead(429, {
+            'Content-Type': 'text/plain',
+            'Retry-After': '60',
+            'X-Content-Type-Options': 'nosniff',
+          });
+          res.end('Too Many Requests');
+          return;
+        }
         const rendered = await renderSeoCard({
           eyebrow: meta.eyebrow,
           title: meta.title,
@@ -312,8 +380,19 @@ export function createSeoServer() {
       });
       res.end(req.method === 'HEAD' ? undefined : pngBuf);
     } catch (err) {
+      if (err instanceof HttpError) {
+        res.writeHead(err.statusCode, {
+          'Content-Type': 'text/plain',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        res.end(err.message);
+        return;
+      }
       console.error('[seo-server] Error generating card:', err);
-      res.writeHead(500, { 'Content-Type': 'text/plain' });
+      res.writeHead(500, {
+        'Content-Type': 'text/plain',
+        'X-Content-Type-Options': 'nosniff',
+      });
       res.end('Failed to render SEO card');
     }
   });

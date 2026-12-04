@@ -197,7 +197,7 @@ export function DsDetail() {
                   : 'bg-[var(--warn)]'
               }`}
             />
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--fg)] font-mono">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--fg)] font-mono break-all sm:break-normal">
               {service.hostname || `ds-${service.id.slice(0, 8)}`}
             </h1>
             <span className="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)]">

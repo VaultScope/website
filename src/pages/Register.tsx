@@ -409,7 +409,7 @@ export function Register() {
   return (
     <div className="flex-1 w-full min-h-[calc(100dvh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)] text-[var(--fg)]">
       {/* Left Architectural Column (Sticky full-viewport height on desktop) */}
-      <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg)] px-6 py-10 sm:px-12 sm:py-12 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:px-14 lg:py-14 xl:px-20 overflow-hidden">
+      <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg)] px-6 py-10 sm:px-12 sm:py-12 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:px-14 lg:py-14 xl:px-20 overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--peel-grid)_1px,transparent_1px),linear-gradient(to_bottom,var(--peel-grid)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top_left,black_30%,transparent_80%)]"

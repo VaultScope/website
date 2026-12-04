@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Search, Menu, X, Sun, Moon, ChevronRight } from 'lucide-react';
 import { DocsSearchModal } from './components/DocsSearchModal';
@@ -335,7 +336,7 @@ export const DocsLayout = () => {
       <DocsSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       {/* Mobile Documentation Sub-Bar (< lg) */}
-      <div className="lg:hidden sticky top-16 z-20 px-5 sm:px-7 py-2.5 bg-[var(--bg)]/95 backdrop-blur-md border-b border-[var(--line)] flex items-center justify-between mb-8 -mt-8">
+      <div className="lg:hidden sticky top-14 z-20 px-4 sm:px-7 py-2.5 bg-[var(--bg)]/95 backdrop-blur-md border-b border-[var(--line)] flex items-center justify-between mb-8 -mt-8">
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
@@ -468,8 +469,8 @@ export const DocsLayout = () => {
       </div>
 
       {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+      {mobileOpen && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[60] lg:hidden">
           <div
             className="fixed inset-0 bg-[var(--bg-overlay)] backdrop-blur-xs transition-opacity"
             onClick={() => setMobileOpen(false)}
@@ -519,7 +520,8 @@ export const DocsLayout = () => {
 
             {renderSidebarCategories(activeCategories)}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

@@ -152,7 +152,7 @@ export const RuledTable = ({
     (childArray[0].type === 'table' || childArray[0].type === 'div');
 
   return (
-    <div className={twMerge('w-full bg-transparent overflow-x-auto', className)}>
+    <div className={twMerge('w-full min-w-0 max-w-full bg-transparent overflow-x-auto', className)}>
       {hasWrapper ? (
         children
       ) : (
@@ -958,15 +958,15 @@ export const Navbar = () => {
       onMouseMove={handleHeaderMouseMove}
       className="sticky top-0 left-0 right-0 h-14 z-50 bg-[var(--bg)] border-b border-[var(--line)]"
     >
-      <div className="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div className="w-full px-3 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Lockup + Primary Desktop Navigation */}
-        <div className="flex items-center gap-5 xl:gap-8 h-full min-w-0">
+        <div className="flex items-center gap-4 xl:gap-8 h-full min-w-0">
           <LocaleLink
             to="/"
             aria-label="VaultScope Home"
-            className="inline-flex items-center h-full shrink-0 -ml-1.5 sm:-ml-2 focus-visible:rounded-md"
+            className="inline-flex items-center h-full shrink-0 -ml-1 sm:-ml-2 focus-visible:rounded-md"
           >
-            <Logo imgClassName="h-[36px] sm:h-[40px] xl:h-[44px]" />
+            <Logo imgClassName="h-[30px] sm:h-[40px] xl:h-[44px]" />
           </LocaleLink>
 
           <nav
@@ -1534,9 +1534,9 @@ export const Footer = () => {
           </div>
 
           {/* 4-Column Directory */}
-          <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
             {columns.map((col) => (
-              <div key={col.heading} className="space-y-3.5">
+              <div key={col.heading} className="space-y-3.5 min-w-0">
                 <h3 className="text-xs font-medium text-[var(--fg)]">{col.heading}</h3>
                 <ul className="space-y-2.5 text-[13px]">
                   {col.links.map((link) => (
@@ -2116,7 +2116,7 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
                 {isDe ? 'Register & Kontakt' : 'Regulatory Ledger'}
               </span>
               <dl className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                   <dt className="text-[var(--fg-faint)]">
                     {isDe ? 'Rechtsraum' : 'Jurisdiction'}
                   </dt>
@@ -2124,21 +2124,23 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
                     {isDe ? 'Deutschland (BGB / DSGVO)' : 'Germany (BGB / GDPR)'}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                   <dt className="text-[var(--fg-faint)]">{isDe ? 'Anbieter' : 'Entity'}</dt>
                   <dd className="text-[var(--fg)]">Anton Schmidt</dd>
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                   <dt className="text-[var(--fg-faint)]">
                     {isDe ? 'Datenschutz-E-Mail' : 'Privacy Contact'}
                   </dt>
-                  <dd className="font-mono text-[11px] text-[var(--fg)]">data@vaultscope.de</dd>
+                  <dd className="font-mono text-[11px] text-[var(--fg)] break-all sm:break-normal">
+                    data@vaultscope.de
+                  </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                   <dt className="text-[var(--fg-faint)]">
                     {isDe ? 'Rechts- & DSA-Kontakt' : 'Legal & DSA Contact'}
                   </dt>
-                  <dd className="font-mono text-[11px] text-[var(--fg)]">
+                  <dd className="font-mono text-[11px] text-[var(--fg)] break-all sm:break-normal">
                     administration@vaultscope.de
                   </dd>
                 </div>

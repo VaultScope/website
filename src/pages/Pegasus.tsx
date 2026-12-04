@@ -213,7 +213,7 @@ export const Pegasus = () => {
       <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 min-w-0">
               <p className="vs-eyebrow mb-2">Web Interface</p>
               <h2 className="text-display-m text-[var(--fg)] mb-2.5">
                 Next.js management dashboard.
@@ -249,7 +249,7 @@ export const Pegasus = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 min-w-0">
               <p className="vs-eyebrow mb-2">Technical Stack</p>
               <h3 className="text-display-m text-[var(--fg)] mb-2.5">
                 Runtime & persistence specifications.
