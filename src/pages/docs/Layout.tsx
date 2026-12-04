@@ -38,6 +38,12 @@ const CUSTOMER_DOC_CATEGORIES: NavCategory[] = [
       { path: '/docs/customer/support', label: 'Support Desk' },
     ],
   },
+  {
+    category: 'AI & MCP Integration',
+    items: [
+      { path: '/docs/customer/mcp', label: 'MCP Server (mcp.vaultscope.dev)' },
+    ],
+  },
 ];
 
 const SYSTEMS_DOC_CATEGORIES: NavCategory[] = [
@@ -78,6 +84,12 @@ const SYSTEMS_DOC_CATEGORIES: NavCategory[] = [
       { path: '/docs/systems/camos/lifecycle', label: 'CAMOS Lifecycle' },
     ],
   },
+  {
+    category: 'VaultScope MCP',
+    items: [
+      { path: '/docs/systems/mcp', label: 'MCP Server Architecture' },
+    ],
+  },
 ];
 
 const FALLBACK_TOC: Record<string, { id: string; label: string }[]> = {
@@ -86,6 +98,7 @@ const FALLBACK_TOC: Record<string, { id: string; label: string }[]> = {
     { id: 'user-login', label: 'User Login & Account' },
     { id: 'sftp-overview', label: 'SFTP Storage' },
     { id: 'connection-details', label: 'Connection Details' },
+    { id: 'mcp-integration', label: 'AI & MCP Server' },
   ],
   '/docs/systems': [
     { id: 'systems-list', label: 'Core Systems' },

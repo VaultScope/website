@@ -143,6 +143,8 @@ const CustomerSftpGuide = lazyWithRetry(() => import('./pages/docs/customer/Sftp
 const CustomerDedicatedGuide = lazyWithRetry(() => import('./pages/docs/customer/DedicatedGuide').then(m => ({ default: m.DedicatedGuide })));
 const CustomerBillingGuide = lazyWithRetry(() => import('./pages/docs/customer/BillingGuide').then(m => ({ default: m.BillingGuide })));
 const CustomerSupportGuide = lazyWithRetry(() => import('./pages/docs/customer/SupportGuide').then(m => ({ default: m.SupportGuide })));
+const CustomerMcpGuide = lazyWithRetry(() => import('./pages/docs/customer/McpGuide').then(m => ({ default: m.McpGuide })));
+const DocsMcpSystems = lazyWithRetry(() => import('./pages/docs/McpSystems').then(m => ({ default: m.DocsMcpSystems })));
 
 // ─── Registration ────────────────────────────────────────────────────────────
 const Register = lazyWithRetry(() => import('./pages/Register').then(m => ({ default: m.Register })));
@@ -248,6 +250,8 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'customer/dedicated', element: <CustomerDedicatedGuide /> },
       { path: 'customer/billing', element: <CustomerBillingGuide /> },
       { path: 'customer/support', element: <CustomerSupportGuide /> },
+      { path: 'customer/mcp', element: <CustomerMcpGuide /> },
+      { path: 'systems/mcp', element: <DocsMcpSystems /> },
       { path: 'architecture', element: <DocsArchitecture /> },
       { path: 'authentik', element: <DocsAuthentikGuide /> },
       { path: 'api', element: <DocsApiReference /> },

@@ -7,7 +7,7 @@ export interface DocSection {
 export interface DocArticle {
   id: string;
   title: string;
-  category: 'Overview' | 'Account & Login' | 'SFTP Storage';
+  category: 'Overview' | 'Account & Login' | 'SFTP Storage' | 'MCP Server';
   path: string;
   description: string;
   keywords: string[];
@@ -53,6 +53,31 @@ export const DOCS_INDEX: DocArticle[] = [
       { id: 'web-file-manager', title: '2. Built-in Web File Manager', content: 'Open /web/client directly from your SFTP Storage card to upload, download, and manage files in your browser.' },
       { id: 'fthr-integration', title: '3. FTHR Clipping Software Preset', content: 'Click Configurations -> FTHR on your active storage card to copy the ready-to-use JSON config.' },
       { id: 'sftp-clients', title: '4. Connecting via FileZilla, WinSCP & CLI', content: 'Connect with FileZilla, WinSCP, Cyberduck, or sftp -P 2022 <username>@sftp.vaultscope.de.' },
+    ],
+  },
+  {
+    id: 'customer-mcp',
+    title: 'VaultScope MCP Server Guide',
+    category: 'MCP Server',
+    path: '/docs/customer/mcp',
+    description: 'Connect AI assistants and IDEs to https://mcp.vaultscope.dev/mcp via Streamable HTTP or run VaultScope/mcp locally over stdio (AGPL-3.0).',
+    keywords: ['mcp', 'mcp.vaultscope.dev', 'streamable http', 'stdio', 'agpl', 'bearer jwt', 'tools', 'vaultscope_list_products', 'vaultscope_search_ocd_apps'],
+    sections: [
+      { id: 'endpoints', title: '1. Hosted Endpoints & Discovery', content: 'Streamable HTTP at https://mcp.vaultscope.dev/mcp, manifest at /.well-known/mcp.json, open-source repository github.com/VaultScope/mcp.' },
+      { id: 'client-setup', title: '2. Client Configuration', content: 'Configure mcpServers.vaultscope with optional Authorization: Bearer <JWT> header or run node dist/cli.js over stdio.' },
+      { id: 'available-tools', title: '3. Tools, Resources & Prompts', content: 'Public tools (vaultscope_list_products, vaultscope_search_ocd_apps, vaultscope_check_tier_compatibility, vaultscope_get_platform_info) and authenticated customer tools.' },
+    ],
+  },
+  {
+    id: 'systems-mcp',
+    title: 'VaultScope MCP Server Architecture',
+    category: 'MCP Server',
+    path: '/docs/systems/mcp',
+    description: 'Stateless Streamable HTTP & stdio MCP adapter architecture, internal Docker networking to VAMOS, and Caddy edge proxy setup.',
+    keywords: ['mcp', 'architecture', 'docker', 'caddy', 'agpl-3.0', 'vaultscope-mcp', 'vamos'],
+    sections: [
+      { id: 'overview', title: '1. Design & Transport Isolation', content: 'Stateless per-request McpServer + StreamableHTTPServerTransport forwarding Bearer JWTs without persisted tokens.' },
+      { id: 'network-topology', title: '2. Production Network Topology', content: 'Cloudflare mcp.vaultscope.dev -> Edge Caddy (flush_interval -1) -> vaultscope-mcp (:3002) -> http://vaultscope-api:3000/api.' },
     ],
   },
 ];

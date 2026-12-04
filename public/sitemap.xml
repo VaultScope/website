@@ -280,6 +280,24 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://vaultscope.de/docs/customer/mcp</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaultscope.de/docs/customer/mcp" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://vaultscope.de/de/docs/customer/mcp" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaultscope.de/docs/customer/mcp" />
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://vaultscope.de/docs/systems/mcp</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaultscope.de/docs/systems/mcp" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://vaultscope.de/de/docs/systems/mcp" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaultscope.de/docs/systems/mcp" />
+    <priority>0.7</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
     <loc>https://vaultscope.de/legal/privacy</loc>
     <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://vaultscope.de/legal/privacy" />
@@ -620,6 +638,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vaultscope.de/guides/german-hosting-gdpr-dpa-compliance-guide" />
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://vaultscope.de/de/docs/customer/mcp</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaultscope.de/docs/customer/mcp" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://vaultscope.de/de/docs/customer/mcp" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaultscope.de/docs/customer/mcp" />
+    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://vaultscope.de/de/docs/systems/mcp</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaultscope.de/docs/systems/mcp" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://vaultscope.de/de/docs/systems/mcp" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaultscope.de/docs/systems/mcp" />
+    <priority>0.7</priority>
+    <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://vaultscope.de/de/legal/privacy</loc>

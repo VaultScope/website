@@ -24,7 +24,6 @@ import {
   FolderLock,
   ShieldCheck,
   Cpu,
-  BookOpen,
   FileText,
   Activity,
   Building2,
@@ -652,7 +651,6 @@ export const Navbar = () => {
           '/press-kit',
           '/company/contact',
           '/resources',
-          '/guides',
           '/report',
         ],
         groups: [
@@ -706,12 +704,6 @@ export const Navbar = () => {
           {
             heading: t.nav.mega.resourcesGroup,
             items: [
-              {
-                label: t.nav.technicalGuides,
-                desc: t.nav.mega.guidesDesc,
-                href: '/guides/',
-                icon: BookOpen,
-              },
               {
                 label: t.nav.blog,
                 desc: t.nav.mega.blogDesc,

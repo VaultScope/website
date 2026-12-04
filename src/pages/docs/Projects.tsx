@@ -69,6 +69,24 @@ export const DocsProjects = () => {
         'Customer 360 management with automatic Pelican credential synchronization on edit',
       ],
     },
+    {
+      id: 'mcp',
+      name: 'VaultScope MCP Server',
+      path: '/docs/systems/mcp',
+      ctaLabel: 'Read MCP Architecture',
+      role: 'Model Context Protocol Server (Streamable HTTP & stdio)',
+      repo: 'https://github.com/VaultScope/mcp',
+      repoName: 'VaultScope/mcp',
+      stack: 'Node.js 22 · TypeScript · @modelcontextprotocol/sdk · GNU AGPL-3.0-only',
+      ports: 'Prod: :3002 (mcp.vaultscope.dev)',
+      description:
+        'Open-source MCP adapter exposing live VAMOS product catalogs, 100+ OCD open-source templates, tier compatibility verification, platform docs, and stateless Bearer-authenticated customer container controls.',
+      highlights: [
+        'Stateless Streamable HTTP transport (https://mcp.vaultscope.dev/mcp) plus stdio CLI transport',
+        'Discovery endpoint (/.well-known/mcp.json) and 7 tools + 3 resources + recommend-ocd-stack prompt',
+        'Per-request Bearer JWT forwarding to VAMOS with zero persisted credentials on the MCP host',
+      ],
+    },
   ];
 
   const crossSystemVariants = [
@@ -186,7 +204,7 @@ let cf_record_id = engine
                   to={getPath(project.path)}
                   className="vs-btn-primary h-8.5 px-3.5 text-xs"
                 >
-                  <span>Read Lifecycle Guide</span>
+                  <span>{project.ctaLabel ?? 'Read Lifecycle Guide'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <a

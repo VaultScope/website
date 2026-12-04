@@ -140,6 +140,25 @@ export const DocsOverview = () => {
           </div>
         </section>
 
+        <section id="mcp-integration" className="space-y-3 scroll-mt-28">
+          <h2>AI &amp; MCP Server (mcp.vaultscope.dev)</h2>
+          <p>
+            Connect MCP-compatible AI assistants and developer tools to VaultScope over Streamable HTTP at{' '}
+            <code className="font-mono text-[var(--fg)]">https://mcp.vaultscope.dev/mcp</code> (or run locally over{' '}
+            <code className="font-mono text-[var(--fg)]">stdio</code> via{' '}
+            <code className="font-mono text-[var(--fg)]">github.com/VaultScope/mcp</code> under GNU AGPL-3.0). Query live OCD tiers, search open-source templates, or pass your Storefront JWT to manage instances.
+          </p>
+          <p className="pt-1">
+            Read the{' '}
+            <Link
+              to={getPath('/docs/customer/mcp')}
+              className="text-[var(--fg)] font-medium underline underline-offset-4 hover:text-[var(--fg-secondary)]"
+            >
+              AI &amp; MCP Server Guide &rarr;
+            </Link>
+          </p>
+        </section>
+
         <DocPagination
           next={{
             title: 'User Login & Account Guide',

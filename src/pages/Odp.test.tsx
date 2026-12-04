@@ -147,6 +147,11 @@ describe('Odp', () => {
     // Verify Infrastructure mega menu renders translated German items
     fireEvent.click(screen.getByRole('button', { name: /Infrastruktur/i }));
     expect(screen.getByRole('menuitem', { name: /Übersicht/i })).toBeInTheDocument();
+
+    // Verify Company / Resources dropdown keeps SEO Guides out of the top Navbar
+    fireEvent.click(screen.getByRole('button', { name: /Unternehmen/i }));
+    expect(screen.getByRole('menuitem', { name: /Blog/i })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /Technische Guides|Technical Guides/i })).not.toBeInTheDocument();
   });
 
   it('renders OCD tiers (Starter, Standard, Pro Stack) and Fair Pricing breakdown in EN and DE', async () => {
