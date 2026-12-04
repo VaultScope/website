@@ -61,6 +61,38 @@ interface PartnerPayload {
   product: ProductInfo;
 }
 
+function getBillingPeriodLabel(cycle: string | undefined, isDe: boolean): string {
+  switch ((cycle || 'monthly').toLowerCase()) {
+    case 'quarterly':
+      return isDe ? '/ Quartal' : '/ quarter';
+    case 'semi_annually':
+    case 'semiannually':
+      return isDe ? '/ 6 Monate' : '/ 6 mos';
+    case 'yearly':
+    case 'annually':
+      return isDe ? '/ Jahr' : '/ year';
+    case 'one_time':
+    case 'onetime':
+      return isDe ? 'einmalig' : 'one-time';
+    default:
+      return isDe ? '/ Monat' : '/ mo';
+  }
+}
+
+function formatPostTrialTaxNote(
+  exempt: boolean,
+  taxRatePercent: number,
+  netPrice: number,
+  isDe: boolean,
+): string {
+  if (exempt || taxRatePercent <= 0) {
+    return isDe ? 'gem. § 19 UStG (keine USt.)' : 'VAT-exempt per § 19 UStG';
+  }
+  return isDe
+    ? `inkl. ${taxRatePercent}% MwSt. (€${netPrice.toFixed(2)} netto)`
+    : `incl. ${taxRatePercent}% VAT (€${netPrice.toFixed(2)} net)`;
+}
+
 export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: string } = {}) {
   const { partner: routeSlug } = useParams<{ partner: string }>();
   const slug = routeSlug || defaultPartnerSlug;
@@ -215,21 +247,33 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
   }
 
   const { partner, product } = data;
+  const isDe = locale === 'de';
   const trialDays = partner.trial_days || product.trial_days || 14;
-  const priceNum = typeof product.price === 'string' ? parseFloat(product.price) : product.price;
+  const parsedPrice = typeof product.price === 'string' ? parseFloat(product.price) : Number(product.price);
+  const priceNum = Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : 0;
   const monthlyPriceVat = (priceNum * (1 + (smallBusinessExempt ? 0 : taxRatePercent) / 100)).toFixed(2);
+  const billingLabel = getBillingPeriodLabel(product.billing_cycle, isDe);
+  const taxNote = formatPostTrialTaxNote(smallBusinessExempt, taxRatePercent, priceNum, isDe);
   const specs = (product.specs || {}) as Record<string, any>;
   const isStorageProduct =
     (product.category || '').toLowerCase().includes('storage') ||
     (product.category || '').toLowerCase().includes('sftp') ||
     product.provider === 'sftpgo';
   const hasCustomConfig = Boolean(product.service_form_id);
+  const fallbackOfferSummary =
+    priceNum > 0
+      ? isDe
+        ? `€0.00 für ${trialDays} Tage testen, danach regulär €${monthlyPriceVat} ${billingLabel} (${taxNote}). Jederzeit vor Ablauf mit 1 Klick kündbar.`
+        : `€0.00 during the ${trialDays}-day trial, then regular €${monthlyPriceVat} ${billingLabel} (${taxNote}). Cancel anytime in 1 click before renewal.`
+      : isDe
+        ? `Kostenloser ${trialDays}-Tage-Test über ${partner.name}.`
+        : `Claim your free ${trialDays}-day trial sponsored by ${partner.name}.`;
 
   return (
     <div className="flex flex-col w-full pb-28 bg-transparent text-[var(--fg)]">
       <SeoHead
         title={`${partner.name} × VaultScope — Exclusive Partner Offer`}
-        description={partner.description || partner.headline || `Claim your free ${trialDays}-day trial sponsored by ${partner.name}.`}
+        description={partner.description || partner.headline || fallbackOfferSummary}
         path={`/ps/${partner.slug}`}
       />
       {/* Hero Header */}
@@ -265,11 +309,28 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
             className="text-body-l text-[var(--fg-muted)] max-w-[64ch]"
           >
             {partner.description || (
-              locale === 'de'
-                ? `Testen Sie Cloud-Infrastruktur für ${trialDays} Tage kostenlos. Keine Vorauszahlung, jederzeit kündbar.`
-                : `Deploy cloud infrastructure for ${trialDays} days free of charge. Zero upfront cost, cancel anytime with one click.`
+              isDe
+                ? `Testen Sie Cloud-Infrastruktur für ${trialDays} Tage kostenlos. Keine Vorauszahlung, jederzeit vor Ablauf mit 1 Klick kündbar.`
+                : `Deploy cloud infrastructure for ${trialDays} days free of charge. Zero upfront cost, cancel anytime with one click before renewal.`
             )}
           </motion.p>
+
+          {priceNum > 0 && (
+            <div className="mt-6 inline-flex flex-wrap items-center gap-x-4 gap-y-2 border border-[var(--line)] px-4 py-2.5 text-xs font-mono">
+              <span className="text-[var(--fg)] font-semibold">
+                {isDe ? `€0.00 für ${trialDays} Tage` : `€0.00 for ${trialDays} days`}
+              </span>
+              <span className="text-[var(--fg-faint)]" aria-hidden="true">
+                →
+              </span>
+              <span className="text-[var(--fg)] font-semibold">
+                {isDe
+                  ? `Danach regulär €${monthlyPriceVat} ${billingLabel}`
+                  : `After trial: €${monthlyPriceVat} ${billingLabel}`}
+              </span>
+              <span className="text-[var(--fg-muted)] font-sans">({taxNote})</span>
+            </div>
+          )}
         </div>
       </section>
 
@@ -387,36 +448,44 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                 )}
 
                 {/* Pricing summary */}
-                <div className="pt-4 mt-auto">
+                <div className="pt-4 mt-auto border-t border-b border-[var(--line)] divide-y divide-[var(--line)]">
                   {priceNum > 0 ? (
                     <>
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                      <div className="py-3.5 flex flex-wrap items-baseline justify-between gap-2">
                         <span className="text-sm text-[var(--fg-muted)]">
-                          {locale === 'de' ? `Kosten während der ${trialDays}-Tage-Testphase:` : `Price during ${trialDays}-day trial period:`}
+                          {isDe ? `Während der ${trialDays}-Tage-Testphase:` : `During ${trialDays}-day trial period:`}
                         </span>
                         <div className="flex items-baseline gap-2 font-mono">
                           <span className="text-sm line-through text-[var(--fg-faint)]">€{monthlyPriceVat}</span>
                           <span className="text-2xl font-bold text-[var(--fg)]">€0.00</span>
                         </div>
                       </div>
-                      <p className="text-xs text-[var(--fg-faint)] sm:text-right">
-                        {smallBusinessExempt || taxRatePercent <= 0
-                          ? locale === 'de'
-                            ? `Danach regulär €${monthlyPriceVat} / Monat (gem. § 19 UStG keine USt.). Jederzeit vor Ablauf kündbar.`
-                            : `Then regular €${monthlyPriceVat} / mo (VAT-exempt per § 19 UStG). Cancel anytime prior.`
-                          : locale === 'de'
-                            ? `Danach regulär €${monthlyPriceVat} / Monat inkl. ${taxRatePercent}% MwSt. Jederzeit vor Ablauf kündbar.`
-                            : `Then regular €${monthlyPriceVat} / mo incl. ${taxRatePercent}% VAT. Cancel anytime prior.`}
-                      </p>
+                      <div className="py-3.5 flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                          <span className="text-sm font-medium text-[var(--fg)] block">
+                            {isDe
+                              ? `Regulärer Preis nach der ${trialDays}-Tage-Testphase:`
+                              : `Regular price after ${trialDays}-day trial:`}
+                          </span>
+                          <span className="text-xs text-[var(--fg-muted)]">
+                            {taxNote} ·{' '}
+                            {isDe ? 'jederzeit vor Verlängerung kündbar' : 'cancel anytime before renewal'}
+                          </span>
+                        </div>
+                        <div className="font-mono text-right">
+                          <span className="text-xl font-bold text-[var(--fg)]">€{monthlyPriceVat}</span>
+                          <span className="text-xs text-[var(--fg-muted)] ml-1">{billingLabel}</span>
+                        </div>
+                      </div>
                     </>
                   ) : (
-                    <div className="flex items-baseline justify-between">
+                    <div className="py-3.5 flex items-baseline justify-between">
                       <span className="text-sm text-[var(--fg-muted)]">
-                        {locale === 'de' ? 'Tarif-Gebühr:' : 'Plan Price:'}
+                        {isDe ? 'Tarif-Gebühr:' : 'Plan Price:'}
                       </span>
                       <div className="flex items-baseline gap-2">
                         <span className="text-2xl font-bold text-[var(--fg)] font-mono">
-                          {locale === 'de' ? 'Kostenlos' : 'Free'}
+                          {isDe ? 'Kostenlos' : 'Free'}
                         </span>
                       </div>
                     </div>
@@ -455,12 +524,43 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                     <div className="py-2 text-xs text-[var(--fg-muted)] flex items-center gap-2 mb-5">
                       <ShieldCheck className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
                       <span>
-                        {locale === 'de'
+                        {isDe
                           ? 'Gültig für Neukunden: Maximal 1 Einlösung pro Person/Account.'
                           : 'Valid for new customers: Strictly limited to 1 claim per user.'}
                       </span>
                     </div>
                   )}
+
+                  <div
+                    data-testid="partner-cta-pricing-summary"
+                    className="mb-5 py-3 border-t border-b border-[var(--line)] text-xs text-[var(--fg-muted)] space-y-2"
+                  >
+                    <div className="flex justify-between gap-3">
+                      <span>{isDe ? 'Fällig heute:' : 'Due today:'}</span>
+                      <span className="font-semibold text-[var(--fg)] font-mono">€0.00</span>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <span>{isDe ? 'Testdauer:' : 'Trial duration:'}</span>
+                      <span className="font-medium text-[var(--fg)] font-mono">
+                        {trialDays} {isDe ? 'Tage' : 'days'}
+                      </span>
+                    </div>
+                    {priceNum > 0 && (
+                      <>
+                        <div className="flex justify-between gap-3 pt-1.5 border-t border-[var(--line)]">
+                          <span className="text-[var(--fg)] font-medium">
+                            {isDe ? `Nach ${trialDays}-Tage-Test:` : `After ${trialDays}-day trial:`}
+                          </span>
+                          <span className="font-semibold text-[var(--fg)] font-mono">
+                            €{monthlyPriceVat} {billingLabel}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-[var(--fg-faint)] text-right">
+                          {taxNote}
+                        </div>
+                      </>
+                    )}
+                  </div>
 
                   {isAuth ? (
                     alreadyClaimedTrial && data.partner.limit_one_per_user !== false ? (
@@ -490,7 +590,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                         {hasCustomConfig && (
                           <div>
                             <label className="block text-xs font-mono uppercase tracking-wider text-[var(--fg-muted)] mb-1.5">
-                              {locale === 'de' ? 'Hostname (optional)' : 'Server Hostname (optional)'}
+                              {isDe ? 'Hostname (optional)' : 'Server Hostname (optional)'}
                             </label>
                             <input
                               type="text"
@@ -501,17 +601,6 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                             />
                           </div>
                         )}
-
-                        <div className="py-3 text-xs text-[var(--fg-muted)] space-y-1.5">
-                          <div className="flex justify-between">
-                            <span>{locale === 'de' ? 'Fällig heute:' : 'Due today:'}</span>
-                            <span className="font-semibold text-[var(--fg)] font-mono">€0.00</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>{locale === 'de' ? 'Testdauer:' : 'Trial duration:'}</span>
-                            <span className="font-medium text-[var(--fg)] font-mono">{trialDays} {locale === 'de' ? 'Tage' : 'days'}</span>
-                          </div>
-                        </div>
 
                         <button
                           onClick={handleOrderTrial}

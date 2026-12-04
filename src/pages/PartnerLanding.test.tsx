@@ -74,5 +74,75 @@ describe('PartnerLanding', () => {
     expect(partnerElements.length).toBeGreaterThan(0);
     expect(await screen.findByText('CX22 Cloud Server')).toBeDefined();
     expect(await screen.findByText(/30-Day Free Trial/)).toBeDefined();
+    expect(screen.getAllByText(/After trial: €4\.50 \/ mo/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Regular price after 30-day trial:/i)).toBeDefined();
+
+    const ctaPricingSummary = screen.getByTestId('partner-cta-pricing-summary');
+    expect(ctaPricingSummary).toHaveTextContent(/Due today:/i);
+    expect(ctaPricingSummary).toHaveTextContent('€0.00');
+    expect(ctaPricingSummary).toHaveTextContent(/After 30-day trial:/i);
+    expect(ctaPricingSummary).toHaveTextContent('€4.50 / mo');
+  });
+
+  it('explicitly renders German after-trial renewal pricing incl. VAT on /de/ps/:partner', async () => {
+    const mockPayload = {
+      partner: {
+        id: 'p-2',
+        slug: 'fthr',
+        name: 'FTHR Clips',
+        badge_text: 'Community Special',
+        trial_days: 60,
+        trial_quota_gb: 25,
+      },
+      product: {
+        id: 'prod-2',
+        name: 'SFTP Vault 150',
+        slug: 'sftp-150',
+        category: 'storage',
+        provider: 'sftpgo',
+        target: 'sftp-150',
+        specs: { storage: '150 GB ZFS' },
+        price: '5.00',
+        billing_cycle: 'monthly',
+        trial_days: 60,
+        quota_gb: 150,
+      },
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: string) => {
+        if (url.includes('/storefront/config')) {
+          return {
+            ok: true,
+            json: async () => ({ tax_rate_percent: 19, small_business_exempt: false }),
+          };
+        }
+        return {
+          ok: true,
+          json: async () => mockPayload,
+        };
+      }),
+    );
+
+    const { PartnerLanding } = await import('./PartnerLanding');
+    render(
+      <MemoryRouter initialEntries={['/de/ps/fthr']}>
+        <LanguageProvider>
+          <Routes>
+            <Route path="/de/ps/:partner" element={<PartnerLanding />} />
+          </Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('SFTP Vault 150')).toBeDefined();
+    expect(screen.getByText(/Danach regulär €5\.95 \/ Monat/i)).toBeDefined();
+    expect(screen.getByText(/Regulärer Preis nach der 60-Tage-Testphase:/i)).toBeDefined();
+
+    const ctaPricingSummary = screen.getByTestId('partner-cta-pricing-summary');
+    expect(ctaPricingSummary).toHaveTextContent(/Nach 60-Tage-Test:/i);
+    expect(ctaPricingSummary).toHaveTextContent('€5.95 / Monat');
+    expect(ctaPricingSummary).toHaveTextContent(/inkl\. 19% MwSt\./i);
   });
 });
