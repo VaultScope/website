@@ -141,7 +141,6 @@ export function BlogDetail() {
           (article.content ? article.content.substring(0, 160).replace(/[#*`\n]/g, ' ') : undefined)
         }
         path={`/resources/blog/${article.slug}`}
-        image={safeImageUrl ?? undefined}
         type="article"
         publishedTime={article.published_at}
         author={article.author?.name || article.author_name}

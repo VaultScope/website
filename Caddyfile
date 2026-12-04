@@ -1,8 +1,7 @@
 {
 	servers {
 		protocols h1 h2
-		# Trust RFC1918/loopback reverse proxies (e.g. Nginx/LB in front of container);
-		# narrow to exact upstream proxy CIDR in multi-tenant networks.
+		# Trust RFC1918/loopback reverse proxies (e.g. Edge Caddy/LB in front of container)
 		trusted_proxies static private_ranges
 	}
 }
@@ -21,6 +20,48 @@
 		Content-Security-Policy "default-src 'self'; script-src 'self' https://js.stripe.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://api.vaultscope.de wss://api.vaultscope.de https://api.stripe.com https://nominatim.openstreetmap.org https://photon.komoot.io https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https://js.stripe.com https://hooks.stripe.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
 	}
+
+	# Canonical route redirects so crawlers sharing shortcut URLs receive target page SEO tags
+	redir /hosting /infrastructure 308
+	redir /de/hosting /de/infrastructure 308
+	redir /storage /infrastructure/storage 308
+	redir /de/storage /de/infrastructure/storage 308
+	redir /sftp /infrastructure/storage 308
+	redir /de/sftp /de/infrastructure/storage 308
+	redir /cloud /infrastructure/cloud 308
+	redir /de/cloud /de/infrastructure/cloud 308
+	redir /dedicated /infrastructure/dedicated 308
+	redir /de/dedicated /de/infrastructure/dedicated 308
+	redir /managed /infrastructure/managed 308
+	redir /de/managed /de/infrastructure/managed 308
+	redir /odp /deploy 308
+	redir /de/odp /de/deploy 308
+	redir /infrastructure/odp /deploy 308
+	redir /de/infrastructure/odp /de/deploy 308
+	redir /pegasus /software/pegasus 308
+	redir /about /company/about 308
+	redir /de/about /de/company/about 308
+	redir /team /company/team 308
+	redir /de/team /de/company/team 308
+	redir /open-source /company/open-source 308
+	redir /de/open-source /de/company/open-source 308
+	redir /contact /company/contact 308
+	redir /de/contact /de/company/contact 308
+	redir /partners /company/partners 308
+	redir /de/partners /de/company/partners 308
+	redir /press-kit /company/press-kit 308
+	redir /de/press-kit /de/company/press-kit 308
+	redir /roadmap /company/roadmap 308
+	redir /de/roadmap /de/company/roadmap 308
+	redir /blog /resources/blog 308
+	redir /de/blog /de/resources/blog 308
+	redir /privacy /legal/privacy 308
+	redir /terms /legal/terms 308
+	redir /imprint /legal/imprint 308
+	redir /hosting-terms /legal/hosting-terms 308
+	redir /cancellation /legal/cancellation 308
+	redir /aup /legal/aup 308
+	redir /dpa /legal/dpa 308
 
 	@listmonk_sub {
 		method POST
@@ -48,14 +89,16 @@
 		file_server
 	}
 
-	handle /seo/* {
-		header Cache-Control "public, max-age=3600"
-		try_files {path} /og-image.png
-		file_server
+	# Dynamic OpenGraph / SEO image engine (serves static routes fast + live CMS cards for partners/blog/guides)
+	@dynamic_seo_img {
+		path /seo/* /og-image.png
+	}
+	handle @dynamic_seo_img {
+		reverse_proxy 127.0.0.1:3100
 	}
 
 	@seo_public {
-		path /og-image.png /favicon.svg /icons.svg /robots.txt /sitemap.xml /llms.txt /llms-full.txt /.well-known/* /logos/* /diagrams/*
+		path /favicon.svg /icons.svg /robots.txt /sitemap.xml /llms.txt /llms-full.txt /.well-known/* /logos/* /diagrams/*
 	}
 	handle @seo_public {
 		header Cache-Control "public, max-age=3600"
@@ -63,8 +106,8 @@
 	}
 
 	handle {
-		header Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
-		try_files {path} {path}/index.html {path}/ /index.html
+		header Cache-Control "no-cache"
+		try_files {path} {path}/index.html /index.html
 		file_server
 	}
 }

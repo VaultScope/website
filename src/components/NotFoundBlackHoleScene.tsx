@@ -1,601 +1,411 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 
 interface NotFoundBlackHoleSceneProps {
-  requestedPath: string;
   isDe: boolean;
 }
 
-interface AccretionParticle {
-  angle: number;
-  radius: number;
-  speed: number;
-  radialDrift: number;
-  size: number;
-  alpha: number;
-  bandOffset: number;
-  paletteIndex: number;
-  lensed: boolean;
-}
-
-interface StarPoint {
-  xFrac: number;
-  yFrac: number;
-  size: number;
-  phase: number;
-  twinkleSpeed: number;
-  purpleTint: boolean;
-}
-
-interface DebrisToken {
-  angle: number;
-  radius: number;
-  speed: number;
-  radialDrift: number;
-  label: string;
-  opacity: number;
-}
-
-const ACCRETION_COLORS = [
-  [245, 243, 255], // #F5F3FF hot photon core
-  [221, 214, 254], // #DDD6FE inner lavender
-  [157, 123, 255], // #9D7BFF VaultScope bright violet
-  [129, 82, 245], // #8152F5 VaultScope primary purple
-  [105, 59, 208], // #693BD0 deep ultraviolet
-] as const;
-
-function createParticles(count: number): AccretionParticle[] {
-  const items: AccretionParticle[] = [];
-  for (let i = 0; i < count; i++) {
-    const lensed = i % 5 === 0;
-    const radius = lensed ? 1.07 + Math.random() * 0.72 : 1.12 + Math.random() * 2.85;
-    items.push({
-      angle: Math.random() * Math.PI * 2,
-      radius,
-      speed: (0.42 + Math.random() * 0.45) / Math.pow(radius, 1.18),
-      radialDrift: 0.035 + Math.random() * 0.065,
-      size: lensed ? 0.9 + Math.random() * 1.3 : 0.8 + Math.random() * 1.8,
-      alpha: 0.32 + Math.random() * 0.68,
-      bandOffset: (Math.random() - 0.5) * 0.14,
-      paletteIndex: radius < 1.55 ? (Math.random() > 0.45 ? 1 : 2) : Math.floor(Math.random() * 3) + 2,
-      lensed,
-    });
+const VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
   }
-  return items;
-}
+`;
 
-function createStars(count: number): StarPoint[] {
-  const stars: StarPoint[] = [];
-  for (let i = 0; i < count; i++) {
-    stars.push({
-      xFrac: Math.random(),
-      yFrac: Math.random(),
-      size: 0.6 + Math.random() * 1.35,
-      phase: Math.random() * Math.PI * 2,
-      twinkleSpeed: 0.6 + Math.random() * 1.6,
-      purpleTint: Math.random() > 0.38,
-    });
+const FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+
+  uniform vec2 uResolution;
+  uniform float uTime;
+  uniform vec2 uMouse;
+  uniform float uFlare;
+
+  // Hash & 2D/3D smooth value noise for volumetric plasma turbulence
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
   }
-  return stars;
-}
 
-function extractRouteFragments(requestedPath: string): string[] {
-  const segments = requestedPath
-    .split('/')
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .slice(0, 3)
-    .map((s) => (s.length > 14 ? `/${s.slice(0, 12)}…` : `/${s}`));
-  return ['404', ...segments, 'null', '0x404'];
-}
+  float hash13(vec3 p3) {
+    p3 = fract(p3 * 0.1031);
+    p3 += dot(p3, p3.zyx + 31.32);
+    return fract((p3.x + p3.y) * p3.z);
+  }
 
-function createDebris(labels: string[]): DebrisToken[] {
-  return labels.map((label, idx) => ({
-    angle: (idx / labels.length) * Math.PI * 2 + 0.4,
-    radius: 1.9 + (idx % 3) * 0.65,
-    speed: 0.16 + (idx % 2) * 0.05,
-    radialDrift: 0.04 + (idx % 3) * 0.014,
-    label,
-    opacity: 0.55,
-  }));
-}
+  float noise2D(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash12(i);
+    float b = hash12(i + vec2(1.0, 0.0));
+    float c = hash12(i + vec2(0.0, 1.0));
+    float d = hash12(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  float fbm2D(vec2 p) {
+    float val = 0.0;
+    float amp = 0.55;
+    mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
+    for (int i = 0; i < 2; i++) {
+      val += amp * noise2D(p);
+      p = rot * p * 2.08 + vec2(17.1, 31.7);
+      amp *= 0.45;
+    }
+    return val;
+  }
+
+  // Deep starfield sampled in curved escape direction (gravitationally lensed stars)
+  vec3 sampleCosmos(vec3 dir, float edgeFade) {
+    vec3 col = vec3(0.0);
+
+    // Multi-cell crisp pinpoint distant stars
+    vec3 cell = floor(dir * 170.0);
+    vec3 local = fract(dir * 170.0) - 0.5;
+    float rnd = hash13(cell);
+    if (rnd > 0.988) {
+      vec3 offset = (vec3(hash13(cell + 1.3), hash13(cell + 7.1), hash13(cell + 19.7)) - 0.5) * 0.45;
+      float d = length(local - offset);
+      float brightness = smoothstep(0.11, 0.0, d) * ((rnd - 0.988) / 0.012);
+      float twinkle = 0.72 + 0.28 * sin(uTime * 1.4 + rnd * 120.0);
+      vec3 starCol = mix(vec3(0.76, 0.68, 1.0), vec3(0.98, 0.97, 1.0), hash13(cell + 41.0));
+      col += starCol * brightness * twinkle * 1.15;
+    }
+
+    // Subtle deep-space purple nebula wash far behind singularity
+    float galBand = exp(-abs(dir.y) * 5.2);
+    float nebNoise = fbm2D(dir.xz * 2.6 + vec2(uTime * 0.008, 0.0));
+    col += vec3(0.10, 0.04, 0.22) * galBand * nebNoise * 0.42;
+
+    return col * edgeFade;
+  }
+
+  // Volumetric relativistic plasma density + temperature color inside accretion disk
+  vec4 sampleAccretionDisk(vec3 pos, vec3 viewDir, float r, float flareBoost) {
+    float rInner = 1.26;
+    float rOuter = 8.40;
+    if (r < rInner || r > rOuter) return vec4(0.0);
+
+    // Thin inner throat thickening gently into extended soft purple outer corona
+    float diskHalfH = mix(0.045, 0.36, smoothstep(rInner, rOuter, r));
+    float vertical = exp(-pow(pos.y / diskHalfH, 2.0));
+    if (vertical < 0.01) return vec4(0.0);
+
+    float angle = atan(pos.z, pos.x);
+    // Differential Keplerian rotation + logarithmic spiral shear
+    float omega = 1.65 / pow(max(r, 1.2), 1.28);
+    float shearedAngle = angle + uTime * omega + r * 1.15;
+
+    vec2 polarUv = vec2(r * 2.05 - uTime * 0.14, shearedAngle * 2.2);
+    float turb = fbm2D(polarUv);
+    float fineStreaks = noise2D(vec2(r * 6.2 - uTime * 0.34, shearedAngle * 4.5));
+    float ringBands = 0.65 + 0.35 * sin(r * 5.0 - uTime * 0.55 + turb * 3.6);
+
+    float radialMask = smoothstep(rInner, rInner + 0.28, r) * (1.0 - smoothstep(2.4, rOuter, r));
+    // Contrast turbulent filaments + subtle dark orbital gaps for realistic Interstellar plasma structure
+    float wisps = smoothstep(0.18, 0.88, turb * 0.85 + fineStreaks * 0.35);
+    float density = radialMask * vertical * ringBands * wisps;
+    density = clamp(density, 0.0, 1.15);
+
+    // Relativistic Doppler beaming: approaching orbital tangent brightens & shifts hotter white-lavender
+    vec3 orbitalTangent = normalize(vec3(-pos.z, 0.0, pos.x));
+    float approach = dot(-viewDir, orbitalTangent);
+    float doppler = clamp(1.0 + 0.44 * approach * (2.2 / max(r, 1.7)), 0.38, 1.68);
+
+    // Color gradient from molten inner lavender-white ISCO -> vivid #8152F5 purple -> deep UV outer dust
+    float temp = clamp(1.0 - (r - rInner) / (rOuter - rInner), 0.0, 1.0);
+    temp = pow(temp, 1.65) * (0.82 + 0.25 * wisps + flareBoost * 0.28);
+
+    vec3 colOuter = vec3(0.24, 0.05, 0.56);  // deep ultraviolet outer tendrils
+    vec3 colMid   = vec3(0.51, 0.32, 0.96);  // #8152F5 VaultScope signature purple
+    vec3 colHot   = vec3(0.76, 0.58, 1.00);  // #C294FF bright violet plasma
+    vec3 colCore  = vec3(0.96, 0.91, 1.00);  // crisp hot inner photon rim
+
+    vec3 diskColor = mix(colOuter, colMid, smoothstep(0.03, 0.38, temp));
+    diskColor = mix(diskColor, colHot, smoothstep(0.38, 0.78, temp));
+    diskColor = mix(diskColor, colCore, smoothstep(0.78, 1.08, temp));
+
+    float radiance = density * doppler * (0.68 + temp * 1.05 + flareBoost * 0.58);
+    return vec4(diskColor * radiance, clamp(density * 0.74, 0.0, 1.0));
+  }
+
+  // ACES filmic tone mapping for smooth high-dynamic-range bloom without harsh blowout
+  vec3 acesToneMap(vec3 x) {
+    float a = 2.51;
+    float b = 0.03;
+    float c = 2.43;
+    float d = 0.59;
+    float e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
+  void main() {
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
+    // Keep entire black hole + outer purple wings fitted cleanly inside both widescreen and mobile viewports
+    float portraitZoomOut = max(1.0, 1.12 / max(aspect, 0.42));
+    vec2 centerUv = vec2(0.5, mix(0.69, 0.65, step(aspect, 0.9)));
+    vec2 uv = (vUv - centerUv) * vec2(aspect, 1.0) * portraitZoomOut;
+
+    // Gentle perimeter fade so outer glow melts imperceptibly into pure #000000 with zero container border
+    vec2 distFromEdge = min(vUv, 1.0 - vUv);
+    float edgeFade = smoothstep(0.0, 0.10, distFromEdge.x) * smoothstep(0.0, 0.09, distFromEdge.y);
+
+    // Inclined orbital camera framing entire disk & lensed halo cleanly above CTA block
+    float tiltPitch = 0.21 + uMouse.y * 0.08;
+    float tiltYaw   = -0.07 + uMouse.x * 0.12;
+    float rollAngle = -0.14 + uMouse.x * 0.035;
+
+    float camDist = 27.5;
+    vec3 ro = vec3(
+      sin(tiltYaw) * camDist,
+      sin(tiltPitch) * camDist,
+      cos(tiltYaw) * cos(tiltPitch) * camDist
+    );
+
+    vec3 target = vec3(0.0, 0.0, 0.0);
+    vec3 forward = normalize(target - ro);
+    vec3 worldUp = vec3(sin(rollAngle), cos(rollAngle), 0.0);
+    vec3 right = normalize(cross(forward, worldUp));
+    vec3 up = cross(right, forward);
+
+    vec3 rd = normalize(forward * 2.35 + right * uv.x + up * uv.y);
+    vec3 rdInit = rd;
+
+    // Advance analytically along straight ray to gravitational sphere (r = 10.4)
+    float bDot = dot(ro, rd);
+    float disc = bDot * bDot - (dot(ro, ro) - 10.4 * 10.4);
+    if (disc < 0.0) {
+      vec3 bg = sampleCosmos(rd, edgeFade);
+      gl_FragColor = vec4(acesToneMap(bg * edgeFade), 1.0);
+      return;
+    }
+
+    float tEnter = max(0.0, -bDot - sqrt(disc));
+    vec3 pos = ro + rd * tEnter;
+    vec3 h = cross(pos, rd);
+    float h2 = dot(h, h);
+
+    vec3 accum = vec3(0.0);
+    float alphaAcc = 0.0;
+    bool absorbed = false;
+
+    for (int stepIdx = 0; stepIdx < 76; stepIdx++) {
+      float r = length(pos);
+
+      if (r < 1.02) {
+        absorbed = true;
+        break;
+      }
+      if (r > 10.8 && dot(pos, rd) > 0.0) {
+        break;
+      }
+
+      // Smooth monotonic step size inside relativistic volume
+      float stepLen = clamp((r - 0.85) * 0.078, 0.042, 0.34);
+
+      // General-relativistic null geodesic bending acceleration: -1.5 * h^2 * r / |r|^5
+      float r2 = max(r * r, 0.45);
+      vec3 accel = -1.5 * h2 * pos / (r2 * r2 * r);
+      rd = normalize(rd + accel * stepLen);
+      vec3 nextPos = pos + rd * stepLen;
+
+      // Smooth volumetric accretion plasma sampling
+      if (r < 8.5) {
+        vec4 sampleVal = sampleAccretionDisk(pos, rdInit, r, uFlare);
+        float weight = (1.0 - alphaAcc) * stepLen * 2.35;
+        accum += sampleVal.rgb * weight;
+        alphaAcc = clamp(alphaAcc + sampleVal.a * stepLen * 1.75, 0.0, 1.0);
+      }
+
+      // Continuous equatorial crossing check for razor-crisp lensed upper & lower back arches
+      if ((pos.y > 0.0 && nextPos.y <= 0.0) || (pos.y < 0.0 && nextPos.y >= 0.0)) {
+        float tHit = abs(pos.y) / max(abs(nextPos.y - pos.y), 1e-4);
+        vec3 hitPos = mix(pos, nextPos, tHit);
+        float hitR = length(hitPos);
+        vec4 hitVal = sampleAccretionDisk(hitPos, rdInit, hitR, uFlare);
+        accum += hitVal.rgb * (1.0 - alphaAcc) * 0.24;
+      }
+
+      pos = nextPos;
+      h = cross(pos, rd);
+      h2 = dot(h, h);
+    }
+
+    // Naturally lensed starfield on unabsorbed escaping rays behind foreground disk
+    if (!absorbed) {
+      float bgTransmit = 1.0 - smoothstep(0.10, 0.85, alphaAcc);
+      accum += sampleCosmos(rd, edgeFade) * bgTransmit;
+    }
+
+    vec3 mapped = acesToneMap(accum * edgeFade);
+    mapped = pow(mapped, vec3(0.95));
+    gl_FragColor = vec4(mapped, 1.0);
+  }
+`;
 
 /**
- * Interactive 404 Black Hole canvas with purple gravitational lensing halo,
- * Keplerian accretion disk, photon sphere rim, and route-debris spiral.
+ * Full-bleed WebGL Schwarzschild Black Hole background (pure black + purple surrounding).
+ * Disposes Three.js resources cleanly on unmount and falls back smoothly when WebGL is unavailable.
  */
-export function NotFoundBlackHoleScene({ requestedPath, isDe }: NotFoundBlackHoleSceneProps) {
-  const stageRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pointerTargetRef = useRef<{ nx: number; ny: number }>({ nx: 0, ny: 0 });
-  const burstQueueRef = useRef<number>(0);
-
-  const [canvasReady, setCanvasReady] = useState(false);
-  const [glowOffset, setGlowOffset] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+export function NotFoundBlackHoleScene({ isDe }: NotFoundBlackHoleSceneProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const flareRef = useRef<number>(0);
+  const [webglReady, setWebglReady] = useState(false);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const stage = stageRef.current;
-    if (!canvas || !stage) return;
+    const container = hostRef.current;
+    if (!container) return;
     if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return;
 
-    let ctx: CanvasRenderingContext2D | null = null;
+    let renderer: THREE.WebGLRenderer | null = null;
     try {
-      ctx = canvas.getContext('2d');
+      renderer = new THREE.WebGLRenderer({
+        antialias: false,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
     } catch {
-      ctx = null;
+      return;
     }
-    if (!ctx) return;
-
-    setCanvasReady(true);
 
     const reducedMotion =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let width = stage.clientWidth || 720;
-    let height = stage.clientHeight || 340;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    container.appendChild(renderer.domElement);
 
-    const syncCanvasSize = () => {
-      if (!stageRef.current || !canvasRef.current) return;
-      width = stageRef.current.clientWidth || 720;
-      height = stageRef.current.clientHeight || 340;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvasRef.current.width = Math.round(width * dpr);
-      canvasRef.current.height = Math.round(height * dpr);
-      canvasRef.current.style.width = `${width}px`;
-      canvasRef.current.style.height = `${height}px`;
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const uniforms = {
+      uResolution: { value: new THREE.Vector2(container.clientWidth || 1280, container.clientHeight || 800) },
+      uTime: { value: 12.0 },
+      uMouse: { value: new THREE.Vector2(0, 0) },
+      uFlare: { value: 0.0 },
     };
 
-    syncCanvasSize();
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const material = new THREE.ShaderMaterial({
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: FRAGMENT_SHADER,
+      uniforms,
+      depthWrite: false,
+      depthTest: false,
+    });
 
-    const particles = createParticles(240);
-    const stars = createStars(72);
-    const debris = createDebris(extractRouteFragments(requestedPath));
+    const quad = new THREE.Mesh(geometry, material);
+    scene.add(quad);
 
-    let smoothNx = 0;
-    let smoothNy = 0;
-    let rafId = 0;
-    let lastTs = performance.now();
-
-    const drawRibbonEllipses = (
-      renderCtx: CanvasRenderingContext2D,
-      cx: number,
-      cy: number,
-      ehR: number,
-      tiltY: number,
-      roll: number,
-      half: 'back' | 'front',
-    ) => {
-      const innerHoleR = ehR * 1.02;
-      const maxR = ehR * 3.85;
-
-      renderCtx.save();
-      renderCtx.translate(cx, cy);
-      renderCtx.rotate(roll);
-      renderCtx.globalCompositeOperation = 'screen';
-
-      if (half === 'back') {
-        // Full 360° seamless accretion plasma disk behind the event horizon (zero equatorial seam)
-        renderCtx.save();
-        renderCtx.scale(1, tiltY);
-        const diskGrad = renderCtx.createRadialGradient(-ehR * 0.24, 0, innerHoleR, 0, 0, maxR);
-        diskGrad.addColorStop(0, 'rgba(237, 233, 254, 0.72)');
-        diskGrad.addColorStop(0.12, 'rgba(196, 181, 253, 0.54)');
-        diskGrad.addColorStop(0.32, 'rgba(157, 123, 255, 0.36)');
-        diskGrad.addColorStop(0.58, 'rgba(129, 82, 245, 0.18)');
-        diskGrad.addColorStop(0.82, 'rgba(91, 33, 182, 0.07)');
-        diskGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        renderCtx.fillStyle = diskGrad;
-
-        renderCtx.beginPath();
-        renderCtx.arc(0, 0, maxR, 0, Math.PI * 2, false);
-        renderCtx.arc(0, 0, innerHoleR, Math.PI * 2, 0, true);
-        renderCtx.closePath();
-        renderCtx.fill();
-        renderCtx.restore();
-
-        // Subtle back plasma filament loop
-        renderCtx.save();
-        renderCtx.shadowColor = 'rgba(129, 82, 245, 0.75)';
-        renderCtx.shadowBlur = 12;
-        renderCtx.strokeStyle = 'rgba(196, 181, 253, 0.34)';
-        renderCtx.lineWidth = 1.6;
-        renderCtx.beginPath();
-        renderCtx.ellipse(0, 0, ehR * 1.68, ehR * 1.68 * tiltY, 0, Math.PI, Math.PI * 2);
-        renderCtx.stroke();
-        renderCtx.restore();
-      } else {
-        // Front sweeping foreground plasma ribbons (pure curved strokes, zero flat chord line)
-        const xGrad = renderCtx.createLinearGradient(-ehR * 2.6, 0, ehR * 2.6, 0);
-        xGrad.addColorStop(0, 'rgba(129, 82, 245, 0)');
-        xGrad.addColorStop(0.18, 'rgba(196, 181, 253, 0.65)');
-        xGrad.addColorStop(0.38, 'rgba(245, 243, 255, 0.92)');
-        xGrad.addColorStop(0.62, 'rgba(196, 181, 253, 0.78)');
-        xGrad.addColorStop(0.84, 'rgba(157, 123, 255, 0.45)');
-        xGrad.addColorStop(1, 'rgba(105, 59, 208, 0)');
-
-        const frontRibbons = [
-          { mult: 1.09, lw: 2.6, alpha: 0.92, blur: 10 },
-          { mult: 1.24, lw: 5.5, alpha: 0.62, blur: 14 },
-          { mult: 1.48, lw: 10.0, alpha: 0.36, blur: 18 },
-          { mult: 1.88, lw: 15.0, alpha: 0.20, blur: 20 },
-        ];
-        for (const rib of frontRibbons) {
-          renderCtx.save();
-          renderCtx.globalAlpha = rib.alpha;
-          renderCtx.shadowColor = 'rgba(129, 82, 245, 0.9)';
-          renderCtx.shadowBlur = rib.blur;
-          renderCtx.strokeStyle = xGrad;
-          renderCtx.lineWidth = rib.lw;
-          renderCtx.lineCap = 'round';
-          renderCtx.beginPath();
-          renderCtx.ellipse(0, 0, ehR * rib.mult, ehR * rib.mult * tiltY, 0, 0.03, Math.PI - 0.03);
-          renderCtx.stroke();
-          renderCtx.restore();
-        }
-      }
-
-      renderCtx.restore();
+    const syncSize = () => {
+      if (!hostRef.current || !renderer) return;
+      const w = hostRef.current.clientWidth || window.innerWidth || 1280;
+      const h = hostRef.current.clientHeight || window.innerHeight || 800;
+      renderer.setSize(w, h, false);
+      uniforms.uResolution.value.set(w, h);
     };
 
-    const drawFrame = (now: number) => {
-      if (!ctx) return;
-      const rawDt = Math.min((now - lastTs) / 1000, 0.05);
-      const dt = reducedMotion ? 0 : rawDt;
-      lastTs = now;
-
-      // Consume queued click bursts by feeding outer lavender plasma particles
-      if (burstQueueRef.current > 0) {
-        const bursts = burstQueueRef.current;
-        burstQueueRef.current = 0;
-        for (let b = 0; b < bursts; b++) {
-          const p = particles[(Math.floor(Math.random() * particles.length)) | 0];
-          p.radius = 2.9 + Math.random() * 1.1;
-          p.alpha = 1;
-          p.paletteIndex = 0;
-          p.radialDrift = 0.22 + Math.random() * 0.14;
-        }
-      }
-
-      smoothNx += (pointerTargetRef.current.nx - smoothNx) * 0.08;
-      smoothNy += (pointerTargetRef.current.ny - smoothNy) * 0.08;
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-
-      const cx = width * 0.5 + smoothNx * 8;
-      const cy = height * 0.5 + smoothNy * 6;
-      const ehR = Math.max(40, Math.min(width * 0.125, height * 0.205));
-      const tiltY = 0.265 + smoothNy * 0.06;
-      const roll = -0.14 + smoothNx * 0.07;
-
-      // 1. Volumetric purple surrounding aura anchored to singularity
-      const outerHalo = ctx.createRadialGradient(cx, cy, ehR * 0.75, cx, cy, ehR * 4.2);
-      outerHalo.addColorStop(0, 'rgba(157, 123, 255, 0.34)');
-      outerHalo.addColorStop(0.24, 'rgba(129, 82, 245, 0.24)');
-      outerHalo.addColorStop(0.55, 'rgba(105, 59, 208, 0.11)');
-      outerHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = outerHalo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, ehR * 4.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 2. Deep cosmic starfield with mild gravitational lensing magnification near core
-      for (const s of stars) {
-        let sx = s.xFrac * width;
-        let sy = s.yFrac * height;
-        const dx = sx - cx;
-        const dy = sy - cy;
-        const dist = Math.hypot(dx, dy);
-        if (dist < ehR * 2.8 && dist > 1) {
-          const bend = ((ehR * 2.8 - dist) / (ehR * 2.8)) * ehR * 0.42;
-          sx += (dx / dist) * bend;
-          sy += (dy / dist) * bend;
-        }
-        if (Math.hypot(sx - cx, sy - cy) <= ehR * 1.03) continue;
-
-        const twinkle = 0.3 + 0.55 * (0.5 + 0.5 * Math.sin((now * 0.001) * s.twinkleSpeed + s.phase));
-        ctx.fillStyle = s.purpleTint
-          ? `rgba(196, 181, 253, ${twinkle})`
-          : `rgba(250, 250, 250, ${twinkle * 0.85})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 3. Smooth gravitationally lensed Einstein photon dome & south mirage glow
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(roll);
-      ctx.globalCompositeOperation = 'screen';
-
-      // Seamless feathered lensing corona (fades radially with zero sharp stroke ends)
-      const lensCorona = ctx.createRadialGradient(-ehR * 0.14, 0, ehR * 0.96, 0, 0, ehR * 1.92);
-      lensCorona.addColorStop(0, 'rgba(245, 243, 255, 0.72)');
-      lensCorona.addColorStop(0.14, 'rgba(196, 181, 253, 0.56)');
-      lensCorona.addColorStop(0.36, 'rgba(129, 82, 245, 0.32)');
-      lensCorona.addColorStop(0.68, 'rgba(91, 33, 182, 0.12)');
-      lensCorona.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = lensCorona;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, ehR * 1.88, ehR * 1.76, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle glowing relativistic photon-bending shear arcs with soft shadow blur
-      ctx.save();
-      ctx.shadowColor = 'rgba(157, 123, 255, 0.85)';
-      ctx.shadowBlur = 18;
-      ctx.strokeStyle = 'rgba(221, 214, 254, 0.42)';
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.ellipse(0, -ehR * 0.03, ehR * 1.18, ehR * 1.14, 0, Math.PI * 1.06, Math.PI * 1.94);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(157, 123, 255, 0.30)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(0, ehR * 0.05, ehR * 1.14, ehR * 1.02, 0, Math.PI * 0.08, Math.PI * 0.92);
-      ctx.stroke();
-      ctx.restore();
-      ctx.restore();
-
-      // 4. Back half of tilted accretion disk (occluded behind event horizon)
-      drawRibbonEllipses(ctx, cx, cy, ehR, tiltY, roll, 'back');
-
-      // Advance particle state once per frame and draw back-side particles before core
-      const frontParticles: {
-        x: number;
-        y: number;
-        px: number;
-        py: number;
-        p: AccretionParticle;
-        doppler: number;
-      }[] = [];
-      const backParticles: typeof frontParticles = [];
-
-      const cosRoll = Math.cos(roll);
-      const sinRoll = Math.sin(roll);
-
-      for (const p of particles) {
-        const prevAngle = p.angle;
-        const prevRadius = p.radius;
-
-        if (dt > 0) {
-          p.angle = (p.angle + p.speed * dt) % (Math.PI * 2);
-          p.radius -= p.radialDrift * dt;
-          if (p.radius <= 1.03) {
-            p.radius = p.lensed ? 1.15 + Math.random() * 0.55 : 2.85 + Math.random() * 1.25;
-            p.alpha = 0.35 + Math.random() * 0.65;
-            p.radialDrift = 0.035 + Math.random() * 0.07;
-            p.paletteIndex = p.radius < 1.6 ? 1 : Math.floor(Math.random() * 3) + 2;
-          }
-        }
-
-        const localYScale = p.lensed ? 0.96 : tiltY + p.bandOffset;
-        const rPx = ehR * p.radius;
-        const prevRPx = ehR * prevRadius;
-
-        const lx = Math.cos(p.angle) * rPx;
-        const ly = Math.sin(p.angle) * rPx * localYScale;
-        const plx = Math.cos(prevAngle) * prevRPx;
-        const ply = Math.sin(prevAngle) * prevRPx * localYScale;
-
-        const x = cx + lx * cosRoll - ly * sinRoll;
-        const y = cy + lx * sinRoll + ly * cosRoll;
-        const px = cx + plx * cosRoll - ply * sinRoll;
-        const py = cy + plx * sinRoll + ply * cosRoll;
-
-        // Relativistic Doppler beaming: approaching left side glows brighter
-        const doppler = Math.max(0.45, Math.min(1.45, 1.0 - (lx / (ehR * 3)) * 0.42));
-        const sinA = Math.sin(p.angle);
-
-        if (p.lensed || sinA < 0) {
-          backParticles.push({ x, y, px, py, p, doppler });
-        } else {
-          frontParticles.push({ x, y, px, py, p, doppler });
-        }
-      }
-
-      const drawParticleList = (list: typeof frontParticles, alphaMult: number) => {
-        if (!ctx) return;
-        ctx.save();
-        ctx.globalCompositeOperation = 'screen';
-        for (const item of list) {
-          const [rCol, gCol, bCol] = ACCRETION_COLORS[item.p.paletteIndex] ?? ACCRETION_COLORS[3];
-          const a = Math.min(1, item.p.alpha * item.doppler * alphaMult);
-          ctx.strokeStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${a})`;
-          ctx.lineWidth = item.p.size;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(item.px, item.py);
-          ctx.lineTo(item.x, item.y);
-          ctx.stroke();
-
-          ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${a * 0.9})`;
-          ctx.beginPath();
-          ctx.arc(item.x, item.y, item.p.size * 0.65, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      };
-
-      drawParticleList(backParticles, 0.72);
-
-      // Update debris tokens (render back-pass ones behind the event horizon)
-      const frontDebris: { x: number; y: number; scale: number; alpha: number; label: string; tangent: number }[] = [];
-      const backDebris: typeof frontDebris = [];
-
-      for (const token of debris) {
-        if (dt > 0) {
-          token.angle = (token.angle + (token.speed / Math.pow(token.radius, 0.9)) * dt) % (Math.PI * 2);
-          token.radius -= token.radialDrift * dt;
-          if (token.radius <= 1.12) {
-            token.radius = 2.75 + Math.random() * 0.95;
-          }
-        }
-        const rPx = ehR * token.radius;
-        const lx = Math.cos(token.angle) * rPx;
-        const ly = Math.sin(token.angle) * rPx * (tiltY + 0.08);
-        const x = cx + lx * cosRoll - ly * sinRoll;
-        const y = cy + lx * sinRoll + ly * cosRoll;
-        const proximity = Math.max(0, Math.min(1, (token.radius - 1.12) / 0.85));
-        const item = {
-          x,
-          y,
-          scale: 0.72 + proximity * 0.28,
-          alpha: token.opacity * proximity,
-          label: token.label,
-          tangent: roll + Math.cos(token.angle) * 0.22,
-        };
-        if (Math.sin(token.angle) < 0) backDebris.push(item);
-        else frontDebris.push(item);
-      }
-
-      const drawDebrisList = (list: typeof frontDebris) => {
-        if (!ctx) return;
-        ctx.save();
-        ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        for (const item of list) {
-          if (item.alpha <= 0.03) continue;
-          ctx.save();
-          ctx.translate(item.x, item.y);
-          ctx.rotate(item.tangent);
-          ctx.scale(item.scale, item.scale);
-          ctx.fillStyle = `rgba(221, 214, 254, ${item.alpha})`;
-          ctx.fillText(item.label, 0, 0);
-          ctx.restore();
-        }
-        ctx.restore();
-      };
-
-      drawDebrisList(backDebris);
-
-      // 5. Pure black singularity Event Horizon core & razor-thin purple photon sphere rim
-      const shadowHalo = ctx.createRadialGradient(cx, cy, ehR * 0.92, cx, cy, ehR * 1.24);
-      shadowHalo.addColorStop(0, 'rgba(0, 0, 0, 1)');
-      shadowHalo.addColorStop(0.7, 'rgba(0, 0, 0, 0.96)');
-      shadowHalo.addColorStop(0.84, 'rgba(157, 123, 255, 0.42)');
-      shadowHalo.addColorStop(1, 'rgba(129, 82, 245, 0)');
-      ctx.fillStyle = shadowHalo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, ehR * 1.24, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Solid black event horizon disk
-      ctx.fillStyle = '#000000';
-      ctx.beginPath();
-      ctx.arc(cx, cy, ehR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Photon sphere rim stroke (Doppler gradient brighter on approaching left limb)
-      const photonGrad = ctx.createLinearGradient(cx - ehR, cy - ehR * 0.4, cx + ehR, cy + ehR * 0.4);
-      photonGrad.addColorStop(0, 'rgba(245, 243, 255, 0.92)');
-      photonGrad.addColorStop(0.45, 'rgba(157, 123, 255, 0.72)');
-      photonGrad.addColorStop(1, 'rgba(105, 59, 208, 0.45)');
-      ctx.strokeStyle = photonGrad;
-      ctx.lineWidth = 1.65;
-      ctx.beginPath();
-      ctx.arc(cx, cy, ehR + 0.6, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 6. Front half of tilted accretion disk & luminous foreground plasma sweeping across horizon
-      drawRibbonEllipses(ctx, cx, cy, ehR, tiltY, roll, 'front');
-      drawParticleList(frontParticles, 1);
-      drawDebrisList(frontDebris);
-
-      if (!reducedMotion) {
-        rafId = requestAnimationFrame(drawFrame);
-      }
-    };
+    syncSize();
+    setWebglReady(true);
 
     const resizeObserver =
-      typeof ResizeObserver === 'function'
-        ? new ResizeObserver(() => {
-            syncCanvasSize();
-            if (reducedMotion) drawFrame(performance.now());
-          })
-        : null;
-    resizeObserver?.observe(stage);
+      typeof ResizeObserver === 'function' ? new ResizeObserver(() => syncSize()) : null;
+    resizeObserver?.observe(container);
+
+    const onWindowPointerMove = (e: globalThis.PointerEvent) => {
+      if (!hostRef.current) return;
+      const rect = hostRef.current.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      pointerTargetRef.current = {
+        x: Math.max(-1, Math.min(1, nx)),
+        y: Math.max(-1, Math.min(1, ny)),
+      };
+    };
+
+    const onWindowClick = () => {
+      flareRef.current = Math.min(1.4, flareRef.current + 0.85);
+    };
+
+    window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+    window.addEventListener('click', onWindowClick, { passive: true });
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!reducedMotion) {
+        uniforms.uTime.value += dt;
+      }
+
+      uniforms.uMouse.value.x += (pointerTargetRef.current.x - uniforms.uMouse.value.x) * 0.06;
+      uniforms.uMouse.value.y += (pointerTargetRef.current.y - uniforms.uMouse.value.y) * 0.06;
+      flareRef.current = Math.max(0, flareRef.current - dt * 1.15);
+      uniforms.uFlare.value = flareRef.current;
+
+      renderer?.render(scene, camera);
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
     if (reducedMotion) {
-      drawFrame(performance.now());
+      tick(performance.now());
     } else {
-      rafId = requestAnimationFrame(drawFrame);
+      rafId = requestAnimationFrame(tick);
     }
 
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('click', onWindowClick);
+      geometry.dispose();
+      material.dispose();
+      renderer?.dispose();
+      if (renderer?.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
     };
-  }, [requestedPath]);
-
-  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const rx = (event.clientX - rect.left) / rect.width;
-    const ry = (event.clientY - rect.top) / rect.height;
-    pointerTargetRef.current = {
-      nx: Math.max(-1, Math.min(1, (rx - 0.5) * 2)),
-      ny: Math.max(-1, Math.min(1, (ry - 0.5) * 2)),
-    };
-    setGlowOffset({
-      x: Math.round(35 + rx * 30),
-      y: Math.round(35 + ry * 30),
-    });
-  };
-
-  const handlePointerLeave = () => {
-    pointerTargetRef.current = { nx: 0, ny: 0 };
-    setGlowOffset({ x: 50, y: 50 });
-  };
-
-  const handleFeedSingularity = (_event: MouseEvent<HTMLElement>) => {
-    burstQueueRef.current = Math.min(48, burstQueueRef.current + 18);
-  };
+  }, []);
 
   return (
-    <figure
-      ref={stageRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      onClick={handleFeedSingularity}
-      className="relative w-full max-w-[780px] h-[290px] sm:h-[360px] mx-auto select-none cursor-crosshair overflow-visible flex items-center justify-center"
+    <div
+      ref={hostRef}
+      role="img"
       aria-label={
         isDe
           ? 'Animiertes Schwarzes Loch mit violettem Lichtring für Fehler 404'
           : 'Animated purple-haloed black hole scene for 404'
       }
+      className="pointer-events-none absolute inset-0 w-full h-full overflow-hidden bg-[#000000]"
     >
-      {/* Wide purple surrounding gravitational aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-16 -inset-y-12 transition-[background] duration-300"
-        style={{
-          background: `radial-gradient(ellipse 62% 54% at ${glowOffset.x}% ${glowOffset.y}%, rgba(129, 82, 245, 0.30) 0%, rgba(105, 59, 208, 0.16) 36%, rgba(76, 29, 149, 0.06) 64%, transparent 100%)`,
-        }}
-      />
-
-      {/* Fallback static purple black hole when 2D canvas is unavailable (e.g. jsdom or no-canvas env) */}
-      {!canvasReady && (
+      {/* Seamless static fallback when WebGL is unavailable (e.g. headless jsdom tests) */}
+      {!webglReady && (
         <div
           aria-hidden="true"
-          className="relative flex items-center justify-center w-64 h-64 pointer-events-none"
+          className="absolute inset-0 flex items-center justify-center -translate-y-24"
+          style={{
+            background:
+              'radial-gradient(ellipse 65% 48% at 50% 42%, rgba(129, 82, 245, 0.24) 0%, rgba(105, 59, 208, 0.11) 36%, rgba(0, 0, 0, 0) 74%)',
+          }}
         >
-          <div className="absolute w-72 h-24 rounded-full border-2 border-[#9D7BFF]/65 shadow-[0_0_48px_rgba(129,82,245,0.65)] -rotate-[8deg]" />
-          <div className="relative w-28 h-28 rounded-full bg-black border border-[#C4B5FD]/80 shadow-[0_0_70px_rgba(129,82,245,0.85)]" />
+          <div className="w-40 h-40 rounded-full bg-black border border-[#9D7BFF]/65 shadow-[0_0_96px_rgba(129,82,245,0.75)]" />
         </div>
       )}
-
-      {/* Real-time accretion disk & event horizon canvas */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="relative z-10 w-full h-full block"
-      />
-    </figure>
+    </div>
   );
 }

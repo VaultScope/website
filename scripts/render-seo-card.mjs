@@ -1,11 +1,10 @@
 /**
  * VaultScope SEO / OpenGraph Image Generator
- * Composites centered route path (/[page] without domain), responsive title,
- * and concise description onto public/assets/seo/seo-template.png (1672x941).
+ * Composites centered route pill (/[page] without domain), balanced headline,
+ * and clean description onto public/assets/seo/seo-template.png (1672x941 -> 1200x675).
  *
  * Usage:
  *   node scripts/render-seo-card.mjs --test --out-dir ./tmp/seo-previews --width 1200
- *   node scripts/render-seo-card.mjs --title "Cloud VPS" --desc "..." --eyebrow "/infrastructure/cloud" --out ./out.png --width 1200
  */
 
 import fs from 'node:fs';
@@ -22,9 +21,15 @@ const CANVAS_W = 1672;
 const CANVAS_H = 941;
 const CENTER_X = Math.round(CANVAS_W / 2);
 
-// Open black field sits safely between top padding (84) and bottom logos (y=776+)
-const SAFE_TOP_Y = 84;
-const SAFE_BOTTOM_Y = 736;
+// Open black field sits safely between top margin and bottom-left V / bottom-right VAULTSCOPE logos
+const SAFE_TOP_Y = 76;
+const SAFE_BOTTOM_Y = 732;
+
+const TRAILING_STOP_WORDS = new Set([
+  'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'via', 'with',
+  'am', 'an', 'auf', 'aus', 'bei', 'der', 'die', 'das', 'ein', 'eine', 'einer', 'für', 'im', 'in', 'mit', 'nach',
+  'oder', 'über', 'um', 'und', 'von', 'vor', 'zu', 'zum', 'zur',
+]);
 
 const cachedTemplates = new Map();
 
@@ -47,23 +52,65 @@ function escapeXml(str) {
 }
 
 /**
- * Strips redundant site suffix from HTML titles since the VAULTSCOPE mark is already on the template.
+ * Strips raw URLs, Markdown formatting, HTML entities, and unsupported color emojis
+ * so librsvg renders crisp, predictable vector typography cleanly.
  */
-export function cleanCardTitle(rawTitle) {
-  return String(rawTitle || 'VaultScope')
-    .replace(/\s*[—|-]\s*VaultScope(?:\s+(?:Docs|Documentation|Blog))?$/i, '')
-    .trim() || 'VaultScope';
+export function sanitizeCardText(raw) {
+  let s = String(raw || '');
+  s = s
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+
+  // Markdown links [label](url) -> label
+  s = s.replace(/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)]+\)/gi, '$1');
+  // Parenthesized raw URLs "(https://...)" or "— https://..."
+  s = s.replace(/\s*\(\s*https?:\/\/[^)\s]+\s*\)/gi, '');
+  s = s.replace(/\s*[—–-]\s*https?:\/\/\S+/gi, '');
+  s = s.replace(/\bhttps?:\/\/\S+/gi, '');
+  // Paired Markdown emphasis / code spans (preserves technical wildcards like *.vaultscope.dev)
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, '$1');
+  s = s.replace(/__([^_\n]+)__/g, '$1');
+  s = s.replace(/(^|[\s(>])\*([^*\n]+)\*(?=[\s.,!?;:)<]|$)/g, '$1$2');
+  s = s.replace(/`([^`\n]+)`/g, '$1');
+  // Strip emoji codepoints that Debian sans fonts render poorly or missing-box
+  s = s.replace(/[\uFE0E\uFE0F\u200D]/g, '').replace(/[\u{1F000}-\u{1FAFF}]/gu, '');
+
+  return s.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
 }
 
 /**
- * Normalizes a route path so the eyebrow strictly shows `/[page]` without any domain.
+ * Strips redundant site prefix/suffix from titles because VAULTSCOPE appears on the template.
  */
-export function formatRouteEyebrow(routePath) {
+export function cleanCardTitle(rawTitle) {
+  let s = sanitizeCardText(rawTitle || 'VaultScope');
+  s = s.replace(
+    /\s*[—–-]\s*VaultScope(?:\s+(?:Docs|Documentation|Blog|Infrastructure\s*&\s*Software))?$/i,
+    '',
+  );
+  s = s.replace(/^VaultScope\s*[—–-]\s+/i, '');
+  return s.trim() || 'VaultScope';
+}
+
+export function cleanCardDescription(rawDesc) {
+  return sanitizeCardText(rawDesc || '');
+}
+
+/**
+ * Normalizes a route path so the eyebrow pill strictly shows `/[page]` without domain,
+ * bounded to a comfortable length so mega-long blog slugs never bloat the pill.
+ */
+export function formatRouteEyebrow(routePath, maxLength = 46) {
   const raw = String(routePath || '/').trim();
   if (!raw || raw === '/') return '/';
-  const withoutDomain = raw.replace(/^https?:\/\/[^/]+/i, '');
+  const withoutDomain = raw.replace(/^https?:\/\/[^/]+/i, '').split(/[?#]/)[0];
   const prefixed = withoutDomain.startsWith('/') ? withoutDomain : `/${withoutDomain}`;
-  return prefixed.length > 1 ? prefixed.replace(/\/+$/, '') : '/';
+  const clean = prefixed.length > 1 ? prefixed.replace(/\/+$/, '') : '/';
+  if (clean.length <= maxLength) return clean;
+  const trimmed = clean.slice(0, maxLength - 1).replace(/[-/_]+$/, '');
+  return `${trimmed}…`;
 }
 
 /**
@@ -71,9 +118,13 @@ export function formatRouteEyebrow(routePath) {
  * Root maps to /seo/home.png so it stays clean alongside nested routes.
  */
 export function routeToSeoImagePath(routePath) {
-  const clean = formatRouteEyebrow(routePath).split(/[?#]/)[0];
-  if (!clean || clean === '/') return '/seo/home.png';
-  const safeSegments = clean
+  const clean = String(routePath || '/')
+    .trim()
+    .replace(/^https?:\/\/[^/]+/i, '')
+    .split(/[?#]/)[0];
+  const normalized = clean.length > 1 ? clean.replace(/\/+$/, '') : clean || '/';
+  if (!normalized || normalized === '/') return '/seo/home.png';
+  const safeSegments = normalized
     .replace(/^\/+/, '')
     .split('/')
     .filter((seg) => seg && seg !== '.' && seg !== '..')
@@ -83,11 +134,33 @@ export function routeToSeoImagePath(routePath) {
 }
 
 /**
- * Wraps plain text into lines by approximate character count so SVG <text> stays bounded.
+ * Estimates proportional Inter pixel width cleanly across narrow/wide glyphs.
  */
-function wrapText(text, maxCharsPerLine, maxLines) {
+function estimateTextPx(text, fontSize, weightScale = 1) {
+  let units = 0;
+  for (const ch of text) {
+    if ('iltfjI.,:;\'!| '.includes(ch)) units += 0.31;
+    else if ('()-/\\[]'.includes(ch)) units += 0.36;
+    else if ('mwWM@%€&'.includes(ch)) units += 0.86;
+    else if (ch >= 'A' && ch <= 'Z') units += 0.68;
+    else if (ch >= '0' && ch <= '9') units += 0.56;
+    else units += 0.52;
+  }
+  return units * fontSize * weightScale;
+}
+
+function finalizeTruncatedLine(lineStr) {
+  const words = lineStr.replace(/[,:;—–-]+$/, '').trim().split(/\s+/);
+  while (words.length > 2 && TRAILING_STOP_WORDS.has(words[words.length - 1].toLowerCase())) {
+    words.pop();
+  }
+  const clean = words.join(' ').replace(/[,:;—–-]+$/, '').trim();
+  return clean.endsWith('…') ? clean : `${clean}…`;
+}
+
+function wrapByPixelWidth(text, fontSize, maxWidthPx, maxLines, weightScale = 1) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
-  if (!clean) return [];
+  if (!clean) return { lines: [], truncated: false };
 
   const words = clean.split(' ');
   const lines = [];
@@ -96,100 +169,153 @@ function wrapText(text, maxCharsPerLine, maxLines) {
   for (let i = 0; i < words.length; i++) {
     const word = words[i];
     const candidate = current ? `${current} ${word}` : word;
-
-    if (candidate.length <= maxCharsPerLine) {
+    if (estimateTextPx(candidate, fontSize, weightScale) <= maxWidthPx) {
       current = candidate;
-    } else {
-      if (current) {
-        lines.push(current);
-        current = word;
-      } else {
-        lines.push(word.slice(0, maxCharsPerLine - 1) + '…');
-        current = '';
-      }
+    } else if (current) {
+      lines.push(current);
       if (lines.length === maxLines) {
-        const last = lines[maxLines - 1];
-        if (!last.endsWith('…')) {
-          lines[maxLines - 1] =
-            last.length > maxCharsPerLine - 1
-              ? last.slice(0, maxCharsPerLine - 2).trimEnd() + '…'
-              : last + '…';
-        }
-        return lines;
+        lines[maxLines - 1] = finalizeTruncatedLine(lines[maxLines - 1]);
+        return { lines, truncated: true };
       }
+      current = word;
+    } else {
+      // Single ultra-long word/hyphen-token: hard-fit cleanly
+      let slice = '';
+      for (const ch of word) {
+        if (estimateTextPx(`${slice}${ch}…`, fontSize, weightScale) > maxWidthPx && slice.length > 2) {
+          break;
+        }
+        slice += ch;
+      }
+      lines.push(`${slice}…`);
+      return { lines, truncated: true };
     }
   }
 
   if (current) {
     if (lines.length < maxLines) {
       lines.push(current);
-    } else if (lines.length === maxLines) {
-      const last = lines[maxLines - 1];
-      if (!last.endsWith('…')) {
-        lines[maxLines - 1] =
-          last.length > maxCharsPerLine - 1
-            ? last.slice(0, maxCharsPerLine - 2).trimEnd() + '…'
-            : last + '…';
-      }
+    } else {
+      lines[maxLines - 1] = finalizeTruncatedLine(lines[maxLines - 1]);
+      return { lines, truncated: true };
     }
   }
 
-  return lines;
+  return { lines, truncated: false };
 }
 
-function pickTitleMetrics(title) {
-  const len = title.trim().length;
-  if (len <= 20) {
-    return { fontSize: 96, lineHeight: 108, letterSpacing: -2.4, maxChars: 24, maxLines: 2 };
+/**
+ * Balances 2-line headlines so words distribute evenly instead of leaving an orphan word.
+ */
+function balanceTwoLineSplit(text, fontSize, maxWidthPx, weightScale = 1.04) {
+  const words = text.split(' ').filter(Boolean);
+  if (words.length < 3) return null;
+
+  let bestSplit = null;
+  let bestDiff = Infinity;
+
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(' ');
+    const l2 = words.slice(i).join(' ');
+    const w1 = estimateTextPx(l1, fontSize, weightScale);
+    const w2 = estimateTextPx(l2, fontSize, weightScale);
+    if (w1 <= maxWidthPx && w2 <= maxWidthPx) {
+      const diff = Math.abs(w1 - w2);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestSplit = [l1, l2];
+      }
+    }
   }
-  if (len <= 36) {
-    return { fontSize: 78, lineHeight: 88, letterSpacing: -2.0, maxChars: 28, maxLines: 2 };
+  return bestSplit;
+}
+
+function layoutTitle(displayTitle) {
+  const candidates = [
+    { fontSize: 78, lineHeight: 90, letterSpacing: -2.0, maxLines: 2, maxWidth: 1240 },
+    { fontSize: 66, lineHeight: 78, letterSpacing: -1.6, maxLines: 2, maxWidth: 1260 },
+    { fontSize: 58, lineHeight: 70, letterSpacing: -1.3, maxLines: 3, maxWidth: 1280 },
+    { fontSize: 50, lineHeight: 62, letterSpacing: -1.0, maxLines: 3, maxWidth: 1280 },
+  ];
+
+  for (const cfg of candidates) {
+    const singlePx = estimateTextPx(displayTitle, cfg.fontSize, 1.05);
+    if (singlePx <= cfg.maxWidth) {
+      return { ...cfg, lines: [displayTitle] };
+    }
+    const balanced = balanceTwoLineSplit(displayTitle, cfg.fontSize, cfg.maxWidth, 1.05);
+    if (balanced) {
+      return { ...cfg, lines: balanced };
+    }
+    const wrapped = wrapByPixelWidth(displayTitle, cfg.fontSize, cfg.maxWidth, cfg.maxLines, 1.05);
+    if (!wrapped.truncated) {
+      return { ...cfg, lines: wrapped.lines };
+    }
   }
-  if (len <= 56) {
-    return { fontSize: 64, lineHeight: 74, letterSpacing: -1.5, maxChars: 34, maxLines: 3 };
-  }
-  return { fontSize: 54, lineHeight: 64, letterSpacing: -1.2, maxChars: 40, maxLines: 3 };
+
+  const fallback = candidates[candidates.length - 1];
+  const wrapped = wrapByPixelWidth(displayTitle, fallback.fontSize, fallback.maxWidth, 3, 1.05);
+  return { ...fallback, lines: wrapped.lines };
 }
 
 function buildOverlaySvg({ title, description, eyebrow, badge }) {
   const displayTitle = cleanCardTitle(title);
-  const titleMetrics = pickTitleMetrics(displayTitle);
-  const titleLines = wrapText(displayTitle, titleMetrics.maxChars, titleMetrics.maxLines);
+  const titleLayout = layoutTitle(displayTitle);
 
-  const descFontSize = 30;
-  const descLineHeight = 44;
-  const descLines = wrapText(description, 64, 2);
+  const cleanDesc = cleanCardDescription(description);
+  const descFontSize = 31;
+  const descLineHeight = 46;
+  const descWrapped = wrapByPixelWidth(cleanDesc, descFontSize, 1140, 3, 1.0);
+  const descLines = descWrapped.lines;
 
   const routeText = eyebrow ? formatRouteEyebrow(eyebrow) : '';
-  const pillHeight = routeText ? 42 : 0;
-  const gapAfterPill = routeText ? 34 : 0;
-  const titleBlockH = titleLines.length * titleMetrics.lineHeight;
-  const gapAfterTitle = descLines.length > 0 ? 28 : 0;
+  const pillLabel = badge ? `${routeText}  ·  ${sanitizeCardText(badge)}` : routeText;
+  const pillHeight = routeText ? 48 : 0;
+  const gapAfterPill = routeText ? 38 : 0;
+  const titleBlockH = titleLayout.lines.length * titleLayout.lineHeight;
+  const gapAfterTitle = descLines.length > 0 ? 30 : 0;
   const descBlockH = descLines.length * descLineHeight;
 
   const totalBlockH = pillHeight + gapAfterPill + titleBlockH + gapAfterTitle + descBlockH;
   const startY = Math.max(SAFE_TOP_Y, Math.round((SAFE_TOP_Y + SAFE_BOTTOM_Y - totalBlockH) / 2));
+  const glowCenterY = Math.round(startY + totalBlockH * 0.45);
 
-  const parts = [];
+  const parts = [
+    `<defs>
+      <radialGradient id="vs-seo-aura" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#8152F5" stop-opacity="0.22" />
+        <stop offset="45%" stop-color="#693BD0" stop-opacity="0.09" />
+        <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="vs-pill-border" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#8152F5" stop-opacity="0.40" />
+        <stop offset="50%" stop-color="#C4B5FD" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#8152F5" stop-opacity="0.40" />
+      </linearGradient>
+    </defs>`,
+    `<ellipse cx="${CENTER_X}" cy="${glowCenterY}" rx="740" ry="370" fill="url(#vs-seo-aura)" />`,
+  ];
+
   let cursorY = startY;
 
   if (routeText) {
-    const labelStr = badge ? `${routeText}  ·  ${badge}` : routeText;
-    const pillW = Math.max(120, Math.min(1200, Math.round(labelStr.length * 14.2 + 56)));
+    // JetBrains Mono at 22px averages ~13.3px per char
+    const pillW = Math.max(136, Math.min(1120, Math.round(pillLabel.length * 13.4 + 64)));
     const pillX = CENTER_X - Math.round(pillW / 2);
     parts.push(
-      `<rect x="${pillX}" y="${cursorY}" width="${pillW}" height="${pillHeight}" rx="21" fill="#8152F5" fill-opacity="0.12" stroke="#8152F5" stroke-opacity="0.45" stroke-width="1.2" />`,
+      `<rect x="${pillX}" y="${cursorY}" width="${pillW}" height="${pillHeight}" rx="24" fill="#100B1E" fill-opacity="0.92" stroke="url(#vs-pill-border)" stroke-width="1.35" />`,
     );
     parts.push(
-      `<text x="${CENTER_X}" y="${cursorY + 28}" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="21" font-weight="500" letter-spacing="0.4" fill="#C4B5FD">${escapeXml(labelStr)}</text>`,
+      `<text x="${CENTER_X}" y="${cursorY + 31}" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="22" font-weight="500" letter-spacing="0.2" fill="#DDD6FE">${escapeXml(pillLabel)}</text>`,
     );
     cursorY += pillHeight + gapAfterPill;
   }
 
-  for (let i = 0; i < titleLines.length; i++) {
-    const lineY = cursorY + Math.round(titleMetrics.fontSize * 0.86) + i * titleMetrics.lineHeight;
+  for (let i = 0; i < titleLayout.lines.length; i++) {
+    const lineY =
+      cursorY + Math.round(titleLayout.fontSize * 0.86) + i * titleLayout.lineHeight;
     parts.push(
-      `<text x="${CENTER_X}" y="${lineY}" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="${titleMetrics.fontSize}" font-weight="600" letter-spacing="${titleMetrics.letterSpacing}" fill="#FAFAFA">${escapeXml(titleLines[i])}</text>`,
+      `<text x="${CENTER_X}" y="${lineY}" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="${titleLayout.fontSize}" font-weight="700" letter-spacing="${titleLayout.letterSpacing}" fill="#FAFAFA">${escapeXml(titleLayout.lines[i])}</text>`,
     );
   }
 
@@ -198,7 +324,7 @@ function buildOverlaySvg({ title, description, eyebrow, badge }) {
   for (let i = 0; i < descLines.length; i++) {
     const lineY = cursorY + Math.round(descFontSize * 0.86) + i * descLineHeight;
     parts.push(
-      `<text x="${CENTER_X}" y="${lineY}" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="${descFontSize}" font-weight="400" fill="#A1A1AA">${escapeXml(descLines[i])}</text>`,
+      `<text x="${CENTER_X}" y="${lineY}" text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="${descFontSize}" font-weight="400" fill="#B4B4C2">${escapeXml(descLines[i])}</text>`,
     );
   }
 
@@ -214,48 +340,70 @@ export async function renderSeoCard({
   badge = '',
   templatePath = DEFAULT_TEMPLATE,
   outPath,
+  outBuffer = false,
   width = 1200,
 }) {
   const svg = buildOverlaySvg({ title, description, eyebrow, badge });
   const tplBuf = getTemplateBuffer(templatePath);
 
-  // Composite at full template resolution first, then resize cleanly to avoid mismatch errors
-  const compositedBuf = await sharp(tplBuf)
+  // Composite onto 1672x941 template cleanly into raw pixels first (avoids double PNG encode)
+  const { data: rawData, info } = await sharp(tplBuf)
     .composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
-    .png()
-    .toBuffer();
+    .raw()
+    .toBuffer({ resolveWithObject: true });
 
-  let finalPipeline = sharp(compositedBuf);
+  let pipeline = sharp(rawData, {
+    raw: { width: info.width, height: info.height, channels: info.channels },
+  });
   if (width && width !== CANVAS_W) {
-    finalPipeline = finalPipeline.resize({ width });
+    pipeline = pipeline.resize({ width });
   }
-
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  await finalPipeline.png({ compressionLevel: 9 }).toFile(outPath);
 
   const finalWidth = width || CANVAS_W;
   const finalHeight = width ? Math.round((width * CANVAS_H) / CANVAS_W) : CANVAS_H;
-  return { outPath, width: finalWidth, height: finalHeight };
+
+  if (outBuffer || !outPath) {
+    const buffer = await pipeline.png({ compressionLevel: 8 }).toBuffer();
+    if (outPath) {
+      fs.mkdirSync(path.dirname(outPath), { recursive: true });
+      fs.writeFileSync(outPath, buffer);
+    }
+    return { buffer, outPath: outPath || null, width: finalWidth, height: finalHeight };
+  }
+
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  await pipeline.png({ compressionLevel: 9 }).toFile(outPath);
+  return { buffer: null, outPath, width: finalWidth, height: finalHeight };
 }
 
 const TEST_CASES = [
   {
     file: '01-home.png',
     eyebrow: '/',
-    title: 'Infrastructure and Software, Engineered Together',
-    description: 'Cloud VPS, Dedicated Servers, and managed open-source containers on sovereign European infrastructure.',
+    title: 'VaultScope — Infrastructure and Software, Engineered Together',
+    description:
+      'VaultScope builds Cloud VPS, Dedicated Servers, and software on transparent, open-source infrastructure in Europe.',
   },
   {
     file: '02-deploy.png',
     eyebrow: '/deploy',
-    title: 'One-Click Container Deploy (€2.49–€9.99/mo)',
-    description: 'Deploy 102+ open-source apps on Falkenstein containers or export portable compose stacks with *.vaultscope.dev TLS.',
+    title: 'VaultScope OCD — One-Click Container Deploy (€2.49–€9.99/mo)',
+    description:
+      'Deploy 102+ open-source apps and 32 verified Pelican runtimes on European containers in Falkenstein with *.vaultscope.dev TLS.',
   },
   {
-    file: '03-dedicated.png',
-    eyebrow: '/infrastructure/dedicated',
-    title: 'Dedicated Bare-Metal Servers',
-    description: 'Single-tenant physical hardware with NVMe storage and automated DDoS mitigation in European datacenters.',
+    file: '03-mcp-no-url.png',
+    eyebrow: '/docs/customer/mcp',
+    title: 'VaultScope MCP Server Guide — https://mcp.vaultscope.dev/mcp',
+    description:
+      'Connect AI assistants and IDE agents to VaultScope over Streamable HTTP (https://mcp.vaultscope.dev/mcp) or local stdio under GNU AGPL-3.0-only.',
+  },
+  {
+    file: '04-long-blog-de.png',
+    eyebrow: '/de/resources/blog/vaultscope-expands-european-infrastructure-dashboard-capabilities-security',
+    title: 'VaultScope Expands European Infrastructure, Dashboard Capabilities & Security — VaultScope Blog',
+    description:
+      'We’re planning *everything* new: [Dedicated Servers](https://vaultscope.de/infrastructure/dedicated) in Amsterdam, billing improvements, and Art. 28 GDPR compliance.',
   },
 ];
 
@@ -293,18 +441,19 @@ if (isMain) {
     }
   } else if (args.title) {
     const outPath = path.resolve(args.out || path.join(ROOT_DIR, 'seo-card.png'));
+    const width = args.width ? Number(args.width) : 1200;
     const res = await renderSeoCard({
       title: args.title,
-      description: args.desc || '',
+      description: args.desc || args.description || '',
       eyebrow: args.eyebrow || '/',
       badge: args.badge || '',
       outPath,
-      width: args.width ? Number(args.width) : 1200,
+      width,
     });
-    console.log(`✓ Generated SEO image (${res.width}x${res.height}) → ${res.outPath}`);
+    console.log(`✓ Generated ${res.outPath} (${res.width}x${res.height})`);
   } else {
     console.log('Usage:');
-    console.log('  node scripts/render-seo-card.mjs --test [--out-dir ./seo-test-output] [--width 1200]');
-    console.log('  node scripts/render-seo-card.mjs --title "Title" --desc "Description" [--eyebrow "/deploy"] --out ./card.png');
+    console.log('  node scripts/render-seo-card.mjs --test --out-dir ./tmp/seo --width 1200');
+    console.log('  node scripts/render-seo-card.mjs --title "..." --desc "..." --eyebrow "/deploy" --out ./card.png');
   }
 }

@@ -16,22 +16,46 @@ ARG VITE_STRIPE_PUBLISHABLE_KEY
 ENV VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY
 
 COPY . .
-RUN npm run build
+RUN npm run build && npm prune --omit=dev
 
-# Production stage
-FROM caddy:2-alpine
-RUN addgroup -g 10001 -S caddy \
-    && adduser -u 10001 -S -G caddy -H -D caddy \
+# Caddy binary source
+FROM caddy:2-alpine AS caddy-bin
+
+# Production runtime: Caddy (:3000) + Dynamic Node SEO Image Server (:3100)
+FROM node:22-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      fontconfig fonts-inter fonts-jetbrains-mono fonts-dejavu-core wget ca-certificates \
+    && rm -rf /var/lib/apt/lists/* && fc-cache -f \
+    && groupadd -g 10001 -r caddy \
+    && useradd -u 10001 -r -g caddy -M -s /sbin/nologin caddy \
     && mkdir -p /data/caddy /config/caddy /srv \
     && chown -R caddy:caddy /data /config
+
+COPY --from=caddy-bin /usr/bin/caddy /usr/bin/caddy
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
+COPY --from=build /app/node_modules /app/node_modules
+COPY --from=build /app/package.json /app/package.json
+COPY --from=build /app/public/assets/seo/seo-template.png /app/public/assets/seo/seo-template.png
+COPY --from=build /app/scripts/render-seo-card.mjs /app/scripts/render-seo-card.mjs
+COPY --from=build /app/scripts/seo-server.mjs /app/scripts/seo-server.mjs
+COPY --from=build /app/scripts/start-storefront.mjs /app/scripts/start-storefront.mjs
+
 ENV PORT=3000 \
+    SEO_HOST=127.0.0.1 \
+    SEO_PORT=3100 \
+    SEO_STATIC_DIR=/srv \
+    SEO_ROUTES_PATH=/srv/seo-routes.json \
+    SEO_TEMPLATE_PATH=/app/public/assets/seo/seo-template.png \
+    INTERNAL_API_URL=http://vaultscope-api:3000/api \
     XDG_DATA_HOME=/data \
     XDG_CONFIG_HOME=/config
+
 USER caddy
 
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=20s \
-    CMD wget --spider -q http://127.0.0.1:3000 || exit 1
+    CMD wget --spider -q http://127.0.0.1:3000 && wget --spider -q http://127.0.0.1:3100/health || exit 1
 
 EXPOSE 3000
+CMD ["node", "/app/scripts/start-storefront.mjs"]

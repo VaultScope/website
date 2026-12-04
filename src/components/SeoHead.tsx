@@ -20,7 +20,7 @@ const DEFAULT_DESCRIPTION =
   'VaultScope builds and operates European cloud infrastructure, dedicated servers, encrypted SFTP storage, One-Click Deploy (OCD), and open-source software in Germany.';
 const DEFAULT_IMAGE = 'https://vaultscope.de/og-image.png';
 const DOMAIN = 'https://vaultscope.de';
-const DYNAMIC_IMAGE_FALLBACK_PREFIXES = ['/ps/', '/dashboard', '/admin', '/auth', '/login', '/register', '/checkout', '/verify'];
+const DYNAMIC_IMAGE_FALLBACK_PREFIXES = ['/dashboard', '/admin', '/auth', '/login', '/register', '/checkout', '/verify'];
 
 function normalizeLocalizedPaths(rawPath: string, locale: 'en' | 'de') {
   const clean = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
