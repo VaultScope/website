@@ -3,19 +3,28 @@ import { HardDrive, Lock, Terminal, Shield, Check, ArrowRight } from 'lucide-rea
 import { LocaleLink, useTranslation } from '../i18n/context';
 import { useCatalogProducts } from '../lib/catalog';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { SeoHead } from '../components/SeoHead';
+import {
+  buildBreadcrumbList,
+  buildInfrastructureServiceSchema,
+  summarizeOfferRange,
+} from '../lib/seoSchema';
 
 export function InfrastructureStorage() {
   const { locale } = useTranslation();
   const isDe = locale === 'de';
   const { products: storagePlans, loading, error, reload } = useCatalogProducts('storage');
 
+  const storageTitle = isDe
+    ? 'SFTP-Speicher — Verschlüsselter Offsite-Backup-Speicher | VaultScope'
+    : 'SFTP Storage — Encrypted Offsite Backup Storage | VaultScope';
+  const storageDescription = isDe
+    ? 'Chroot-isolierter, ZFS-gestützter SFTP-, SCP-, rsync-, BorgBackup- und Restic-Speicher in Europa.'
+    : 'Chroot-isolated, ZFS-backed SFTP, SCP, rsync, BorgBackup, and Restic storage in Europe.';
+
   useDocumentMeta({
-    title: isDe
-      ? 'SFTP-Speicher — Verschlüsselter Offsite-Backup-Speicher | VaultScope'
-      : 'SFTP Storage — Encrypted Offsite Backup Storage | VaultScope',
-    description: isDe
-      ? 'Chroot-isolierter, ZFS-gestützter SFTP-, SCP-, rsync-, BorgBackup- und Restic-Speicher in Europa.'
-      : 'Chroot-isolated, ZFS-backed SFTP, SCP, rsync, BorgBackup, and Restic storage in Europe.',
+    title: storageTitle,
+    description: storageDescription,
   });
 
   const features = isDe
@@ -96,6 +105,31 @@ export function InfrastructureStorage() {
 
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)]">
+      <SeoHead
+        title={storageTitle.replace(' | VaultScope', '')}
+        description={storageDescription}
+        path="/infrastructure/storage"
+        jsonLd={[
+          buildInfrastructureServiceSchema(
+            {
+              name: isDe ? 'VaultScope SFTP-Speicher' : 'VaultScope SFTP Storage',
+              description: storageDescription,
+              path: '/infrastructure/storage',
+              serviceType: 'Encrypted Offsite ZFS SFTP Backup Storage',
+              offers: summarizeOfferRange(storagePlans),
+            },
+            isDe,
+          ),
+          buildBreadcrumbList(
+            [
+              { name: 'VaultScope', path: '/' },
+              { name: isDe ? 'Infrastruktur' : 'Infrastructure', path: '/infrastructure' },
+              { name: isDe ? 'SFTP-Speicher' : 'SFTP Storage', path: '/infrastructure/storage' },
+            ],
+            isDe,
+          ),
+        ]}
+      />
       <PageHero
         breadcrumbs={[
           { label: isDe ? 'Infrastruktur' : 'Infrastructure', href: '/infrastructure/' },

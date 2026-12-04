@@ -2,6 +2,11 @@ import { PageHero, Button, RuledTable, CatalogErrorState } from '../components/S
 import { WaitlistForm } from '../components/WaitlistForm';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
+import {
+  buildBreadcrumbList,
+  buildInfrastructureServiceSchema,
+  summarizeOfferRange,
+} from '../lib/seoSchema';
 import { SeoHead } from '../components/SeoHead';
 import { useCatalogProducts } from '../lib/catalog';
 
@@ -19,6 +24,26 @@ export const InfrastructureCloud = () => {
         title={t.infrastructureCloud.title.replace(' — VaultScope', '')}
         description={t.infrastructureCloud.metaDescription}
         path="/infrastructure/cloud"
+        jsonLd={[
+          buildInfrastructureServiceSchema(
+            {
+              name: 'VaultScope Cloud VPS',
+              description: t.infrastructureCloud.metaDescription,
+              path: '/infrastructure/cloud',
+              serviceType: 'Cloud Virtual Private Server Hosting',
+              offers: summarizeOfferRange(products),
+            },
+            isDe,
+          ),
+          buildBreadcrumbList(
+            [
+              { name: 'VaultScope', path: '/' },
+              { name: isDe ? 'Infrastruktur' : 'Infrastructure', path: '/infrastructure' },
+              { name: 'Cloud VPS', path: '/infrastructure/cloud' },
+            ],
+            isDe,
+          ),
+        ]}
       />
 
       <PageHero

@@ -1,0 +1,25 @@
+# VaultScope
+
+> European infrastructure and open-source container hosting engineered in Germany: One-Click Deploy (OCD) containers with automated HTTPS on `*.vaultscope.dev`, encrypted ZFS-backed SFTP storage, dedicated bare-metal servers, and an official Streamable HTTP Model Context Protocol (MCP) server.
+
+## Hosted MCP Endpoint (for AI Assistants)
+
+- Streamable HTTP MCP Server: https://mcp.vaultscope.dev/mcp
+- MCP Discovery Metadata: https://mcp.vaultscope.dev/.well-known/mcp.json
+- Storefront Discovery Alias: https://vaultscope.de/.well-known/mcp.json
+- GitHub Repository: https://github.com/VaultScope/mcp
+- Capabilities: Unauthenticated read tools (`vaultscope_list_products`, `vaultscope_search_ocd_apps`, `vaultscope_check_tier_compatibility`, `vaultscope_get_platform_info`), resources (`vaultscope://catalog/products`, `vaultscope://ocd/templates`, `vaultscope://docs/overview`), and customer-authenticated container/domain tools via Bearer JWT.
+
+## Core Infrastructure & Offerings
+
+- [VaultScope Storefront](https://vaultscope.de/): Overview of infrastructure, open-source engineering, and live plan catalog.
+- [One-Click Deploy (OCD)](https://vaultscope.de/deploy): Deploy 102+ open-source blueprints and 32 verified Pelican runtime & database eggs in Falkenstein, DE (DE-FSN1) or export portable `docker-compose.yml` bundles to your own Linux VPS.
+  - OCD Container Starter: €2.49/mo · 1 vCPU (Shared) · 1 GB RAM (Shared) · 15 GB Enterprise HDD Persistent Volume · Unmetered / Fair Use · No trials.
+  - OCD Container Standard: €5.99/mo · 2 vCPU (Shared) · 4 GB RAM (Shared) · 40 GB Enterprise HDD Persistent Volume · Unmetered / Fair Use · Full DB & web app compatibility.
+  - OCD Container Pro Stack: €9.99/mo · 4 vCPU (Shared) · 8 GB RAM (Shared) · 100 GB Enterprise HDD Persistent Volume · Unmetered / Fair Use · Built for multi-container Compose stacks.
+  - Subdomains & TLS: Every active OCD instance includes 1 free `*.vaultscope.dev` subdomain with Cloudflare Auto-DNS and automated Let's Encrypt HTTPS. Optional €1.99/mo per-account Domain Add-On unlocks unlimited custom domains + 5 additional `*.vaultscope.dev` subdomains.
+- [SFTP Cloud Storage](https://vaultscope.de/infrastructure/storage): Chroot-isolated, ZFS-backed Enterprise HDD offsite backup storage (`sftp.vaultscope.de:2022`) with SFTP, SCP, FTPS, and WebDAV.
+- [Dedicated Root Servers](https://vaultscope.de/infrastructure/dedicated): Unshared AMD EPYC & Ryzen bare-metal hardware in Amsterdam (NL) with 1 Gbps unmetered uplinks and KVM/IPMI access.
+- [Cloud VPS](https://vaultscope.de/infrastructure/cloud): KVM/Proxmox VE virtual Linux servers on European infrastructure.
+- [Documentation](https://vaultscope.de/docs): Customer guides, CAMOS, VAMOS, Project Pegasus, and API references.
+- [Sitemap](https://vaultscope.de/sitemap.xml)

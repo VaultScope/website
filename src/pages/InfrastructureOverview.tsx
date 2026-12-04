@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
 import { SeoHead } from '../components/SeoHead';
+import { buildBreadcrumbList, buildInfrastructureServiceSchema } from '../lib/seoSchema';
 
 export const InfrastructureOverview = () => {
   const { t, locale } = useLanguage();
@@ -172,6 +173,26 @@ export const InfrastructureOverview = () => {
         title={t.infrastructureOverview.title}
         description={t.infrastructureOverview.description}
         path="/infrastructure"
+        jsonLd={[
+          buildInfrastructureServiceSchema(
+            {
+              name: isDe
+                ? 'VaultScope Infrastruktur-Plattformen'
+                : 'VaultScope Infrastructure Platforms',
+              description: t.infrastructureOverview.description,
+              path: '/infrastructure',
+              serviceType: 'Cloud Infrastructure Hosting',
+            },
+            isDe,
+          ),
+          buildBreadcrumbList(
+            [
+              { name: 'VaultScope', path: '/' },
+              { name: isDe ? 'Infrastruktur' : 'Infrastructure', path: '/infrastructure' },
+            ],
+            isDe,
+          ),
+        ]}
       />
 
       {/* 1. Wide Minimal Infrastructure Hero */}

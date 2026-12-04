@@ -74,9 +74,9 @@ const BASE_ROUTES = [
   },
   {
     path: '/deploy',
-    title: 'ODP — Open Deployment Platform',
-    description: 'One-click deployment engine for open-source applications, databases, and microservices with instant DNS and SSL provisioning.',
-    priority: '0.8',
+    title: 'VaultScope OCD — One-Click Container Deploy (€2.49–€9.99/mo)',
+    description: 'Deploy 102+ open-source apps and 32 verified Pelican runtimes on European Enterprise HDD containers in Falkenstein (DE-FSN1) or export portable docker-compose.yml stacks to your own VPS with automated *.vaultscope.dev TLS.',
+    priority: '0.9',
     changefreq: 'weekly',
   },
   {
@@ -352,9 +352,9 @@ const BASE_ROUTES = [
   },
   {
     path: '/de/deploy',
-    title: 'ODP — Open Deployment Platform',
-    description: 'One-Click-Deployment-Engine für Open-Source-Anwendungen, Datenbanken und Microservices mit automatischer DNS- und SSL-Bereitstellung.',
-    priority: '0.8',
+    title: 'VaultScope OCD — One-Click Container Deploy (€2.49–€9.99/Mo.)',
+    description: 'Deploye über 102 Open-Source-Apps und 32 verifizierte Pelican-Runtimes auf europäischen Enterprise-HDD-Containern in Falkenstein (DE-FSN1) oder exportiere portierbare Compose-Stacks inklusive automatischem *.vaultscope.dev-TLS.',
+    priority: '0.9',
     changefreq: 'weekly',
   },
   {
@@ -611,6 +611,95 @@ function getLocaleUrls(routePath) {
   };
 }
 
+function serializeSafeJsonLd(payload) {
+  return JSON.stringify(payload).replace(/</g, '\\u003c');
+}
+
+function buildRouteJsonLd(route, fullTitle, canonicalUrl, isDe) {
+  const { enUrl } = getLocaleUrls(route.path);
+  const enCleanPath = new URL(enUrl).pathname;
+
+  const orgSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'VaultScope',
+    url: DOMAIN,
+    logo: `${DOMAIN}/logos/vaultscope-lockup-dark.png`,
+    email: 'administration@vaultscope.de',
+    address: { '@type': 'PostalAddress', addressCountry: 'DE' },
+  };
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'VaultScope',
+    url: DOMAIN,
+    inLanguage: ['en', 'de'],
+  };
+
+  const schemas = [orgSchema, websiteSchema];
+
+  if (enCleanPath === '/deploy') {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'VaultScope One-Click Deploy (OCD)',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Linux',
+      url: canonicalUrl,
+      description: route.description,
+      provider: { '@type': 'Organization', name: 'VaultScope', url: DOMAIN },
+      offers: {
+        '@context': 'https://schema.org',
+        '@type': 'AggregateOffer',
+        priceCurrency: 'EUR',
+        lowPrice: '2.49',
+        highPrice: '9.99',
+        offerCount: '3',
+        offers: [
+          { '@type': 'Offer', name: 'OCD Container Starter', price: '2.49', priceCurrency: 'EUR' },
+          { '@type': 'Offer', name: 'OCD Container Standard', price: '5.99', priceCurrency: 'EUR' },
+          { '@type': 'Offer', name: 'OCD Container Pro Stack', price: '9.99', priceCurrency: 'EUR' },
+        ],
+      },
+    });
+  } else if (enCleanPath.startsWith('/infrastructure') || enCleanPath === '/hosting') {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: fullTitle,
+      serviceType: isDe ? 'Cloud- und Server-Infrastruktur' : 'Cloud & Server Infrastructure',
+      url: canonicalUrl,
+      description: route.description,
+      provider: { '@type': 'Organization', name: 'VaultScope', url: DOMAIN },
+      areaServed: 'EU',
+    });
+  } else if (enCleanPath.startsWith('/software/')) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: fullTitle,
+      applicationCategory: 'InfrastructureSoftware',
+      operatingSystem: 'Linux',
+      url: canonicalUrl,
+      description: route.description,
+      publisher: { '@type': 'Organization', name: 'VaultScope', url: DOMAIN },
+    });
+  } else if (route.type === 'article') {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      headline: fullTitle,
+      description: route.description,
+      url: canonicalUrl,
+      inLanguage: isDe ? 'de' : 'en',
+      publisher: { '@type': 'Organization', name: 'VaultScope', url: DOMAIN },
+    });
+  }
+
+  return schemas;
+}
+
 function generateHtml(route) {
   const fullTitle = route.title.includes('VaultScope')
     ? route.title
@@ -624,86 +713,66 @@ function generateHtml(route) {
   // Set <html lang="...">
   html = html.replace(/<html\s+lang="[^"]*"/i, () => `<html lang="${isDe ? 'de' : 'en'}"`);
 
+  // Strip any stale per-route SEO tags before injecting fresh metadata
+  html = html
+    .replace(/<link\s+rel="(canonical|alternate)"[^>]*\/?>\s*/gi, '')
+    .replace(/<meta\s+(property="(og:|article:)[^"]*"|name="(description|robots|twitter:[^"]*)")\s+[^>]*\/?>\s*/gi, '')
+    .replace(/<script\s+type="application\/ld\+json"[^>]*data-vs-static-jsonld="true"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+
   // Replace <title>
   html = html.replace(/<title>.*?<\/title>/s, () => `<title>${escapeHtml(fullTitle)}</title>`);
 
-  // Replace <meta name="description" ...>
-  html = html.replace(
-    /<meta\s+name="description"\s+content=".*?"\s*\/?>/s,
-    () => `<meta name="description" content="${escapeHtml(route.description)}" />`
-  );
-
-  // Replace og:title / og:description / og:url / og:image / og:type
-  html = html.replace(
-    /<meta\s+property="og:title"\s+content=".*?"\s*\/?>/s,
-    () => `<meta property="og:title" content="${escapeHtml(fullTitle)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:description"\s+content=".*?"\s*\/?>/s,
-    () => `<meta property="og:description" content="${escapeHtml(route.description)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:url"\s+content=".*?"\s*\/?>/s,
-    () => `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:image"\s+content=".*?"\s*\/?>/s,
-    () => `<meta property="og:image" content="${escapeHtml(image)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:type"\s+content=".*?"\s*\/?>/s,
-    () => `<meta property="og:type" content="${escapeHtml(type)}" />`
-  );
-
-  // Replace twitter tags
-  html = html.replace(
-    /<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/s,
-    () => `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`
-  );
-  html = html.replace(
-    /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/s,
-    () => `<meta name="twitter:description" content="${escapeHtml(route.description)}" />`
-  );
-  html = html.replace(
-    /<meta\s+name="twitter:image"\s+content=".*?"\s*\/?>/s,
-    () => `<meta name="twitter:image" content="${escapeHtml(image)}" />`
-  );
-
-  // Replace canonical link & inject hreflang alternates
-  const hreflangTags = [
+  const jsonLdPayload = buildRouteJsonLd(route, fullTitle, canonicalUrl, isDe);
+  const headTags = [
+    `<meta name="description" content="${escapeHtml(route.description)}" />`,
+    `<meta name="robots" content="index, follow" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
     `<link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />`,
     `<link rel="alternate" hreflang="de" href="${escapeHtml(deUrl)}" />`,
     `<link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />`,
+    `<meta property="og:site_name" content="VaultScope" />`,
+    `<meta property="og:type" content="${escapeHtml(type)}" />`,
+    `<meta property="og:locale" content="${isDe ? 'de_DE' : 'en_US'}" />`,
+    `<meta property="og:locale:alternate" content="${isDe ? 'en_US' : 'de_DE'}" />`,
+    `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
+    `<meta property="og:title" content="${escapeHtml(fullTitle)}" />`,
+    `<meta property="og:description" content="${escapeHtml(route.description)}" />`,
+    `<meta property="og:image" content="${escapeHtml(image)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:site" content="@vaultscope" />`,
+    `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(route.description)}" />`,
+    `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
+    `<script type="application/ld+json" data-vs-static-jsonld="true">${serializeSafeJsonLd(jsonLdPayload)}</script>`,
   ].join('\n    ');
 
-  html = html.replace(/<link\s+rel="canonical"\s+href=".*?"\s*\/?>/s, () => hreflangTags);
+  html = html.replace('</head>', () => `    ${headTags}\n  </head>`);
 
-  if (!html.includes('name="theme-color"')) {
-    html = html.replace('</head>', () => '    <meta name="theme-color" content="#030304" />\n  </head>');
-  }
-
-  // Provide clean semantic fallback inside #root for crawlers that inspect raw HTML
+  // Provide clean semantic <noscript> fallback inside #root for non-JS crawlers (never display:none cloaking)
   const extraParagraphs = Array.isArray(route.bodyParagraphs)
     ? route.bodyParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')
     : '';
   const navLinks = isDe
-    ? `<nav aria-label="Primary"><a href="/de/">Startseite</a> · <a href="/de/infrastructure">Infrastruktur</a> · <a href="/de/infrastructure/cloud">Cloud VPS</a> · <a href="/de/infrastructure/dedicated">Dedizierte Server</a> · <a href="/de/infrastructure/storage">SFTP Storage</a> · <a href="/de/guides">Guides</a> · <a href="/de/legal/imprint">Impressum</a> · <a href="/de/legal/privacy">Datenschutz</a></nav>`
-    : `<nav aria-label="Primary"><a href="/">Home</a> · <a href="/infrastructure">Infrastructure</a> · <a href="/infrastructure/cloud">Cloud VPS</a> · <a href="/infrastructure/dedicated">Dedicated Servers</a> · <a href="/infrastructure/storage">SFTP Storage</a> · <a href="/guides">Guides</a> · <a href="/legal/imprint">Imprint</a> · <a href="/legal/privacy">Privacy</a></nav>`;
+    ? `<nav aria-label="Primary"><a href="/de/">Startseite</a> · <a href="/de/deploy">OCD Deploy</a> · <a href="/de/infrastructure">Infrastruktur</a> · <a href="/de/infrastructure/cloud">Cloud VPS</a> · <a href="/de/infrastructure/dedicated">Dedizierte Server</a> · <a href="/de/infrastructure/storage">SFTP Storage</a> · <a href="/de/guides">Guides</a> · <a href="/de/legal/imprint">Impressum</a> · <a href="/de/legal/privacy">Datenschutz</a></nav>`
+    : `<nav aria-label="Primary"><a href="/">Home</a> · <a href="/deploy">OCD Deploy</a> · <a href="/infrastructure">Infrastructure</a> · <a href="/infrastructure/cloud">Cloud VPS</a> · <a href="/infrastructure/dedicated">Dedicated Servers</a> · <a href="/infrastructure/storage">SFTP Storage</a> · <a href="/guides">Guides</a> · <a href="/legal/imprint">Imprint</a> · <a href="/legal/privacy">Privacy</a></nav>`;
 
-  const semanticFallback = `<div id="root"><main style="display:none"><h1>${escapeHtml(fullTitle)}</h1><p>${escapeHtml(route.description)}</p>${extraParagraphs}${navLinks}</main></div>`;
+  const semanticFallback = `<div id="root"><noscript><main><h1>${escapeHtml(fullTitle)}</h1><p>${escapeHtml(route.description)}</p>${extraParagraphs}${navLinks}</main></noscript></div>`;
   html = html.replace('<div id="root"></div>', () => semanticFallback);
 
   return html;
 }
 
 function generateSitemapXml(routes) {
+  const lastmod = new Date().toISOString().slice(0, 10);
   const urls = routes
     .map((r) => {
       const { enUrl, deUrl, canonicalUrl } = getLocaleUrls(r.path);
       return [
         '  <url>',
         `    <loc>${escapeHtml(canonicalUrl)}</loc>`,
+        `    <lastmod>${lastmod}</lastmod>`,
         `    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />`,
         `    <xhtml:link rel="alternate" hreflang="de" href="${escapeHtml(deUrl)}" />`,
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />`,
@@ -724,7 +793,10 @@ function generateSitemapXml(routes) {
 }
 
 async function fetchDynamicBlogRoutes() {
-  const apiBase = process.env.VITE_API_URL || 'https://api.vaultscope.de/api';
+  const rawBase = (process.env.VITE_API_URL || '').trim();
+  const apiBase = rawBase.startsWith('http://') || rawBase.startsWith('https://')
+    ? rawBase
+    : 'https://api.vaultscope.de/api';
   if (process.env.SKIP_SITEMAP_FETCH === '1') return [];
 
   try {

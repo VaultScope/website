@@ -1,5 +1,17 @@
 User-agent: *
 Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/mcp.json
+
 Disallow: /api/
+Disallow: /dashboard
+Disallow: /de/dashboard
+Disallow: /login
+Disallow: /de/login
+Disallow: /register
+Disallow: /de/register
+Disallow: /verify-email
+Disallow: /de/verify-email
 
 Sitemap: https://vaultscope.de/sitemap.xml

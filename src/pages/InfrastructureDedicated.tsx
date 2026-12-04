@@ -2,6 +2,11 @@ import { PageHero, Button, RuledTable, CatalogErrorState } from '../components/S
 import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
+import {
+  buildBreadcrumbList,
+  buildInfrastructureServiceSchema,
+  summarizeOfferRange,
+} from '../lib/seoSchema';
 import { SeoHead } from '../components/SeoHead';
 import { useCatalogProducts } from '../lib/catalog';
 
@@ -18,6 +23,29 @@ export const InfrastructureDedicated = () => {
         title={t.infrastructureDedicated.title.replace(' — VaultScope', '')}
         description={t.infrastructureDedicated.metaDescription}
         path="/infrastructure/dedicated"
+        jsonLd={[
+          buildInfrastructureServiceSchema(
+            {
+              name: locale === 'de' ? 'VaultScope Dedizierte Server' : 'VaultScope Dedicated Servers',
+              description: t.infrastructureDedicated.metaDescription,
+              path: '/infrastructure/dedicated',
+              serviceType: 'Dedicated Bare-Metal Server Hosting',
+              offers: summarizeOfferRange(products),
+            },
+            locale === 'de',
+          ),
+          buildBreadcrumbList(
+            [
+              { name: 'VaultScope', path: '/' },
+              { name: locale === 'de' ? 'Infrastruktur' : 'Infrastructure', path: '/infrastructure' },
+              {
+                name: locale === 'de' ? 'Dedizierte Server' : 'Dedicated Servers',
+                path: '/infrastructure/dedicated',
+              },
+            ],
+            locale === 'de',
+          ),
+        ]}
       />
 
       <PageHero

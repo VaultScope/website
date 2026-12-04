@@ -224,6 +224,36 @@ describe('Odp', () => {
     expect(within(store).getByRole('heading', { name: 'PostgreSQL' })).toBeInTheDocument();
   });
 
+  it('emits SoftwareApplication, FAQPage, and BreadcrumbList JSON-LD for SEO', async () => {
+    const { Odp } = await import('./Odp');
+    render(
+      <MemoryRouter initialEntries={['/deploy']}>
+        <LanguageProvider>
+          <Odp />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    const script = document.head.querySelector('script[data-vs-seo-jsonld="true"]');
+    expect(script).not.toBeNull();
+    const graph = JSON.parse(script!.textContent || '[]');
+    expect(Array.isArray(graph)).toBe(true);
+
+    const appSchema = graph.find((node: any) => node['@type'] === 'SoftwareApplication');
+    expect(appSchema).toBeTruthy();
+    expect(appSchema.url).toBe('https://vaultscope.de/deploy');
+    expect(appSchema.offers['@type']).toBe('AggregateOffer');
+    expect(appSchema.offers.lowPrice).toBe('2.49');
+    expect(appSchema.offers.highPrice).toBe('9.99');
+    expect(appSchema.offers.offerCount).toBe(3);
+
+    const breadcrumbSchema = graph.find((node: any) => node['@type'] === 'BreadcrumbList');
+    expect(breadcrumbSchema?.itemListElement?.[1]?.item).toBe('https://vaultscope.de/deploy');
+
+    const faqSchema = graph.find((node: any) => node['@type'] === 'FAQPage');
+    expect(faqSchema?.mainEntity?.length).toBe(4);
+  });
+
   it('sets document title', async () => {
     const { Odp } = await import('./Odp');
     render(

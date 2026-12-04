@@ -1,0 +1,36 @@
+# VaultScope — Full Platform & Technical Reference for AI Systems
+
+Website: https://vaultscope.de
+German Storefront: https://vaultscope.de/de
+MCP Endpoint: https://mcp.vaultscope.dev/mcp (Discovery: https://mcp.vaultscope.dev/.well-known/mcp.json)
+Control Plane (OCD Pelican): https://ocd.vaultscope.de
+API Base: https://api.vaultscope.de/api
+
+## 1. VaultScope One-Click Deploy (OCD) Architecture
+
+- **Primary Compute Node:** FSN1-Node-01 in Falkenstein, Germany (`DE-FSN1`), addressable on `fsn1.vaultscope.dev`.
+- **Container Tiers (Monthly, No Trials, €0.00 Setup Fee):**
+  - `ocd-starter` — **OCD Container Starter (€2.49/mo):** 1 vCPU (Shared), 1 GB RAM (Shared), 15 GB Enterprise HDD Persistent Volume, Unmetered / Fair Use Traffic, 1 free `*.vaultscope.dev` subdomain + automated TLS.
+  - `ocd-standard` — **OCD Container Standard (€5.99/mo):** 2 vCPU (Shared), 4 GB RAM (Shared), 40 GB Enterprise HDD Persistent Volume, Unmetered / Fair Use Traffic, 1 free `*.vaultscope.dev` subdomain + automated TLS. Required for heavy stateful templates such as PostgreSQL 16 and MariaDB 11.4 (20 GB persistent volume sizing).
+  - `ocd-pro` — **OCD Container Pro Stack (€9.99/mo):** 4 vCPU (Shared), 8 GB RAM (Shared), 100 GB Enterprise HDD Persistent Volume, Unmetered / Fair Use Traffic, 1 free `*.vaultscope.dev` subdomain + automated TLS.
+- **Verified Runtimes & Eggs:** All 32 Pelican eggs on `ocd.vaultscope.de` are verified across tiers, spanning Docker/Compose generic containers (`busybox-static` HTTP/HTTPS ingress across Debian & Alpine), Databases & Cache (MariaDB `10.3`/`11.4`/`11.5`, PostgreSQL `14`/`16`, Redis `5`/`6`/`7`, MongoDB `4`/`6`/`7` BYO VPS only, RethinkDB), Web & Git apps (Nodvard Deck, Uptime Kuma, Forgejo, Gitea, PocketBase, FileBrowser, Caddy, ntfy), and 10 language runtimes (Bun, Dart, Deno, Elixir, Java, Luvit, Node.js, Python, Rust, Go).
+- **SPDX License Compliance:**
+  - OSI-permissive and OSI-copyleft templates (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `PostgreSQL`, `PSF-2.0`, `GPL-*`, `AGPL-*`) are eligible for Managed Commercial Cloud with disclosed upstream source repositories.
+  - PolyForm-Noncommercial / SSPL / BSL / Sustainable-Use licensed templates (`mongodb`, `n8n`, `directus`, proprietary game EULAs) are cleanly marked **BYO VPS Export Only**, while `nodvard-deck` (`PolyForm-Noncommercial-1.0.0`) runs commercially under a direct VaultScope maintainer agreement.
+- **Zero Lock-In:** Every stack supports 1-click portable `docker-compose.yml` + encrypted volume export to customer-owned Linux VPS hosts.
+
+## 2. Automated Domains & Edge TLS Routing
+
+- Every active OCD service includes 1 free `*.vaultscope.dev` subdomain backed by Cloudflare Auto-DNS (`fsn1.vaultscope.dev` -> `176.9.0.167`).
+- Edge ingress timer (`ocd-ingress-sync`) synchronizes verified routes from VaultScope API to Pelican Caddy every 15 seconds with automated Let's Encrypt ACME TLS issuance.
+- Optional Account-Level Domain Add-On (`€1.99/mo per Account`) unlocks unlimited TXT-verified custom domains + 5 extra `*.vaultscope.dev` subdomains account-wide.
+
+## 3. Additional VaultScope Infrastructure
+
+- **SFTP Cloud Storage (`https://vaultscope.de/infrastructure/storage`):** Helsinki, FI ZFS storage pools supporting SFTP (port `2022`), SCP, FTPS, WebDAV, SSH keys, and Browser Web File Manager (`https://sftp.vaultscope.de`).
+- **Dedicated Root Servers (`https://vaultscope.de/infrastructure/dedicated`):** Amsterdam, NL single-tenant AMD EPYC & Ryzen hardware with 1 Gbps unmetered uplinks and hardware KVM/IPMI.
+- **Open-Source Ecosystem:** CAMOS (admin control plane), VAMOS (Rust API gateway & job runner), Project Pegasus (Discord automation platform).
+
+## 4. Official MCP Server (`https://mcp.vaultscope.dev/mcp`)
+
+Use the Streamable HTTP endpoint (`POST https://mcp.vaultscope.dev/mcp`, JSON-RPC 2.0) to query live pricing, filter the 102+ app catalog by minimum supported tier (`starter`, `standard`, `pro`), validate hardware compatibility, or manage customer instances/domains with an `Authorization: Bearer <Storefront JWT>` header.

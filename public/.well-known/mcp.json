@@ -1,0 +1,25 @@
+{
+  "name": "vaultscope-mcp",
+  "version": "1.0.0",
+  "description": "Official VaultScope Streamable HTTP MCP server for catalog products, OCD open-source templates, hardware tier compatibility checks, and authenticated container control.",
+  "protocolVersion": "2025-03-26",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://mcp.vaultscope.dev/mcp"
+  },
+  "authentication": {
+    "publicTools": "none",
+    "customerTools": "Bearer JWT via Authorization header (VaultScope Storefront token)"
+  },
+  "tools": [
+    "vaultscope_list_products",
+    "vaultscope_search_ocd_apps",
+    "vaultscope_check_tier_compatibility",
+    "vaultscope_get_platform_info",
+    "vaultscope_my_ocd_instances",
+    "vaultscope_manage_ocd_power",
+    "vaultscope_list_my_domains"
+  ],
+  "documentation": "https://vaultscope.de/llms.txt",
+  "repository": "https://github.com/VaultScope/mcp"
+}

@@ -103,6 +103,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
       <meta property="og:site_name" content="VaultScope" />
       <meta property="og:type" content={type} />
       <meta property="og:locale" content={locale === 'de' ? 'de_DE' : 'en_US'} />
+      <meta property="og:locale:alternate" content={locale === 'de' ? 'en_US' : 'de_DE'} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />

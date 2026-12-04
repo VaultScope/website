@@ -27,6 +27,8 @@ import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
 import { useCatalogProducts } from '../lib/catalog';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
+import { SeoHead } from '../components/SeoHead';
+import { buildBreadcrumbList, localizedSiteUrl } from '../lib/seoSchema';
 import { api } from '../lib/api';
 import { getAppTierCompatibility, OCD_TIER_SPECS, parseOcdPlanSpecs, type OcdTierKey } from '../lib/ocdTiers';
 
@@ -490,8 +492,83 @@ export function Odp() {
       });
   }, [appSearch, selectedCategory, selectedMinTier, effectiveCatalog, isDe]);
 
+  const deployJsonLd = useMemo(() => {
+    const pageUrl = localizedSiteUrl('/deploy', isDe);
+    const tierOffers = orderedTiers.tiers.map((tier) => ({
+      '@type': 'Offer',
+      name: tier.name,
+      price: tier.grossMonthly.toFixed(2),
+      priceCurrency: 'EUR',
+      availability: tier.inStock
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+      url: pageUrl,
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price: tier.grossMonthly.toFixed(2),
+        priceCurrency: 'EUR',
+        unitCode: 'MON',
+        valueAddedTaxIncluded: !taxConfig.smallBusinessExempt,
+      },
+    }));
+
+    const prices = orderedTiers.tiers.map((tier) => tier.grossMonthly);
+    const lowPrice = Math.min(...prices).toFixed(2);
+    const highPrice = Math.max(...prices).toFixed(2);
+
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'VaultScope Open Container Deploy (OCD)',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Linux, OCI Containers',
+        url: pageUrl,
+        description: t.deploy.metaDescription,
+        provider: {
+          '@type': 'Organization',
+          name: 'VaultScope',
+          url: 'https://vaultscope.de',
+        },
+        offers: {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'EUR',
+          lowPrice,
+          highPrice,
+          offerCount: tierOffers.length,
+          offers: tierOffers,
+        },
+      },
+      buildBreadcrumbList(
+        [
+          { name: 'VaultScope', path: '/' },
+          { name: isDe ? 'OCD App-Hosting' : 'OCD App Hosting', path: '/deploy' },
+        ],
+        isDe,
+      ),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: t.deploy.plans.fairPricing.items.map((item) => ({
+          '@type': 'Question',
+          name: item.title,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.desc,
+          },
+        })),
+      },
+    ];
+  }, [orderedTiers.tiers, taxConfig.smallBusinessExempt, isDe, t.deploy.metaDescription, t.deploy.plans.fairPricing.items]);
+
   return (
     <div className="bg-[var(--bg)] text-[var(--fg)] relative overflow-x-clip">
+      <SeoHead
+        title={t.deploy.title.replace(' — VaultScope', '')}
+        description={t.deploy.metaDescription}
+        path="/deploy"
+        jsonLd={deployJsonLd}
+      />
       {/* A. Hero ("Built to move with you.") */}
       <OcdHero />
 
