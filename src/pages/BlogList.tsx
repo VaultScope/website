@@ -46,6 +46,19 @@ function calculateReadingTime(content: string): number {
   return Math.max(1, Math.ceil(words / 180));
 }
 
+function summarizeMarkdownExcerpt(content: string, maxLen: number): string {
+  const plain = content
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/[*_`~>-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain.length > maxLen ? `${plain.slice(0, maxLen).trimEnd()}...` : plain;
+}
+
 function ArticleCoverFallback({ title, tags }: { title: string; tags?: string[] }) {
   const primaryTag = tags?.[0]?.toLowerCase() || 'cloud';
 
@@ -313,7 +326,7 @@ export function BlogList() {
                         </LocaleLink>
 
                         <p className="text-sm text-[var(--text-muted)] leading-relaxed line-clamp-3">
-                          {featuredPost.excerpt || featuredPost.content.replace(/<[^>]+>/g, '').slice(0, 240) + '...'}
+                          {featuredPost.excerpt || summarizeMarkdownExcerpt(featuredPost.content, 240)}
                         </p>
 
                         {featuredPost.tags && featuredPost.tags.length > 0 && (
@@ -407,7 +420,7 @@ export function BlogList() {
                           </LocaleLink>
 
                           <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3">
-                            {post.excerpt || post.content.replace(/<[^>]+>/g, '').slice(0, 160) + '...'}
+                            {post.excerpt || summarizeMarkdownExcerpt(post.content, 160)}
                           </p>
 
                           {post.tags && post.tags.length > 0 && (

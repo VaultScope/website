@@ -74,7 +74,13 @@ export function BlogDetail() {
 
   const contentHtml = useMemo(() => {
     if (!article?.content) return '';
-    const rawHtml = marked.parse(article.content) as string;
+    // Drop a leading "# Title" that just repeats the page heading.
+    let source = article.content.replace(/\r\n/g, '\n');
+    const lead = source.match(/^\s*#\s+(.+?)\s*\n/);
+    if (lead && lead[1].trim().toLowerCase() === article.title.trim().toLowerCase()) {
+      source = source.slice(lead[0].length);
+    }
+    const rawHtml = marked.parse(source, { gfm: true, breaks: false }) as string;
     return DOMPurify.sanitize(rawHtml, {
       ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|\/(?![/\\]))/i,
       FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'object', 'embed', 'svg', 'math'],
@@ -252,7 +258,7 @@ export function BlogDetail() {
               </header>
 
               <div
-                className="markdown-preview max-w-none text-[var(--text-muted)] leading-relaxed text-sm sm:text-base [&_p]:max-w-[75ch] [&_li]:max-w-[75ch]"
+                className="markdown-preview max-w-none text-[var(--text-muted)] text-sm sm:text-base"
                 dangerouslySetInnerHTML={{ __html: contentHtml }}
               />
 

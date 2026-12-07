@@ -101,4 +101,26 @@ describe('BlogDetail', () => {
       expect(api.get).toHaveBeenCalledWith('/storefront/blog/slug%20with%20spaces');
     });
   });
+
+  it('renders structured markdown elements and strips duplicate leading H1 matching title', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({
+      ...mockArticle,
+      slug: 'structured-markdown',
+      title: 'Structured Release',
+      content: '# Structured Release\n\n## Section One\n\nParagraph text.\n\n- Item A\n- Item B\n\n> Callout note\n',
+    });
+
+    const { container } = renderComponent('structured-markdown');
+
+    await waitFor(() => {
+      expect(screen.getByText('Section One')).toBeDefined();
+    });
+
+    const preview = container.querySelector('.markdown-preview');
+    expect(preview).not.toBeNull();
+    expect(preview?.querySelector('h1')).toBeNull();
+    expect(preview?.querySelector('h2')?.textContent).toBe('Section One');
+    expect(preview?.querySelectorAll('ul > li').length).toBe(2);
+    expect(preview?.querySelector('blockquote')?.textContent).toContain('Callout note');
+  });
 });
