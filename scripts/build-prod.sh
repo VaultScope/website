@@ -63,22 +63,32 @@ echo "========================================"
 # Build API
 echo -e "\n${GREEN}Building API...${NC}"
 cd VaultScope-API
-docker build \
+DOCKER_BUILDKIT=1 docker build \
     --platform linux/amd64 \
+    --build-arg "SENTRY_RELEASE=${VERSION}" \
     --tag "${REGISTRY}/vaultscope-api:${VERSION}" \
     --tag "${REGISTRY}/vaultscope-api:latest" \
     .
 cd ..
 
+SENTRY_SECRET_ARGS=()
+if [ -n "${SENTRY_AUTH_TOKEN:-}" ]; then
+    SENTRY_SECRET_ARGS=(--secret "id=sentry_auth_token,env=SENTRY_AUTH_TOKEN")
+fi
+
 # Build Storefront
 echo -e "\n${GREEN}Building Storefront...${NC}"
 cd VaultScope
-docker build \
+DOCKER_BUILDKIT=1 docker build \
     --platform linux/amd64 \
+    "${SENTRY_SECRET_ARGS[@]}" \
     --build-arg "VITE_API_URL=${VITE_API_URL}" \
     --build-arg "VITE_AUTHENTIK_URL=${VITE_AUTHENTIK_URL}" \
     --build-arg "VITE_OIDC_CLIENT_ID=${VITE_OIDC_CLIENT_ID_STOREFRONT}" \
     --build-arg "VITE_OIDC_REDIRECT_URI=${VITE_OIDC_REDIRECT_URI_STOREFRONT}" \
+    --build-arg "VITE_SENTRY_DSN=${VITE_SENTRY_DSN_STOREFRONT:-}" \
+    --build-arg "VITE_SENTRY_ENVIRONMENT=production" \
+    --build-arg "VITE_SENTRY_RELEASE=${VERSION}" \
     --tag "${REGISTRY}/vaultscope-storefront:${VERSION}" \
     --tag "${REGISTRY}/vaultscope-storefront:latest" \
     .
@@ -87,12 +97,16 @@ cd ..
 # Build Admin
 echo -e "\n${GREEN}Building Admin...${NC}"
 cd VaultScope-Admin
-docker build \
+DOCKER_BUILDKIT=1 docker build \
     --platform linux/amd64 \
+    "${SENTRY_SECRET_ARGS[@]}" \
     --build-arg "VITE_API_URL=${VITE_API_URL}" \
     --build-arg "VITE_AUTHENTIK_URL=${VITE_AUTHENTIK_URL}" \
     --build-arg "VITE_OIDC_CLIENT_ID=${VITE_OIDC_CLIENT_ID_ADMIN}" \
     --build-arg "VITE_OIDC_REDIRECT_URI=${VITE_OIDC_REDIRECT_URI_ADMIN}" \
+    --build-arg "VITE_SENTRY_DSN=${VITE_SENTRY_DSN_ADMIN:-}" \
+    --build-arg "VITE_SENTRY_ENVIRONMENT=production" \
+    --build-arg "VITE_SENTRY_RELEASE=${VERSION}" \
     --tag "${REGISTRY}/vaultscope-admin:${VERSION}" \
     --tag "${REGISTRY}/vaultscope-admin:latest" \
     .

@@ -138,6 +138,11 @@ services:
       LOG_LEVEL: info
       AUTH_MODE: local
       AUTHENTIK_ENABLED: "false"
+
+      # Sentry
+      SENTRY_DSN: ${API_SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-development}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-1.0}
     ports:
       - "127.0.0.1:8000:3000"
     depends_on:

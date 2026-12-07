@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import * as Sentry from '@sentry/react';
 import { AlertTriangle, RotateCcw, Home } from 'lucide-react';
 import { Button } from './Shared';
 
@@ -30,6 +31,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error caught by ErrorBoundary:', error, errorInfo);
+    Sentry.captureException(error, {
+      extra: { componentStack: errorInfo.componentStack },
+    });
 
     // Auto-reload once if this was a chunk loading failure from a new deployment,
     // but only if the server is reachable so we never trigger a browser ERR_CONNECTION_REFUSED screen.

@@ -14,9 +14,16 @@ ARG VITE_LISTMONK_LIST_UUID
 ENV VITE_LISTMONK_LIST_UUID=$VITE_LISTMONK_LIST_UUID
 ARG VITE_STRIPE_PUBLISHABLE_KEY
 ENV VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY
+ARG VITE_SENTRY_DSN
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+ARG VITE_SENTRY_ENVIRONMENT=production
+ENV VITE_SENTRY_ENVIRONMENT=$VITE_SENTRY_ENVIRONMENT
+ARG VITE_SENTRY_RELEASE
+ENV VITE_SENTRY_RELEASE=$VITE_SENTRY_RELEASE
 
 COPY . .
-RUN npm run build && npm prune --omit=dev
+RUN --mount=type=secret,id=sentry_auth_token \
+    sh -c 'if [ -f /run/secrets/sentry_auth_token ]; then export SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token)"; fi; npm run build && npm prune --omit=dev'
 
 # Caddy binary source
 FROM caddy:2-alpine AS caddy-bin

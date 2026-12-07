@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import * as Sentry from '@sentry/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { Navbar, Footer } from './components/Shared';
 import { AtmosphericBackdrop } from './components/AtmosphericBackdrop';
@@ -362,6 +363,8 @@ function renderRoutes(prefix: string, routes: RouteConfig[] = PAGE_ROUTES) {
 }
 
 
+const SentryRoutes = Sentry.wrapReactRouterRouting(Routes);
+
 function AppContent() {
   const location = useLocation();
   const { t } = useLanguage();
@@ -403,7 +406,7 @@ function AppContent() {
               </div>
             </div>
           }>
-            <Routes>
+            <SentryRoutes>
               {/* ─── German locale routes (/de/...) ─────────────────── */}
               {renderRoutes('/de')}
 
@@ -420,7 +423,7 @@ function AppContent() {
 
               {/* ─── 404 ────────────────────────────────────────────── */}
               <Route path="*" element={<NotFound />} />
-            </Routes>
+            </SentryRoutes>
           </Suspense>
         </ErrorBoundary>
       </main>
