@@ -19,6 +19,11 @@ export const DocsOverview = () => {
       summary: 'EU registration, email verification, TOTP 2FA & recovery codes, invoice recipients, and VIES VAT IDs.',
     },
     {
+      title: 'Ordering & Partner Trials',
+      path: '/docs/customer/ordering',
+      summary: 'Service provisioning, Dedicated multi-term quotes, promo codes, /ps/:slug campaigns, and order tracking.',
+    },
+    {
       title: 'One-Click Deploy (OCD)',
       path: '/docs/customer/ocd',
       summary: 'Pelican containers, free *.vaultscope.dev subdomains, €1.99/mo custom domains, databases, groups, and stack export.',
@@ -53,6 +58,11 @@ export const DocsOverview = () => {
       path: '/docs/customer/mcp',
       summary: 'Connect AI assistants via Streamable HTTP or local stdio to inspect catalogs, templates, and containers.',
     },
+    {
+      title: 'Troubleshooting & Reports',
+      path: '/docs/customer/troubleshooting',
+      summary: '2FA recovery codes, DNS TXT/CNAME checks, port 2022 SFTP debugging, consoles, and Abuse/DMCA intake.',
+    },
   ];
 
   return (
@@ -70,7 +80,7 @@ export const DocsOverview = () => {
             Welcome to the VaultScope customer documentation. Use the guides below—or press <code className="font-mono">Ctrl K</code> / <code className="font-mono">/</code> to search—to set up your account, operate every service in your customer dashboard, and connect tooling cleanly.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 pt-2">
             {guideCards.map((card) => (
               <Link
                 key={card.path}

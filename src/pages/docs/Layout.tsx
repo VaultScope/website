@@ -22,6 +22,7 @@ const CUSTOMER_DOC_CATEGORIES: NavCategory[] = [
     items: [
       { path: '/docs', label: 'Overview' },
       { path: '/docs/customer/getting-started', label: 'User Login & Account' },
+      { path: '/docs/customer/ordering', label: 'Ordering & Partner Trials' },
     ],
   },
   {
@@ -38,6 +39,7 @@ const CUSTOMER_DOC_CATEGORIES: NavCategory[] = [
     items: [
       { path: '/docs/customer/billing', label: 'Billing & GoBD Invoices' },
       { path: '/docs/customer/support', label: 'Support Desk' },
+      { path: '/docs/customer/troubleshooting', label: 'Troubleshooting & Reports' },
     ],
   },
   {

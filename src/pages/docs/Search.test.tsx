@@ -31,6 +31,8 @@ describe('searchDocs', () => {
   it('finds One-Click Deploy (OCD) and billing guides via searchDocs', () => {
     expect(searchDocs('vaultscope.dev').some(r => r.article.path === '/docs/customer/ocd')).toBe(true);
     expect(searchDocs('vies').some(r => r.article.path === '/docs/customer/billing')).toBe(true);
+    expect(searchDocs('promo').some(r => r.article.path === '/docs/customer/ordering')).toBe(true);
+    expect(searchDocs('dmca').some(r => r.article.path === '/docs/customer/troubleshooting')).toBe(true);
   });
 });
 

@@ -7,7 +7,9 @@ import { SftpGuide } from './customer/SftpGuide';
 import { VpsGuide } from './customer/VpsGuide';
 import { DedicatedGuide } from './customer/DedicatedGuide';
 import { BillingGuide } from './customer/BillingGuide';
+import { OrderingGuide } from './customer/OrderingGuide';
 import { SupportGuide } from './customer/SupportGuide';
+import { TroubleshootingGuide } from './customer/TroubleshootingGuide';
 import { McpGuide } from './customer/McpGuide';
 
 describe('Customer Documentation Suite', () => {
@@ -89,5 +91,24 @@ describe('Customer Documentation Suite', () => {
     expect(screen.getAllByText(/mcp\.vaultscope\.dev/i).length).toBeGreaterThan(0);
     expect(screen.getByText('vaultscope_list_products')).toBeDefined();
     expect(screen.getAllByText(/AGPL-3\.0/i).length).toBeGreaterThan(0);
+  });
+
+  it('renders OrderingGuide and TroubleshootingGuide with verified flows and report paths', () => {
+    render(
+      <MemoryRouter>
+        <OrderingGuide />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Ordering, Promo Codes & Partner Campaigns')).toBeDefined();
+    expect(screen.getAllByText(/limit_one_per_user/).length).toBeGreaterThan(0);
+
+    render(
+      <MemoryRouter>
+        <TroubleshootingGuide />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Troubleshooting, Recovery & Compliance Reports')).toBeDefined();
+    expect(screen.getAllByText(/_vaultscope-challenge/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\/report\/abuse/).length).toBeGreaterThan(0);
   });
 });

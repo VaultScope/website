@@ -138,6 +138,7 @@ const CamosConfig = lazyWithRetry(() => import('./pages/docs/camos/CamosConfig')
 const CamosLifecycle = lazyWithRetry(() => import('./pages/docs/camos/CamosLifecycle').then(m => ({ default: m.CamosLifecycle })));
 
 const CustomerGettingStarted = lazyWithRetry(() => import('./pages/docs/customer/GettingStarted').then(m => ({ default: m.GettingStarted })));
+const CustomerOrderingGuide = lazyWithRetry(() => import('./pages/docs/customer/OrderingGuide').then(m => ({ default: m.OrderingGuide })));
 const CustomerOcdGuide = lazyWithRetry(() => import('./pages/docs/customer/OcdGuide').then(m => ({ default: m.OcdGuide })));
 const CustomerVpsGuide = lazyWithRetry(() => import('./pages/docs/customer/VpsGuide').then(m => ({ default: m.VpsGuide })));
 const CustomerSftpGuide = lazyWithRetry(() => import('./pages/docs/customer/SftpGuide').then(m => ({ default: m.SftpGuide })));
@@ -145,6 +146,7 @@ const CustomerDedicatedGuide = lazyWithRetry(() => import('./pages/docs/customer
 const CustomerBillingGuide = lazyWithRetry(() => import('./pages/docs/customer/BillingGuide').then(m => ({ default: m.BillingGuide })));
 const CustomerSupportGuide = lazyWithRetry(() => import('./pages/docs/customer/SupportGuide').then(m => ({ default: m.SupportGuide })));
 const CustomerMcpGuide = lazyWithRetry(() => import('./pages/docs/customer/McpGuide').then(m => ({ default: m.McpGuide })));
+const CustomerTroubleshootingGuide = lazyWithRetry(() => import('./pages/docs/customer/TroubleshootingGuide').then(m => ({ default: m.TroubleshootingGuide })));
 const DocsMcpSystems = lazyWithRetry(() => import('./pages/docs/McpSystems').then(m => ({ default: m.DocsMcpSystems })));
 
 // ─── Registration ────────────────────────────────────────────────────────────
@@ -246,6 +248,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: '', element: <DocsOverview /> },
       { path: 'customer', element: <Navigate to="/docs/customer/getting-started" replace /> },
       { path: 'customer/getting-started', element: <CustomerGettingStarted /> },
+      { path: 'customer/ordering', element: <CustomerOrderingGuide /> },
       { path: 'customer/ocd', element: <CustomerOcdGuide /> },
       { path: 'customer/vps', element: <CustomerVpsGuide /> },
       { path: 'customer/sftp', element: <CustomerSftpGuide /> },
@@ -253,6 +256,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'customer/billing', element: <CustomerBillingGuide /> },
       { path: 'customer/support', element: <CustomerSupportGuide /> },
       { path: 'customer/mcp', element: <CustomerMcpGuide /> },
+      { path: 'customer/troubleshooting', element: <CustomerTroubleshootingGuide /> },
       { path: 'systems/mcp', element: <DocsMcpSystems /> },
       { path: 'architecture', element: <DocsArchitecture /> },
       { path: 'authentik', element: <DocsAuthentikGuide /> },

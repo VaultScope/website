@@ -218,8 +218,31 @@ restore.sh           # Helper steps to bring the stack up on any Docker host`}
           />
         </section>
 
+        <section id="dns-and-security-guardrails" className="space-y-4 scroll-mt-28">
+          <h2>6. Custom Domain DNS Records &amp; Env Guardrails</h2>
+          <p>
+            Unlike automatic <code className="font-mono">*.vaultscope.dev</code> subdomains, adding a custom domain requires explicit DNS verification in your own DNS provider before TLS ingress is enabled:
+          </p>
+
+          <CodeBlock
+            language="text"
+            title="Required DNS Records for Custom Domains"
+            code={`Type: TXT
+Name: _vaultscope-challenge.<your-domain>
+Value: <token shown on Domains tab>
+
+Type: CNAME
+Name: <your-domain>   (or A record matching fsn1.vaultscope.dev at root apex)
+Target: fsn1.vaultscope.dev`}
+          />
+
+          <p>
+            When configuring container variables in the <strong>Env</strong> tab, VaultScope automatically rejects reserved runtime and panel keys (<code className="font-mono">DOCKER_HOST</code>, <code className="font-mono">DOCKER_TLS_VERIFY</code>, <code className="font-mono">DOCKER_CERT_PATH</code>, <code className="font-mono">LD_PRELOAD</code>, <code className="font-mono">LD_LIBRARY_PATH</code>, <code className="font-mono">PATH</code>, <code className="font-mono">HOME</code>, plus internal <code className="font-mono">P_*</code> and <code className="font-mono">OCD_*</code> variables) to keep containers isolated.
+          </p>
+        </section>
+
         <DocPagination
-          prev={{ title: 'User Login & Account Guide', path: '/docs/customer/getting-started' }}
+          prev={{ title: 'Ordering, Trials & Partner Campaigns', path: '/docs/customer/ordering' }}
           next={{ title: 'SFTP Storage Guide', path: '/docs/customer/sftp' }}
         />
       </div>

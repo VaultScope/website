@@ -10,13 +10,15 @@ export interface DocArticle {
   category:
     | 'Overview'
     | 'Account & Login'
+    | 'Ordering & Trials'
     | 'One-Click Deploy (OCD)'
     | 'SFTP Storage'
     | 'Cloud VPS'
     | 'Dedicated Servers'
     | 'Billing & Invoices'
     | 'Support Desk'
-    | 'MCP Server';
+    | 'MCP Server'
+    | 'Troubleshooting & Reports';
   path: string;
   description: string;
   keywords: string[];
@@ -53,6 +55,21 @@ export const DOCS_INDEX: DocArticle[] = [
       { id: 'sign-in', title: '3. Sign In to Your Dashboard', content: 'Sign in at /login using Email, Password, and optional 6-digit TOTP or recovery code.' },
       { id: 'two-factor-auth', title: '4. Two-Factor Authentication (2FA) & Recovery Codes', content: 'Enable or disable TOTP 2FA under Dashboard -> Account -> Security (/dashboard/profile/mfa).' },
       { id: 'account-settings', title: '5. Profile, Invoice Recipients, Activity & Account Closure', content: 'Manage VIES VAT verification, Quick Navigation, verified additional Invoice Recipients, Activity log, and account deletion.' },
+    ],
+  },
+  {
+    id: 'customer-ordering',
+    title: 'Ordering, Promo Codes & Partner Campaigns',
+    category: 'Ordering & Trials',
+    path: '/docs/customer/ordering',
+    description:
+      'Deploy new services from /dashboard/new, configure Dedicated billing cycles, apply promo codes, claim partner campaigns (/ps/:slug), and track provisioning in /dashboard/orders.',
+    keywords: ['order', 'checkout', 'promo code', 'trial', 'partner', '/ps/', 'dedicated cycle', 'quarterly', 'annually', 'stripe', 'orders'],
+    sections: [
+      { id: 'deploy-flow', title: '1. Deploying a New Service', content: 'Deploy OCD, SFTP Storage, Cloud VPS, or Dedicated Bare-Metal from /dashboard/new.' },
+      { id: 'billing-cycles-promo', title: '2. Billing Cycles, Quotes & Promo Codes', content: 'Supported monthly/quarterly/semiannually/annually/triennially terms, setup fees, and promo code validation.' },
+      { id: 'partner-campaigns', title: '3. Partner Campaign Links (/ps/:slug)', content: 'Trial overrides, locked app/egg presets, single-claim limits, and 1-12 month bundled Domain Add-On grants.' },
+      { id: 'checkout-and-tracking', title: '4. Checkout Confirmations & Order Tracking', content: 'Legal confirmations, Stripe Payment Element, and order state tracking under /dashboard/orders.' },
     ],
   },
   {
@@ -158,6 +175,21 @@ export const DOCS_INDEX: DocArticle[] = [
       { id: 'endpoints', title: '1. Hosted Endpoints & Discovery', content: 'Streamable HTTP at https://mcp.vaultscope.dev/mcp, manifest at /.well-known/mcp.json, open-source repository github.com/VaultScope/mcp.' },
       { id: 'client-setup', title: '2. Client Configuration', content: 'Configure mcpServers.vaultscope with optional Authorization: Bearer <JWT> header or run node dist/cli.js over stdio.' },
       { id: 'available-tools', title: '3. Tools, Resources & Prompts', content: 'Public tools (vaultscope_list_products, vaultscope_search_ocd_apps, vaultscope_check_tier_compatibility, vaultscope_get_platform_info) and authenticated customer tools.' },
+    ],
+  },
+  {
+    id: 'customer-troubleshooting',
+    title: 'Troubleshooting, Recovery & Compliance Reports',
+    category: 'Troubleshooting & Reports',
+    path: '/docs/customer/troubleshooting',
+    description:
+      'Self-service recovery for lost 2FA devices, custom domain TXT/CNAME DNS checks, blocked OCD env keys, SFTP port 2022 errors, out-of-band consoles, and Abuse/DMCA intake.',
+    keywords: ['troubleshooting', 'recovery code', '2fa lost', 'dns', 'txt', 'cname', 'dig', 'env blocked', 'ld_preload', 'port 2022', 'console', 'ipmi', 'abuse', 'dmca'],
+    sections: [
+      { id: 'account-recovery', title: '1. Account Sign-In & 2FA Recovery', content: 'Sign in with saved single-use recovery codes or request fresh verification links in Dashboard -> Account.' },
+      { id: 'ocd-domain-troubleshooting', title: '2. OCD Container & Domain Verification Checks', content: 'Debug custom domain TXT _vaultscope-challenge + CNAME fsn1.vaultscope.dev records, Wings logs, and reserved env keys.' },
+      { id: 'sftp-vps-ds-troubleshooting', title: '3. SFTP, Cloud VPS & Dedicated Recovery', content: 'Verify port 2022 for SFTP and recover locked firewall states via VPS Console or Dedicated IPMI/KVM.' },
+      { id: 'abuse-dmca-reports', title: '4. Abuse, DMCA & Compliance Reporting', content: 'Submit structured reports at /report/abuse, /report/dmca, and /report/other.' },
     ],
   },
   {

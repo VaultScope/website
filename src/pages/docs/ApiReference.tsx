@@ -129,7 +129,37 @@ curl -X GET https://api.vaultscope.de/api/storefront/services \\
                   <td className="font-mono font-medium text-[var(--fg)]">GET</td>
                   <td className="font-mono text-[var(--fg)]">/api/storefront/tickets</td>
                   <td className="font-mono">Customer</td>
-                  <td>List and manage customer support tickets and replies.</td>
+                  <td>List and manage customer support tickets and image attachments.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">GET</td>
+                  <td className="font-mono text-[var(--fg)]">/api/storefront/invoices/:id/pdf</td>
+                  <td className="font-mono">Customer</td>
+                  <td>Download DIN 5008 / GoBD compliant PDF invoice document.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">POST</td>
+                  <td className="font-mono text-[var(--fg)]">/api/storefront/profile/verify-vat</td>
+                  <td className="font-mono">Customer</td>
+                  <td>Validate EU B2B VAT Identification Number via EU VIES registry.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">GET / POST</td>
+                  <td className="font-mono text-[var(--fg)]">/api/storefront/ocd/apps &middot; /groups &middot; /nodes</td>
+                  <td className="font-mono">Public / Customer</td>
+                  <td>Browse OCD app templates, manage Docker bridge groups, and register BYO VPS nodes.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">GET / POST</td>
+                  <td className="font-mono text-[var(--fg)]">/api/storefront/ocd/domains</td>
+                  <td className="font-mono">Customer</td>
+                  <td>List subdomain/custom-domain quota, create routes, verify DNS records, and manage the Account Domain Add-On.</td>
+                </tr>
+                <tr>
+                  <td className="font-mono font-medium text-[var(--fg)]">POST</td>
+                  <td className="font-mono text-[var(--fg)]">/api/storefront/ocd/migrate &middot; /export</td>
+                  <td className="font-mono">Customer</td>
+                  <td>Execute stack migrations or generate portable docker-compose bundles.</td>
                 </tr>
               </tbody>
             </table>

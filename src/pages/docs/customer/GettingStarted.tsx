@@ -154,7 +154,7 @@ export const GettingStarted = () => {
 
         <DocPagination
           prev={{ title: 'Documentation Overview', path: '/docs' }}
-          next={{ title: 'One-Click Deploy (OCD) Guide', path: '/docs/customer/ocd' }}
+          next={{ title: 'Ordering, Trials & Partner Campaigns', path: '/docs/customer/ordering' }}
         />
       </div>
     </article>

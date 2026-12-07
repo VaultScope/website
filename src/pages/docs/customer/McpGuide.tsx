@@ -163,6 +163,10 @@ export const McpGuide = () => {
             path: '/docs/customer/support',
             category: 'Billing & Support',
           }}
+          next={{
+            title: 'Troubleshooting & Reports',
+            path: '/docs/customer/troubleshooting',
+          }}
         />
       </div>
     </article>
