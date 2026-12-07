@@ -38,6 +38,8 @@ interface PartnerInfo {
   limit_one_per_user?: boolean | null;
   ocd_egg_uuid?: string | null;
   ocd_template_slug?: string | null;
+  addon_grant_type?: string | null;
+  addon_grant_months?: number | null;
 }
 
 interface ProductInfo {
@@ -172,6 +174,17 @@ function buildCleanDisplaySpecs(
       key: 'ocd_template',
       label: isDe ? 'Vorkonfigurierte App' : 'Pre-configured App',
       value: partner.ocd_template_slug,
+    });
+  }
+
+  if (partner.addon_grant_type === 'ocd_domain' && partner.addon_grant_months) {
+    const m = partner.addon_grant_months;
+    entries.push({
+      key: 'addon_grant',
+      label: isDe ? 'Gratis Add-On' : 'Free Add-On',
+      value: isDe
+        ? `Domain-Add-On (+5 Subdomains, eigene Domains) für bis zu ${m} ${m === 1 ? 'Monat' : 'Monate'}, endet spätestens mit dem Löschen der Instanz`
+        : `Domain Add-On (+5 subdomains, custom domains) for up to ${m} ${m === 1 ? 'month' : 'months'}, ends when the instance is deleted`,
     });
   }
 
