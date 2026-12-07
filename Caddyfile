@@ -85,7 +85,10 @@
 	}
 
 	handle /assets/* {
-		header Cache-Control "public, max-age=31536000, immutable"
+		@asset_exists file
+		header @asset_exists Cache-Control "public, max-age=31536000, immutable"
+		@asset_missing not file
+		header @asset_missing Cache-Control "no-store"
 		file_server
 	}
 
@@ -106,7 +109,7 @@
 	}
 
 	handle {
-		header Cache-Control "no-cache"
+		header Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
 		try_files {path} {path}/index.html /index.html
 		file_server
 	}

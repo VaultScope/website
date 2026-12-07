@@ -10,6 +10,7 @@ import { ToastProvider } from './components/Toast';
 import { ExplainModeProvider } from './components/HelpTooltip';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { initAnalyticsConsent, trackPageView } from './lib/analytics';
+import { CHUNK_RELOAD_TRIGGERED_KEY, tryChunkReload } from './lib/chunkReload';
 
 // ─── Eagerly loaded (homepage + primary routes) ───────────────────────────────
 import { Home }       from './pages/Home';
@@ -38,17 +39,8 @@ function lazyWithRetry<T extends ComponentType<any>>(
         }
       }
     }
-    if (typeof window !== 'undefined' && !sessionStorage.getItem('chunk_reload_triggered')) {
-      sessionStorage.setItem('chunk_reload_triggered', '1');
-      try {
-        const res = await fetch('/api/health', { method: 'HEAD', cache: 'no-store' });
-        if (res.ok) {
-          window.location.reload();
-          return new Promise<{ default: T }>(() => {});
-        }
-      } catch {
-        // Server momentarily unreachable; let ErrorBoundary handle without forcing browser ERR_CONNECTION_REFUSED
-      }
+    if (await tryChunkReload(CHUNK_RELOAD_TRIGGERED_KEY)) {
+      return new Promise<{ default: T }>(() => {});
     }
     throw lastError instanceof Error ? lastError : new Error('Failed to load page module');
   });

@@ -2,6 +2,12 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import * as Sentry from '@sentry/react';
 import { AlertTriangle, RotateCcw, Home } from 'lucide-react';
 import { Button } from './Shared';
+import {
+  CHUNK_RELOAD_BOUNDARY_KEY,
+  clearChunkReloadGuards,
+  isChunkLoadError,
+  tryChunkReload,
+} from '../lib/chunkReload';
 
 interface Props {
   children: ReactNode;
@@ -35,37 +41,20 @@ export class ErrorBoundary extends Component<Props, State> {
       extra: { componentStack: errorInfo.componentStack },
     });
 
-    // Auto-reload once if this was a chunk loading failure from a new deployment,
+    // Auto-reload once per cooldown window if this was a chunk loading failure from a new deployment,
     // but only if the server is reachable so we never trigger a browser ERR_CONNECTION_REFUSED screen.
-    const msg = error?.message || '';
-    if (
-      msg.includes('Failed to fetch dynamically imported module') ||
-      msg.includes('error loading dynamically imported module') ||
-      msg.includes('Importing a module script failed') ||
-      msg.includes("reading 'default'")
-    ) {
-      if (!sessionStorage.getItem('chunk_reload_boundary')) {
-        sessionStorage.setItem('chunk_reload_boundary', '1');
-        fetch('/api/health', { method: 'HEAD', cache: 'no-store' })
-          .then((res) => {
-            if (res.ok) window.location.reload();
-          })
-          .catch(() => {
-            // Server momentarily unreachable; stay in SPA ErrorBoundary UI
-          });
-      }
+    if (isChunkLoadError(error)) {
+      void tryChunkReload(CHUNK_RELOAD_BOUNDARY_KEY);
     }
   }
 
   private handleReload = () => {
-    sessionStorage.removeItem('chunk_reload_boundary');
-    sessionStorage.removeItem('chunk_reload_triggered');
+    clearChunkReloadGuards();
     window.location.reload();
   };
 
   private handleGoHome = () => {
-    sessionStorage.removeItem('chunk_reload_boundary');
-    sessionStorage.removeItem('chunk_reload_triggered');
+    clearChunkReloadGuards();
     window.location.href = '/';
   };
 
