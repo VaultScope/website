@@ -19,21 +19,21 @@ export const SftpGuide = () => {
       <DocHeader
         breadcrumbs={[{ label: 'SFTP Storage' }]}
         title="SFTP Storage Guide"
-        description="How to find your SFTP credentials in the dashboard, manage files in your browser using the Web File Manager, copy your FTHR clipping preset, or connect with any SFTP client on port 2022."
+        description="Access your encrypted ZFS storage vault hosted in Germany via SFTP, SSHFS, Rclone, rsync (always port 2022), the Built-in Web File Manager (/web/client), or the dashboard FTHR clipping preset."
       />
 
       <div className="space-y-12">
         <section id="connection-details" className="space-y-4 scroll-mt-28">
           <h2>1. Connection Details</h2>
           <p>
-            Once your SFTP Storage plan or free trial is active, your connection details are displayed inside{' '}
+            Once your SFTP Storage plan or free partner trial is active, open{' '}
             <Link
               to={getPath('/dashboard/sftp')}
               className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
             >
-              Dashboard &rarr; SFTP Storage (/dashboard/sftp)
-            </Link>
-            .
+              Dashboard &rarr; SFTP (/dashboard/sftp)
+            </Link>{' '}
+            to view your host, port, username, storage quota, and generated credentials.
           </p>
 
           <div className="overflow-x-auto">
@@ -47,68 +47,63 @@ export const SftpGuide = () => {
               </thead>
               <tbody>
                 <tr>
-                  <td>Protocol</td>
-                  <td className="font-mono text-[var(--fg)]">SFTP (SSH File Transfer Protocol)</td>
-                  <td>Encrypted SFTP</td>
-                </tr>
-                <tr>
-                  <td>Hostname</td>
+                  <td>Host</td>
                   <td className="font-mono text-[var(--fg)]">sftp.vaultscope.de</td>
-                  <td>Shown on your storage card</td>
+                  <td>Shown on each active storage vault card</td>
                 </tr>
                 <tr>
                   <td>Port</td>
                   <td className="font-mono font-medium text-[var(--fg)]">2022</td>
-                  <td>Always use port 2022 (not 22)</td>
+                  <td>Always use port 2022 (standard port 22 is not used for customer SFTP)</td>
                 </tr>
                 <tr>
-                  <td>Username</td>
-                  <td className="font-mono text-[var(--fg)]">Your SFTP username</td>
-                  <td>Copy from Dashboard &rarr; SFTP Storage</td>
+                  <td>Supported Protocols</td>
+                  <td className="font-mono text-[var(--fg)]">SFTP, SSHFS, Rclone, rsync over SSH</td>
+                  <td>Encrypted ZFS datasets over SSH transport</td>
                 </tr>
                 <tr>
-                  <td>Password</td>
-                  <td className="font-mono text-[var(--fg)]">Your SFTP password</td>
-                  <td>Shown in Dashboard on initial setup</td>
+                  <td>Username &amp; Password</td>
+                  <td className="font-mono text-[var(--fg)]">Shown in Dashboard &rarr; SFTP</td>
+                  <td>Each vault has its own isolated SFTP user and home directory</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <Callout type="warning" title="Important: Use Port 2022">
-            VaultScope SFTP Storage runs on port <strong>2022</strong>. Make sure you enter <code>2022</code> in the port field of your SFTP client.
+            VaultScope SFTP Storage runs exclusively on port <strong>2022</strong>. Set port <code>2022</code> explicitly in GUI clients, <code className="font-mono">sftp -P 2022</code>, <code className="font-mono">sshfs -p 2022</code>, and <code className="font-mono">rsync -e "ssh -p 2022"</code>.
           </Callout>
         </section>
 
         <section id="web-file-manager" className="space-y-3 scroll-mt-28">
           <h2>2. Built-in Web File Manager</h2>
           <p>
-            You can upload, download, and organize files directly in your browser without installing any software:
+            Upload, download, rename, and organize folders directly from any browser without installing desktop software:
           </p>
           <ol className="list-decimal pl-5 space-y-2">
             <li>
-              Go to{' '}
+              Navigate to{' '}
               <Link
                 to={getPath('/dashboard/sftp')}
                 className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
               >
-                Dashboard &rarr; SFTP Storage
+                Dashboard &rarr; SFTP
               </Link>
               .
             </li>
             <li>
-              Click <strong>Open Web File Manager</strong> (or visit <code>/web/client</code>).
+              Click <strong>Open Web File Manager</strong> (or go directly to <code>/web/client</code> on the SFTP host).
             </li>
             <li>
-              Sign in with the <strong>Username</strong> and <strong>Password</strong> from your SFTP Storage card.
+              Sign in with the <strong>Username</strong> and <strong>Password</strong> displayed on your storage vault card.
             </li>
           </ol>
         </section>
 
-        <section id="fthr-integration" className="space-y-3 scroll-mt-28">
+        <section id="fthr-integration" className="space-y-4 scroll-mt-28">
           <h2>3. FTHR Clipping Preset</h2>
           <p>
-            If you use <strong>FTHR</strong> for game clipping and automatic video uploads, you can copy a ready-made configuration directly from your dashboard:
+            If you use <strong>FTHR</strong> for automatic gaming clip uploads, copy your pre-filled configuration directly from the dashboard:
           </p>
           <ol className="list-decimal pl-5 space-y-2">
             <li>
@@ -117,18 +112,18 @@ export const SftpGuide = () => {
                 to={getPath('/dashboard/sftp')}
                 className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
               >
-                Dashboard &rarr; SFTP Storage
+                Dashboard &rarr; SFTP
               </Link>
               .
             </li>
             <li>
-              Click <strong>CONFIGURATIONS</strong> on your active storage card and select <strong>FTHR &mdash; Copy clipping JSON</strong>.
+              Click <strong>CONFIGURATIONS</strong> on your active storage card and choose <strong>FTHR</strong> to copy the JSON payload to your clipboard.
             </li>
-            <li>Paste the copied JSON directly into FTHR:</li>
           </ol>
 
           <CodeBlock
             language="json"
+            title="Copied FTHR Configuration Shape"
             code={`{
   "username": "your_sftp_username",
   "password": "your_sftp_password",
@@ -137,28 +132,43 @@ export const SftpGuide = () => {
   "providerName": "VaultScope"
 }`}
           />
+
+          <Callout type="info" title="Credential Handling">
+            The copied FTHR JSON snippet contains your plaintext SFTP credentials so FTHR can authenticate immediately. Treat the clipboard contents and saved FTHR config carefully.
+          </Callout>
         </section>
 
         <section id="sftp-clients" className="space-y-4 scroll-mt-28">
-          <h2>4. SFTP Clients &amp; Command Line</h2>
+          <h2>4. CLI, SSHFS, Rclone &amp; GUI Clients</h2>
           <p>
-            You can connect from any standard SFTP client (such as FileZilla, WinSCP, or Cyberduck) or from your terminal:
+            Connect from FileZilla, WinSCP, Cyberduck (using host <code className="font-mono">sftp.vaultscope.de</code> and port <code className="font-mono">2022</code>) or from Linux/macOS/Windows terminals:
           </p>
 
-          <ul className="list-disc pl-5 space-y-2">
-            <li>
-              <strong>FileZilla / WinSCP / Cyberduck:</strong> Choose protocol <strong>SFTP</strong>, set Host to <code>sftp.vaultscope.de</code>, set Port to <code>2022</code>, and sign in with your dashboard username and password.
-            </li>
-            <li>
-              <strong>Command Line (macOS, Linux, Windows PowerShell):</strong> Pass <code>-P 2022</code> to the <code>sftp</code> command:
-            </li>
-          </ul>
-
-          <CodeBlock language="bash" code={`sftp -P 2022 <your_username>@sftp.vaultscope.de`} />
+          <CodeBlock
+            language="bash"
+            variants={[
+              {
+                label: 'SFTP CLI',
+                language: 'bash',
+                code: `sftp -P 2022 <your_username>@sftp.vaultscope.de`,
+              },
+              {
+                label: 'rsync',
+                language: 'bash',
+                code: `rsync -avz -e "ssh -p 2022" ./backups/ <your_username>@sftp.vaultscope.de:/backups/`,
+              },
+              {
+                label: 'SSHFS Mount',
+                language: 'bash',
+                code: `mkdir -p ~/vaultscope-sftp
+sshfs -p 2022 <your_username>@sftp.vaultscope.de:/ ~/vaultscope-sftp`,
+              },
+            ]}
+          />
         </section>
 
         <DocPagination
-          prev={{ title: 'User Login & Account Guide', path: '/docs/customer/getting-started' }}
+          prev={{ title: 'One-Click Deploy (OCD) Guide', path: '/docs/customer/ocd' }}
           next={{ title: 'Cloud VPS Management', path: '/docs/customer/vps' }}
         />
       </div>

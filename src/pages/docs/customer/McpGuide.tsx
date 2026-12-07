@@ -55,40 +55,29 @@ export const McpGuide = () => {
             The official VaultScope Model Context Protocol (MCP) server exposes live product pricing, OCD template compatibility checks, platform docs, and optional authenticated container controls for your account.
           </p>
 
-          <div className="overflow-x-auto">
-            <table>
-              <thead>
-                <tr>
-                  <th>Endpoint</th>
-                  <th>URL</th>
-                  <th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Streamable HTTP</td>
-                  <td className="font-mono text-[var(--fg)]">https://mcp.vaultscope.dev/mcp</td>
-                  <td>Primary JSON-RPC MCP transport (`POST` / `GET` / `DELETE`)</td>
-                </tr>
-                <tr>
-                  <td>MCP Discovery</td>
-                  <td className="font-mono text-[var(--fg)]">https://mcp.vaultscope.dev/.well-known/mcp.json</td>
-                  <td>Transport capability and tool manifest (`protocolVersion: 2025-03-26`)</td>
-                </tr>
-                <tr>
-                  <td>Source &amp; License</td>
-                  <td className="font-mono text-[var(--fg)]">github.com/VaultScope/mcp</td>
-                  <td>Open-source (`AGPL-3.0-only`) with local `stdio` CLI mode</td>
-                </tr>
-              </tbody>
-            </table>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
+              <div className="text-xs font-mono text-[var(--accent-bright)]">Streamable HTTP</div>
+              <div className="text-xs font-mono text-[var(--fg)] break-all">https://mcp.vaultscope.dev/mcp</div>
+              <p className="text-xs text-[var(--fg-muted)]">Primary JSON-RPC MCP transport (<code className="font-mono">POST</code> / <code className="font-mono">GET</code> / <code className="font-mono">DELETE</code>).</p>
+            </div>
+            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
+              <div className="text-xs font-mono text-[var(--accent-bright)]">Discovery Manifest</div>
+              <div className="text-xs font-mono text-[var(--fg)] break-all">https://mcp.vaultscope.dev/.well-known/mcp.json</div>
+              <p className="text-xs text-[var(--fg-muted)]">Transport capabilities and tool manifest (<code className="font-mono">protocolVersion: 2025-03-26</code>).</p>
+            </div>
+            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
+              <div className="text-xs font-mono text-[var(--accent-bright)]">Source &amp; License</div>
+              <div className="text-xs font-mono text-[var(--fg)] break-all">github.com/VaultScope/mcp</div>
+              <p className="text-xs text-[var(--fg-muted)]">Open-source (<code className="font-mono">AGPL-3.0-only</code>) with local <code className="font-mono">stdio</code> CLI mode.</p>
+            </div>
           </div>
         </section>
 
         <section id="client-setup" className="space-y-4 scroll-mt-28">
           <h2>2. Client Configuration</h2>
           <p>
-            Add VaultScope to any MCP-compatible client. Public catalog and template compatibility tools work without authentication; include your VaultScope Storefront JWT (`vs_token` from{' '}
+            Add VaultScope to any MCP-compatible client. Public catalog and template compatibility tools work without authentication; include your VaultScope Storefront JWT (<code className="font-mono">vs_token</code> from{' '}
             <Link
               to={getPath('/dashboard')}
               className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"

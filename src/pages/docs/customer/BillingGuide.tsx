@@ -1,9 +1,13 @@
 import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
-import { Callout } from '../components/Callout';
 
 export const BillingGuide = () => {
+  const location = useLocation();
+  const isGerman = location.pathname.startsWith('/de');
+  const getPath = (path: string) => (isGerman ? `/de${path}` : path);
+
   useEffect(() => {
     document.title = 'Billing, VAT & GoBD Invoices — VaultScope Customer Docs';
   }, []);
@@ -16,32 +20,42 @@ export const BillingGuide = () => {
           { label: 'Billing & Invoices' },
         ]}
         title="Billing, VAT & GoBD Invoices Guide"
-        description="Guide covering German GoBD tax compliance, DIN 5008 invoice layout standards, VAT and EU B2B VIES validation, downloading PDF invoices, and automated accounting routing."
+        description="Guide covering German GoBD / DIN 5008 PDF invoices with SHA-256 checksums, EU VIES VAT verification, additional Invoice Recipients, Stripe Checkout methods, renewal reminders, and cancellations."
       />
 
       <div className="space-y-12">
-        <section id="gobd-compliance" className="space-y-4">
-          <h2>GoBD Compliance &amp; DIN 5008 Standards</h2>
+        <section id="gobd-compliance" className="space-y-4 scroll-mt-28">
+          <h2>1. GoBD Compliance &amp; DIN 5008 Invoices</h2>
           <p>
-            VaultScope&apos;s invoicing infrastructure is engineered in accordance with German principles of proper accounting (GoBD) and DIN 5008 business document layout specifications:
+            Every VaultScope invoice is generated according to German GoBD archiving requirements and DIN 5008 formatting:
           </p>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>
-              <strong>Unique Invoice Numbers:</strong> Invoices are issued with sequential identifiers (<code>INV-...</code>) persisted in PostgreSQL.
-            </li>
-            <li>
-              <strong>SHA-256 Document Checksum:</strong> Each generated invoice embeds a deterministic SHA-256 checksum over its core invoice fields.
-            </li>
-            <li>
-              <strong>Statutory Retention (&sect; 147 AO):</strong> Billing and invoice records are maintained for statutory retention periods pursuant to German commercial and tax law (&sect; 147 AO / &sect; 14b UStG).
-            </li>
-          </ul>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
+              <div className="text-xs font-semibold text-[var(--fg)]">Sequential Numbers</div>
+              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">Unique sequential identifiers (<code className="font-mono">INV-...</code>) issued atomically inside PostgreSQL.</p>
+            </div>
+            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
+              <div className="text-xs font-semibold text-[var(--fg)]">SHA-256 Checksum</div>
+              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">Generated PDF documents embed a deterministic SHA-256 checksum covering core invoice fields.</p>
+            </div>
+            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
+              <div className="text-xs font-semibold text-[var(--fg)]">Statutory Retention (&sect; 147 AO)</div>
+              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">Invoice records are retained cleanly in compliance with German tax law (&sect; 147 AO / &sect; 14b UStG).</p>
+            </div>
+          </div>
         </section>
 
-        <section id="vat-taxation" className="space-y-4">
-          <h2>VAT &amp; EU VIES Validation</h2>
+        <section id="vat-taxation" className="space-y-4 scroll-mt-28">
+          <h2>2. VAT Handling &amp; EU VIES Validation</h2>
           <p>
-            Tax calculation follows the active storefront tax configuration, and business customers can validate and store their EU VAT Identification Number on their billing profile:
+            Tax calculation follows VaultScope&apos;s active storefront tax policy (including &sect; 19 UStG small-business exemption notices when applicable). EU businesses can verify their VAT ID at any time under{' '}
+            <Link
+              to={getPath('/dashboard/profile')}
+              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
+            >
+              Dashboard &rarr; Account (/dashboard/profile)
+            </Link>
+            :
           </p>
 
           <div className="overflow-x-auto">
@@ -50,69 +64,78 @@ export const BillingGuide = () => {
                 <tr>
                   <th>Customer Type</th>
                   <th>Tax Handling</th>
-                  <th>Notes</th>
+                  <th>Where to Configure</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td className="font-medium text-[var(--fg)]">Retail &amp; Standard Orders</td>
-                  <td className="font-mono text-[var(--fg)]">Itemized on Checkout</td>
-                  <td>Applicable statutory VAT or &sect; 19 UStG notice itemized clearly on order summaries and invoices.</td>
+                  <td className="font-mono text-[var(--fg)]">Itemized on Checkout &amp; Invoice</td>
+                  <td>Calculated automatically before Stripe confirmation (including applicable statutory rate or &sect; 19 UStG notice).</td>
                 </tr>
                 <tr>
-                  <td className="font-medium text-[var(--fg)]">EU Business VAT ID</td>
+                  <td className="font-medium text-[var(--fg)]">EU B2B VAT ID</td>
                   <td className="font-mono text-[var(--fg)]">Verified via EU VIES</td>
-                  <td>Validate your EU VAT ID in Account Settings so it appears on issued invoices.</td>
+                  <td>Enter your VAT ID (e.g. <code className="font-mono">DE123456789</code>) on <strong>Dashboard &rarr; Account</strong> and click verify to store VIES confirmation on your billing entity.</td>
                 </tr>
               </tbody>
             </table>
           </div>
-
-          <Callout type="tip" title="VIES VAT ID Validation">
-            EU businesses can enter their VAT Identification Number (e.g. <code>DE123456789</code>) under <strong>Dashboard &rarr; Profile &rarr; Account</strong> and click <strong>Verify</strong> to validate it against the European Commission VIES registry.
-          </Callout>
         </section>
 
-        <section id="pdf-invoices" className="space-y-4">
-          <h2>Downloading Vector PDF Invoices</h2>
+        <section id="pdf-and-payment" className="space-y-4 scroll-mt-28">
+          <h2>3. Paying Open Invoices &amp; Downloading PDFs</h2>
           <p>
-            Download finalized invoices by clicking the <strong>PDF</strong> button in <strong>Dashboard &rarr; Profile &rarr; Billing</strong>, and settle open invoices online using <strong>Pay Now</strong>. Each document includes itemized descriptions, EUR totals, provider details, and reference checksums.
+            Open{' '}
+            <Link
+              to={getPath('/dashboard/profile/billing')}
+              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
+            >
+              Dashboard &rarr; Account &rarr; Billing (/dashboard/profile/billing)
+            </Link>{' '}
+            to view your outstanding balance, upcoming renewals within 7 days, active subscriptions, and invoice history:
           </p>
-        </section>
-
-        <section id="payment-methods" className="space-y-4">
-          <h2>Payment Methods &amp; Billing Cycles</h2>
-          <p>
-            VaultScope processes payments securely via Stripe Payment Element for initial orders and open renewal invoices:
-          </p>
-          <ul className="list-disc pl-5 space-y-1.5">
+          <ul className="list-disc pl-5 space-y-2">
             <li>
-              <strong>Credit &amp; Debit Cards:</strong> Visa, Mastercard, and major cards processed via Stripe.
+              <strong>Supported Payment Methods (Stripe Checkout):</strong> Pay securely via Credit &amp; Debit Cards, Apple Pay, Google Pay, PayPal, Klarna, and SEPA options presented through Stripe Payment Element.
             </li>
             <li>
-              <strong>Wallets &amp; Instant Methods:</strong> Apple Pay, Google Pay, PayPal, and Klarna presented through Stripe Payment Element.
+              <strong>Pay Open Invoices:</strong> Click <strong>Pay Open Invoice</strong> or <strong>Pay Now</strong> next to any <code className="font-mono">pending</code> or <code className="font-mono">overdue</code> invoice.
             </li>
             <li>
-              <strong>SEPA Direct Debit:</strong> Supported SEPA bank payment options through Stripe.
+              <strong>Download PDF:</strong> Click <strong>PDF</strong> on any invoice row to download its vector DIN 5008 document immediately.
             </li>
           </ul>
         </section>
 
-        <section id="accounting-cc" className="space-y-4">
-          <h2>Automated Accounting Email CC</h2>
+        <section id="invoice-recipients" className="space-y-4 scroll-mt-28">
+          <h2>4. Additional Invoice Recipients</h2>
           <p>
-            In <strong>Dashboard &rarr; Profile &rarr; Billing</strong>, you can configure an <strong>Invoice Dispatch Recipient (CC)</strong> (e.g. <code>accounting@yourcompany.de</code>) so issued invoices are automatically delivered to your finance inbox.
+            Under{' '}
+            <Link
+              to={getPath('/dashboard/profile')}
+              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
+            >
+              Dashboard &rarr; Account &rarr; Invoice Recipients
+            </Link>
+            , you can add extra email addresses (such as <code className="font-mono">accounting@company.de</code>) to receive PDF invoices and billing notices. Newly added addresses require clicking a verification link (or using resend) before delivery becomes active.
           </p>
         </section>
 
-        <section id="cancellation-terms" className="space-y-4">
-          <h2>Cancellation &amp; Grace Period</h2>
-          <ul className="list-disc pl-5 space-y-1.5">
+        <section id="renewals-and-cancellations" className="space-y-4 scroll-mt-28">
+          <h2>5. Renewal Cycles, Domain Add-On &amp; Cancellation</h2>
+          <ul className="list-disc pl-5 space-y-2">
             <li>
-              <strong>Self-Service Cancellation:</strong> Cancel active services at the end of the current billing cycle or immediately from your dashboard.
+              <strong>Invoice Due Window:</strong> Renewal invoices are generated with a <strong>14-day due date</strong> (<code className="font-mono">issue_date + 14 days</code>). Unpaid invoices past due date transition to <code className="font-mono">overdue</code> with automated payment warning emails.
             </li>
             <li>
-              <strong>Grace Period:</strong> In the event of a failed renewal charge, a 7-day grace period allows you to update payment methods before suspension.
+              <strong>Trial Transitions &amp; Partner Pricing:</strong> Promotional trials (including partner links at <code className="font-mono">/ps/:slug</code>) display both during-trial pricing and regular post-trial renewal pricing clearly prior to checkout.
+            </li>
+            <li>
+              <strong>OCD Domain Add-On (€1.99/mo):</strong> Billed monthly per account (+5 subdomains and unlimited custom domains). When a partner campaign bundles a free Domain Add-On grant (up to 12 months), no add-on fee is charged during the grant window; unpaid renewals suspend the add-on rather than extending its next due date.
+            </li>
+            <li>
+              <strong>Self-Service Cancellation:</strong> Active services can be canceled <strong>At Period End</strong> (stays running until <code className="font-mono">next_due</code> with no further charges, and can be reactivated beforehand) or terminated immediately where supported. Termination permanently deletes service files and domains.
             </li>
           </ul>
         </section>

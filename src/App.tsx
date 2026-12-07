@@ -138,6 +138,7 @@ const CamosConfig = lazyWithRetry(() => import('./pages/docs/camos/CamosConfig')
 const CamosLifecycle = lazyWithRetry(() => import('./pages/docs/camos/CamosLifecycle').then(m => ({ default: m.CamosLifecycle })));
 
 const CustomerGettingStarted = lazyWithRetry(() => import('./pages/docs/customer/GettingStarted').then(m => ({ default: m.GettingStarted })));
+const CustomerOcdGuide = lazyWithRetry(() => import('./pages/docs/customer/OcdGuide').then(m => ({ default: m.OcdGuide })));
 const CustomerVpsGuide = lazyWithRetry(() => import('./pages/docs/customer/VpsGuide').then(m => ({ default: m.VpsGuide })));
 const CustomerSftpGuide = lazyWithRetry(() => import('./pages/docs/customer/SftpGuide').then(m => ({ default: m.SftpGuide })));
 const CustomerDedicatedGuide = lazyWithRetry(() => import('./pages/docs/customer/DedicatedGuide').then(m => ({ default: m.DedicatedGuide })));
@@ -245,6 +246,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: '', element: <DocsOverview /> },
       { path: 'customer', element: <Navigate to="/docs/customer/getting-started" replace /> },
       { path: 'customer/getting-started', element: <CustomerGettingStarted /> },
+      { path: 'customer/ocd', element: <CustomerOcdGuide /> },
       { path: 'customer/vps', element: <CustomerVpsGuide /> },
       { path: 'customer/sftp', element: <CustomerSftpGuide /> },
       { path: 'customer/dedicated', element: <CustomerDedicatedGuide /> },

@@ -27,6 +27,11 @@ describe('searchDocs', () => {
     expect(results.length).toBeGreaterThan(0);
     expect(results.some(r => r.article.path === '/docs/customer/sftp')).toBe(true);
   });
+
+  it('finds One-Click Deploy (OCD) and billing guides via searchDocs', () => {
+    expect(searchDocs('vaultscope.dev').some(r => r.article.path === '/docs/customer/ocd')).toBe(true);
+    expect(searchDocs('vies').some(r => r.article.path === '/docs/customer/billing')).toBe(true);
+  });
 });
 
 describe('HighlightText', () => {

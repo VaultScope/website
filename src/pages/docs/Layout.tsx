@@ -27,6 +27,7 @@ const CUSTOMER_DOC_CATEGORIES: NavCategory[] = [
   {
     category: 'Infrastructure & Storage',
     items: [
+      { path: '/docs/customer/ocd', label: 'One-Click Deploy (OCD)' },
       { path: '/docs/customer/sftp', label: 'SFTP Storage' },
       { path: '/docs/customer/vps', label: 'Cloud VPS' },
       { path: '/docs/customer/dedicated', label: 'Dedicated Servers' },
@@ -368,10 +369,10 @@ export const DocsLayout = () => {
         </div>
       </div>
 
-      {/* Clean 3-Column Documentation Layout */}
-      <div className="max-w-[1380px] mx-auto px-5 sm:px-8 flex items-start gap-12 xl:gap-16">
+      {/* Full-Viewport 3-Column Documentation Workspace */}
+      <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 flex items-start gap-8 lg:gap-10 xl:gap-14">
         {/* 1. LEFT SIDEBAR */}
-        <aside className="hidden lg:block w-56 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
+        <aside className="hidden lg:block w-56 xl:w-60 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
           {/* Search Trigger */}
           <div className="flex items-center gap-1.5 mb-6">
             <button
@@ -424,10 +425,10 @@ export const DocsLayout = () => {
           {renderSidebarCategories(activeCategories)}
         </aside>
 
-        {/* 2. MAIN READING COLUMN */}
+        {/* 2. MAIN READING WORKSPACE */}
         <div
           ref={contentRef}
-          className="flex-1 min-w-0 max-w-[760px] mx-auto vs-docs-article"
+          className="flex-1 min-w-0 vs-docs-article"
         >
           <Outlet />
         </div>
@@ -435,7 +436,7 @@ export const DocsLayout = () => {
         {/* 3. RIGHT-SIDE AUTOMATIC TABLE OF CONTENTS */}
         <aside
           aria-label="On this page"
-          className="hidden xl:block w-48 shrink-0 sticky top-24 self-start"
+          className="hidden xl:block w-48 2xl:w-56 shrink-0 sticky top-24 self-start"
         >
           {tocItems.length > 0 && (
             <>
