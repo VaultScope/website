@@ -81,7 +81,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'AGPL-3.0-or-later',
     licenseTier: 'osi_copyleft',
     sourceUrl: 'https://github.com/nextcloud/server',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'Self-hosted file sync, collaborative office documents, calendar, and WebDAV cloud storage.',
     icon: <HardDrive className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -95,7 +95,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'GPL-3.0-only',
     licenseTier: 'osi_copyleft',
     sourceUrl: 'https://github.com/dani-garcia/vaultwarden',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'Lightweight Rust-powered Bitwarden-compatible password and passkey manager server.',
     icon: <Shield className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -109,7 +109,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'AGPL-3.0-only',
     licenseTier: 'osi_copyleft',
     sourceUrl: 'https://github.com/immich-app/immich',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'High-performance self-hosted photo and video backup with facial recognition and mobile apps.',
     icon: <Cpu className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -167,7 +167,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'GPL-2.0-only',
     licenseTier: 'osi_copyleft',
     sourceUrl: 'https://github.com/jellyfin/jellyfin',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'Free software media system that puts you in control of managing and streaming your media.',
     icon: <Server className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -181,7 +181,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'MIT',
     licenseTier: 'osi_permissive',
     sourceUrl: 'https://github.com/activepieces/activepieces',
-    allowManaged: false,
+    allowManaged: true,
     description:
       '100% MIT-licensed open-source workflow automation and webhook orchestration platform.',
     icon: <Workflow className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -195,7 +195,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'AGPL-3.0-only',
     licenseTier: 'osi_copyleft',
     sourceUrl: 'https://github.com/grafana/grafana',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'Open-source analytics and interactive observability dashboards for Prometheus and PostgreSQL.',
     icon: <Activity className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -207,11 +207,11 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     imageTag: 'itzg/minecraft-server:java21',
     port: ':25565',
     spdxLicense: 'GPL-3.0-only (Mojang-EULA)',
-    licenseTier: 'byo_only_restricted',
+    licenseTier: 'osi_copyleft',
     sourceUrl: 'https://github.com/PaperMC/Paper',
-    allowManaged: false,
+    allowManaged: true,
     description:
-      'High-performance Minecraft Java Edition game server for BYO VPS export (Pelican Game Eggs are not used on Managed Cloud).',
+      'High-performance Minecraft Java Edition game server. Requires a higher tier than Starter.',
     icon: <Box className="w-4 h-4 text-[var(--fg-secondary)]" />,
   },
   {
@@ -223,7 +223,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'MIT',
     licenseTier: 'osi_permissive',
     sourceUrl: 'https://github.com/wg-easy/wg-easy',
-    allowManaged: false,
+    allowManaged: true,
     description: 'Fast, modern encrypted WireGuard VPN tunnel with Web UI and QR peer generator.',
     icon: <Shield className="w-4 h-4 text-[var(--fg-secondary)]" />,
   },
@@ -236,7 +236,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'Apache-2.0',
     licenseTier: 'osi_permissive',
     sourceUrl: 'https://github.com/home-assistant/core',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'Open-source home automation platform that puts local control and privacy first.',
     icon: <HomeIcon className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -250,7 +250,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'GPL-3.0-only',
     licenseTier: 'osi_copyleft',
     sourceUrl: 'https://github.com/paperless-ngx/paperless-ngx',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'Document management system that transforms physical scans into a searchable OCR archive.',
     icon: <FileText className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -264,7 +264,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'MIT',
     licenseTier: 'osi_permissive',
     sourceUrl: 'https://github.com/goauthentik/authentik',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'Flexible open-source Identity Provider supporting OAuth2, OIDC, SAML, LDAP, and SCIM.',
     icon: <Lock className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -278,7 +278,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'MIT',
     licenseTier: 'osi_permissive',
     sourceUrl: 'https://github.com/traefik/traefik',
-    allowManaged: false,
+    allowManaged: true,
     description:
       "Cloud-native edge router and reverse proxy with automatic Let's Encrypt TLS.",
     icon: <Globe className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -292,7 +292,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'Apache-2.0',
     licenseTier: 'osi_permissive',
     sourceUrl: 'https://github.com/prometheus/prometheus',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'CNCF graduated systems monitoring and time-series database with PromQL alerting.',
     icon: <Activity className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -306,7 +306,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'MIT',
     licenseTier: 'osi_permissive',
     sourceUrl: 'https://github.com/TryGhost/Ghost',
-    allowManaged: false,
+    allowManaged: true,
     description:
       'Modern open-source headless Node.js publishing, newsletter, and membership platform.',
     icon: <FileText className="w-4 h-4 text-[var(--fg-secondary)]" />,
@@ -320,7 +320,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     spdxLicense: 'PolyForm-Noncommercial-1.0.0',
     licenseTier: 'first_party',
     sourceUrl: 'https://github.com/semi-constructor/pegasus',
-    allowManaged: false,
+    allowManaged: true,
     description:
       "VaultScope's official 8-subsystem Discord community management bot & Express API.",
     icon: <Cpu className="w-4 h-4 text-[var(--fg)]" />,
@@ -378,7 +378,7 @@ export function Odp() {
               spdxLicense: item.spdx_license,
               licenseTier: item.license_tier,
               sourceUrl: item.source_code_url,
-              allowManaged: item.allow_managed_commercial,
+              allowManaged: true,
               featured: Boolean(item.featured),
               minCpuCores: item.min_cpu_cores,
               minRamMb: item.min_ram_mb,
@@ -740,15 +740,6 @@ export function Odp() {
                       <Lock className="w-3 h-3" />
                       <span>{t.deploy.appDirectory.toVps}</span>
                     </button>
-                    {app.allowManaged === false ? (
-                      <LocaleLink
-                        to={`/dashboard/odp?deploy=${encodeURIComponent(app.id)}&mode=vps`}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-medium border border-[var(--line)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--line-strong)] transition-colors"
-                      >
-                        <span>{t.deploy.appDirectory.byoOnly}</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </LocaleLink>
-                    ) : (
                       <LocaleLink
                         to={`/dashboard/new?category=odp&app=${encodeURIComponent(app.id)}`}
                         className="vs-btn-primary h-8 px-3.5 text-xs"
@@ -756,7 +747,6 @@ export function Odp() {
                         <span>{t.deploy.appDirectory.deploy}</span>
                         <ArrowRight className="w-3 h-3" />
                       </LocaleLink>
-                    )}
                   </div>
                 </div>
               </div>

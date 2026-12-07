@@ -141,6 +141,13 @@ const BASE_ROUTES = [
     changefreq: 'monthly',
   },
   {
+    path: '/company/partners/new',
+    title: 'Become a VaultScope Partner',
+    description: 'How VaultScope evaluates partnerships with content creators, developers, and projects. Up to 15% revenue share, no fixed promises.',
+    priority: '0.4',
+    changefreq: 'monthly',
+  },
+  {
     path: '/company/partners',
     title: 'Technology & Infrastructure Partners',
     description: 'Explore VaultScope infrastructure partnerships and ecosystem integrations across Europe.',
@@ -589,6 +596,13 @@ const BASE_ROUTES = [
     title: 'Roadmap — VaultScope Infrastruktur- & Software-Meilensteine',
     description: 'Entdecken Sie die VaultScope Engineering-Roadmap von Q4 2026 bis Q3 2027 für SFTP-Storage, Cloud VPS, Dedicated Server, iOS-App und Plattform-Automatisierung.',
     priority: '0.6',
+    changefreq: 'monthly',
+  },
+  {
+    path: '/de/company/partners/new',
+    title: 'Partner von VaultScope werden',
+    description: 'Wie VaultScope Partnerschaften mit Content Creatorn, Entwicklern und Projekten bewertet. Bis zu 15 % Umsatzbeteiligung, keine festen Zusagen.',
+    priority: '0.4',
     changefreq: 'monthly',
   },
   {

@@ -73,6 +73,7 @@ const Cancellation = lazyWithRetry(() => import('./pages/Cancellation').then(m =
 const Aup          = lazyWithRetry(() => import('./pages/Aup').then(m => ({ default: m.Aup })));
 const Dpa          = lazyWithRetry(() => import('./pages/Dpa').then(m => ({ default: m.Dpa })));
 const Partners     = lazyWithRetry(() => import('./pages/Partners').then(m => ({ default: m.Partners })));
+const PartnersNew  = lazyWithRetry(() => import('./pages/PartnersNew').then(m => ({ default: m.PartnersNew })));
 const PressKit     = lazyWithRetry(() => import('./pages/PressKit').then(m => ({ default: m.PressKit })));
 const Roadmap      = lazyWithRetry(() => import('./pages/Roadmap').then(m => ({ default: m.Roadmap })));
 
@@ -218,6 +219,7 @@ const PAGE_ROUTES: RouteConfig[] = [
   { path: '/company/roadmap', element: <Roadmap /> },
   { path: '/roadmap', element: <Roadmap /> },
   { path: '/company/partners', element: <Partners /> },
+  { path: '/company/partners/new', element: <PartnersNew /> },
   { path: '/company/press-kit', element: <PressKit /> },
   { path: '/company/partners/:partner', element: <PartnerLanding /> },
   { path: '/partners/:partner', element: <PartnerLanding /> },

@@ -56,7 +56,7 @@ export const Partners = () => {
         align="left"
       >
         <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-          <Link to={localePath('/company/contact/')} className="vs-btn-primary">
+          <Link to={localePath('/company/partners/new/')} className="vs-btn-primary">
             <span>{isDe ? 'Partnerschaft anfragen' : 'Inquire About Partnership'}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
@@ -216,7 +216,7 @@ export const Partners = () => {
             </p>
           </div>
           <div className="shrink-0">
-            <Link to={localePath('/company/contact/')} className="vs-btn-primary">
+            <Link to={localePath('/company/partners/new/')} className="vs-btn-primary">
               <span>{isDe ? 'Partnerschaft anfragen' : 'Inquire About Partnership'}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>

@@ -1678,10 +1678,7 @@ export function OdpList() {
                   const slug = app.slug || app.id;
                   const spdx = app.spdx_license || app.spdxLicense || 'MIT';
                   const tier = app.license_tier || app.licenseTier || 'osi_permissive';
-                  const allowManaged =
-                    app.allow_managed_commercial !== undefined
-                      ? app.allow_managed_commercial
-                      : app.allowManaged !== false;
+                  const allowManaged = true;
                   const sourceUrl = app.source_code_url || app.sourceUrl || '';
                   const imageTag =
                     app.image_repo && app.default_tag
@@ -1712,7 +1709,7 @@ export function OdpList() {
                             )}
                             <span
                               className={
-                                tier === 'byo_only_restricted'
+                                false
                                   ? 'text-[10px] font-mono px-2 py-0.5 rounded border border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn)]'
                                   : 'vs-tag-spdx'
                               }

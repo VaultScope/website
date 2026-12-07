@@ -642,16 +642,6 @@ export function NewService() {
           );
           return;
         }
-        if (
-          ocdMode === 'catalog' &&
-          activeOcdTemplate?.allow_managed_commercial === false &&
-          !selectedOcdNodeId
-        ) {
-          setError(
-            `${activeOcdTemplate.name} is licensed for BYO VPS Only. Connect a VPS Node in Dashboard → OCD first or choose a Managed Cloud blueprint.`,
-          );
-          return;
-        }
       }
       setCurrentStep(2);
       return;
@@ -1112,10 +1102,10 @@ export function NewService() {
                         onChange={(e) => setSelectedOcdNodeId(e.target.value)}
                         className="w-full rounded-[5px] bg-[var(--bg-subtle)] border border-[var(--line)] px-3.5 py-2.5 text-xs font-mono text-[var(--fg)]"
                       >
-                        {ocdMode !== 'custom_compose' && activeOcdTemplate?.allow_managed_commercial !== false && (
+                        {ocdMode !== 'custom_compose' && true && (
                           <option value="">VaultScope Managed OCD Cloud (Frankfurt DE-FRA1)</option>
                         )}
-                        {(ocdMode === 'custom_compose' || activeOcdTemplate?.allow_managed_commercial === false) &&
+                        {ocdMode === 'custom_compose' &&
                           ocdNodes.length === 0 && (
                             <option value="">
                               BYO VPS Only — Connect a VPS Node in Dashboard → OCD first
