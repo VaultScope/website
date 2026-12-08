@@ -1,177 +1,191 @@
-import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
+import { DocTable } from '../components/DocTable';
 import { Callout } from '../components/Callout';
 import { CodeBlock } from '../components/CodeBlock';
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const SftpGuide = () => {
-  const location = useLocation();
-  const isGerman = location.pathname.startsWith('/de');
-  const getPath = (path: string) => (isGerman ? `/de${path}` : path);
-
-  useEffect(() => {
-    document.title = 'SFTP Storage Guide — VaultScope Docs';
-  }, []);
+  const { t, path } = useDocsLocale();
+  useDocsTitle('Store backups with SFTP Storage — VaultScope Docs', 'Backups mit SFTP-Speicher — VaultScope-Dokumentation');
 
   return (
     <article>
       <DocHeader
-        breadcrumbs={[{ label: 'SFTP Storage' }]}
-        title="SFTP Storage Guide"
-        description="Access your encrypted ZFS storage vault hosted in Frankfurt (Germany) and Helsinki (Finland) via SFTP, SSHFS, Rclone, rsync (always port 2022), the Built-in Web File Manager (/web/client), or the dashboard FTHR clipping preset."
+        breadcrumbs={[{ label: t('Store backups (SFTP)', 'Backups speichern (SFTP)') }]}
+        title={t('Store backups with SFTP Storage', 'Backups mit SFTP-Speicher')}
+        description={t(
+          'Connect to your storage from a terminal, a desktop client, or the browser, and set up a backup you can check.',
+          'Verbinden Sie sich per Terminal, Desktop-Client oder Browser mit Ihrem Speicher und richten Sie ein überprüfbares Backup ein.',
+        )}
       />
 
-      <div className="space-y-12">
-        <section id="connection-details" className="space-y-4 scroll-mt-28">
-          <h2>1. Connection Details</h2>
-          <p>
-            Once your SFTP Storage plan or free partner trial is active, open{' '}
-            <Link
-              to={getPath('/dashboard/sftp')}
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              Dashboard &rarr; SFTP (/dashboard/sftp)
-            </Link>{' '}
-            to view your host, port, username, storage quota, and generated credentials.
-          </p>
+      <section id="connection-details">
+        <h2>{t('Connection details', 'Verbindungsdaten')}</h2>
+        <p>
+          {t('When your plan is active, open ', 'Sobald Ihr Tarif aktiv ist, öffnen Sie ')}
+          <Link to={path('/dashboard/sftp')} className="vs-link">
+            Dashboard → SFTP
+          </Link>
+          {t(
+            '. Each storage card shows the username, password, and quota. Every plan has its own user and home folder.',
+            '. Jede Speicherkarte zeigt Benutzername, Passwort und Kontingent. Jeder Tarif hat einen eigenen Benutzer und ein eigenes Home-Verzeichnis.',
+          )}
+        </p>
+        <DocTable label={t('SFTP connection settings', 'SFTP-Verbindungseinstellungen')}>
+          <thead>
+            <tr>
+              <th>{t('Setting', 'Einstellung')}</th>
+              <th>{t('Value', 'Wert')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{t('Host', 'Host')}</td>
+              <td>
+                <code>sftp.vaultscope.de</code>
+              </td>
+            </tr>
+            <tr>
+              <td>{t('Port', 'Port')}</td>
+              <td>
+                <code>2022</code> {t('(not 22)', '(nicht 22)')}
+              </td>
+            </tr>
+            <tr>
+              <td>{t('Protocol', 'Protokoll')}</td>
+              <td>SFTP {t('(file transfer over SSH)', '(Dateiübertragung über SSH)')}</td>
+            </tr>
+            <tr>
+              <td>{t('Username, password', 'Benutzername, Passwort')}</td>
+              <td>{t('On the storage card in Dashboard → SFTP', 'Auf der Speicherkarte unter Dashboard → SFTP')}</td>
+            </tr>
+          </tbody>
+        </DocTable>
+        <Callout type="warning" title={t('Always set port 2022', 'Immer Port 2022 angeben')}>
+          {t(
+            'Most tools assume port 22 and then time out or are refused. The storage card has a Copy CLI button that copies a ready command with the right port.',
+            'Die meisten Programme nehmen Port 22 an und laufen dann in eine Zeitüberschreitung oder werden abgewiesen. Die Speicherkarte hat einen Copy-CLI-Button, der einen fertigen Befehl mit dem richtigen Port kopiert.',
+          )}
+        </Callout>
+      </section>
 
-          <div className="overflow-x-auto">
-            <table>
-              <thead>
-                <tr>
-                  <th>Setting</th>
-                  <th>Value</th>
-                  <th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Host</td>
-                  <td className="font-mono text-[var(--fg)]">sftp.vaultscope.de</td>
-                  <td>Shown on each active storage vault card</td>
-                </tr>
-                <tr>
-                  <td>Port</td>
-                  <td className="font-mono font-medium text-[var(--fg)]">2022</td>
-                  <td>Always use port 2022 (standard port 22 is not used for customer SFTP)</td>
-                </tr>
-                <tr>
-                  <td>Supported Protocols</td>
-                  <td className="font-mono text-[var(--fg)]">SFTP, SSHFS, Rclone, rsync over SSH</td>
-                  <td>Encrypted ZFS datasets over SSH transport</td>
-                </tr>
-                <tr>
-                  <td>Username &amp; Password</td>
-                  <td className="font-mono text-[var(--fg)]">Shown in Dashboard &rarr; SFTP</td>
-                  <td>Each vault has its own isolated SFTP user and home directory</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+      <section id="sftp-clients">
+        <h2>{t('Connect from a terminal or desktop client', 'Per Terminal oder Desktop-Client verbinden')}</h2>
+        <p>
+          {t('Replace ', 'Ersetzen Sie ')}
+          <code>USER</code>
+          {t(' with the username from your storage card.', ' durch den Benutzernamen von Ihrer Speicherkarte.')}
+        </p>
+        <CodeBlock
+          variants={[
+            { label: 'sftp', language: 'bash', code: `sftp -P 2022 USER@sftp.vaultscope.de` },
+            {
+              label: 'rclone',
+              language: 'bash',
+              code: `# ${t('One-time setup: creates a remote called "vaultscope"', 'Einmalig: legt ein Remote namens "vaultscope" an')}
+rclone config create vaultscope sftp \\
+  host=sftp.vaultscope.de port=2022 user=USER \\
+  pass="$(rclone obscure 'YOUR_PASSWORD')"
 
-          <Callout type="warning" title="Important: Use Port 2022">
-            VaultScope SFTP Storage runs exclusively on port <strong>2022</strong>. Set port <code>2022</code> explicitly in GUI clients, <code className="font-mono">sftp -P 2022</code>, <code className="font-mono">sshfs -p 2022</code>, and <code className="font-mono">rsync -e "ssh -p 2022"</code>.
-          </Callout>
-        </section>
+# ${t('Copy a folder, then compare both sides', 'Ordner kopieren, dann beide Seiten vergleichen')}
+rclone sync ./backups vaultscope:backups --progress
+rclone check ./backups vaultscope:backups`,
+            },
+            {
+              label: 'SSHFS',
+              language: 'bash',
+              code: `mkdir -p ~/vaultscope
+sshfs -p 2022 USER@sftp.vaultscope.de:/ ~/vaultscope
 
-        <section id="web-file-manager" className="space-y-3 scroll-mt-28">
-          <h2>2. Built-in Web File Manager</h2>
-          <p>
-            Upload, download, rename, and organize folders directly from any browser without installing desktop software:
-          </p>
-          <ol className="list-decimal pl-5 space-y-2">
-            <li>
-              Navigate to{' '}
-              <Link
-                to={getPath('/dashboard/sftp')}
-                className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-              >
-                Dashboard &rarr; SFTP
-              </Link>
-              .
-            </li>
-            <li>
-              Click <strong>Open Web File Manager</strong> (or go directly to <code>/web/client</code> on the SFTP host).
-            </li>
-            <li>
-              Sign in with the <strong>Username</strong> and <strong>Password</strong> displayed on your storage vault card.
-            </li>
-          </ol>
-        </section>
+# ${t('Unmount when done (macOS: umount ~/vaultscope)', 'Danach aushängen (macOS: umount ~/vaultscope)')}
+fusermount -u ~/vaultscope`,
+            },
+            {
+              label: 'rsync',
+              language: 'bash',
+              code: `rsync -avz -e "ssh -p 2022" ./backups/ USER@sftp.vaultscope.de:/backups/`,
+            },
+          ]}
+        />
+        <p>
+          {t(
+            'rclone is the most reliable choice for repeated backups: it only transfers changes and can verify the result. rsync needs the server to run rsync itself; if it reports a protocol error or a refused command, use rclone instead.',
+            'Für wiederkehrende Backups ist rclone die zuverlässigste Wahl: Es überträgt nur Änderungen und kann das Ergebnis prüfen. rsync setzt voraus, dass der Server selbst rsync ausführt; meldet es einen Protokollfehler oder einen abgelehnten Befehl, nutzen Sie rclone.',
+          )}
+        </p>
+        <p>
+          <strong>{t('Desktop clients', 'Desktop-Clients')}</strong>{' '}
+          {t(
+            '(FileZilla, WinSCP, Cyberduck): choose the SFTP protocol, enter host sftp.vaultscope.de, port 2022, and your username and password.',
+            '(FileZilla, WinSCP, Cyberduck): Protokoll SFTP wählen, Host sftp.vaultscope.de, Port 2022 sowie Benutzername und Passwort eingeben.',
+          )}
+        </p>
+        <p>
+          <strong>{t('Check it worked:', 'So prüfen Sie es:')}</strong>{' '}
+          {t('run ', 'führen Sie ')}
+          <code>rclone check</code>
+          {t(
+            ' as shown above, or list the folder with ',
+            ' wie oben aus oder listen Sie den Ordner mit ',
+          )}
+          <code>ls</code>
+          {t(' inside an sftp session. The used quota on the storage card also goes up.', ' in einer sftp-Sitzung auf. Auch das belegte Kontingent auf der Speicherkarte steigt.')}
+        </p>
+      </section>
 
-        <section id="fthr-integration" className="space-y-4 scroll-mt-28">
-          <h2>3. FTHR Clipping Preset</h2>
-          <p>
-            If you use <strong>FTHR</strong> for automatic gaming clip uploads, copy your pre-filled configuration directly from the dashboard:
-          </p>
-          <ol className="list-decimal pl-5 space-y-2">
-            <li>
-              Open{' '}
-              <Link
-                to={getPath('/dashboard/sftp')}
-                className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-              >
-                Dashboard &rarr; SFTP
-              </Link>
-              .
-            </li>
-            <li>
-              Click <strong>CONFIGURATIONS</strong> on your active storage card and choose <strong>FTHR</strong> to copy the JSON payload to your clipboard.
-            </li>
-          </ol>
+      <section id="web-file-manager">
+        <h2>{t('Use the browser', 'Im Browser arbeiten')}</h2>
+        <p>
+          {t('To upload, download, or rename files without installing anything, open the web client at ', 'Um Dateien ohne Installation hoch- und herunterzuladen oder umzubenennen, öffnen Sie den Web-Client unter ')}
+          <a href="https://sftp.vaultscope.de/web/client" className="vs-link" target="_blank" rel="noreferrer">
+            sftp.vaultscope.de/web/client
+          </a>
+          {t(' and sign in with the same username and password.', ' und melden Sie sich mit demselben Benutzernamen und Passwort an.')}
+        </p>
+      </section>
 
-          <CodeBlock
-            language="json"
-            title="Copied FTHR Configuration Shape"
-            code={`{
-  "username": "your_sftp_username",
-  "password": "your_sftp_password",
+      <section id="fthr-integration">
+        <h2>{t('FTHR preset', 'FTHR-Vorlage')}</h2>
+        <p>
+          {t(
+            'FTHR is a tool that uploads game clips automatically. To configure it, open Dashboard → SFTP, select ',
+            'FTHR ist ein Programm, das Spielclips automatisch hochlädt. Zum Einrichten öffnen Sie Dashboard → SFTP, wählen auf der Speicherkarte ',
+          )}
+          <strong>CONFIGURATIONS</strong>
+          {t(' on the storage card, then ', ' und dann ')}
+          <strong>FTHR</strong>
+          {t('. This copies the following to your clipboard:', '. Damit wird Folgendes in die Zwischenablage kopiert:')}
+        </p>
+        <CodeBlock
+          language="json"
+          title={t('FTHR configuration', 'FTHR-Konfiguration')}
+          code={`{
+  "username": "USER",
+  "password": "YOUR_PASSWORD",
   "port": 2022,
   "domain": "sftp.vaultscope.de",
   "providerName": "VaultScope"
 }`}
-          />
-
-          <Callout type="info" title="Credential Handling">
-            The copied FTHR JSON snippet contains your plaintext SFTP credentials so FTHR can authenticate immediately. Treat the clipboard contents and saved FTHR config carefully.
-          </Callout>
-        </section>
-
-        <section id="sftp-clients" className="space-y-4 scroll-mt-28">
-          <h2>4. CLI, SSHFS, Rclone &amp; GUI Clients</h2>
-          <p>
-            Connect from FileZilla, WinSCP, Cyberduck (using host <code className="font-mono">sftp.vaultscope.de</code> and port <code className="font-mono">2022</code>) or from Linux/macOS/Windows terminals:
-          </p>
-
-          <CodeBlock
-            language="bash"
-            variants={[
-              {
-                label: 'SFTP CLI',
-                language: 'bash',
-                code: `sftp -P 2022 <your_username>@sftp.vaultscope.de`,
-              },
-              {
-                label: 'rsync',
-                language: 'bash',
-                code: `rsync -avz -e "ssh -p 2022" ./backups/ <your_username>@sftp.vaultscope.de:/backups/`,
-              },
-              {
-                label: 'SSHFS Mount',
-                language: 'bash',
-                code: `mkdir -p ~/vaultscope-sftp
-sshfs -p 2022 <your_username>@sftp.vaultscope.de:/ ~/vaultscope-sftp`,
-              },
-            ]}
-          />
-        </section>
-
-        <DocPagination
-          prev={{ title: 'One-Click Deploy (OCD) Guide', path: '/docs/customer/ocd' }}
-          next={{ title: 'Cloud VPS Management', path: '/docs/customer/vps' }}
         />
-      </div>
+        <Callout type="warning" title={t('Contains your password', 'Enthält Ihr Passwort')}>
+          {t(
+            'The copied text includes your SFTP password in plain text. Paste it only into FTHR and clear your clipboard afterwards.',
+            'Der kopierte Text enthält Ihr SFTP-Passwort im Klartext. Fügen Sie ihn nur in FTHR ein und leeren Sie danach die Zwischenablage.',
+          )}
+        </Callout>
+      </section>
+
+      <p className="mt-10">
+        {t('Connection refused or timing out? See ', 'Verbindung abgelehnt oder Zeitüberschreitung? Siehe ')}
+        <Link to={path('/docs/customer/troubleshooting#sftp-vps-ds-troubleshooting')} className="vs-link">
+          {t('SFTP and server access', 'SFTP und Serverzugriff')}
+        </Link>
+        .
+      </p>
+
+      <DocPagination />
     </article>
   );
 };

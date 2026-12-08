@@ -1,174 +1,188 @@
-import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
+import { DocTable } from '../components/DocTable';
 import { Callout } from '../components/Callout';
 import { CodeBlock } from '../components/CodeBlock';
-
-const CLIENT_CONFIG_VARIANTS = [
-  {
-    label: 'Streamable HTTP',
-    language: 'json',
-    code: `{
-  "mcpServers": {
-    "vaultscope": {
-      "url": "https://mcp.vaultscope.dev/mcp",
-      "headers": {
-        "Authorization": "Bearer <OPTIONAL_VAULTSCOPE_STOREFRONT_JWT>"
-      }
-    }
-  }
-}`,
-  },
-  {
-    label: 'Local stdio',
-    language: 'bash',
-    code: `# Clone AGPL-3.0-only MCP server repository and start stdio transport
-git clone https://github.com/VaultScope/mcp.git
-cd mcp
-npm install && npm run build
-VAULTSCOPE_API_URL="https://api.vaultscope.de/api" VAULTSCOPE_TOKEN="<OPTIONAL_JWT>" node dist/cli.js`,
-  },
-];
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const McpGuide = () => {
-  const location = useLocation();
-  const isGerman = location.pathname.startsWith('/de');
-  const getPath = (path: string) => (isGerman ? `/de${path}` : path);
-
-  useEffect(() => {
-    document.title = 'AI & MCP Server Guide — VaultScope Docs';
-  }, []);
+  const { t, path } = useDocsLocale();
+  useDocsTitle('MCP server — VaultScope Docs', 'MCP-Server — VaultScope-Dokumentation');
 
   return (
     <article>
       <DocHeader
-        breadcrumbs={[{ label: 'AI & MCP Server' }]}
-        title="VaultScope MCP Server"
-        description="Connect AI assistants and IDE agents to VaultScope over Streamable HTTP (https://mcp.vaultscope.dev/mcp) or local stdio under GNU AGPL-3.0."
+        breadcrumbs={[{ label: t('MCP server', 'MCP-Server') }]}
+        title={t('Connect an AI assistant (MCP)', 'KI-Assistenten verbinden (MCP)')}
+        description={t(
+          'Let Claude, Cursor, or another MCP client look up VaultScope plans and apps, and optionally list and restart your own OCD apps.',
+          'Lassen Sie Claude, Cursor oder einen anderen MCP-Client VaultScope-Tarife und -Apps nachschlagen und optional Ihre eigenen OCD-Apps auflisten und neu starten.',
+        )}
       />
 
-      <div className="space-y-12">
-        <section id="endpoints" className="space-y-4 scroll-mt-28">
-          <h2>1. Hosted Endpoints &amp; Discovery</h2>
-          <p>
-            The official VaultScope Model Context Protocol (MCP) server exposes live product pricing, OCD template compatibility checks, platform docs, and optional authenticated container controls for your account.
-          </p>
+      <section id="endpoints">
+        <h2>{t('Endpoints', 'Endpunkte')}</h2>
+        <p>
+          {t(
+            'The Model Context Protocol (MCP) is a standard way for AI assistants to call outside tools. VaultScope runs a public MCP server; the code is open source under AGPL-3.0.',
+            'Das Model Context Protocol (MCP) ist ein Standard, über den KI-Assistenten externe Werkzeuge aufrufen. VaultScope betreibt einen öffentlichen MCP-Server; der Code ist quelloffen unter AGPL-3.0.',
+          )}
+        </p>
+        <DocTable label={t('MCP endpoints', 'MCP-Endpunkte')}>
+          <thead>
+            <tr>
+              <th>{t('What', 'Was')}</th>
+              <th>URL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{t('Server (Streamable HTTP)', 'Server (Streamable HTTP)')}</td>
+              <td>
+                <code>https://mcp.vaultscope.dev/mcp</code>
+              </td>
+            </tr>
+            <tr>
+              <td>{t('Discovery manifest', 'Discovery-Manifest')}</td>
+              <td>
+                <code>https://mcp.vaultscope.dev/.well-known/mcp.json</code>
+              </td>
+            </tr>
+            <tr>
+              <td>{t('Source code', 'Quellcode')}</td>
+              <td>
+                <a href="https://github.com/VaultScope/mcp" className="vs-link" target="_blank" rel="noreferrer">
+                  github.com/VaultScope/mcp
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </DocTable>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-mono text-[var(--accent-bright)]">Streamable HTTP</div>
-              <div className="text-xs font-mono text-[var(--fg)] break-all">https://mcp.vaultscope.dev/mcp</div>
-              <p className="text-xs text-[var(--fg-muted)]">Primary JSON-RPC MCP transport (<code className="font-mono">POST</code> / <code className="font-mono">GET</code> / <code className="font-mono">DELETE</code>).</p>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-mono text-[var(--accent-bright)]">Discovery Manifest</div>
-              <div className="text-xs font-mono text-[var(--fg)] break-all">https://mcp.vaultscope.dev/.well-known/mcp.json</div>
-              <p className="text-xs text-[var(--fg-muted)]">Transport capabilities and tool manifest (<code className="font-mono">protocolVersion: 2025-03-26</code>).</p>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-mono text-[var(--accent-bright)]">Source &amp; License</div>
-              <div className="text-xs font-mono text-[var(--fg)] break-all">github.com/VaultScope/mcp</div>
-              <p className="text-xs text-[var(--fg-muted)]">Open-source (<code className="font-mono">AGPL-3.0-only</code>) with local <code className="font-mono">stdio</code> CLI mode.</p>
-            </div>
-          </div>
-        </section>
+      <section id="client-setup">
+        <h2>{t('Configure your client', 'Client konfigurieren')}</h2>
+        <p>
+          {t(
+            'Catalog and app lookups need no account. To let the assistant see and control your own OCD apps, create an API key under ',
+            'Katalog- und App-Abfragen brauchen kein Konto. Damit der Assistent Ihre eigenen OCD-Apps sehen und steuern kann, erstellen Sie unter ',
+          )}
+          <Link to={path('/dashboard/api')} className="vs-link">
+            Dashboard → API
+          </Link>
+          {t(' with the ', ' einen API-Schlüssel mit dem Bereich ')}
+          <strong>Services &amp; OCD</strong>
+          {t(' scope, or ', ', oder ')}
+          <strong>Read Only</strong>
+          {t(
+            ' if it should only look. Keys start with ',
+            ', wenn er nur lesen soll. Schlüssel beginnen mit ',
+          )}
+          <code>vs_live_</code>.
+        </p>
+        <CodeBlock
+          title={t('MCP client configuration', 'MCP-Client-Konfiguration')}
+          variants={[
+            {
+              label: t('Hosted (HTTP)', 'Gehostet (HTTP)'),
+              language: 'json',
+              code: `{
+  "mcpServers": {
+    "vaultscope": {
+      "url": "https://mcp.vaultscope.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer vs_live_YOUR_KEY"
+      }
+    }
+  }
+}`,
+            },
+            {
+              label: t('Local (stdio)', 'Lokal (stdio)'),
+              language: 'bash',
+              code: `git clone https://github.com/VaultScope/mcp.git
+cd mcp
+npm install && npm run build
 
-        <section id="client-setup" className="space-y-4 scroll-mt-28">
-          <h2>2. Client Configuration</h2>
-          <p>
-            Add VaultScope to any MCP-compatible client. Public catalog and template compatibility tools work without authentication; include your VaultScope Storefront JWT (<code className="font-mono">vs_token</code> from{' '}
-            <Link
-              to={getPath('/dashboard')}
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              Dashboard
-            </Link>
-            ) only if you want an agent to read or control your own OCD containers.
-          </p>
-
-          <CodeBlock title="MCP Client Configuration" variants={CLIENT_CONFIG_VARIANTS} />
-
-          <Callout type="info" title="Stateless Bearer Token Forwarding">
-            The hosted MCP server does not store sessions, passwords, or JWTs on disk or in databases. Each incoming Bearer token is forwarded directly per request to the VAMOS Storefront API with strict UUID validation.
-          </Callout>
-        </section>
-
-        <section id="available-tools" className="space-y-4 scroll-mt-28">
-          <h2>3. Tools, Resources &amp; Prompts</h2>
-          <div className="overflow-x-auto">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tool</th>
-                  <th>Auth</th>
-                  <th>Purpose</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="font-mono text-[var(--fg)]">vaultscope_list_products</td>
-                  <td>Public</td>
-                  <td>Live retail plans (`odp`, `dedicated`, `storage`, `vps`) with specs &amp; EUR pricing</td>
-                </tr>
-                <tr>
-                  <td className="font-mono text-[var(--fg)]">vaultscope_search_ocd_apps</td>
-                  <td>Public</td>
-                  <td>Search OCD app templates by keyword, category, managed hosting, or minimum tier</td>
-                </tr>
-                <tr>
-                  <td className="font-mono text-[var(--fg)]">vaultscope_check_tier_compatibility</td>
-                  <td>Public</td>
-                  <td>Inspect CPU/RAM/disk requirements, SPDX license policy, and Pelican verification</td>
-                </tr>
-                <tr>
-                  <td className="font-mono text-[var(--fg)]">vaultscope_get_platform_info</td>
-                  <td>Public</td>
-                  <td>Read structured platform documentation (`overview`, `ocd`, `pricing`, `domains`, `mcp`, `compliance`)</td>
-                </tr>
-                <tr>
-                  <td className="font-mono text-[var(--fg)]">vaultscope_my_ocd_instances</td>
-                  <td>Bearer JWT</td>
-                  <td>List your active OCD containers and assigned endpoints</td>
-                </tr>
-                <tr>
-                  <td className="font-mono text-[var(--fg)]">vaultscope_manage_ocd_power</td>
-                  <td>Bearer JWT</td>
-                  <td>Send `start`, `stop`, or `restart` power actions to an owned OCD container</td>
-                </tr>
-                <tr>
-                  <td className="font-mono text-[var(--fg)]">vaultscope_list_my_domains</td>
-                  <td>Bearer JWT</td>
-                  <td>Inspect verified `*.vaultscope.dev` subdomains, custom domains, and account quota</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>
-            The server also exposes read-only resources (`vaultscope://catalog/products`, `vaultscope://ocd/templates`, `vaultscope://docs/overview`) and the `recommend-ocd-stack` interactive workflow prompt. For operators and self-hosters, see the{' '}
-            <Link
-              to={getPath('/docs/systems/mcp')}
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              MCP Systems Architecture Guide &rarr;
-            </Link>
-            .
-          </p>
-        </section>
-
-        <DocPagination
-          prev={{
-            title: 'Support Desk',
-            path: '/docs/customer/support',
-            category: 'Billing & Support',
-          }}
-          next={{
-            title: 'Troubleshooting & Reports',
-            path: '/docs/customer/troubleshooting',
-          }}
+VAULTSCOPE_TOKEN="vs_live_YOUR_KEY" node dist/cli.js`,
+            },
+          ]}
         />
-      </div>
+        <p>
+          {t('Leave out the ', 'Lassen Sie den ')}
+          <code>Authorization</code>
+          {t(' header (or ', '-Header (bzw. ')}
+          <code>VAULTSCOPE_TOKEN</code>
+          {t(') to use only the public tools. The local version talks to ', ') weg, um nur die öffentlichen Tools zu nutzen. Die lokale Version spricht mit ')}
+          <code>https://api.vaultscope.de/api</code>
+          {t(' unless you set ', ', außer Sie setzen ')}
+          <code>VAULTSCOPE_API_URL</code>.
+        </p>
+        <p>
+          <strong>{t('Check it worked:', 'So prüfen Sie es:')}</strong>{' '}
+          {t(
+            'ask your assistant “Which VaultScope plans are available?”. It should call vaultscope_list_products. With a key, “List my OCD apps” calls vaultscope_my_ocd_instances.',
+            'fragen Sie Ihren Assistenten „Welche VaultScope-Tarife gibt es?“. Er sollte vaultscope_list_products aufrufen. Mit Schlüssel ruft „Liste meine OCD-Apps auf“ vaultscope_my_ocd_instances auf.',
+          )}
+        </p>
+        <Callout type="info" title={t('What the server keeps', 'Was der Server speichert')}>
+          {t(
+            'Nothing. The hosted server forwards your key to the VaultScope API with each request and does not store keys or sessions. Revoke the key under Dashboard → API at any time.',
+            'Nichts. Der gehostete Server leitet Ihren Schlüssel bei jeder Anfrage an die VaultScope-API weiter und speichert weder Schlüssel noch Sitzungen. Widerrufen Sie den Schlüssel jederzeit unter Dashboard → API.',
+          )}
+        </Callout>
+      </section>
+
+      <section id="available-tools">
+        <h2>{t('Tools and resources', 'Tools und Ressourcen')}</h2>
+        <DocTable label={t('MCP tools', 'MCP-Tools')}>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>{t('Needs key', 'Schlüssel nötig')}</th>
+              <th>{t('What it does', 'Was es tut')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ['vaultscope_list_products', false, t('Current plans with specs and EUR prices.', 'Aktuelle Tarife mit Spezifikationen und EUR-Preisen.')],
+              ['vaultscope_search_ocd_apps', false, t('Search OCD apps by keyword, category, or minimum plan.', 'OCD-Apps nach Stichwort, Kategorie oder Mindesttarif suchen.')],
+              ['vaultscope_check_tier_compatibility', false, t('Check whether an app fits a plan: CPU, memory, disk, license.', 'Prüfen, ob eine App zu einem Tarif passt: CPU, Speicher, Platte, Lizenz.')],
+              ['vaultscope_get_platform_info', false, t('Short platform facts: overview, OCD, pricing, domains, MCP, compliance.', 'Kurze Plattform-Infos: Überblick, OCD, Preise, Domains, MCP, Compliance.')],
+              ['vaultscope_my_ocd_instances', true, t('List your OCD apps and their addresses.', 'Ihre OCD-Apps und deren Adressen auflisten.')],
+              ['vaultscope_manage_ocd_power', true, t('Start, stop, or restart one of your OCD apps.', 'Eine Ihrer OCD-Apps starten, stoppen oder neu starten.')],
+              ['vaultscope_list_my_domains', true, t('Your subdomains, custom domains, and domain allowance.', 'Ihre Subdomains, eigenen Domains und Ihr Domain-Kontingent.')],
+            ].map(([name, auth, what]) => (
+              <tr key={name as string}>
+                <td>
+                  <code>{name as string}</code>
+                </td>
+                <td>{auth ? t('Yes', 'Ja') : t('No', 'Nein')}</td>
+                <td className="min-w-[16rem]">{what as string}</td>
+              </tr>
+            ))}
+          </tbody>
+        </DocTable>
+        <p>
+          {t('Read-only resources: ', 'Schreibgeschützte Ressourcen: ')}
+          <code>vaultscope://catalog/products</code>, <code>vaultscope://ocd/templates</code>
+          {t(', and ', ' und ')}
+          <code>vaultscope://docs/overview</code>
+          {t('. One prompt, ', '. Ein Prompt, ')}
+          <code>recommend-ocd-stack</code>
+          {t(', guides the assistant through choosing apps and a plan.', ', führt den Assistenten durch die Wahl von Apps und Tarif.')}
+        </p>
+        <p>
+          {t('Running the MCP server yourself? See ', 'Sie betreiben den MCP-Server selbst? Siehe ')}
+          <Link to={path('/docs/systems/mcp')} className="vs-link">
+            {t('MCP architecture', 'MCP-Architektur')}
+          </Link>{' '}
+          {t('(English).', '(Englisch).')}
+        </p>
+      </section>
+
+      <DocPagination />
     </article>
   );
 };

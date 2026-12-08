@@ -1,184 +1,156 @@
-import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
 import { CodeBlock } from '../components/CodeBlock';
 import { Callout } from '../components/Callout';
-
-const TOC = [
-  { id: 'quickstart', label: 'Automated Quickstart' },
-  { id: 'docker-compose', label: 'Docker Compose Stack' },
-  { id: 'cargo-build', label: 'Local Cargo Compilation' },
-  { id: 'systemd', label: 'Systemd Production Service' },
-  { id: 'verification', label: 'Health Verification' },
-];
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const VamosInstall = () => {
-  useEffect(() => {
-    document.title = 'VAMOS Installation — VaultScope Docs';
-  }, []);
+  const { path } = useDocsLocale();
+  useDocsTitle('Install VAMOS — VaultScope Systems');
 
-  const automatedSnippet = `curl -fsSLO https://raw.githubusercontent.com/VaultScope/website/main/installer.sh && sudo bash installer.sh`;
+  return (
+    <article lang="en">
+      <DocHeader
+        breadcrumbs={[{ label: 'VAMOS', path: '/docs/systems/vamos' }, { label: 'Install' }]}
+        title="Install VAMOS"
+        description="Three ways to run the API: the repository’s Docker Compose file, a local cargo build, or the full-stack installer. All need PostgreSQL and two secrets."
+        projectKey="vamos"
+      />
 
-  const dockerSnippet = `# 1. Clone VAMOS repository
-git clone https://github.com/VaultScope/vamos.git
-cd vamos
+      <Callout type="info" title="Before you start">
+        VAMOS refuses to start without <code>DATABASE_URL</code>, <code>JWT_SECRET</code>, and{' '}
+        <code>ENCRYPTION_KEY</code>. Migrations run automatically at startup; there is no separate migrate step. Variable
+        details are in{' '}
+        <Link to={path('/docs/systems/vamos/config')} className="vs-link">
+          Configure
+        </Link>
+        .
+      </Callout>
 
-# 2. Copy and configure production environment
+      <section id="docker-compose" className="mt-10">
+        <h2>Docker Compose</h2>
+        <p>
+          The repository’s <code>docker-compose.yml</code> runs two services: <code>api</code> (published on{' '}
+          <code>127.0.0.1:3000</code>) and <code>postgres</code> 16. Redis is not included; add it if you run more
+          than one API instance.
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`git clone https://github.com/VaultScope/vamos.git && cd vamos
 cp .env.example .env
 
-# Generate cryptographically secure keys:
-JWT_SECRET=$(openssl rand -base64 64 | tr -d '\\n')
-ENCRYPTION_KEY=$(openssl rand -hex 32)
-sed -i "s|JWT_SECRET=.*|JWT_SECRET=$JWT_SECRET|" .env
-sed -i "s|ENCRYPTION_KEY=.*|ENCRYPTION_KEY=$ENCRYPTION_KEY|" .env
+# Required secrets
+sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 64 | tr -d '\\n')|" .env
+sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=$(openssl rand -hex 32)|" .env
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
 
-# 3. Start PostgreSQL, Redis, and VAMOS services
 docker compose up -d --build
+docker compose logs -f api`}
+        />
+        <p>
+          Compose builds <code>DATABASE_URL</code> from the <code>POSTGRES_*</code> values, so you do not need to set it
+          in <code>.env</code> for this setup.
+        </p>
+      </section>
 
-# 4. View container startup logs
-docker compose logs -f api`;
+      <section id="cargo-build">
+        <h2>Build and run with cargo</h2>
+        <p>For development. You need a current stable Rust toolchain and a reachable PostgreSQL database.</p>
+        <CodeBlock
+          language="bash"
+          code={`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh    # if Rust is missing
 
-  const cargoSnippet = `# 1. Ensure Rust 1.78+ and SQLx CLI are installed
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-cargo install sqlx-cli --no-default-features --features rustls,postgres
+createdb vaultscope
+export DATABASE_URL=postgres://$USER@localhost:5432/vaultscope
+export JWT_SECRET=$(openssl rand -base64 64 | tr -d '\\n')
+export ENCRYPTION_KEY=$(openssl rand -hex 32)
+export DEV_MODE=true          # local CORS defaults, OpenAPI at /api/docs
 
-# 2. Create PostgreSQL database and execute migrations
-createdb -U postgres vaultscope
-cd crates/db
-sqlx database create
-sqlx migrate run
-cd ../..
+cargo run -p vaultscope-api    # migrates the database, then listens on :3000`}
+        />
+        <p>
+          For a release binary use <code>cargo build --release -p vaultscope-api</code>; the result is{' '}
+          <code>target/release/vaultscope-api</code>.
+        </p>
+      </section>
 
-# 3. Compile optimized release binary
-cargo build --release --bin vamos-api
-
-# 4. Execute binary
-./target/release/vamos-api`;
-
-  const systemdSnippet = `[Unit]
-Description=VAMOS API & Cloud Orchestration Daemon
-After=network.target postgresql.service redis.service
-Wants=postgresql.service redis.service
+      <section id="systemd">
+        <h2>Run as a systemd service</h2>
+        <p>Without Docker, run the release binary under its own user:</p>
+        <CodeBlock
+          language="ini"
+          title="/etc/systemd/system/vaultscope-api.service"
+          code={`[Unit]
+Description=VaultScope API (VAMOS)
+After=network-online.target postgresql.service
+Wants=network-online.target
 
 [Service]
-Type=simple
 User=vaultscope
 Group=vaultscope
 WorkingDirectory=/opt/vaultscope/vamos
 EnvironmentFile=/opt/vaultscope/vamos/.env
-ExecStart=/opt/vaultscope/vamos/target/release/vamos-api
-Restart=always
+ExecStart=/opt/vaultscope/vamos/target/release/vaultscope-api
+Restart=on-failure
 RestartSec=5s
-LimitNOFILE=65535
 
-# Hardening
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/opt/vaultscope/vamos/logs
+ReadWritePaths=/opt/vaultscope/vamos/uploads
 
 [Install]
-WantedBy=multi-user.target`;
+WantedBy=multi-user.target`}
+        />
+        <CodeBlock
+          language="bash"
+          code={`sudo systemctl daemon-reload
+sudo systemctl enable --now vaultscope-api
+journalctl -u vaultscope-api -f`}
+        />
+        <p>
+          <code>ReadWritePaths</code> must include the upload directory: <code>UPLOADS_DIR</code>, default{' '}
+          <code>uploads</code> relative to the working directory.
+        </p>
+      </section>
 
-  return (
-    <div className="space-y-8">
-      <DocHeader
-        breadcrumbs={[
-          { label: 'Systems', path: '/docs/systems' },
-          { label: 'VAMOS', path: '/docs/systems/vamos' },
-          { label: 'Installation' },
-        ]}
-        title="VAMOS Installation"
-        badge={{ label: 'Deployment Guide' }}
-        description="Instructions for provisioning the VAMOS backend API, background job worker, PostgreSQL database, and Redis cache."
-        projectKey="vamos"
-        tocItems={TOC}
-      />
+      <section id="quickstart">
+        <h2>Full stack with the installer</h2>
+        <p>
+          To install VAMOS together with the Storefront, CAMOS, PostgreSQL, Redis, nginx, and certificates, use{' '}
+          <code>installer.sh</code> from the website repository. See{' '}
+          <Link to={path('/docs/systems/storefront/install#quickstart')} className="vs-link">
+            Install the full stack
+          </Link>{' '}
+          for what it asks and the Authentik note.
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`curl -fsSLO https://raw.githubusercontent.com/VaultScope/website/main/installer.sh
+less installer.sh
+sudo bash installer.sh`}
+        />
+      </section>
 
-        <div className="space-y-12 text-sm leading-relaxed">
-          {/* Quickstart */}
-          <section id="quickstart" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Automated Quickstart</h2>
-            <p className="text-foreground/80">
-              The unified installer automatically provisions PostgreSQL 16, creates the database schema, compiles or pulls the latest VAMOS binary, and sets up systemd service units:
-            </p>
-            <CodeBlock
-              code={automatedSnippet}
-              language="bash"
-              title="Automated Install Command"
-            />
-          </section>
+      <section id="verification">
+        <h2>Verify</h2>
+        <CodeBlock
+          language="bash"
+          code={`curl -fsS http://127.0.0.1:3000/api/health
+# {"status":"ok"}
 
-          {/* Docker Compose */}
-          <section id="docker-compose" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Docker Compose Stack</h2>
-            <p className="text-foreground/80">
-              For containerized environments, the root <code className="font-mono text-foreground">docker-compose.yml</code> orchestrates PostgreSQL, Redis, and VAMOS in a secure internal bridge network:
-            </p>
-            <CodeBlock
-              code={dockerSnippet}
-              language="bash"
-              title="Launch Docker Compose"
-            />
-            <Callout type="tip" title="Automatic Migrations">
-              When launching via Docker, the entrypoint script automatically runs pending SQLx database migrations before binding the HTTP listener.
-            </Callout>
-          </section>
+# Public catalog answers (empty list on a fresh database)
+curl -fsS http://127.0.0.1:3000/api/storefront/catalog`}
+        />
+        <p>
+          The startup log should contain <code>database connected and migrations applied</code>,{' '}
+          <code>job runner started</code>, and <code>billing runner started</code>. If it stops with a message about{' '}
+          <code>ENCRYPTION_KEY</code> or <code>JWT_SECRET</code>, the value is missing or too short.
+        </p>
+      </section>
 
-          {/* Cargo Build */}
-          <section id="cargo-build" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Bare-Metal Cargo Compilation</h2>
-            <p className="text-foreground/80">
-              To compile directly from source for maximum CPU optimization:
-            </p>
-            <CodeBlock
-              code={cargoSnippet}
-              language="bash"
-              title="Compile and Migrate"
-            />
-          </section>
-
-          {/* Systemd Service */}
-          <section id="systemd" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Systemd Production Service</h2>
-            <p className="text-foreground/80">
-              Save the following service unit to <code className="font-mono text-foreground">/etc/systemd/system/vamos.service</code> for process supervision, auto-restarts, and security sandboxing:
-            </p>
-            <CodeBlock
-              code={systemdSnippet}
-              language="ini"
-              title="/etc/systemd/system/vamos.service"
-            />
-            <CodeBlock
-              code={`sudo systemctl daemon-reload\nsudo systemctl enable --now vamos\nsudo journalctl -u vamos -f`}
-              language="bash"
-              title="Activate Systemd Service"
-            />
-          </section>
-
-          {/* Health Verification */}
-          <section id="verification" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Health Verification</h2>
-            <p className="text-foreground/80">
-              Query the unauthenticated health endpoint to verify database connectivity and daemon uptime:
-            </p>
-            <CodeBlock
-              code="curl -s http://localhost:3000/api/health | jq ."
-              language="bash"
-              title="Query Health Endpoint"
-            />
-            <CodeBlock
-              code={`{\n  "status": "healthy",\n  "version": "1.4.0",\n  "database": "connected",\n  "redis": "connected",\n  "active_workers": 4\n}`}
-              language="json"
-              title="Expected Response"
-            />
-          </section>
-
-          <DocPagination
-            prev={{ title: 'VAMOS Overview', path: '/docs/systems/vamos' }}
-            next={{ title: 'VAMOS Configuration', path: '/docs/systems/vamos/config' }}
-          />
-        </div>
-    </div>
+      <DocPagination />
+    </article>
   );
 };

@@ -1,146 +1,177 @@
-import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
+import { DocTable } from '../components/DocTable';
 import { Callout } from '../components/Callout';
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const SupportGuide = () => {
-  const location = useLocation();
-  const isGerman = location.pathname.startsWith('/de');
-  const getPath = (path: string) => (isGerman ? `/de${path}` : path);
-
-  useEffect(() => {
-    document.title = 'Support Desk Guide — VaultScope Customer Docs';
-  }, []);
+  const { t, path } = useDocsLocale();
+  useDocsTitle('Support tickets — VaultScope Docs', 'Support-Tickets — VaultScope-Dokumentation');
 
   return (
     <article>
       <DocHeader
-        breadcrumbs={[
-          { label: 'Customer Guides', path: '/docs' },
-          { label: 'Support Desk' },
-        ]}
-        title="Support Desk Guide"
-        description="Contact VaultScope engineering support directly without outsourced call centers: open tickets with exact categories and severity levels, track ticket status, upload up to 10MB diagnostic screenshots, and escalate outages."
+        breadcrumbs={[{ label: t('Support tickets', 'Support-Tickets') }]}
+        title={t('Support tickets', 'Support-Tickets')}
+        description={t(
+          'Open a ticket with the details we need to help quickly, follow replies, and know where to look during an outage.',
+          'Eröffnen Sie ein Ticket mit den Angaben, die wir für schnelle Hilfe brauchen, verfolgen Sie Antworten und wissen Sie, wo Sie bei einer Störung nachsehen.',
+        )}
       />
 
-      <div className="space-y-12">
-        <section id="submitting-tickets" className="space-y-4 scroll-mt-28">
-          <h2>1. Opening a Support Ticket</h2>
-          <p>
-            VaultScope provides direct support through{' '}
-            <Link
-              to={getPath('/dashboard/support')}
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              Dashboard &rarr; Support (/dashboard/support)
+      <section id="submitting-tickets">
+        <h2>{t('Open a ticket', 'Ticket eröffnen')}</h2>
+        <ol className="list-decimal pl-5 space-y-2.5">
+          <li>
+            {t('Go to ', 'Öffnen Sie ')}
+            <Link to={path('/dashboard/support')} className="vs-link">
+              Dashboard → Support
             </Link>
-            . Click <strong>Open Ticket</strong> and complete the fields:
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-2">
-              <div className="text-sm font-semibold text-[var(--fg)]">Ticket Categories</div>
-              <ul className="list-disc pl-5 space-y-1 text-xs">
-                <li><strong>Technical Support:</strong> Compute, OS, daemon, SFTP, or container issues.</li>
-                <li><strong>Billing:</strong> Invoices, EU VIES VAT verification, or Stripe payments.</li>
-                <li><strong>Network / BGP:</strong> Routing, Reverse DNS (PTR), or DDoS reports.</li>
-                <li><strong>Sales:</strong> Custom chassis quotes or volume inquiries.</li>
-              </ul>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-2">
-              <div className="text-sm font-semibold text-[var(--fg)]">Helpful Diagnostic Context</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                Include the affected Service ID or hostname, reproduction steps, timestamps (UTC or CET/CEST), and console/CLI log snippets in the ticket description so engineering can investigate immediately.
-              </p>
-            </div>
-          </div>
-        </section>
+            {t(' and select ', ' und wählen Sie ')}
+            <strong>Open Ticket</strong>.
+          </li>
+          <li>
+            {t(
+              'Write a subject that names the service and the problem, for example “OCD app nextcloud: 502 on custom domain”.',
+              'Formulieren Sie einen Betreff, der Dienst und Problem nennt, zum Beispiel „OCD-App nextcloud: 502 auf eigener Domain“.',
+            )}
+          </li>
+          <li>
+            {t('In the description, include:', 'Nennen Sie in der Beschreibung:')}
+            <ul className="list-disc pl-5 mt-2 space-y-1.5">
+              <li>{t('the affected service, IP address, or domain', 'den betroffenen Dienst, die IP-Adresse oder Domain')}</li>
+              <li>{t('what you expected and what happened instead, with exact error messages', 'was Sie erwartet haben und was stattdessen passiert ist, mit genauen Fehlermeldungen')}</li>
+              <li>{t('when it started and what you already tried', 'seit wann es auftritt und was Sie schon versucht haben')}</li>
+            </ul>
+          </li>
+          <li>{t('Choose a category and priority (see below), then submit.', 'Wählen Sie Kategorie und Priorität (siehe unten) und senden Sie ab.')}</li>
+        </ol>
+        <p>
+          <strong>{t('Check it worked:', 'So prüfen Sie es:')}</strong>{' '}
+          {t('the ticket appears in the list with status Open.', 'das Ticket erscheint in der Liste mit dem Status „Open“.')}
+        </p>
+      </section>
 
-        <section id="priority-slas" className="space-y-4 scroll-mt-28">
-          <h2>2. Priorities &amp; Target Response Windows</h2>
-          <p>
-            When creating a ticket, select the priority matching the operational impact (target windows are best-effort targets rather than contractual SLA guarantees):
-          </p>
+      <section id="priority-slas">
+        <h2>{t('Category and priority', 'Kategorie und Priorität')}</h2>
+        <p>
+          {t(
+            'Choose Technical Support for any request, including billing questions and reverse DNS, and say what it is about in the subject. Priority tells us how much it affects you:',
+            'Wählen Sie für jedes Anliegen Technical Support, auch für Abrechnungsfragen und Reverse DNS, und nennen Sie das Thema im Betreff. Die Priorität sagt uns, wie stark es Sie betrifft:',
+          )}
+        </p>
+        <DocTable label={t('Ticket priorities', 'Ticket-Prioritäten')}>
+          <thead>
+            <tr>
+              <th>{t('Priority', 'Priorität')}</th>
+              <th>{t('Use it for', 'Verwenden für')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Low</td>
+              <td>{t('Questions and requests that are not time-sensitive.', 'Fragen und Wünsche ohne Zeitdruck.')}</td>
+            </tr>
+            <tr>
+              <td>Normal</td>
+              <td>{t('Something is not working as expected but you can still work.', 'Etwas funktioniert nicht wie erwartet, Sie können aber weiterarbeiten.')}</td>
+            </tr>
+            <tr>
+              <td>High</td>
+              <td>{t('A service is down or badly degraded.', 'Ein Dienst ist ausgefallen oder stark beeinträchtigt.')}</td>
+            </tr>
+          </tbody>
+        </DocTable>
+        <p>
+          {t(
+            'We do not publish guaranteed response times. Tickets are handled by priority and then in order of arrival.',
+            'Wir veröffentlichen keine garantierten Reaktionszeiten. Tickets werden nach Priorität und dann in Eingangsreihenfolge bearbeitet.',
+          )}
+        </p>
+        <Callout type="info" title={t('If submitting fails', 'Wenn das Absenden fehlschlägt')}>
+          {t(
+            'The form currently also offers categories and an Urgent priority that are not accepted yet. If you see an error, choose Technical Support and High, or email ',
+            'Das Formular bietet derzeit auch Kategorien und die Priorität „Urgent“ an, die noch nicht angenommen werden. Erscheint ein Fehler, wählen Sie Technical Support und High oder schreiben Sie an ',
+          )}
+          <a href="mailto:support@vaultscope.de" className="vs-link">
+            support@vaultscope.de
+          </a>
+          .
+        </Callout>
+      </section>
 
-          <div className="overflow-x-auto">
-            <table>
-              <thead>
-                <tr>
-                  <th>Priority</th>
-                  <th>Dashboard Hint</th>
-                  <th>Target Response</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Urgent</td>
-                  <td>Production outage</td>
-                  <td className="font-mono text-[var(--fg)]">Best-effort priority triage</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">High</td>
-                  <td>Degraded workload</td>
-                  <td className="font-mono text-[var(--fg)]">Same-day target</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Normal</td>
-                  <td>Standard engineering request</td>
-                  <td className="font-mono text-[var(--fg)]">Within 24 hours</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Low</td>
-                  <td>General inquiry</td>
-                  <td className="font-mono text-[var(--fg)]">Within 48 hours</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+      <section id="ticket-lifecycle-attachments">
+        <h2>{t('Replies, status, and attachments', 'Antworten, Status und Anhänge')}</h2>
+        <p>
+          {t(
+            'We email you when our team replies. Reply in the ticket itself so the whole conversation stays in one place.',
+            'Wir benachrichtigen Sie per E-Mail, wenn unser Team antwortet. Antworten Sie im Ticket selbst, damit der ganze Verlauf an einem Ort bleibt.',
+          )}
+        </p>
+        <DocTable label={t('Ticket statuses', 'Ticket-Status')}>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>{t('Meaning', 'Bedeutung')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Open</td>
+              <td>{t('Received, not yet picked up.', 'Eingegangen, noch nicht übernommen.')}</td>
+            </tr>
+            <tr>
+              <td>In Progress</td>
+              <td>{t('Someone is working on it.', 'Jemand arbeitet daran.')}</td>
+            </tr>
+            <tr>
+              <td>Waiting Customer</td>
+              <td>{t('We need an answer from you before we can continue.', 'Wir brauchen eine Antwort von Ihnen, bevor es weitergeht.')}</td>
+            </tr>
+            <tr>
+              <td>Closed</td>
+              <td>{t('Resolved. Open a new ticket if the problem returns.', 'Erledigt. Eröffnen Sie ein neues Ticket, falls das Problem wiederkommt.')}</td>
+            </tr>
+          </tbody>
+        </DocTable>
+        <p>
+          <strong>{t('Attachments:', 'Anhänge:')}</strong>{' '}
+          {t(
+            'screenshots in PNG, JPEG, or WebP, up to 10 MB per file. Paste logs as text in your reply rather than as images.',
+            'Screenshots als PNG, JPEG oder WebP, bis 10 MB pro Datei. Logs fügen Sie besser als Text in die Antwort ein statt als Bild.',
+          )}
+        </p>
+      </section>
 
-        <section id="ticket-lifecycle-attachments" className="space-y-4 scroll-mt-28">
-          <h2>3. Conversation Thread, Statuses &amp; Image Attachments</h2>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>
-              <strong>Status Tracking:</strong> Tickets move through <em>Open</em>, <em>In Progress</em>, <em>Waiting Customer</em>, and closed/resolved states inside <strong>Dashboard &rarr; Support &rarr; [Ticket]</strong>.
-            </li>
-            <li>
-              <strong>Email Notifications:</strong> Staff replies trigger an automated email alert with a direct link to the ticket thread.
-            </li>
-            <li>
-              <strong>Image Attachments (10MB Max):</strong> Upload diagnostic screenshots directly inside the ticket reply box. Supported formats are <code className="font-mono">.png</code>, <code className="font-mono">.jpg</code>/<code className="font-mono">.jpeg</code>, <code className="font-mono">.webp</code>, and <code className="font-mono">.gif</code> up to <strong>10MB per file</strong>. Paste plain log text directly into your reply message.
-            </li>
-          </ul>
-          <Callout type="info" title="Security & Credential Safety">
-            Never include your account password or payment credentials in a support ticket. If engineering requires temporary account-view diagnostics, staff impersonation sessions use single-use expiring codes with clear UI banners.
-          </Callout>
-        </section>
+      <section id="outage-escalation">
+        <h2>{t('Outages', 'Störungen')}</h2>
+        <ol className="list-decimal pl-5 space-y-2.5">
+          <li>
+            {t('Check ', 'Prüfen Sie ')}
+            <a href="https://status.vaultscope.de/status/vs" className="vs-link" target="_blank" rel="noreferrer">
+              status.vaultscope.de
+            </a>
+            {t('. If the incident is listed, we already know about it.', '. Ist die Störung dort gelistet, wissen wir bereits davon.')}
+          </li>
+          <li>
+            {t('If it is not listed, open a High priority ticket. If you cannot reach the dashboard, email ', 'Ist sie nicht gelistet, eröffnen Sie ein Ticket mit Priorität High. Erreichen Sie das Dashboard nicht, schreiben Sie an ')}
+            <a href="mailto:support@vaultscope.de" className="vs-link">
+              support@vaultscope.de
+            </a>
+            .
+          </li>
+        </ol>
+        <p>
+          {t('Many problems can be solved without waiting for us; see ', 'Viele Probleme lassen sich ohne Warten lösen; siehe ')}
+          <Link to={path('/docs/customer/troubleshooting')} className="vs-link">
+            {t('Troubleshooting', 'Fehlerbehebung')}
+          </Link>
+          .
+        </p>
+      </section>
 
-        <section id="outage-escalation" className="space-y-4 scroll-mt-28">
-          <h2>4. Service Status &amp; Direct Escalation</h2>
-          <ol className="list-decimal pl-5 space-y-2">
-            <li>
-              Check live system availability and incident updates at{' '}
-              <a
-                href="https://status.vaultscope.de/status/vs"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-              >
-                status.vaultscope.de
-              </a>
-              .
-            </li>
-            <li>
-              For critical outages, submit a ticket with <strong>Urgent</strong> priority in Dashboard &rarr; Support or email <code className="font-mono">support@vaultscope.de</code> including your Service ID and error details.
-            </li>
-          </ol>
-        </section>
-
-        <DocPagination
-          prev={{ title: 'Billing, VAT & GoBD Invoices', path: '/docs/customer/billing' }}
-          next={{ title: 'AI & MCP Server (mcp.vaultscope.dev)', path: '/docs/customer/mcp' }}
-        />
-      </div>
+      <DocPagination />
     </article>
   );
 };

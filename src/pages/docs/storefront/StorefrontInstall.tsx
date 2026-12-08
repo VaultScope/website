@@ -1,168 +1,140 @@
-import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
 import { CodeBlock } from '../components/CodeBlock';
 import { Callout } from '../components/Callout';
-
-const TOC = [
-  { id: 'quickstart', label: 'Automated Quickstart' },
-  { id: 'docker', label: 'Production Docker' },
-  { id: 'local-dev', label: 'Local Development' },
-  { id: 'systemd', label: 'Bare-Metal Systemd' },
-  { id: 'verification', label: 'Health Verification' },
-];
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const StorefrontInstall = () => {
-  useEffect(() => {
-    document.title = 'Storefront Installation — VaultScope Docs';
-  }, []);
-
-  const automatedSnippet = `curl -fsSLO https://raw.githubusercontent.com/VaultScope/website/main/installer.sh && sudo bash installer.sh`;
-
-  const dockerSnippet = `# 1. Clone repository
-git clone https://github.com/VaultScope/website.git
-cd website
-
-# 2. Build production image with build arguments
-docker build -t vaultscope-storefront \\
-  --build-arg VITE_API_URL=https://api.vaultscope.de/api \\
-  --build-arg VITE_AUTHENTIK_URL=https://auth.vaultscope.de \\
-  --build-arg VITE_OIDC_CLIENT_ID=vaultscope-storefront \\
-  --build-arg VITE_OIDC_REDIRECT_URI=https://vaultscope.de/auth/callback .
-
-# 3. Run container bound to localhost port 8080 behind reverse proxy
-docker run -d \\
-  --name vaultscope-storefront \\
-  --restart unless-stopped \\
-  -p 127.0.0.1:8080:3000 \\
-  vaultscope-storefront`;
-
-  const localSnippet = `# 1. Clone storefront repository
-git clone https://github.com/VaultScope/website.git
-cd website
-
-# 2. Install Node 20+ dependencies
-npm install
-
-# 3. Populate development environment variables
-cp .env.example .env
-
-# 4. Start local Vite HMR development server
-npm run dev`;
-
-  const caddyfileSnippet = `vaultscope.de {
-    encode gzip zstd
-    root * /var/www/vaultscope/dist
-    file_server
-
-    # SPA routing fallback for React Router
-    try_files {path} /index.html
-
-    header {
-        X-Frame-Options "DENY"
-        X-Content-Type-Options "nosniff"
-        Referrer-Policy "strict-origin-when-cross-origin"
-    }
-}`;
+  const { path } = useDocsLocale();
+  useDocsTitle('Install the Storefront — VaultScope Systems');
 
   return (
-    <div className="space-y-8">
+    <article lang="en">
       <DocHeader
-        breadcrumbs={[
-          { label: 'Systems', path: '/docs/systems' },
-          { label: 'Storefront', path: '/docs/systems/storefront' },
-          { label: 'Installation' },
-        ]}
-        title="Storefront Installation"
-        badge={{ label: 'Deployment Guide' }}
-        description="Step-by-step instructions for deploying the VaultScope storefront via automated script, Docker container with Caddy, or local Node development."
+        breadcrumbs={[{ label: 'Storefront', path: '/docs/systems/storefront' }, { label: 'Install' }]}
+        title="Install the Storefront"
+        description="Run it locally against a VAMOS instance, build the production image, or install the whole stack with the installer."
         projectKey="storefront"
-        tocItems={TOC}
       />
 
-        <div className="space-y-12 text-sm leading-relaxed">
-          {/* Automated Quickstart */}
-          <section id="quickstart" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Automated Quickstart</h2>
-            <p className="text-foreground/80">
-              For Debian and Ubuntu Linux servers, the automated installer sets up Docker, pulls the latest release tag, writes your environment parameters, and configures Caddy with automated Let's Encrypt certificates.
-            </p>
-            <CodeBlock
-              code={automatedSnippet}
-              language="bash"
-              title="Run Automated Installer"
-            />
-            <Callout type="info" title="Installer Scope">
-              The installer will prompt you for your public domain name (e.g. <code className="font-mono text-foreground">vaultscope.de</code>) and your backend API endpoint before launching.
-            </Callout>
-          </section>
+      <section id="local-dev">
+        <h2>Run locally</h2>
+        <p>
+          You need Node.js 22 (the version the Dockerfile builds with) and a VAMOS API on{' '}
+          <code>http://localhost:3000</code>. The Vite dev server proxies <code>/api</code> there.
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`git clone https://github.com/VaultScope/website.git && cd website
+npm i
+cp .env.example .env     # VITE_API_URL=http://localhost:3000/api
+npm run dev`}
+        />
+        <p>
+          <strong>Check it worked:</strong> open the URL Vite prints (normally <code>http://localhost:5173</code>). The
+          infrastructure pages list plans only when the API answers; an empty catalog with an error means the API is not
+          reachable.
+        </p>
+      </section>
 
-          {/* Production Docker */}
-          <section id="docker" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Production Docker Setup</h2>
-            <p className="text-foreground/80">
-              The official Storefront <code className="font-mono text-foreground">Dockerfile</code> utilizes a two-stage build: a Node 20 Alpine builder that compiles the TypeScript/Vite bundle, followed by a minimal Caddy Alpine image serving the static output with gzip/zstd compression.
-            </p>
-            <CodeBlock
-              code={dockerSnippet}
-              language="bash"
-              title="Build & Run Docker Container"
-            />
-            <Callout type="warning" title="Build Argument Notice">
-              Because Vite embeds environment variables during static compilation, you must provide <code className="font-mono text-foreground">--build-arg VITE_*</code> values during <code className="font-mono text-foreground">docker build</code>. Passing them via <code className="font-mono text-foreground">docker run -e</code> will not alter static client bundles.
-            </Callout>
-          </section>
+      <section id="docker">
+        <h2>Build the production image</h2>
+        <p>
+          The <code>Dockerfile</code> builds on <code>node:22-slim</code> and runs Caddy on port <code>3000</code> inside
+          the container, plus a small Node server on <code>127.0.0.1:3100</code> that renders social preview images.
+          Caddy forwards <code>/api/*</code> to <code>vaultscope-api:3000</code>, so the default{' '}
+          <code>VITE_API_URL=/api</code> works when both containers share a Docker network.
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`docker build -t vaultscope-storefront \\
+  --build-arg VITE_STRIPE_PUBLISHABLE_KEY=pk_live_... \\
+  .
 
-          {/* Local Development */}
-          <section id="local-dev" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Local Development</h2>
-            <p className="text-foreground/80">
-              To contribute to the storefront or test custom theme modifications locally, ensure Node.js 20+ and npm 10+ are installed.
-            </p>
-            <CodeBlock
-              code={localSnippet}
-              language="bash"
-              title="Local Setup Commands"
-            />
-            <p className="text-foreground/80">
-              The Vite dev server will start at <code className="font-mono text-foreground">http://localhost:5173</code> with hot module replacement (HMR) enabled.
-            </p>
-          </section>
+# Join the network the vaultscope-api container is on
+# (vaultscope-prod when VAMOS runs from docker-compose.prod.yml)
+docker run -d --name vaultscope-storefront --restart unless-stopped \\
+  --network vaultscope-prod \\
+  -p 127.0.0.1:3000:3000 \\
+  vaultscope-storefront`}
+        />
+        <Callout type="warning" title="Build arguments, not runtime variables">
+          <code>VITE_*</code> values are compiled into the JavaScript. Pass them with <code>--build-arg</code>;{' '}
+          <code>docker run -e</code> has no effect on them. All options are in{' '}
+          <Link to={path('/docs/systems/storefront/config')} className="vs-link">
+            Configure
+          </Link>
+          .
+        </Callout>
+      </section>
 
-          {/* Bare-Metal Systemd */}
-          <section id="systemd" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Bare-Metal Caddy Configuration</h2>
-            <p className="text-foreground/80">
-              If running directly on host hardware without Docker, compile the production distribution using <code className="font-mono text-foreground">npm run build</code> and point your system Caddy service at the resulting <code className="font-mono text-foreground">dist/</code> directory.
-            </p>
-            <CodeBlock
-              code={caddyfileSnippet}
-              language="caddyfile"
-              title="/etc/caddy/Caddyfile"
-            />
-          </section>
+      <section id="quickstart">
+        <h2>Install the full stack</h2>
+        <p>
+          <code>installer.sh</code> in the website repository installs Storefront, VAMOS, CAMOS, PostgreSQL, and Redis
+          with Docker Compose under <code>/opt/vaultscope</code>, then sets up nginx with Let’s Encrypt certificates on
+          the host. It asks for your domains (storefront, <code>api.</code>, <code>admin.</code>), a certificate email,
+          and database name and user, and generates the JWT secret and encryption key.
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`curl -fsSLO https://raw.githubusercontent.com/VaultScope/website/main/installer.sh
+less installer.sh          # read it: it runs as root
+sudo bash installer.sh`}
+        />
+        <Callout type="info" title="About the Authentik questions">
+          The installer also asks for Authentik OIDC settings. VAMOS stores them but does not use them for sign-in (see{' '}
+          <Link to={path('/docs/authentik#backend-config')} className="vs-link">
+            Authentication
+          </Link>
+          ). The header comment mentions an <code>installer.sh.sha256</code> file; the repository does not currently
+          publish one, so review the script instead.
+        </Callout>
+      </section>
 
-          {/* Health Verification */}
-          <section id="verification" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Health Verification</h2>
-            <p className="text-foreground/80">
-              Confirm your deployment is serving the Single Page Application index and responsive headers:
-            </p>
-            <CodeBlock
-              code="curl -I https://vaultscope.de"
-              language="bash"
-              title="Verify HTTP Status"
-            />
-            <p className="text-foreground/80">
-              Expected output should return <code className="font-mono text-foreground">HTTP/2 200</code> or <code className="font-mono text-foreground">HTTP/3 200</code> with the <code className="font-mono text-foreground">content-type: text/html</code> header.
-            </p>
-          </section>
+      <section id="systemd">
+        <h2>Serve the build without Docker</h2>
+        <p>
+          Run <code>npm run build</code> and serve <code>dist/</code> with any web server that falls back to{' '}
+          <code>index.html</code> for unknown paths. A minimal Caddy site:
+        </p>
+        <CodeBlock
+          language="caddyfile"
+          title="/etc/caddy/Caddyfile"
+          code={`shop.example.com {
+\tencode gzip zstd
+\troot * /var/www/vaultscope/dist
 
-          <DocPagination
-            prev={{ title: 'Storefront Overview', path: '/docs/systems/storefront' }}
-            next={{ title: 'Storefront Configuration', path: '/docs/systems/storefront/config' }}
-          />
-        </div>
-    </div>
+\thandle /api/* {
+\t\treverse_proxy 127.0.0.1:8000    # VAMOS
+\t}
+\thandle {
+\t\ttry_files {path} /index.html
+\t\tfile_server
+\t}
+}`}
+        />
+        <p>
+          The repository’s own <code>Caddyfile</code> adds the security headers, legacy redirects, and asset caching
+          rules; copy what you need from it.
+        </p>
+      </section>
+
+      <section id="verification">
+        <h2>Verify</h2>
+        <CodeBlock
+          language="bash"
+          code={`# SPA served (expect 200 and text/html), deep links fall back to index.html
+curl -sI https://shop.example.com/ | head -n 1
+curl -sI https://shop.example.com/docs/customer/ordering | grep -i content-type
+
+# API reachable through the same origin
+curl -fsS https://shop.example.com/api/health    # {"status":"ok"}`}
+        />
+      </section>
+
+      <DocPagination />
+    </article>
   );
 };

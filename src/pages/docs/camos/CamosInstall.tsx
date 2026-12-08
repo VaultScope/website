@@ -1,165 +1,120 @@
-import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
 import { CodeBlock } from '../components/CodeBlock';
-
-const TOC = [
-  { id: 'quickstart', label: 'Automated Quickstart' },
-  { id: 'docker', label: 'Docker Container Setup' },
-  { id: 'local-dev', label: 'Local Development' },
-  { id: 'nginx', label: 'Nginx Virtual Host' },
-  { id: 'verification', label: 'Verification' },
-];
+import { Callout } from '../components/Callout';
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const CamosInstall = () => {
-  useEffect(() => {
-    document.title = 'CAMOS Installation — VaultScope Docs';
-  }, []);
-
-  const automatedSnippet = `curl -fsSLO https://raw.githubusercontent.com/VaultScope/website/main/installer.sh && sudo bash installer.sh`;
-
-  const dockerSnippet = `# 1. Clone CAMOS admin repository
-git clone https://github.com/VaultScope/camos.git
-cd camos
-
-# 2. Build production Docker image with build arguments
-docker build -t vaultscope-camos \\
-  --build-arg VITE_API_URL=https://api.vaultscope.de/api \\
-  --build-arg VITE_AUTHENTIK_URL=https://auth.vaultscope.de \\
-  --build-arg VITE_OIDC_CLIENT_ID=vaultscope-camos \\
-  --build-arg VITE_OIDC_REDIRECT_URI=https://admin.vaultscope.de/callback .
-
-# 3. Launch container bound to internal port 8081 (container listens on 8080)
-docker run -d \\
-  --name vaultscope-camos \\
-  --restart unless-stopped \\
-  -p 127.0.0.1:8081:8080 \\
-  vaultscope-camos`;
-
-  const localSnippet = `# 1. Clone repository
-git clone https://github.com/VaultScope/camos.git
-cd camos
-
-# 2. Install dependencies
-npm install
-
-# 3. Configure local environment
-cp .env.example .env
-
-# 4. Start Vite development server
-npm run dev`;
-
-  const nginxSnippet = `server {
-    listen 443 ssl http2;
-    server_name admin.vaultscope.de;
-
-    ssl_certificate /etc/letsencrypt/live/admin.vaultscope.de/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/admin.vaultscope.de/privkey.pem;
-
-    # Optional: Restrict access to office or VPN subnets
-    allow 10.0.0.0/8;
-    allow 100.64.0.0/10; # Tailscale CGNAT range
-    deny all;
-
-    root /var/www/vaultscope-camos/dist;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-
-    location ~* \\.(js|css|png|jpg|jpeg|gif|ico|svg|woff2)$ {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
-    }
-}`;
+  const { path } = useDocsLocale();
+  useDocsTitle('Install CAMOS — VaultScope Systems');
 
   return (
-    <div className="space-y-8">
+    <article lang="en">
       <DocHeader
-        breadcrumbs={[
-          { label: 'Systems', path: '/docs/systems' },
-          { label: 'CAMOS', path: '/docs/systems/camos' },
-          { label: 'Installation' },
-        ]}
-        title="CAMOS Installation"
-        badge={{ label: 'Deployment Guide' }}
-        description="Instructions for installing the CAMOS admin control plane using Docker, automated shell installer, or local development mode."
+        breadcrumbs={[{ label: 'CAMOS', path: '/docs/systems/camos' }, { label: 'Install' }]}
+        title="Install CAMOS"
+        description="Run the staff console locally, build its nginx image, and put it behind a proxy. You need a running VAMOS and a staff account."
         projectKey="camos"
-        tocItems={TOC}
       />
 
-        <div className="space-y-12 text-sm leading-relaxed">
-          {/* Automated Quickstart */}
-          <section id="quickstart" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Automated Quickstart</h2>
-            <p className="text-foreground/80">
-              The automated script sets up CAMOS alongside VAMOS and Storefront on single-node management hosts:
-            </p>
-            <CodeBlock
-              code={automatedSnippet}
-              language="bash"
-              title="Run Automated Installer"
-            />
-          </section>
+      <section id="local-dev">
+        <h2>Run locally</h2>
+        <p>
+          Node.js 22 and VAMOS on <code>http://localhost:3000</code>. The dev server proxies <code>/api</code> and{' '}
+          <code>/uploads</code> there.
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`git clone https://github.com/VaultScope/camos.git && cd camos
+npm i
+cp .env.example .env     # VITE_API_URL=http://localhost:3000/api
+npm run dev`}
+        />
+        <p>
+          With VAMOS in <code>DEV_MODE</code>, its CORS defaults allow <code>http://localhost:5173</code> and{' '}
+          <code>:5174</code>. If the Storefront dev server already holds 5173, CAMOS gets 5174.
+        </p>
+      </section>
 
-          {/* Docker Container */}
-          <section id="docker" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Docker Container Deployment</h2>
-            <p className="text-foreground/80">
-              CAMOS is bundled into an Nginx Alpine container. In production, bind the container port to localhost (<code className="font-mono text-foreground">127.0.0.1:8081</code>) and front it with your reverse proxy:
-            </p>
-            <CodeBlock
-              code={dockerSnippet}
-              language="bash"
-              title="Build & Run Docker Container"
-            />
-          </section>
+      <section id="docker">
+        <h2>Build the image</h2>
+        <p>
+          The image builds with Node 22 and serves the result with unprivileged nginx on port <code>8080</code>. Bake in
+          the public API URL:
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`docker build -t vaultscope-admin \\
+  --build-arg VITE_API_URL=https://api.example.com/api .
 
-          {/* Local Dev */}
-          <section id="local-dev" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Local Development</h2>
-            <p className="text-foreground/80">
-              To test administrative controls and UI components locally:
-            </p>
-            <CodeBlock
-              code={localSnippet}
-              language="bash"
-              title="Start Local Development Server"
-            />
-          </section>
+docker run -d --name vaultscope-admin --restart unless-stopped \\
+  --read-only --tmpfs /var/cache/nginx --tmpfs /tmp \\
+  -p 127.0.0.1:8081:8080 vaultscope-admin`}
+        />
+        <Callout type="warning" title="Edit the Content-Security-Policy for your domain">
+          <code>nginx.conf</code> allows API calls only to the VaultScope production domains (<code>connect-src</code>
+          ). On another domain, add your API origin there before building, or every request is blocked by the browser.
+          Also add the CAMOS origin to <code>CORS_ORIGINS</code> in VAMOS.
+        </Callout>
+      </section>
 
-          {/* Nginx Virtual Host */}
-          <section id="nginx" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Nginx Virtual Host with Network Restrictions</h2>
-            <p className="text-foreground/80">
-              We strongly advise enforcing IP-based access controls on the CAMOS administrative subdomain:
-            </p>
-            <CodeBlock
-              code={nginxSnippet}
-              language="nginx"
-              title="/etc/nginx/sites-available/camos.conf"
-            />
-          </section>
+      <section id="nginx">
+        <h2>Put it behind a proxy</h2>
+        <p>
+          The container speaks plain HTTP. Terminate TLS on the host and restrict who can reach it: the container does no
+          IP filtering.
+        </p>
+        <CodeBlock
+          language="nginx"
+          title="/etc/nginx/sites-available/admin.example.com"
+          code={`server {
+    listen 443 ssl http2;
+    server_name admin.example.com;
 
-          {/* Verification */}
-          <section id="verification" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Health Verification</h2>
-            <p className="text-foreground/80">
-              Test that your virtual host responds with HTTP 200 and loads the admin entrypoint:
-            </p>
-            <CodeBlock
-              code="curl -I https://admin.vaultscope.de"
-              language="bash"
-              title="Verify Virtual Host"
-            />
-          </section>
+    ssl_certificate     /etc/letsencrypt/live/admin.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/admin.example.com/privkey.pem;
 
-          <DocPagination
-            prev={{ title: 'CAMOS Overview', path: '/docs/systems/camos' }}
-            next={{ title: 'CAMOS Configuration', path: '/docs/systems/camos/config' }}
-          />
-        </div>
-    </div>
+    # Staff only: office or VPN ranges
+    allow 203.0.113.0/24;
+    deny  all;
+
+    location / {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}`}
+        />
+      </section>
+
+      <section id="quickstart">
+        <h2>With the full-stack installer</h2>
+        <p>
+          <code>installer.sh</code> builds CAMOS with <code>VITE_API_URL=https://&lt;api domain&gt;/api</code> and
+          creates the nginx site for the admin domain. See{' '}
+          <Link to={path('/docs/systems/storefront/install#quickstart')} className="vs-link">
+            Install the full stack
+          </Link>
+          .
+        </p>
+      </section>
+
+      <section id="verification">
+        <h2>Verify</h2>
+        <CodeBlock
+          language="bash"
+          code={`curl -sI https://admin.example.com/ | head -n 1                 # 200
+curl -sI https://admin.example.com/ | grep -i content-security-policy`}
+        />
+        <p>
+          Then sign in with a staff account. If the login form shows a network error, open the browser console: a CSP
+          or CORS message means the API origin is missing from <code>nginx.conf</code> or <code>CORS_ORIGINS</code>.
+        </p>
+      </section>
+
+      <DocPagination />
+    </article>
   );
 };

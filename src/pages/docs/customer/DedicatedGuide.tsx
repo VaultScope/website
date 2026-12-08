@@ -1,145 +1,164 @@
-import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
 import { Callout } from '../components/Callout';
 import { CodeBlock } from '../components/CodeBlock';
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const DedicatedGuide = () => {
-  const location = useLocation();
-  const isGerman = location.pathname.startsWith('/de');
-  const getPath = (path: string) => (isGerman ? `/de${path}` : path);
-
-  useEffect(() => {
-    document.title = 'Dedicated Bare-Metal Servers Guide — VaultScope Customer Docs';
-  }, []);
+  const { t, path } = useDocsLocale();
+  useDocsTitle('Dedicated servers — VaultScope Docs', 'Dedizierte Server — VaultScope-Dokumentation');
 
   return (
     <article>
       <DocHeader
-        breadcrumbs={[
-          { label: 'Customer Guides', path: '/docs' },
-          { label: 'Dedicated Servers' },
-        ]}
-        title="Dedicated Bare-Metal Servers Guide"
-        description="Operational guide for managing single-tenant bare-metal dedicated servers, tracking hardware provisioning, launching IPMI/KVM consoles with session credentials, triggering OS reinstalls, and running diagnostics."
+        breadcrumbs={[{ label: t('Dedicated servers', 'Dedizierte Server') }]}
+        title={t('Dedicated servers', 'Dedizierte Server')}
+        description={t(
+          'Follow delivery, reach the server through IPMI/KVM even when the OS is down, reinstall it, and collect hardware diagnostics for support.',
+          'Verfolgen Sie die Bereitstellung, erreichen Sie den Server über IPMI/KVM auch bei ausgefallenem Betriebssystem, installieren Sie ihn neu und sammeln Sie Hardware-Diagnosen für den Support.',
+        )}
       />
 
-      <div className="space-y-12">
-        <section id="hardware-specs" className="space-y-4 scroll-mt-28">
-          <h2>1. Single-Tenant Bare-Metal &amp; Provisioning Tracking</h2>
-          <p>
-            VaultScope Dedicated Servers provide unvirtualized single-tenant hardware with custom chassis options and add-ons quoted cleanly before checkout. Manage your servers in{' '}
-            <Link
-              to={getPath('/dashboard/ds')}
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              Dashboard &rarr; Dedicated (/dashboard/ds)
-            </Link>{' '}
-            and track hardware fulfillment steps under{' '}
-            <Link
-              to={getPath('/dashboard/orders')}
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              Dashboard &rarr; Orders (/dashboard/orders)
+      <section id="hardware-specs">
+        <h2>{t('Delivery and where to manage it', 'Bereitstellung und Verwaltung')}</h2>
+        <p>
+          {t(
+            'A dedicated server is a whole physical machine: CPU, memory, and disks are not shared with anyone. Hardware is assembled for your order, so delivery takes longer than for virtual services.',
+            'Ein dedizierter Server ist eine ganze physische Maschine: CPU, Arbeitsspeicher und Festplatten teilen Sie mit niemandem. Die Hardware wird für Ihre Bestellung aufgebaut, daher dauert die Bereitstellung länger als bei virtuellen Diensten.',
+          )}
+        </p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            {t('Follow progress under ', 'Fortschritt verfolgen unter ')}
+            <Link to={path('/dashboard/orders')} className="vs-link">
+              Dashboard → Orders
+            </Link>
+            {t(
+              '. Standard builds can take up to 7 business days; machines sold as pre-order can take longer. The status steps are explained in ',
+              '. Standardkonfigurationen können bis zu 7 Werktage dauern; als Vorbestellung verkaufte Maschinen können länger dauern. Die Statusschritte sind erklärt unter ',
+            )}
+            <Link to={path('/docs/customer/ordering#checkout-and-tracking')} className="vs-link">
+              {t('Order statuses', 'Bestellstatus')}
             </Link>
             .
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-semibold text-[var(--fg)]">Dedicated Compute</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">Physical CPU cores reserved strictly to your machine without shared hypervisor contention.</p>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-semibold text-[var(--fg)]">Unshared Memory &amp; Storage</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">Physical ECC memory and enterprise NVMe/SAS/SATA drives as configured at checkout.</p>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-semibold text-[var(--fg)]">Full Order Visibility</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">Follow provisioning milestones and hardware delivery notes inside Dashboard &rarr; Orders.</p>
-            </div>
-          </div>
-        </section>
+          </li>
+          <li>
+            {t('Once active, the server appears under ', 'Sobald aktiv, erscheint der Server unter ')}
+            <Link to={path('/dashboard/ds')} className="vs-link">
+              Dashboard → Dedicated
+            </Link>{' '}
+            {t('with its primary IPv4 address.', 'mit seiner primären IPv4-Adresse.')}
+          </li>
+        </ul>
+        <p>
+          <strong>{t('Check it worked:', 'So prüfen Sie es:')}</strong>{' '}
+          {t('the server answers ', 'Der Server antwortet auf ')}
+          <code>ping -c 3 SERVER_IP</code>
+          {t(
+            ', and the IPMI/KVM console below shows the login prompt of the installed system.',
+            ', und die IPMI/KVM-Konsole unten zeigt den Login-Prompt des installierten Systems.',
+          )}
+        </p>
+      </section>
 
-        <section id="ipmi-kvm" className="space-y-4 scroll-mt-28">
-          <h2>2. Out-of-Band IPMI / KVM Access</h2>
-          <p>
-            For eligible bare-metal servers, out-of-band BMC management lets you inspect BIOS/UEFI, bootloader screens, and virtual media even if the operating system is down:
-          </p>
-          <ol className="list-decimal pl-5 space-y-2">
-            <li>
-              Navigate to <strong>Dashboard &rarr; Dedicated &rarr; [Your Server]</strong> (<code className="font-mono">/dashboard/ds/:id</code>).
-            </li>
-            <li>
-              Click <strong>IPMI / KVM</strong> in the top control bar.
-            </li>
-            <li>
-              An inline <strong>IPMI / KVM Out-of-Band Session Active</strong> panel displays the provisioned console URL alongside temporary session <code className="font-mono">username</code> and <code className="font-mono">password</code> credentials.
-            </li>
-          </ol>
+      <section id="ipmi-kvm">
+        <h2>{t('Open the IPMI/KVM console', 'IPMI/KVM-Konsole öffnen')}</h2>
+        <p>
+          {t(
+            'IPMI/KVM is a management connection built into the server’s mainboard. It shows the screen and accepts keyboard input independently of the operating system, so you can reach BIOS/UEFI, the boot loader, or a broken install.',
+            'IPMI/KVM ist ein im Mainboard eingebauter Verwaltungszugang. Er zeigt den Bildschirm und nimmt Tastatureingaben unabhängig vom Betriebssystem an, sodass Sie BIOS/UEFI, den Bootloader oder eine defekte Installation erreichen.',
+          )}
+        </p>
+        <ol className="list-decimal pl-5 space-y-2.5">
+          <li>
+            {t('Open the server under Dashboard → Dedicated (', 'Öffnen Sie den Server unter Dashboard → Dedicated (')}
+            <code>/dashboard/ds/:id</code>).
+          </li>
+          <li>
+            {t('Select ', 'Wählen Sie ')}
+            <strong>IPMI / KVM</strong>.
+          </li>
+          <li>
+            {t('The panel ', 'Das Feld ')}
+            <strong>IPMI / KVM Out-of-Band Session Active</strong>
+            {t(
+              ' shows a console URL with a username and password. Open the URL and sign in with them.',
+              ' zeigt eine Konsolen-URL mit Benutzername und Passwort. Öffnen Sie die URL und melden Sie sich damit an.',
+            )}
+          </li>
+        </ol>
+        <p>
+          {t(
+            'In the console you can attach an ISO image as virtual media, for example to install a distribution we do not offer or to partition disks yourself.',
+            'In der Konsole können Sie ein ISO-Image als virtuelles Medium einbinden, etwa um eine nicht angebotene Distribution zu installieren oder Festplatten selbst zu partitionieren.',
+          )}
+        </p>
+      </section>
 
-          <Callout type="tip" title="Virtual Media ISO Mounting">
-            Once connected through the IPMI/KVM session, you can mount custom ISO images via virtual media redirection when custom partitioning or non-standard distributions are needed.
-          </Callout>
-        </section>
+      <section id="power-reinstall">
+        <h2>{t('Power and reinstall', 'Power und Neuinstallation')}</h2>
+        <p>
+          <strong>Start</strong>, <strong>Restart</strong>{t(' and ', ' und ')}
+          <strong>Stop</strong>
+          {t(
+            ' switch the physical machine. Reinstall opens the ',
+            ' schalten die physische Maschine. „Reinstall“ öffnet den Dialog ',
+          )}
+          <strong>Reinstall Bare-Metal OS</strong>
+          {t(' dialog and installs the configured OS from scratch.', ' und installiert das konfigurierte Betriebssystem neu.')}
+        </p>
+        <Callout type="danger" title={t('Reinstalling erases the disks', 'Neuinstallation löscht die Festplatten')}>
+          {t(
+            'All partitions and data are removed. Copy what you need off the machine first.',
+            'Alle Partitionen und Daten werden entfernt. Sichern Sie vorher alles Nötige.',
+          )}
+        </Callout>
+      </section>
 
-        <section id="power-reinstall" className="space-y-4 scroll-mt-28">
-          <h2>3. Power Controls &amp; OS Reinstallation</h2>
-          <p>
-            From the server action bar on <code className="font-mono">/dashboard/ds/:id</code>, you can control chassis state and OS reloads:
-          </p>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>
-              <strong>Start / Restart / Stop:</strong> Dispatches upstream hardware power actions via the provisioning backend.
-            </li>
-            <li>
-              <strong>Reinstall OS:</strong> Opens the <strong>Reinstall Bare-Metal OS</strong> confirmation dialog and dispatches a fresh installation of the configured OS template.
-            </li>
-          </ul>
-          <Callout type="danger" title="Warning">
-            Reinstalling the OS wipes existing partitions and data on the server. Always copy critical data and configurations off the machine beforehand.
-          </Callout>
-        </section>
+      <section id="hardware-diagnostics">
+        <h2>{t('Collect diagnostics', 'Diagnose sammeln')}</h2>
+        <p>
+          {t(
+            'Suspect a failing disk, overheating, or memory errors? Run these over SSH or in the IPMI console and attach the output to a ',
+            'Verdacht auf defekte Festplatte, Überhitzung oder Speicherfehler? Führen Sie diese Befehle per SSH oder in der IPMI-Konsole aus und hängen Sie die Ausgabe an ein ',
+          )}
+          <Link to={path('/docs/customer/support#submitting-tickets')} className="vs-link">
+            {t('support ticket', 'Support-Ticket')}
+          </Link>
+          {t('. Device names vary; list them with ', ' an. Gerätenamen variieren; listen Sie sie mit ')}
+          <code>lsblk</code>
+          {t('.', ' auf.')}
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`# ${t('Disk health (repeat per disk; NVMe: /dev/nvme0n1)', 'Festplattenzustand (pro Festplatte; NVMe: /dev/nvme0n1)')}
+sudo smartctl -x /dev/sda
+sudo smartctl -t short /dev/sda    # ${t('non-destructive self-test, ~2 min', 'zerstörungsfreier Selbsttest, ca. 2 Min.')}
 
-        <section id="hardware-diagnostics" className="space-y-4 scroll-mt-28">
-          <h2>4. Hardware Diagnostics</h2>
-          <p>
-            If you suspect disk wear, thermal throttling, or ECC memory errors, collect diagnostics over SSH or IPMI and attach the output to a ticket under <strong>Dashboard &rarr; Support</strong> (<code className="font-mono">Technical Support</code>):
-          </p>
-          <CodeBlock
-            language="bash"
-            code={`# Inspect SMART disk health attributes
-smartctl -x /dev/sda
-smartctl -x /dev/sdb
-
-# Run non-destructive self-test
-smartctl -t short /dev/sda
-
-# Check CPU temperatures and thermal sensors
+# ${t('Temperatures (package: lm-sensors)', 'Temperaturen (Paket: lm-sensors)')}
 sensors
 
-# Inspect kernel hardware / ECC memory events
-dmesg | grep -i -E "edac|mce|error"`}
-          />
-        </section>
-
-        <section id="network-uplinks" className="space-y-4 scroll-mt-28">
-          <h2>5. Network &amp; Additional IP Requests</h2>
-          <ul className="list-disc pl-5 space-y-1.5">
-            <li>
-              <strong>Primary IPv4 &amp; Hostname:</strong> Visible in your Dedicated Server detail panel once provisioning completes.
-            </li>
-            <li>
-              <strong>Reverse DNS (PTR) &amp; Additional Subnets:</strong> Open a support ticket using category <strong>Network / BGP</strong> with your target IP and desired hostname.
-            </li>
-          </ul>
-        </section>
-
-        <DocPagination
-          prev={{ title: 'Cloud VPS Management', path: '/docs/customer/vps' }}
-          next={{ title: 'Billing, VAT & GoBD Invoices', path: '/docs/customer/billing' }}
+# ${t('Kernel reports of hardware and memory errors', 'Kernel-Meldungen zu Hardware- und Speicherfehlern')}
+sudo dmesg | grep -iE "edac|mce|error"`}
         />
-      </div>
+      </section>
+
+      <section id="network-uplinks">
+        <h2>{t('IP addresses and reverse DNS', 'IP-Adressen und Reverse DNS')}</h2>
+        <p>
+          {t(
+            'The primary IPv4 address is on the server page. For reverse DNS or additional IPs, open a ticket with the IP and the hostname you want; the steps and a check command are in the ',
+            'Die primäre IPv4-Adresse steht auf der Serverseite. Für Reverse DNS oder weitere IPs eröffnen Sie ein Ticket mit IP und gewünschtem Hostnamen; die Schritte und einen Prüfbefehl finden Sie in der ',
+          )}
+          <Link to={path('/docs/customer/vps#networking-rdns')} className="vs-link">
+            {t('Cloud VPS guide', 'Cloud-VPS-Anleitung')}
+          </Link>
+          .
+        </p>
+      </section>
+
+      <DocPagination />
     </article>
   );
 };

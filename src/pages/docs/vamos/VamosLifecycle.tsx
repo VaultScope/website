@@ -1,170 +1,136 @@
-import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
 import { CodeBlock } from '../components/CodeBlock';
 import { Callout } from '../components/Callout';
-
-const TOC = [
-  { id: 'upgrades', label: 'Upgrading VAMOS' },
-  { id: 'migrations', label: 'SQLx Database Migrations' },
-  { id: 'backups', label: 'PostgreSQL Backups' },
-  { id: 'restore', label: 'Disaster Recovery' },
-  { id: 'uninstallation', label: 'Uninstallation' },
-];
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const VamosLifecycle = () => {
-  useEffect(() => {
-    document.title = 'VAMOS Lifecycle & Upgrades — VaultScope Docs';
-  }, []);
-
-  const upgradeDocker = `# 1. Pull latest git tag
-cd /opt/vaultscope/vamos
-git fetch --tags
-git checkout v1.4.0
-
-# 2. Rebuild container and restart stack
-docker compose down
-docker compose up -d --build
-
-# 3. Verify health and pending jobs
-curl -f http://localhost:3000/api/health`;
-
-  const migrationSnippet = `# Navigate to database migrations crate
-cd /opt/vaultscope/vamos/crates/db
-
-# Check status of applied and pending migrations
-sqlx migrate info
-
-# Run pending database migrations
-sqlx migrate run
-
-# (Emergency Rollback) Revert the most recent migration
-sqlx migrate revert`;
-
-  const backupSnippet = `# Create timestamped binary pg_dump backup
-BACKUP_DIR="/var/backups/vaultscope"
-mkdir -p "$BACKUP_DIR"
-BACKUP_FILE="$BACKUP_DIR/vamos_db_$(date +%Y%m%d_%H%M%S).dump"
-
-pg_dump -U postgres -d vaultscope -Fc -f "$BACKUP_FILE"
-
-# Verify backup file size
-ls -lh "$BACKUP_FILE"`;
-
-  const restoreSnippet = `# 1. Stop VAMOS daemon to prevent write conflicts
-sudo systemctl stop vamos
-
-# 2. Terminate active database sessions
-psql -U postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'vaultscope' AND pid <> pg_backend_pid();"
-
-# 3. Restore database from dump archive
-pg_restore -U postgres -d vaultscope --clean --if-exists /var/backups/vaultscope/vamos_db_20260916.dump
-
-# 4. Restart VAMOS
-sudo systemctl start vamos`;
-
-  const uninstallSnippet = `# 1. Stop and disable systemd service
-sudo systemctl stop vamos
-sudo systemctl disable vamos
-sudo rm -f /etc/systemd/system/vamos.service
-sudo systemctl daemon-reload
-
-# 2. Drop PostgreSQL database and role
-dropdb -U postgres vaultscope
-dropuser -U postgres vamos_user
-
-# 3. Remove application binaries and configuration
-sudo rm -rf /opt/vaultscope/vamos`;
+  const { path } = useDocsLocale();
+  useDocsTitle('Upgrade and maintain VAMOS — VaultScope Systems');
 
   return (
-    <div className="space-y-8">
+    <article lang="en">
       <DocHeader
-        breadcrumbs={[
-          { label: 'Systems', path: '/docs/systems' },
-          { label: 'VAMOS', path: '/docs/systems/vamos' },
-          { label: 'Lifecycle & Upgrades' },
-        ]}
-        title="VAMOS Maintenance & Migrations"
-        badge={{ label: 'Database & Operations' }}
-        description="Operational workflows for running SQLx schema migrations, applying binary updates, executing consistent PostgreSQL backups, and recovering from disaster."
+        breadcrumbs={[{ label: 'VAMOS', path: '/docs/systems/vamos' }, { label: 'Upgrade & maintain' }]}
+        title="Upgrade and maintain VAMOS"
+        description="Upgrading safely when migrations run on startup, backing up and restoring the database, and removing an installation."
         projectKey="vamos"
-        tocItems={TOC}
       />
 
-        <div className="space-y-12 text-sm leading-relaxed">
-          {/* Upgrades */}
-          <section id="upgrades" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Upgrading VAMOS</h2>
-            <p className="text-foreground/80">
-              Before updating VAMOS binaries, always verify that no long-running provisioning tasks are in an active <code className="font-mono text-foreground">running</code> state in the job queue.
-            </p>
-            <CodeBlock
-              code={upgradeDocker}
-              language="bash"
-              title="Docker Upgrade Procedure"
-            />
-          </section>
+      <section id="upgrades">
+        <h2>Upgrade</h2>
+        <p>
+          Take a backup first: a new release may apply migrations as soon as it starts, and they cannot be undone
+          automatically. Installer setups can use <code>update.sh</code>, which backs up and updates all three apps (see{' '}
+          <Link to={path('/docs/systems/storefront/lifecycle#upgrades')} className="vs-link">
+            Storefront upgrades
+          </Link>
+          ). For the repository’s Compose file:
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`cd /path/to/vamos
+docker compose exec -T postgres pg_dump -U vaultscope -Fc vaultscope > pre-upgrade.dump
 
-          {/* Migrations */}
-          <section id="migrations" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">SQLx Database Migrations</h2>
-            <p className="text-foreground/80">
-              Database schema changes in VAMOS are managed via SQLx versioned migrations located in <code className="font-mono text-foreground">crates/db/migrations</code>. Each migration is executed inside a transaction and tracked in the <code className="font-mono text-foreground">_sqlx_migrations</code> table.
-            </p>
-            <CodeBlock
-              code={migrationSnippet}
-              language="bash"
-              title="Inspect & Apply SQLx Migrations"
-            />
-            <Callout type="warning" title="Backup First">
-              Always execute a database dump prior to running migrations that include column drops or schema alterations.
-            </Callout>
-          </section>
+git fetch && git checkout <tag-or-commit>
+docker compose up -d --build api       # postgres keeps running
 
-          {/* Backups */}
-          <section id="backups" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">PostgreSQL Database Backups</h2>
-            <p className="text-foreground/80">
-              We recommend taking daily compressed custom-format (<code className="font-mono text-foreground">-Fc</code>) dumps using <code className="font-mono text-foreground">pg_dump</code>:
-            </p>
-            <CodeBlock
-              code={backupSnippet}
-              language="bash"
-              title="Create Database Backup"
-            />
-          </section>
+docker compose logs --since 5m api | grep -E "migrations applied|error"
+curl -fsS http://127.0.0.1:3000/api/health`}
+        />
+        <p>
+          With systemd: <code>cargo build --release -p vaultscope-api</code>, then{' '}
+          <code>sudo systemctl restart vaultscope-api</code>.
+        </p>
+      </section>
 
-          {/* Restore */}
-          <section id="restore" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Disaster Recovery & Restore</h2>
-            <p className="text-foreground/80">
-              To restore a database dump onto a fresh host or after unexpected data corruption:
-            </p>
-            <CodeBlock
-              code={restoreSnippet}
-              language="bash"
-              title="Restore Database from Backup"
-            />
-          </section>
+      <section id="migrations">
+        <h2>Migrations</h2>
+        <p>
+          Migrations live in <code>crates/db/migrations</code> and are embedded in the binary. On every start VAMOS
+          applies any that are missing, recorded in the <code>_sqlx_migrations</code> table, before it serves requests.
+          A failed migration stops startup and the error is in the log.
+        </p>
+        <CodeBlock
+          language="sql"
+          title="Which migrations are applied"
+          code={`SELECT version, description, installed_on, success
+FROM _sqlx_migrations
+ORDER BY version DESC
+LIMIT 5;`}
+        />
+        <Callout type="warning" title="No down migrations">
+          There are no revert scripts, so <code>sqlx migrate revert</code> does nothing useful. To go back, restore the
+          backup you took before the upgrade and run the previous release.
+        </Callout>
+      </section>
 
-          {/* Uninstallation */}
-          <section id="uninstallation" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Clean Uninstallation</h2>
-            <p className="text-foreground/80">
-              To completely decommission VAMOS from a host:
-            </p>
-            <CodeBlock
-              code={uninstallSnippet}
-              language="bash"
-              title="Decommission VAMOS Daemon"
-            />
-          </section>
+      <section id="backups">
+        <h2>Back up</h2>
+        <p>
+          Two things are needed to recover: a database dump and the <code>.env</code> file, especially{' '}
+          <code>ENCRYPTION_KEY</code>. Without that key, encrypted credentials in the dump are unreadable. A scheduled,
+          verified backup script is in the{' '}
+          <Link to={path('/docs/runbooks#cron-backups')} className="vs-link">
+            operations runbook
+          </Link>
+          .
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`pg_dump --dbname="$DATABASE_URL" -Fc -f vaultscope_$(date +%Y%m%d_%H%M%S).dump
+pg_restore --list vaultscope_*.dump > /dev/null && echo "dump readable"`}
+        />
+        <p>
+          Also keep <code>UPLOADS_DIR</code> (ticket attachments, blog media) if you use them; they are files, not
+          database rows.
+        </p>
+      </section>
 
-          <DocPagination
-            prev={{ title: 'VAMOS Configuration', path: '/docs/systems/vamos/config' }}
-            next={{ title: 'CAMOS Admin Overview', path: '/docs/systems/camos' }}
-          />
-        </div>
-    </div>
+      <section id="restore">
+        <h2>Restore</h2>
+        <CodeBlock
+          language="bash"
+          code={`# 1. Stop the API so nothing writes during the restore
+docker compose stop api                # or: sudo systemctl stop vaultscope-api
+
+# 2. Restore into the existing database
+pg_restore --dbname="$DATABASE_URL" --clean --if-exists --no-owner vaultscope_YYYYMMDD_HHMMSS.dump
+
+# 3. Start the API with the same ENCRYPTION_KEY as when the dump was taken
+docker compose start api
+curl -fsS http://127.0.0.1:3000/api/health`}
+        />
+        <p>
+          <strong>Check it worked:</strong> sign in to CAMOS, open a recent customer, and confirm their services and
+          invoices are there. Then open <strong>Settings</strong> and run <strong>Test Pelican API</strong>. If provider calls fail
+          after a restore while the providers themselves are up, the key most likely does not match the dump.
+        </p>
+      </section>
+
+      <section id="uninstallation">
+        <h2>Remove</h2>
+        <Callout type="warning" title="This deletes customer data">
+          Dropping the database removes all customers, services, and invoices. Invoices may be subject to statutory
+          retention; export what you must keep first.
+        </Callout>
+        <CodeBlock
+          language="bash"
+          code={`# Compose setup (-v also removes the database volume)
+docker compose down -v
+
+# systemd setup
+sudo systemctl disable --now vaultscope-api
+sudo rm /etc/systemd/system/vaultscope-api.service && sudo systemctl daemon-reload
+dropdb vaultscope`}
+        />
+        <p>
+          Installer setups: <code>uninstall.sh</code> removes the whole stack including volumes.
+        </p>
+      </section>
+
+      <DocPagination />
+    </article>
   );
 };

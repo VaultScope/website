@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { neighbours, normalizeDocsPath } from '../docsNav';
+import { useDocsLocale } from '../useDocsLocale';
 
 interface PageLink {
   title: string;
@@ -8,45 +9,41 @@ interface PageLink {
 }
 
 interface DocPaginationProps {
+  /** Ignored: order comes from the shared navigation so it never drifts. */
   prev?: PageLink;
+  /** Ignored: order comes from the shared navigation so it never drifts. */
   next?: PageLink;
 }
 
-export const DocPagination = ({ prev, next }: DocPaginationProps) => {
+export const DocPagination = (_props: DocPaginationProps) => {
   const location = useLocation();
-  const isGerman = location.pathname.startsWith('/de');
-  const getPath = (p: string) => (isGerman ? `/de${p}` : p);
+  const { de, t, path: getPath } = useDocsLocale();
+  const { prev, next } = neighbours(normalizeDocsPath(location.pathname));
+  if (!prev && !next) return null;
+  const label = (l: { en: string; de: string }) => (de ? l.de : l.en);
 
   return (
     <nav
-      aria-label="Pagination"
-      className="mt-16 pt-8 border-t border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-6 not-prose"
+      aria-label={t('Previous and next page', 'Vorherige und nächste Seite')}
+      className="not-prose mt-16 pt-6 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-2 gap-6"
     >
       {prev ? (
-        <Link to={getPath(prev.path)} className="group flex flex-col items-start gap-1">
-          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-faint)] group-hover:text-[var(--fg)] transition-colors">
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
-            <span>{prev.category || 'Previous'}</span>
+        <Link to={getPath(prev.path)} className="group flex flex-col gap-1 py-1">
+          <span className="text-[13px] text-[var(--fg-secondary)]">{t('Previous', 'Zurück')}</span>
+          <span className="text-[15px] font-medium text-[var(--fg)] group-hover:text-[var(--link)] transition-colors duration-150">
+            {label(prev.label)}
           </span>
-          <span className="text-sm font-medium text-[var(--fg)]">{prev.title}</span>
         </Link>
       ) : (
-        <div />
+        <span aria-hidden="true" />
       )}
-
-      {next ? (
-        <Link
-          to={getPath(next.path)}
-          className="group flex flex-col sm:items-end gap-1 sm:text-right"
-        >
-          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-faint)] group-hover:text-[var(--fg)] transition-colors">
-            <span>{next.category || 'Next'}</span>
-            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+      {next && (
+        <Link to={getPath(next.path)} className="group flex flex-col gap-1 py-1 sm:items-end sm:text-right">
+          <span className="text-[13px] text-[var(--fg-secondary)]">{t('Next', 'Weiter')}</span>
+          <span className="text-[15px] font-medium text-[var(--fg)] group-hover:text-[var(--link)] transition-colors duration-150">
+            {label(next.label)}
           </span>
-          <span className="text-sm font-medium text-[var(--fg)]">{next.title}</span>
         </Link>
-      ) : (
-        <div />
       )}
     </nav>
   );

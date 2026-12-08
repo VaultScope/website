@@ -1,160 +1,256 @@
-import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
+import { DocTable } from '../components/DocTable';
 import { Callout } from '../components/Callout';
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const OrderingGuide = () => {
-  const location = useLocation();
-  const isGerman = location.pathname.startsWith('/de');
-  const getPath = (path: string) => (isGerman ? `/de${path}` : path);
-
-  useEffect(() => {
-    document.title = 'Ordering, Trials & Partner Campaigns — VaultScope Customer Docs';
-  }, []);
+  const { t, path } = useDocsLocale();
+  useDocsTitle('Order a service — VaultScope Docs', 'Dienst bestellen — VaultScope-Dokumentation');
 
   return (
     <article>
       <DocHeader
-        breadcrumbs={[
-          { label: 'Customer Guides', path: '/docs' },
-          { label: 'Ordering & Trials' },
-        ]}
-        title="Ordering, Promo Codes & Partner Campaigns"
-        description="Deploy new services from Dashboard → Deploy New Service or partner landing pages (/ps/:slug): product categories, Dedicated billing cycles, promotional trials, partner add-on grants, Stripe checkout, and order state tracking."
+        breadcrumbs={[{ label: t('Order a service', 'Dienst bestellen') }]}
+        title={t('Order a service', 'Dienst bestellen')}
+        description={t(
+          'Place an order from the dashboard or a partner link, choose a billing term, apply a promo code, and follow the order until the service is ready.',
+          'Bestellen Sie über das Dashboard oder einen Partner-Link, wählen Sie eine Laufzeit, lösen Sie einen Gutscheincode ein und verfolgen Sie die Bestellung, bis der Dienst bereit ist.',
+        )}
       />
 
-      <div className="space-y-12">
-        <section id="deploy-flow" className="space-y-4 scroll-mt-28">
-          <h2>1. Deploying a New Service</h2>
-          <p>
-            Start any new order from{' '}
-            <Link
-              to={getPath('/dashboard/new')}
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              Dashboard &rarr; Deploy New Service (/dashboard/new)
+      <p>
+        <strong>{t('Before you start:', 'Voraussetzungen:')}</strong>{' '}
+        {t('a verified customer account (see ', 'ein bestätigtes Kundenkonto (siehe ')}
+        <Link to={path('/docs/customer/getting-started')} className="vs-link">
+          {t('Get started', 'Loslegen')}
+        </Link>
+        {t(
+          ') and a service that currently has plans listed.',
+          ') und ein Dienst, für den aktuell Tarife gelistet sind.',
+        )}
+      </p>
+
+      <section id="deploy-flow" className="mt-10">
+        <h2>{t('Start an order', 'Bestellung starten')}</h2>
+        <ol className="list-decimal pl-5 space-y-2.5">
+          <li>
+            {t('In the dashboard, select ', 'Wählen Sie im Dashboard ')}
+            <strong>Order New</strong>
+            {t(' or ', ' oder ')}
+            <strong>Deploy</strong>
+            {t('. This opens ', '. Damit öffnet sich ')}
+            <Link to={path('/dashboard/new')} className="vs-link">
+              Deploy Infrastructure
+            </Link>{' '}
+            (<code>/dashboard/new</code>).
+          </li>
+          <li>
+            {t(
+              'Pick a category and a plan. Categories without listed plans show nothing to order.',
+              'Wählen Sie Kategorie und Tarif. Kategorien ohne gelistete Tarife bieten nichts zum Bestellen an.',
+            )}
+          </li>
+          <li>
+            {t('Fill in what the plan asks for:', 'Füllen Sie aus, was der Tarif verlangt:')}
+            <ul className="list-disc pl-5 mt-2 space-y-1.5">
+              <li>
+                <strong>One-Click Deploy (OCD):</strong>{' '}
+                {t(
+                  'an app from the catalog, or your own Docker Compose file (.yml or .yaml) on plans that allow it.',
+                  'eine App aus dem Katalog oder Ihre eigene Docker-Compose-Datei (.yml oder .yaml), sofern der Tarif das erlaubt.',
+                )}
+              </li>
+              <li>
+                <strong>{t('Dedicated servers:', 'Dedizierte Server:')}</strong>{' '}
+                {t(
+                  'hardware options and the billing term. The price summary updates as you choose.',
+                  'Hardware-Optionen und Laufzeit. Die Preisübersicht aktualisiert sich bei jeder Auswahl.',
+                )}
+              </li>
+              <li>
+                <strong>{t('SFTP Storage:', 'SFTP-Speicher:')}</strong>{' '}
+                {t('the plan size only.', 'nur die Tarifgröße.')}
+              </li>
+            </ul>
+          </li>
+          <li>
+            {t(
+              'Check the summary on the right: recurring price, any one-time setup fee, VAT, and total.',
+              'Prüfen Sie die Übersicht rechts: wiederkehrender Preis, ggf. einmalige Einrichtungsgebühr, Umsatzsteuer und Gesamtbetrag.',
+            )}
+          </li>
+        </ol>
+      </section>
+
+      <section id="billing-cycles-promo">
+        <h2>{t('Billing terms and promo codes', 'Laufzeiten und Gutscheincodes')}</h2>
+        <p>
+          {t(
+            'Most plans renew monthly. Configurable dedicated servers can also offer longer terms, when enabled for that machine:',
+            'Die meisten Tarife verlängern sich monatlich. Konfigurierbare dedizierte Server können zusätzlich längere Laufzeiten anbieten, sofern für die Maschine aktiviert:',
+          )}
+        </p>
+        <DocTable label={t('Billing terms for dedicated servers', 'Laufzeiten für dedizierte Server')}>
+          <thead>
+            <tr>
+              <th>{t('Term', 'Laufzeit')}</th>
+              <th>{t('Length', 'Dauer')}</th>
+              <th>{t('API value', 'API-Wert')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              [t('Monthly', 'Monatlich'), t('1 month', '1 Monat'), 'monthly'],
+              [t('Quarterly', 'Vierteljährlich'), t('3 months', '3 Monate'), 'quarterly'],
+              [t('Semiannual', 'Halbjährlich'), t('6 months', '6 Monate'), 'semiannually'],
+              [t('Annual', 'Jährlich'), t('12 months', '12 Monate'), 'annually'],
+              [t('Triennial', 'Dreijährlich'), t('36 months', '36 Monate'), 'triennially'],
+            ].map(([name, len, val]) => (
+              <tr key={val}>
+                <td>{name}</td>
+                <td>{len}</td>
+                <td>
+                  <code>{val}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DocTable>
+        <p>
+          <strong>{t('Promo codes', 'Gutscheincodes')}</strong>{' '}
+          {t(
+            'are entered at checkout and checked by our server before payment, so the total you pay already includes the discount. An invalid code is rejected with a message; the order is not placed.',
+            'geben Sie an der Kasse ein. Unser Server prüft sie vor der Zahlung, sodass der zu zahlende Betrag den Rabatt bereits enthält. Ein ungültiger Code wird mit einer Meldung abgelehnt; die Bestellung wird nicht ausgelöst.',
+          )}
+        </p>
+        <p>
+          <strong>{t('Trials', 'Testzeiträume')}</strong>{' '}
+          {t(
+            'show both the trial amount (often €0.00) and the regular price that applies after the trial, before you confirm.',
+            'zeigen vor der Bestätigung sowohl den Testbetrag (oft 0,00 €) als auch den regulären Preis nach Ablauf.',
+          )}
+        </p>
+      </section>
+
+      <section id="partner-campaigns">
+        <h2>{t('Partner links', 'Partner-Links')}</h2>
+        <p>
+          {t('Partners such as communities and creators get their own page at ', 'Partner wie Communities und Creator erhalten eine eigene Seite unter ')}
+          <code>/ps/:slug</code>
+          {t(
+            '. Ordering from that page applies the campaign rules. Ordering the same plan from the dashboard does not.',
+            '. Eine Bestellung über diese Seite wendet die Kampagnenregeln an. Eine Bestellung desselben Tarifs über das Dashboard tut das nicht.',
+          )}
+        </p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <strong>{t('Trial length:', 'Testdauer:')}</strong>{' '}
+            {t(
+              'a campaign can change the trial days or trial storage. The regular renewal price is still shown.',
+              'eine Kampagne kann Testtage oder Testspeicher ändern. Der reguläre Verlängerungspreis wird trotzdem angezeigt.',
+            )}
+          </li>
+          <li>
+            <strong>{t('Preset app:', 'Vorgegebene App:')}</strong>{' '}
+            {t(
+              'OCD campaigns can lock the order to one app. You cannot replace it with your own Compose file.',
+              'OCD-Kampagnen können die Bestellung auf eine App festlegen. Sie kann nicht durch eine eigene Compose-Datei ersetzt werden.',
+            )}
+          </li>
+          <li>
+            <strong>{t('One claim per account:', 'Eine Einlösung pro Konto:')}</strong>{' '}
+            {t('most campaigns can be claimed once per customer account.', 'die meisten Kampagnen lassen sich einmal pro Kundenkonto einlösen.')}
+          </li>
+          <li>
+            <strong>{t('Bundled Domain Add-On:', 'Enthaltenes Domain-Add-on:')}</strong>{' '}
+            {t(
+              'some OCD campaigns include the Domain Add-On for 1 to 12 months. It ends when that period ends or when you delete the OCD instance from the campaign, whichever comes first. It never replaces an add-on you already pay for.',
+              'manche OCD-Kampagnen enthalten das Domain-Add-on für 1 bis 12 Monate. Es endet mit Ablauf dieses Zeitraums oder wenn Sie die OCD-Instanz aus der Kampagne löschen, je nachdem, was zuerst eintritt. Ein bereits bezahltes Add-on wird nie ersetzt.',
+            )}
+          </li>
+        </ul>
+      </section>
+
+      <section id="checkout-and-tracking">
+        <h2>{t('Pay and track the order', 'Bezahlen und Bestellung verfolgen')}</h2>
+        <ol className="list-decimal pl-5 space-y-2.5">
+          <li>
+            {t(
+              'Tick the two confirmations: that you agree to the Terms of Service, Hosting Terms, and Cancellation Policy, and that you request provisioning to start before the 14-day withdrawal period ends.',
+              'Setzen Sie die beiden Bestätigungen: Zustimmung zu Terms of Service, Hosting Terms und Cancellation Policy sowie der Wunsch, dass die Bereitstellung vor Ablauf der 14-tägigen Widerrufsfrist beginnt.',
+            )}
+          </li>
+          <li>
+            {t(
+              'Pay with the Stripe payment form. It offers the methods Stripe enables for your country and device, such as cards and express wallets. Orders with a total of €0, such as many trials, skip payment.',
+              'Bezahlen Sie über das Stripe-Zahlungsformular. Es bietet die Zahlungsarten an, die Stripe für Ihr Land und Gerät freigibt, etwa Karten und Express-Wallets. Bestellungen mit 0 € Gesamtbetrag, etwa viele Testzeiträume, überspringen die Zahlung.',
+            )}
+          </li>
+          <li>
+            {t('Follow progress under ', 'Verfolgen Sie den Fortschritt unter ')}
+            <Link to={path('/dashboard/orders')} className="vs-link">
+              Dashboard → Orders
             </Link>
-            . Four product families are available:
-          </p>
+            {t('. A note from our team may appear under the status.', '. Unter dem Status kann ein Hinweis unseres Teams erscheinen.')}
+          </li>
+        </ol>
+        <DocTable label={t('Order statuses', 'Bestellstatus')}>
+          <thead>
+            <tr>
+              <th>{t('Status shown', 'Angezeigter Status')}</th>
+              <th>{t('Meaning', 'Bedeutung')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Payment Received</td>
+              <td>{t('Payment is confirmed; setup is queued.', 'Zahlung bestätigt; Einrichtung eingeplant.')}</td>
+            </tr>
+            <tr>
+              <td>Provisioning</td>
+              <td>{t('We are setting up the service. Dedicated servers can take up to 7 business days.', 'Der Dienst wird eingerichtet. Dedizierte Server können bis zu 7 Werktage dauern.')}</td>
+            </tr>
+            <tr>
+              <td>Hardware Setup &amp; OS Install</td>
+              <td>{t('Dedicated servers only: hardware is assembled and the OS installed.', 'Nur dedizierte Server: Hardware wird aufgebaut und das Betriebssystem installiert.')}</td>
+            </tr>
+            <tr>
+              <td>Action Required</td>
+              <td>{t('We need something from you. Read the note, or check your tickets.', 'Wir benötigen etwas von Ihnen. Lesen Sie den Hinweis oder prüfen Sie Ihre Tickets.')}</td>
+            </tr>
+            <tr>
+              <td>Active / Ready</td>
+              <td>{t('Done. The service appears in its dashboard section.', 'Fertig. Der Dienst erscheint im zugehörigen Dashboard-Bereich.')}</td>
+            </tr>
+            <tr>
+              <td>Cancelled</td>
+              <td>{t('The order was cancelled.', 'Die Bestellung wurde storniert.')}</td>
+            </tr>
+          </tbody>
+        </DocTable>
+        <p>
+          <strong>{t('Check it worked:', 'So prüfen Sie es:')}</strong>{' '}
+          {t(
+            'the order shows Active / Ready, the service is listed in its dashboard section, and the invoice for it appears under ',
+            'Die Bestellung zeigt Active / Ready, der Dienst steht im zugehörigen Dashboard-Bereich, und die Rechnung dazu erscheint unter ',
+          )}
+          <Link to={path('/docs/customer/billing#pdf-and-payment')} className="vs-link">
+            {t('Billing', 'Abrechnung')}
+          </Link>
+          .
+        </p>
+        <Callout type="tip" title={t('After a trial', 'Nach dem Testzeitraum')}>
+          {t('The renewal invoice is created automatically before the trial ends. See ', 'Die Verlängerungsrechnung wird automatisch vor Ende des Testzeitraums erstellt. Siehe ')}
+          <Link to={path('/docs/customer/billing#renewals-and-cancellations')} className="vs-link">
+            {t('Due dates, renewals, and cancelling', 'Fälligkeit, Verlängerung und Kündigung')}
+          </Link>
+          .
+        </Callout>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-semibold text-[var(--fg)]">One-Click Deploy (OCD)</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                Pick an app template or supply custom Docker Compose (eligible plans). Includes 1 free <code className="font-mono">*.vaultscope.dev</code> subdomain.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-semibold text-[var(--fg)]">SFTP Storage</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                Encrypted ZFS storage vaults in Frankfurt (Germany) and Helsinki (Finland) accessible via port <code className="font-mono">2022</code> and <code className="font-mono">/web/client</code>.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-semibold text-[var(--fg)]">Cloud VPS</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                Virtual servers configured with your hostname, OS template selection, and Ed25519/RSA SSH key.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-xs font-semibold text-[var(--fg)]">Dedicated Bare-Metal</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                Custom chassis configurator with add-ons quoted live and multi-term billing cycle options.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="billing-cycles-promo" className="space-y-4 scroll-mt-28">
-          <h2>2. Billing Cycles, Quotes &amp; Promo Codes</h2>
-          <p>
-            Standard compute and storage products bill monthly, while configurable Dedicated Servers quote both recurring charges and any applicable one-time setup fee across supported terms before checkout:
-          </p>
-          <div className="overflow-x-auto">
-            <table>
-              <thead>
-                <tr>
-                  <th>Option / Feature</th>
-                  <th>Details</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Dedicated Term Options</td>
-                  <td>Configurable Dedicated offerings support <code className="font-mono">monthly</code> (1 mo), <code className="font-mono">quarterly</code> (3 mo), <code className="font-mono">semiannually</code> (6 mo), <code className="font-mono">annually</code> (12 mo), and <code className="font-mono">triennially</code> (36 mo) cycles where enabled by the chassis.</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Promo Codes</td>
-                  <td>Enter valid promotional codes during checkout. Discounts are validated server-side before Stripe Payment Intent creation.</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Trial Pricing Transparency</td>
-                  <td>Trial offers display both the initial <code className="font-mono">€0.00</code> (or trial-period) amount and the regular post-trial renewal rate prior to confirming your order.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="partner-campaigns" className="space-y-4 scroll-mt-28">
-          <h2>3. Partner Campaign Links (<code className="font-mono">/ps/:slug</code>)</h2>
-          <p>
-            Community and creator partnerships use dedicated storefront landing pages (<code className="font-mono">/ps/:slug</code>) with campaign-specific rules enforced at order time:
-          </p>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>
-              <strong>Promotional Trial Duration &amp; Quotas:</strong> Campaigns may override default trial days or trial storage quotas while transparently stating regular pricing upon renewal.
-            </li>
-            <li>
-              <strong>Pre-Configured App or Egg Locks:</strong> OCD partner campaigns can lock deployment to a partnered Pelican Egg or app template slug; custom Compose overrides are disabled on locked partner containers.
-            </li>
-            <li>
-              <strong>Single Claim Limit:</strong> Most partner campaigns limit claims to one per customer account (<code className="font-mono">limit_one_per_user</code>).
-            </li>
-            <li>
-              <strong>Bundled Add-On Grants:</strong> Eligible OCD campaigns can grant a free <strong>Account Domain Add-On</strong> (+5 <code className="font-mono">*.vaultscope.dev</code> subdomains and unlimited custom domains) for 1–12 months. The grant remains active until the time limit expires or the claimed OCD instance is deleted, whichever occurs first, and never overwrites a customer&apos;s existing paid add-on.
-            </li>
-          </ul>
-        </section>
-
-        <section id="checkout-and-tracking" className="space-y-4 scroll-mt-28">
-          <h2>4. Checkout Confirmations &amp; Order Tracking</h2>
-          <p>
-            Before submitting an order, review and confirm the storefront legal checkboxes covering VaultScope&apos;s Terms of Service, Cancellation Policy, and consent to immediate provisioning.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-sm font-semibold text-[var(--fg)]">Payment Authorization</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                Paid orders use Stripe Payment Element with support for Express Checkout (Apple Pay, Google Pay, Link), cards, PayPal, Klarna, and SEPA options. Paid invoices issue immediately as GoBD PDFs.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
-              <div className="text-sm font-semibold text-[var(--fg)]">Tracking Order Fulfillment</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                Inspect provisioning queue status and hardware delivery updates anytime under{' '}
-                <Link
-                  to={getPath('/dashboard/orders')}
-                  className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-                >
-                  Dashboard &rarr; Orders (/dashboard/orders)
-                </Link>
-                .
-              </p>
-            </div>
-          </div>
-
-          <Callout type="info" title="Trial Sign-Up Without Immediate Card Capture">
-            Free trial orders complete cleanly via <code className="font-mono">/dashboard/new</code> once legal confirmations are checked; your renewal invoice is generated automatically ahead of your trial end date.
-          </Callout>
-        </section>
-
-        <DocPagination
-          prev={{ title: 'User Login & Account Guide', path: '/docs/customer/getting-started' }}
-          next={{ title: 'One-Click Deploy (OCD) Guide', path: '/docs/customer/ocd' }}
-        />
-      </div>
+      <DocPagination />
     </article>
   );
 };

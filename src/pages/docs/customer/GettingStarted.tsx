@@ -1,162 +1,371 @@
-import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
+import { DocTable } from '../components/DocTable';
 import { Callout } from '../components/Callout';
+import { matchesProductCategory, useCatalogProducts, type ProductCategoryFilter } from '../../../lib/catalog';
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
+
+interface ServiceRow {
+  filter: ProductCategoryFilter;
+  name: { en: string; de: string };
+  what: { en: string; de: string };
+  productPage: string;
+  guide: string;
+  /** Shown when the live catalog lists no plan for this service. */
+  whenEmpty: { en: string; de: string };
+  emptyLink?: { to: string; en: string; de: string };
+}
+
+const SERVICES: ServiceRow[] = [
+  {
+    filter: 'dedicated',
+    name: { en: 'Dedicated servers', de: 'Dedizierte Server' },
+    what: {
+      en: 'A whole physical machine for you, with root access and an IPMI/KVM console for out-of-band access.',
+      de: 'Eine ganze physische Maschine für Sie, mit Root-Zugriff und IPMI/KVM-Konsole für den Zugriff außerhalb des Betriebssystems.',
+    },
+    productPage: '/infrastructure/dedicated',
+    guide: '/docs/customer/dedicated',
+    whenEmpty: { en: 'No plans listed right now.', de: 'Derzeit keine Tarife gelistet.' },
+  },
+  {
+    filter: 'storage',
+    name: { en: 'SFTP Storage', de: 'SFTP-Speicher' },
+    what: {
+      en: 'Storage space for backups and files, reachable over SFTP, rclone, SSHFS, or a browser.',
+      de: 'Speicherplatz für Backups und Dateien, erreichbar per SFTP, rclone, SSHFS oder im Browser.',
+    },
+    productPage: '/infrastructure/storage',
+    guide: '/docs/customer/sftp',
+    whenEmpty: { en: 'No plans listed right now.', de: 'Derzeit keine Tarife gelistet.' },
+  },
+  {
+    filter: 'odp',
+    name: { en: 'One-Click Deploy (OCD)', de: 'One-Click Deploy (OCD)' },
+    what: {
+      en: 'Runs apps from a catalog or your own Docker Compose file in containers we operate. No server administration.',
+      de: 'Betreibt Apps aus einem Katalog oder aus Ihrer eigenen Docker-Compose-Datei in Containern, die wir verwalten. Keine Serveradministration.',
+    },
+    productPage: '/deploy',
+    guide: '/docs/customer/ocd',
+    whenEmpty: {
+      en: 'No plans listed right now. Partner links can still include an OCD trial.',
+      de: 'Derzeit keine Tarife gelistet. Partner-Links können trotzdem einen OCD-Testzeitraum enthalten.',
+    },
+  },
+  {
+    filter: 'vps',
+    name: { en: 'Cloud VPS', de: 'Cloud VPS' },
+    what: {
+      en: 'A virtual server with root access, a browser console, and one-click OS reinstalls.',
+      de: 'Ein virtueller Server mit Root-Zugriff, Browser-Konsole und Neuinstallation per Klick.',
+    },
+    productPage: '/infrastructure/cloud',
+    guide: '/docs/customer/vps',
+    whenEmpty: { en: 'Not orderable yet.', de: 'Noch nicht bestellbar.' },
+    emptyLink: { to: '/infrastructure/cloud#waitlist', en: 'Join the waitlist', de: 'Auf die Warteliste' },
+  },
+];
+
+const ServiceAvailability = () => {
+  const { de, t, path } = useDocsLocale();
+  const { allProducts, status, reload } = useCatalogProducts('all');
+  const label = (l: { en: string; de: string }) => (de ? l.de : l.en);
+
+  const availability = (row: ServiceRow) => {
+    if (status === 'loading') return <span>{t('Checking…', 'Wird geprüft …')}</span>;
+    if (status === 'error')
+      return (
+        <span>
+          {t('Could not load. ', 'Konnte nicht geladen werden. ')}
+          <button type="button" onClick={reload} className="vs-link cursor-pointer">
+            {t('Retry', 'Erneut versuchen')}
+          </button>
+        </span>
+      );
+    const plans = allProducts.filter((p) => matchesProductCategory(p, row.filter));
+    if (plans.length === 0) {
+      return (
+        <span>
+          {label(row.whenEmpty)}
+          {row.emptyLink && (
+            <>
+              {' '}
+              <Link to={path(row.emptyLink.to)} className="vs-link">
+                {label(row.emptyLink)}
+              </Link>
+            </>
+          )}
+        </span>
+      );
+    }
+    const preorder = plans.filter((p) => p.preorder).length;
+    const n = plans.length;
+    return (
+      <span className="text-[var(--fg)]">
+        {de ? `${n} ${n === 1 ? 'Tarif' : 'Tarife'} bestellbar` : `${n} ${n === 1 ? 'plan' : 'plans'} to order`}
+        {preorder > 0 && (
+          <span className="text-[var(--fg-secondary)]">
+            {de ? `, davon ${preorder} als Vorbestellung` : `, ${preorder} as pre-order`}
+          </span>
+        )}
+      </span>
+    );
+  };
+
+  return (
+    <dl className="vs-doc-rows" aria-busy={status === 'loading'}>
+      {SERVICES.map((row) => (
+        <div key={row.filter}>
+          <dt>
+            <Link to={path(row.productPage)} className="vs-link">
+              {label(row.name)}
+            </Link>
+          </dt>
+          <dd>
+            {label(row.what)}
+            <span className="block mt-1.5 text-[0.9375rem]">
+              <span className="text-[var(--fg-secondary)]">{t('Available now: ', 'Jetzt verfügbar: ')}</span>
+              {availability(row)}
+              {' · '}
+              <Link to={path(row.guide)} className="vs-link">
+                {t('Guide', 'Anleitung')}
+              </Link>
+            </span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+};
 
 export const GettingStarted = () => {
-  const location = useLocation();
-  const isGerman = location.pathname.startsWith('/de');
-  const getPath = (path: string) => (isGerman ? `/de${path}` : path);
-
-  useEffect(() => {
-    document.title = 'User Login & Account Guide — VaultScope Docs';
-  }, []);
+  const { t, path } = useDocsLocale();
+  useDocsTitle('Get started — VaultScope Docs', 'Loslegen — VaultScope-Dokumentation');
 
   return (
     <article>
       <DocHeader
-        breadcrumbs={[{ label: 'User Login & Account' }]}
-        title="User Login & Account Guide"
-        description="Create your VaultScope EU customer account, verify your email address, configure TOTP Two-Factor Authentication with recovery codes, verify an EU VAT ID via VIES, add invoice recipients, and customize your dashboard."
+        breadcrumbs={[{ label: t('Get started', 'Loslegen') }]}
+        title={t('Get started', 'Loslegen')}
+        description={t(
+          'Pick a service you can order today, create your customer account, and secure it with two-factor authentication. Takes about ten minutes.',
+          'Wählen Sie einen Dienst, der aktuell bestellbar ist, legen Sie Ihr Kundenkonto an und sichern Sie es mit Zwei-Faktor-Authentifizierung. Dauert etwa zehn Minuten.',
+        )}
       />
 
-      <div className="space-y-12">
-        <section id="create-account" className="space-y-4 scroll-mt-28">
-          <h2>1. Create an Account (EU Member States)</h2>
-          <p>
-            Customer registration on{' '}
-            <Link
-              to={getPath('/register')}
-              className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              /register
-            </Link>{' '}
-            is available for residents and businesses within the <strong>27 EU member states</strong>:
-          </p>
-          <ol className="list-decimal pl-5 space-y-2.5">
-            <li>
-              <strong>Account Credentials:</strong> Enter your <strong>Username</strong>, <strong>Full Name</strong>, <strong>Email Address</strong>, and a <strong>Password</strong> (minimum 8 characters).
-            </li>
-            <li>
-              <strong>Billing Address (with Live Lookup):</strong> Start typing your <strong>Street Address</strong>—the form queries address suggestions filtered to your selected EU country and fills in your <strong>Postal Code (PLZ)</strong> and <strong>City</strong> cleanly.
-            </li>
-            <li>
-              <strong>Company &amp; EU VAT ID (Optional):</strong> Business customers can supply their <strong>Company</strong> name and <strong>EU VAT ID</strong> (e.g., <code>DE123456789</code>) during registration or validate it later via EU VIES under{' '}
-              <Link
-                to={getPath('/dashboard/profile')}
-                className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-              >
-                Dashboard &rarr; Account
-              </Link>
-              .
-            </li>
-          </ol>
+      <section id="choose-service">
+        <h2>{t('Choose a service', 'Dienst wählen')}</h2>
+        <p className="mt-3">
+          {t(
+            'Availability below is read live from the same catalog the order page uses. A service without listed plans cannot be ordered yet.',
+            'Die Verfügbarkeit unten stammt live aus demselben Katalog, den auch die Bestellseite nutzt. Ein Dienst ohne gelistete Tarife ist noch nicht bestellbar.',
+          )}
+        </p>
+        <ServiceAvailability />
+        <p>
+          {t('Not sure? For backups, start with SFTP Storage. To run an app without managing a server, use OCD. Prices are on each product page and in ', 'Unsicher? Für Backups eignet sich SFTP-Speicher. Um eine App ohne eigene Serververwaltung zu betreiben, nutzen Sie OCD. Preise stehen auf den Produktseiten und unter ')}
+          <Link to={path('/dashboard/new')} className="vs-link">
+            Deploy Infrastructure
+          </Link>
+          .
+        </p>
+      </section>
 
-          <Callout type="info" title="Partner Campaign Links (/ps/:slug)">
-            If you arrive from a verified partner link (<code className="font-mono">/ps/:slug</code>), create your account or sign in first and complete checkout from that partner page so promotional trial durations, locked app/egg presets, and bundled add-on grants attach to your order.
-          </Callout>
-        </section>
+      <section id="create-account" className="mt-14">
+        <h2>{t('Create an account', 'Konto anlegen')}</h2>
+        <p className="mt-3">
+          {t('Registration at ', 'Die Registrierung unter ')}
+          <Link to={path('/register')} className="vs-link">
+            /register
+          </Link>
+          {t(
+            ' is open to private and business customers in the 27 EU member states.',
+            ' steht Privat- und Geschäftskunden in den 27 EU-Mitgliedstaaten offen.',
+          )}
+        </p>
+        <ol className="mt-4 list-decimal pl-5 space-y-2.5">
+          <li>
+            {t('Enter a username, your full name, email address, and a password of ', 'Geben Sie Benutzernamen, vollständigen Namen, E-Mail-Adresse und ein Passwort mit ')}
+            <strong>{t('at least 8 characters', 'mindestens 8 Zeichen')}</strong>
+            {t('.', ' ein.')}
+          </li>
+          <li>
+            {t(
+              'Choose your country, then start typing your street. Suggestions are limited to that country and fill in postal code and city.',
+              'Wählen Sie Ihr Land und tippen Sie dann Ihre Straße. Die Vorschläge sind auf dieses Land beschränkt und füllen PLZ und Ort aus.',
+            )}
+          </li>
+          <li>
+            {t('Business customers can add a company name and EU VAT ID, for example ', 'Geschäftskunden können Firmenname und USt-IdNr. angeben, zum Beispiel ')}
+            <code>DE123456789</code>
+            {t('. You can also add or verify it later under ', '. Sie können sie auch später unter ')}
+            <Link to={path('/dashboard/profile')} className="vs-link">
+              Dashboard → Account
+            </Link>
+            {t('.', ' ergänzen oder prüfen.')}
+          </li>
+        </ol>
+        <Callout type="info" title={t('Arrived from a partner link?', 'Über einen Partner-Link gekommen?')}>
+          {t('Partner pages live at ', 'Partnerseiten liegen unter ')}
+          <code>/ps/:slug</code>
+          {t(
+            '. Create your account or sign in, then complete checkout from that partner page. Otherwise the trial length, preset app, and bundled add-ons are not attached to your order.',
+            '. Legen Sie Ihr Konto an oder melden Sie sich an und schließen Sie die Bestellung dann auf dieser Partnerseite ab. Sonst werden Testdauer, vorgegebene App und enthaltene Add-ons nicht mit Ihrer Bestellung verknüpft.',
+          )}
+        </Callout>
+      </section>
 
-        <section id="verify-email" className="space-y-3 scroll-mt-28">
-          <h2>2. Verify Your Email</h2>
-          <p>
-            After registration, VaultScope sends a time-limited verification link to your primary email address. Click the link before it expires to confirm ownership of your mailbox.
-          </p>
-          <Callout type="tip" title="Didn't receive the verification link?">
-            Check your spam folder first. You can request a fresh verification email at any time from <strong>Dashboard &rarr; Account</strong> (<code className="font-mono">/dashboard/profile</code>).
-          </Callout>
-        </section>
+      <section id="verify-email" className="mt-14">
+        <h2>{t('Verify your email', 'E-Mail bestätigen')}</h2>
+        <p className="mt-3">
+          {t(
+            'We send a time-limited verification link to the address you registered with. Open it before it expires.',
+            'Wir senden einen befristeten Bestätigungslink an die registrierte Adresse. Öffnen Sie ihn, bevor er abläuft.',
+          )}
+        </p>
+        <p>
+          {t('No email? Check your spam folder, then request a new link under ', 'Keine E-Mail? Prüfen Sie den Spam-Ordner und fordern Sie dann unter ')}
+          <Link to={path('/dashboard/profile')} className="vs-link">
+            Dashboard → Account
+          </Link>
+          {t('.', ' einen neuen Link an.')}
+        </p>
+      </section>
 
-        <section id="sign-in" className="space-y-3 scroll-mt-28">
-          <h2>3. Sign In to Your Dashboard</h2>
-          <p>
-            Sign in at{' '}
-            <Link
-              to={getPath('/login')}
-              className="text-[var(--fg)] font-mono underline underline-offset-4 hover:text-[var(--fg-secondary)]"
-            >
-              /login
-            </Link>{' '}
-            with your registered email and password. If Two-Factor Authentication is enabled, enter the 6-digit code from your authenticator app or a single-use recovery code. Once signed in, you land on <code className="font-mono">/dashboard</code>.
-          </p>
-        </section>
+      <section id="sign-in" className="mt-14">
+        <h2>{t('Sign in', 'Anmelden')}</h2>
+        <p className="mt-3">
+          {t('Sign in at ', 'Melden Sie sich unter ')}
+          <Link to={path('/login')} className="vs-link">
+            /login
+          </Link>
+          {t(
+            ' with your email and password. With two-factor authentication on, you also enter the 6-digit code from your authenticator app, or one of your recovery codes. You land on ',
+            ' mit E-Mail und Passwort an. Mit aktivierter Zwei-Faktor-Authentifizierung geben Sie zusätzlich den 6-stelligen Code aus Ihrer Authenticator-App oder einen Wiederherstellungscode ein. Danach landen Sie auf ',
+          )}
+          <code>/dashboard</code>.
+        </p>
+      </section>
 
-        <section id="two-factor-auth" className="space-y-4 scroll-mt-28">
-          <h2>4. Two-Factor Authentication (2FA) &amp; Recovery Codes</h2>
-          <p>
-            Protect your account with TOTP Two-Factor Authentication using any authenticator app (Ente Auth, Bitwarden, 1Password, Apple Passwords, Google Authenticator):
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-2">
-              <div className="text-sm font-semibold text-[var(--fg)]">Enabling 2FA</div>
-              <ol className="list-decimal pl-5 space-y-1.5 text-xs">
-                <li>
-                  Open <strong>Dashboard &rarr; Account &rarr; Security</strong> (<code className="font-mono">/dashboard/profile/mfa</code>).
-                </li>
-                <li>Click <strong>Set up 2FA</strong> to generate your QR code and manual secret.</li>
-                <li>Scan the code in your authenticator app and confirm with a current 6-digit code.</li>
-                <li>Store the displayed single-use recovery codes offline.</li>
-              </ol>
-            </div>
-            <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-2">
-              <div className="text-sm font-semibold text-[var(--fg)]">Disabling 2FA</div>
-              <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                To remove 2FA from your account, open the same Security tab and provide both your <strong>current account password</strong> and either a valid <strong>6-digit TOTP code</strong> or one of your saved <strong>recovery codes</strong>.
-              </p>
-            </div>
-          </div>
-        </section>
+      <section id="two-factor-auth" className="mt-14">
+        <h2>{t('Turn on two-factor authentication', 'Zwei-Faktor-Authentifizierung aktivieren')}</h2>
+        <p className="mt-3">
+          {t(
+            'Two-factor authentication (2FA) asks for a time-based one-time code (TOTP) from an app on your phone in addition to your password. Any TOTP app works, for example Ente Auth, Bitwarden, 1Password, or Google Authenticator.',
+            'Die Zwei-Faktor-Authentifizierung (2FA) verlangt zusätzlich zum Passwort einen zeitbasierten Einmalcode (TOTP) aus einer App auf Ihrem Telefon. Jede TOTP-App funktioniert, zum Beispiel Ente Auth, Bitwarden, 1Password oder Google Authenticator.',
+          )}
+        </p>
+        <ol className="mt-4 list-decimal pl-5 space-y-2.5">
+          <li>
+            {t('Open ', 'Öffnen Sie ')}
+            <Link to={path('/dashboard/profile/mfa')} className="vs-link">
+              Dashboard → Account → Security
+            </Link>
+            {t('.', '.')}
+          </li>
+          <li>
+            {t('Select ', 'Wählen Sie ')}
+            <strong>Set up 2FA</strong>
+            {t('. A QR code and the secret as text appear.', '. Ein QR-Code und das Geheimnis als Text erscheinen.')}
+          </li>
+          <li>{t('Scan the QR code in your app and confirm with the current 6-digit code.', 'Scannen Sie den QR-Code in Ihrer App und bestätigen Sie mit dem aktuellen 6-stelligen Code.')}</li>
+          <li>
+            {t(
+              'Save the recovery codes somewhere offline. Each one works once and is your way back in if you lose the phone.',
+              'Speichern Sie die Wiederherstellungscodes offline. Jeder funktioniert einmal und ist Ihr Weg zurück ins Konto, falls Sie das Telefon verlieren.',
+            )}
+          </li>
+        </ol>
+        <p>
+          <strong>{t('Check it worked:', 'So prüfen Sie es:')}</strong>{' '}
+          {t(
+            'sign out and sign in again. You should be asked for a 6-digit code.',
+            'Melden Sie sich ab und wieder an. Sie sollten nach einem 6-stelligen Code gefragt werden.',
+          )}
+        </p>
+        <p>
+          {t(
+            'To turn 2FA off, open the same page and enter your current password plus either a current code or a recovery code.',
+            'Zum Deaktivieren öffnen Sie dieselbe Seite und geben Ihr aktuelles Passwort sowie einen aktuellen Code oder einen Wiederherstellungscode ein.',
+          )}
+        </p>
+      </section>
 
-        <section id="account-settings" className="space-y-4 scroll-mt-28">
-          <h2>5. Profile, Invoice Recipients, Activity &amp; Account Closure</h2>
-          <p>
-            Inside <code className="font-mono">/dashboard/profile</code>, four sub-tabs organize account operations:
-          </p>
-          <div className="overflow-x-auto">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tab</th>
-                  <th>Path</th>
-                  <th>What You Can Manage</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Account</td>
-                  <td className="font-mono text-[var(--fg)]">/dashboard/profile</td>
-                  <td>Contact/billing details, EU VIES VAT ID verification, password change, customizable dashboard <strong>Quick Navigation</strong> shortcuts, verified <strong>Invoice Recipients</strong>, and <strong>Close Account</strong>.</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Security</td>
-                  <td className="font-mono text-[var(--fg)]">/dashboard/profile/mfa</td>
-                  <td>Enable/disable TOTP 2FA and inspect recovery status.</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Billing</td>
-                  <td className="font-mono text-[var(--fg)]">/dashboard/profile/billing</td>
-                  <td>View open balances, upcoming 7-day renewals, Stripe payment flow, active subscriptions, and GoBD invoice PDFs.</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Activity</td>
-                  <td className="font-mono text-[var(--fg)]">/dashboard/profile/activity</td>
-                  <td>Paginated customer audit log tracking logins, billing events, service changes, and domain actions.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+      <section id="account-settings" className="mt-14">
+        <h2>{t('Account settings', 'Kontoeinstellungen')}</h2>
+        <p className="mt-3">
+          {t('Your profile at ', 'Ihr Profil unter ')}
+          <code>/dashboard/profile</code>
+          {t(' has four tabs:', ' hat vier Reiter:')}
+        </p>
+        <DocTable label={t('Profile tabs', 'Reiter im Profil')}>
+          <thead>
+            <tr>
+              <th>{t('Tab', 'Reiter')}</th>
+              <th>{t('Path', 'Pfad')}</th>
+              <th>{t('What you manage there', 'Was Sie dort verwalten')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Account</td>
+              <td>
+                <code>/dashboard/profile</code>
+              </td>
+              <td className="min-w-[16rem]">
+                {t(
+                  'Contact and billing details, VAT ID check, password, Quick Navigation shortcuts, extra invoice recipients, and Close Account.',
+                  'Kontakt- und Rechnungsdaten, USt-IdNr.-Prüfung, Passwort, Quick Navigation, zusätzliche Rechnungsempfänger (Invoice Recipients) und Close Account.',
+                )}
+              </td>
+            </tr>
+            <tr>
+              <td>Security</td>
+              <td>
+                <code>/dashboard/profile/mfa</code>
+              </td>
+              <td>{t('Turn 2FA on or off.', '2FA ein- oder ausschalten.')}</td>
+            </tr>
+            <tr>
+              <td>Billing</td>
+              <td>
+                <code>/dashboard/profile/billing</code>
+              </td>
+              <td>
+                {t('Open invoices, upcoming renewals, payments, and invoice PDFs. See ', 'Offene Rechnungen, anstehende Verlängerungen, Zahlungen und Rechnungs-PDFs. Siehe ')}
+                <Link to={path('/docs/customer/billing')} className="vs-link">
+                  {t('Billing & invoices', 'Abrechnung & Rechnungen')}
+                </Link>
+                .
+              </td>
+            </tr>
+            <tr>
+              <td>Activity</td>
+              <td>
+                <code>/dashboard/profile/activity</code>
+              </td>
+              <td>{t('A log of sign-ins, billing events, service changes, and domain actions.', 'Protokoll von Anmeldungen, Abrechnungsereignissen, Dienständerungen und Domain-Aktionen.')}</td>
+            </tr>
+          </tbody>
+        </DocTable>
+        <Callout type="warning" title={t('Closing your account', 'Konto schließen')}>
+          {t(
+            'Close Account asks for your current password and only works once every service on the account has been terminated.',
+            'Close Account verlangt Ihr aktuelles Passwort und funktioniert erst, wenn alle Dienste des Kontos beendet sind.',
+          )}
+        </Callout>
+        <p>
+          {t('Next: ', 'Weiter: ')}
+          <Link to={path('/docs/customer/ordering')} className="vs-link">
+            {t('order your first service', 'ersten Dienst bestellen')}
+          </Link>
+          .
+        </p>
+      </section>
 
-          <Callout type="warning" title="Closing Your Account">
-            You can permanently close your account under <strong>Account &rarr; Close Account</strong> by entering your current password, but only after all active infrastructure services have been terminated.
-          </Callout>
-        </section>
-
-        <DocPagination
-          prev={{ title: 'Documentation Overview', path: '/docs' }}
-          next={{ title: 'Ordering, Trials & Partner Campaigns', path: '/docs/customer/ordering' }}
-        />
-      </div>
+      <DocPagination />
     </article>
   );
 };

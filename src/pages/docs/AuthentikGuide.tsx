@@ -1,165 +1,217 @@
-import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { DocHeader } from './components/DocHeader';
 import { DocPagination } from './components/DocPagination';
-import { CodeBlock } from './components/CodeBlock';
+import { DocTable } from './components/DocTable';
 import { Callout } from './components/Callout';
+import { CodeBlock } from './components/CodeBlock';
+import { useDocsLocale, useDocsTitle } from './useDocsLocale';
 
+/**
+ * Route kept at /docs/authentik for existing links. VAMOS authenticates natively; the page
+ * documents that and the status of the legacy Authentik variables. Section ids are the old ones.
+ */
 export const DocsAuthentikGuide = () => {
-  useEffect(() => {
-    document.title = 'Authentik OIDC Single Sign-On Guide — VaultScope Docs';
-  }, []);
-
-  const providerSettings = `Provider Name: VaultScope Core OIDC
-Authorization Flow: default-authorization-flow
-Client Type: Public
-Redirect URIs:
-  - https://vaultscope.de/auth/callback
-  - https://admin.vaultscope.de/callback
-  - http://localhost:5173/auth/callback (Local Dev)
-Signing Key: Authentik Self-signed Certificate (or Let's Encrypt)
-Scopes:
-  - openid
-  - profile
-  - email
-  - groups`;
-
-  const vamosConfig = `# Authentik OIDC Issuer (Must match the Issuer Claim in Authentik)
-AUTHENTIK_ISSUER_URL=https://auth.vaultscope.de/application/o/vaultscope/
-AUTHENTIK_CLIENT_ID=vaultscope-backend
-AUTHENTIK_AUDIENCE=vaultscope`;
+  const { path } = useDocsLocale();
+  useDocsTitle('Authentication — VaultScope Systems');
 
   return (
-    <article>
+    <article lang="en">
       <DocHeader
-        breadcrumbs={[{ label: 'Authentik OIDC' }]}
-        title="Authentik OIDC Single Sign-On"
-        description="Step-by-step instructions for configuring Authentik as the centralized identity provider for customer authentication and staff RBAC authorization."
+        breadcrumbs={[{ label: 'Authentication' }]}
+        title="Authentication"
+        description="How customers, staff, and API clients authenticate against VAMOS: native email and password login, JWT audiences, TOTP, CSRF, SSE tickets, API keys, and revocation."
       />
 
-      <div className="space-y-12">
-        <section id="overview" className="space-y-4">
-          <h2>Identity Architecture</h2>
-          <p>
-            VaultScope uses Authentik for centralized identity management, WebAuthn/TOTP multi-factor authentication, and federated Single Sign-On (SSO). Both the public Storefront and the CAMOS admin portal authenticate users via the OpenID Connect (OIDC) Authorization Code Flow with PKCE (Proof Key for Code Exchange).
-          </p>
-          <p>
-            When a user signs in, Authentik generates an RSA-signed JSON Web Token (JWT). The VAMOS API validates these tokens against Authentik&apos;s JWKS discovery endpoint and extracts identity and permission claims.
-          </p>
-        </section>
-
-        <section id="create-provider" className="space-y-4">
-          <h2>1. Create OAuth2 Provider in Authentik</h2>
-          <ol className="list-decimal pl-5 space-y-2">
-            <li>
-              Log in to your Authentik Administrative Interface (<code>https://auth.your-domain.com</code>).
-            </li>
-            <li>
-              Navigate to <strong>Applications &rarr; Providers</strong> and click <strong>Create</strong>.
-            </li>
-            <li>
-              Select <strong>OAuth2/OpenID Provider</strong> and click <strong>Next</strong>.
-            </li>
-            <li>Configure the provider settings according to the specifications below:</li>
-          </ol>
-          <CodeBlock
-            code={providerSettings}
-            language="yaml"
-            title="Authentik Provider Configuration"
-          />
-          <Callout type="tip" title="PKCE Requirement">
-            Always set <strong>Client Type</strong> to <code>Public</code>. Public clients require PKCE (<code>code_challenge</code> and <code>code_verifier</code>), eliminating the need to expose client secrets in browser bundles.
-          </Callout>
-        </section>
-
-        <section id="create-apps" className="space-y-4">
-          <h2>2. Register Applications in Authentik</h2>
-          <p>
-            Under <strong>Applications &rarr; Applications</strong>, create two distinct application entries bound to your newly created provider:
-          </p>
-          <ul className="list-disc pl-5 space-y-2">
-            <li>
-              <strong>VaultScope Storefront:</strong> Slug <code>vaultscope-storefront</code>, Launch URL <code>https://vaultscope.de</code>, Provider <code>VaultScope Core OIDC</code>.
-            </li>
-            <li>
-              <strong>VaultScope CAMOS Admin:</strong> Slug <code>vaultscope-camos</code>, Launch URL <code>https://admin.vaultscope.de</code>, Provider <code>VaultScope Core OIDC</code>.
-            </li>
-          </ul>
-        </section>
-
-        <section id="redirect-uris" className="space-y-4">
-          <h2>3. Configure Redirect URIs</h2>
-          <p>
-            Authentik strictly validates redirect targets to prevent authorization code leakage. Ensure the following callback patterns are configured:
-          </p>
-          <div className="overflow-x-auto">
-            <table>
-              <thead>
-                <tr>
-                  <th>Application</th>
-                  <th>Redirect Callback URI</th>
-                  <th>Post-Logout URI</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">Storefront</td>
-                  <td className="font-mono">https://vaultscope.de/auth/callback</td>
-                  <td className="font-mono">https://vaultscope.de</td>
-                </tr>
-                <tr>
-                  <td className="font-medium text-[var(--fg)]">CAMOS Admin</td>
-                  <td className="font-mono">https://admin.vaultscope.de/callback</td>
-                  <td className="font-mono">https://admin.vaultscope.de/login</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="rbac-groups" className="space-y-4">
-          <h2>4. Staff Group &amp; Scope Mapping</h2>
-          <p>
-            Administrative access to CAMOS and VAMOS admin endpoints requires the <code>vaultscope-admin</code> group:
-          </p>
-          <ol className="list-decimal pl-5 space-y-2">
-            <li>
-              In Authentik, go to <strong>Directory &rarr; Groups</strong> and create a group named <code>vaultscope-admin</code>.
-            </li>
-            <li>
-              Add all staff and engineering team members who require administrator access to this group.
-            </li>
-            <li>
-              Navigate to <strong>Customization &rarr; Property Mappings</strong>, select <strong>Scope Mapping - OpenID &apos;groups&apos;</strong>, and verify that user groups are emitted in the <code>groups</code> or <code>ak_groups</code> token claim.
-            </li>
-          </ol>
-        </section>
-
-        <section id="backend-config" className="space-y-4">
-          <h2>5. VAMOS Token Verification</h2>
-          <p>Configure VAMOS to download and cache Authentik public signing keys:</p>
-          <CodeBlock code={vamosConfig} language="ini" title="/opt/vaultscope/vamos/.env" />
-          <p>
-            VAMOS queries <code>/.well-known/openid-configuration</code> on boot and periodically refreshes the public key cache every 6 hours.
-          </p>
-        </section>
-
-        <section id="troubleshooting" className="space-y-4">
-          <h2>Troubleshooting OIDC Flows</h2>
-          <ul className="list-disc pl-5 space-y-2.5">
-            <li>
-              <strong>Error: redirect_uri_mismatch</strong> — Verify that the URL registered in Authentik exactly matches the URL sent by the client, including trailing slashes, protocol (<code>https://</code>), and port.
-            </li>
-            <li>
-              <strong>Error: 403 Forbidden on CAMOS Admin</strong> — The authenticated user is not in the <code>vaultscope-admin</code> Authentik group. Ensure the group mapping is attached to the OIDC provider.
-            </li>
-          </ul>
-        </section>
-
-        <DocPagination
-          prev={{ title: 'System Architecture', path: '/docs/architecture' }}
-          next={{ title: 'VAMOS API Reference', path: '/docs/api' }}
+      <section id="overview">
+        <h2>How sign-in works</h2>
+        <p>
+          VAMOS (the VaultScope API) authenticates users itself. There is no external identity provider in the login
+          path. A client posts credentials to <code>POST /api/auth/login</code> with an <code>audience</code> of{' '}
+          <code>storefront</code> (customers) or <code>admin</code> (staff, used by CAMOS) and receives a signed JWT.
+        </p>
+        <CodeBlock
+          title="Customer login"
+          language="bash"
+          code={`curl -sS https://api.vaultscope.de/api/auth/login \\
+  -H 'Content-Type: application/json' \\
+  -d '{"email":"you@example.com","password":"…","audience":"storefront"}'`}
         />
-      </div>
+        <p>The response is one of two shapes:</p>
+        <DocTable label="Login responses">
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Body</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Success</td>
+              <td>
+                <code>{'{ token, claims, username?, name?, email_verified }'}</code>
+              </td>
+            </tr>
+            <tr>
+              <td>TOTP required</td>
+              <td>
+                <code>{'{ mfa_required: true, email, message }'}</code>. Repeat the request with{' '}
+                <code>totp_code</code> set to the 6-digit code or a recovery code.
+              </td>
+            </tr>
+          </tbody>
+        </DocTable>
+        <p>
+          The Storefront keeps the token in <code>localStorage</code> under <code>vs_token</code> and sends it as{' '}
+          <code>Authorization: Bearer …</code>. Tokens expire after <code>JWT_EXPIRATION_SECS</code>: default 24 hours,
+          allowed range 60 seconds to 30 days.
+        </p>
+      </section>
+
+      <section id="create-provider">
+        <h2>Audiences</h2>
+        <p>
+          Every token carries an <code>audience</code> claim. Storefront routes (<code>/api/storefront/*</code>) accept
+          only <code>storefront</code> tokens and admin routes (<code>/api/admin/*</code>) only <code>admin</code>{' '}
+          tokens. A valid token on the wrong surface gets <code>403</code>. Customers and staff live in separate tables
+          (<code>customers</code>, <code>staff</code>), so one email address can have both kinds of account.
+        </p>
+      </section>
+
+      <section id="create-apps">
+        <h2>API keys and event streams</h2>
+        <h3>Customer API keys</h3>
+        <p>
+          For scripts and integrations, customers create keys under{' '}
+          <Link to={path('/dashboard/api')} className="vs-link">
+            Dashboard → API
+          </Link>
+          . Keys start with <code>vs_live_</code>, are sent as a Bearer token, work only on{' '}
+          <code>/api/storefront/*</code>, and carry one or more scopes. Details in the{' '}
+          <Link to={path('/docs/api#auth-headers')} className="vs-link">
+            API reference
+          </Link>
+          .
+        </p>
+        <h3>SSE tickets</h3>
+        <p>
+          Browsers cannot set headers on <code>EventSource</code>, so live ticket updates use a ticket instead of the
+          JWT: call <code>POST /api/auth/sse-ticket</code> with your Bearer token, then open{' '}
+          <code>…/tickets/{'{id}'}/events?ticket=…</code>. A ticket is single-use, valid for 30 seconds, and bound to the
+          same audience as the token that created it. <code>/events</code> endpoints accept nothing else.
+        </p>
+      </section>
+
+      <section id="redirect-uris">
+        <h2>CSRF</h2>
+        <p>
+          State-changing requests (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>) must
+          either carry a Bearer credential that verifies (a signed JWT or an active <code>vs_live_</code> key), or an{' '}
+          <code>X-CSRF-Token</code> header matching the CSRF cookie. Get both from <code>GET /api/csrf</code>, which
+          returns <code>{'{ "token": "…" }'}</code> and sets the cookie. Unauthenticated forms such as registration use
+          this path. Failure returns <code>403</code>.
+        </p>
+      </section>
+
+      <section id="rbac-groups">
+        <h2>Staff permissions and revocation</h2>
+        <p>
+          Admin routes check named permissions per request, for example <code>services.manage</code>,{' '}
+          <code>tickets.manage</code>, <code>settings.manage</code>, or <code>staff.manage</code>. Permissions are
+          assigned to staff in CAMOS.
+        </p>
+        <p>
+          Customers and staff each have an <code>auth_version</code>. It is embedded in every token and compared with the
+          database on each request. Logging out or an administrative reset increments it, which invalidates all existing
+          tokens for that account at once. Suspended or closed customer accounts are rejected the same way.
+        </p>
+      </section>
+
+      <section id="backend-config">
+        <h2>Configuration</h2>
+        <DocTable label="Authentication environment variables">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>JWT_SECRET</code>
+              </td>
+              <td>Required. HMAC signing key. VAMOS refuses to start if it is shorter than 32 characters (64 in release builds), has fewer than 12 distinct characters, or contains placeholder text.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>JWT_EXPIRATION_SECS</code>
+              </td>
+              <td>Token lifetime. Default 86400; values outside 60 to 2592000 fall back to the default with a warning.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>AUTH_MODE</code>, <code>AUTHENTIK_*</code>
+              </td>
+              <td>Legacy. Parsed at startup but not used by any login or token check (see below).</td>
+            </tr>
+          </tbody>
+        </DocTable>
+        <Callout type="warning" title="Authentik is not used">
+          Earlier versions of this page described an Authentik OIDC setup with providers, redirect URIs, and group
+          mapping. VAMOS still reads <code>AUTH_MODE</code> (default <code>local</code>),{' '}
+          <code>AUTHENTIK_ENABLED</code>, <code>AUTHENTIK_ISSUER</code>, and the <code>AUTHENTIK_CLIENT_SECRET_*</code>{' '}
+          variables, but no code path validates Authentik tokens or JWKS. Setting them has no effect on sign-in. You do
+          not need an Authentik instance to run VaultScope.
+        </Callout>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <DocTable label="Authentication errors">
+          <thead>
+            <tr>
+              <th>Response</th>
+              <th>Likely cause</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>401</code> on every request
+              </td>
+              <td>Token expired, or <code>auth_version</code> changed after a logout or reset. Sign in again.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>403</code> on admin routes
+              </td>
+              <td>A storefront token was sent to <code>/api/admin/*</code>, or the staff member lacks the permission.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>403</code> on a POST without Bearer
+              </td>
+              <td>
+                Missing or stale <code>X-CSRF-Token</code>. Fetch <code>/api/csrf</code> again in the same cookie jar.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>403</code> with an API key
+              </td>
+              <td>The key lacks the scope for that route, or the route is closed to keys (see API reference).</td>
+            </tr>
+            <tr>
+              <td>
+                <code>429</code> on login
+              </td>
+              <td>Strict auth rate limit (20 requests per minute per client). Wait and retry.</td>
+            </tr>
+          </tbody>
+        </DocTable>
+      </section>
+
+      <DocPagination />
     </article>
   );
 };

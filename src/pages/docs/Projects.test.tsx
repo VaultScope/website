@@ -3,43 +3,46 @@ import { describe, it, expect } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { DocsProjects } from './Projects';
 
+const renderPage = (path = '/docs/systems') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <DocsProjects />
+    </MemoryRouter>
+  );
+
 describe('DocsProjects', () => {
   it('renders the main heading', () => {
-    render(
-      <MemoryRouter>
-        <DocsProjects />
-      </MemoryRouter>
-    );
-    expect(screen.getByText('VaultScope Core Projects')).toBeDefined();
+    renderPage();
+    expect(screen.getByRole('heading', { level: 1, name: 'Systems overview' })).toBeDefined();
   });
 
   it('sets document title', () => {
-    render(
-      <MemoryRouter>
-        <DocsProjects />
-      </MemoryRouter>
-    );
-    expect(document.title).toBe('Core Projects — VaultScope Documentation');
+    renderPage();
+    expect(document.title).toBe('Systems overview — VaultScope Systems');
   });
 
-  it('renders all three core project names', () => {
-    render(
-      <MemoryRouter>
-        <DocsProjects />
-      </MemoryRouter>
-    );
-    expect(screen.getByText('VaultScope Storefront')).toBeDefined();
-    expect(screen.getByText('VAMOS API & Engine')).toBeDefined();
-    expect(screen.getByText('CAMOS Admin Panel')).toBeDefined();
+  it('links each system to its guide', () => {
+    renderPage();
+    const expected: Array<[string, string]> = [
+      ['Storefront', '/docs/systems/storefront'],
+      ['VAMOS', '/docs/systems/vamos'],
+      ['CAMOS', '/docs/systems/camos'],
+      ['MCP server', '/docs/systems/mcp'],
+    ];
+    for (const [name, href] of expected) {
+      expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href);
+    }
   });
 
-  it('renders links to project guides', () => {
-    render(
-      <MemoryRouter>
-        <DocsProjects />
-      </MemoryRouter>
-    );
-    const links = screen.getAllByText('Read Lifecycle Guide');
-    expect(links.length).toBe(3);
+  it('keeps the original section anchors', () => {
+    const { container } = renderPage();
+    for (const id of ['systems-list', 'architecture-flow', 'sdk-examples', 'lifecycle-summary']) {
+      expect(container.querySelector(`#${id}`), id).not.toBeNull();
+    }
+  });
+
+  it('keeps German routing for links under /de', () => {
+    renderPage('/de/docs/systems');
+    expect(screen.getByRole('link', { name: 'VAMOS' }).getAttribute('href')).toBe('/de/docs/systems/vamos');
   });
 });

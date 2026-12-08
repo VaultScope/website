@@ -1,74 +1,117 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { DocsLayout } from './Layout';
 import { DocsOverview } from './Overview';
+import { BillingGuide } from './customer/BillingGuide';
+import { DocsRunbooks } from './Runbooks';
 
 function renderComponent(route = '/docs') {
+  const routes = (
+    <>
+      <Route index element={<DocsOverview />} />
+      <Route path="customer/billing" element={<BillingGuide />} />
+      <Route path="runbooks" element={<DocsRunbooks />} />
+      <Route path="*" element={<DocsOverview />} />
+    </>
+  );
   return render(
     <MemoryRouter initialEntries={[route]}>
       <Routes>
         <Route path="/docs/*" element={<DocsLayout />}>
-          <Route index element={<DocsOverview />} />
-          <Route path="*" element={<DocsOverview />} />
+          {routes}
+        </Route>
+        <Route path="/de/docs/*" element={<DocsLayout />}>
+          {routes}
         </Route>
       </Routes>
     </MemoryRouter>
   );
 }
 
+const sidebar = () => screen.getAllByRole('navigation', { name: /documentation navigation/i })[0];
+
 describe('DocsLayout', () => {
-  describe('Documentation Sidebar', () => {
-    it('renders navigation links for Overview, User Login & Account, and SFTP Storage', () => {
+  describe('Documentation sidebar', () => {
+    it('renders customer guide links', () => {
       renderComponent('/docs');
-      expect(screen.getAllByText('Overview').length).toBeGreaterThan(0);
-      expect(screen.getAllByText('User Login & Account').length).toBeGreaterThan(0);
-      expect(screen.getAllByText('SFTP Storage').length).toBeGreaterThan(0);
+      const nav = sidebar();
+      expect(within(nav).getByRole('link', { name: 'Overview' })).toBeDefined();
+      expect(within(nav).getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/docs/customer/getting-started');
+      expect(within(nav).getByRole('link', { name: 'Store backups (SFTP)' }).getAttribute('href')).toBe('/docs/customer/sftp');
     });
 
-    it('expands and collapses sidebar categories and derives right-hand TOC from headings', () => {
+    it('marks the current page', () => {
+      renderComponent('/docs/customer/billing');
+      const current = within(sidebar()).getByRole('link', { name: 'Billing & invoices' });
+      expect(current.getAttribute('aria-current')).toBe('page');
+    });
+
+    it('expands and collapses sidebar groups', () => {
       renderComponent('/docs');
-      const groupToggle = screen.getByRole('button', { name: /Billing & Support/i });
+      const groupToggle = within(sidebar()).getByRole('button', { name: /Account & help/i });
       expect(groupToggle.getAttribute('aria-expanded')).toBe('true');
-      expect(screen.getByText('Billing & GoBD Invoices')).toBeInTheDocument();
+      expect(within(sidebar()).getByText('Billing & invoices')).toBeInTheDocument();
 
       fireEvent.click(groupToggle);
       expect(groupToggle.getAttribute('aria-expanded')).toBe('false');
-      expect(screen.queryByText('Billing & GoBD Invoices')).toBeNull();
+      expect(within(sidebar()).queryByText('Billing & invoices')).toBeNull();
 
       fireEvent.click(groupToggle);
       expect(groupToggle.getAttribute('aria-expanded')).toBe('true');
+    });
 
-      // Right-hand Table of Contents automatically derived from DocsOverview headings
-      const toc = screen.getByRole('complementary', { name: /On this page/i });
-      expect(toc.textContent).toContain('Introduction');
-      expect(toc.textContent).toContain('Connection Details');
+    it('shows systems pages in the Systems & API section', () => {
+      renderComponent('/docs/runbooks');
+      expect(within(sidebar()).getByRole('link', { name: /runbooks/i }).getAttribute('aria-current')).toBe('page');
+    });
+
+    it('uses German labels and /de links under /de', () => {
+      renderComponent('/de/docs');
+      const nav = screen.getAllByRole('navigation', { name: /Dokumentationsnavigation/i })[0];
+      expect(within(nav).getByRole('link', { name: 'Loslegen' }).getAttribute('href')).toBe('/de/docs/customer/getting-started');
     });
   });
 
-  describe('Mobile Navigation Drawer', () => {
+  describe('On this page outline', () => {
+    it('derives the outline from the page headings', () => {
+      renderComponent('/docs/customer/billing');
+      const toc = screen.getByRole('complementary', { name: /On this page/i });
+      const ids = within(toc)
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href'));
+      expect(ids).toContain('#pdf-and-payment');
+      expect(ids).toContain('#gobd-compliance');
+    });
+
+    it('is omitted on pages with fewer than three sections', () => {
+      renderComponent('/docs');
+      expect(screen.queryByRole('complementary', { name: /On this page/i })).toBeNull();
+    });
+  });
+
+  describe('Mobile navigation drawer', () => {
     it('renders mobile menu toggle button', () => {
       renderComponent('/docs/customer/sftp');
       expect(screen.getByRole('button', { name: /open documentation navigation/i })).toBeDefined();
     });
 
-    it('opens and closes the mobile navigation drawer', () => {
+    it('opens, closes with the button, and closes with Escape', () => {
       renderComponent('/docs/customer/sftp');
-
       const openButton = screen.getByRole('button', { name: /open documentation navigation/i });
+
       fireEvent.click(openButton);
+      expect(screen.getByRole('dialog', { name: /documentation menu/i })).toBeDefined();
+      fireEvent.click(screen.getByRole('button', { name: /close navigation/i }));
+      expect(screen.queryByRole('dialog', { name: /documentation menu/i })).toBeNull();
 
-      const dialog = screen.getByRole('dialog', { name: /documentation menu/i });
-      expect(dialog).toBeDefined();
-
-      const closeButton = screen.getByRole('button', { name: /close navigation/i });
-      fireEvent.click(closeButton);
-
+      fireEvent.click(openButton);
+      fireEvent.keyDown(window, { key: 'Escape' });
       expect(screen.queryByRole('dialog', { name: /documentation menu/i })).toBeNull();
     });
   });
 
-  describe('Docs Search Modal Integration', () => {
+  describe('Docs search modal integration', () => {
     it('opens search modal when clicking search button in sidebar', () => {
       renderComponent('/docs');
       const searchButtons = screen.getAllByRole('button', { name: /search documentation/i });

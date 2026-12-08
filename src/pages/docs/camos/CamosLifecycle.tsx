@@ -1,140 +1,87 @@
-import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
 import { CodeBlock } from '../components/CodeBlock';
-import { Callout } from '../components/Callout';
-
-const TOC = [
-  { id: 'upgrades', label: 'Upgrading CAMOS' },
-  { id: 'cache', label: 'Cache Invalidation' },
-  { id: 'backups', label: 'Backups' },
-  { id: 'rollback', label: 'Rollback Procedure' },
-  { id: 'uninstallation', label: 'Clean Uninstallation' },
-];
+import { useDocsLocale, useDocsTitle } from '../useDocsLocale';
 
 export const CamosLifecycle = () => {
-  useEffect(() => {
-    document.title = 'CAMOS Lifecycle & Upgrades — VaultScope Docs';
-  }, []);
-
-  const upgradeDocker = `# 1. Pull release tag
-cd /opt/vaultscope/camos
-git fetch --tags
-git checkout v1.4.0
-
-# 2. Rebuild container image
-docker build -t vaultscope-camos:v1.4.0 \\
-  --build-arg VITE_API_URL=https://api.vaultscope.de/api \\
-  --build-arg VITE_AUTHENTIK_URL=https://auth.vaultscope.de \\
-  --build-arg VITE_OIDC_CLIENT_ID=vaultscope-camos \\
-  --build-arg VITE_OIDC_REDIRECT_URI=https://admin.vaultscope.de/callback .
-
-# 3. Swap container instances
-docker stop vaultscope-camos
-docker rm vaultscope-camos
-docker run -d \\
-  --name vaultscope-camos \\
-  --restart unless-stopped \\
-  -p 127.0.0.1:8081:80 \\
-  vaultscope-camos:v1.4.0`;
-
-  const uninstallSnippet = `# 1. Stop and remove Docker container
-docker stop vaultscope-camos
-docker rm vaultscope-camos
-docker rmi vaultscope-camos
-
-# 2. Remove Nginx site configuration
-sudo rm -f /etc/nginx/sites-enabled/camos.conf
-sudo rm -f /etc/nginx/sites-available/camos.conf
-sudo nginx -s reload
-
-# 3. Remove source directory
-sudo rm -rf /opt/vaultscope/camos`;
+  const { path } = useDocsLocale();
+  useDocsTitle('Upgrade and maintain CAMOS — VaultScope Systems');
 
   return (
-    <div className="space-y-8">
+    <article lang="en">
       <DocHeader
-        breadcrumbs={[
-          { label: 'Systems', path: '/docs/systems' },
-          { label: 'CAMOS', path: '/docs/systems/camos' },
-          { label: 'Lifecycle & Upgrades' },
-        ]}
-        title="CAMOS Maintenance & Lifecycle"
-        badge={{ label: 'Operations' }}
-        description="Procedures for updating the CAMOS administrative portal, clearing frontend caches, configuration backups, and service removal."
+        breadcrumbs={[{ label: 'CAMOS', path: '/docs/systems/camos' }, { label: 'Upgrade & maintain' }]}
+        title="Upgrade and maintain CAMOS"
+        description="CAMOS is a static build with no state of its own, so upgrades are a rebuild and rollbacks are a tag switch."
         projectKey="camos"
-        tocItems={TOC}
       />
 
-        <div className="space-y-12 text-sm leading-relaxed">
-          {/* Upgrades */}
-          <section id="upgrades" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Upgrading to a New Release</h2>
-            <p className="text-foreground/80">
-              Follow these commands to deploy the latest release tag for CAMOS:
-            </p>
-            <CodeBlock
-              code={upgradeDocker}
-              language="bash"
-              title="Upgrade Docker Image"
-            />
-          </section>
+      <section id="upgrades">
+        <h2>Upgrade</h2>
+        <p>
+          Upgrade VAMOS first when a release needs new admin endpoints. Installer setups use <code>update.sh</code> (see{' '}
+          <Link to={path('/docs/systems/storefront/lifecycle#upgrades')} className="vs-link">
+            Storefront upgrades
+          </Link>
+          ). Standalone:
+        </p>
+        <CodeBlock
+          language="bash"
+          code={`git fetch && git checkout <tag-or-commit>
+docker build -t vaultscope-admin:<tag> --build-arg VITE_API_URL=https://api.example.com/api .
 
-          {/* Cache Invalidation */}
-          <section id="cache" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Static Cache Invalidation</h2>
-            <p className="text-foreground/80">
-              Vite automatically hashes JavaScript and CSS bundles (e.g. <code className="font-mono text-foreground">assets/index-a8f9c1.js</code>). However, <code className="font-mono text-foreground">index.html</code> must never be aggressively cached by proxies or browsers so that clients always load the latest bundle references.
-            </p>
-            <Callout type="tip" title="Nginx Cache Rule">
-              Verify that your Nginx configuration contains <code className="font-mono text-foreground">add_header Cache-Control "no-cache, no-store, must-revalidate";</code> specifically for the root HTML location.
-            </Callout>
-          </section>
+docker rm -f vaultscope-admin
+docker run -d --name vaultscope-admin --restart unless-stopped \\
+  --read-only --tmpfs /var/cache/nginx --tmpfs /tmp \\
+  -p 127.0.0.1:8081:8080 vaultscope-admin:<tag>`}
+        />
+      </section>
 
-          {/* Backups */}
-          <section id="backups" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Backups</h2>
-            <p className="text-foreground/80">
-              CAMOS is completely stateless; all administrative audit logs, product changes, and connector configurations are securely stored inside PostgreSQL by VAMOS. Back up only your <code className="font-mono text-foreground">.env</code> and web server host configurations:
-            </p>
-            <CodeBlock
-              code="tar -czvf /var/backups/camos-config-$(date +%Y%m%d).tar.gz /opt/vaultscope/camos/.env /etc/nginx/sites-available/camos.conf"
-              language="bash"
-              title="Archive Admin Configurations"
-            />
-          </section>
+      <section id="cache">
+        <h2>Caching after a deploy</h2>
+        <p>
+          <code>nginx.conf</code> serves <code>index.html</code> without caching and the hashed files in{' '}
+          <code>/assets/</code> with long-lived cache headers. New builds have new file names, so staff get the new version
+          on their next page load. Nothing needs purging; if your edge proxy or a CDN caches HTML, exclude{' '}
+          <code>index.html</code>.
+        </p>
+      </section>
 
-          {/* Rollback */}
-          <section id="rollback" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Rollback Procedure</h2>
-            <p className="text-foreground/80">
-              If an administrative build introduces an issue, roll back instantly by running the previous container tag:
-            </p>
-            <CodeBlock
-              code={`docker stop vaultscope-camos\ndocker run -d --name vaultscope-camos --restart unless-stopped -p 127.0.0.1:8081:80 vaultscope-camos:v1.3.9`}
-              language="bash"
-              title="Roll Back Container"
-            />
-          </section>
+      <section id="backups">
+        <h2>What to back up</h2>
+        <p>
+          Nothing in the container. All data CAMOS shows lives in VAMOS; back up the database and{' '}
+          <code>ENCRYPTION_KEY</code> as described in{' '}
+          <Link to={path('/docs/systems/vamos/lifecycle#backups')} className="vs-link">
+            VAMOS backups
+          </Link>
+          . Keep your <code>nginx.conf</code> changes (CSP) in version control.
+        </p>
+      </section>
 
-          {/* Uninstallation */}
-          <section id="uninstallation" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Clean Uninstallation</h2>
-            <p className="text-foreground/80">
-              To remove CAMOS from the host:
-            </p>
-            <CodeBlock
-              code={uninstallSnippet}
-              language="bash"
-              title="Uninstall CAMOS"
-            />
-          </section>
+      <section id="rollback">
+        <h2>Roll back</h2>
+        <CodeBlock
+          language="bash"
+          code={`docker rm -f vaultscope-admin
+docker run -d --name vaultscope-admin --restart unless-stopped \\
+  --read-only --tmpfs /var/cache/nginx --tmpfs /tmp \\
+  -p 127.0.0.1:8081:8080 vaultscope-admin:<previous-tag>`}
+        />
+      </section>
 
-          <DocPagination
-            prev={{ title: 'CAMOS Configuration', path: '/docs/systems/camos/config' }}
-            next={{ title: 'Systems Overview', path: '/docs/systems' }}
-          />
-        </div>
-    </div>
+      <section id="uninstallation">
+        <h2>Remove</h2>
+        <CodeBlock
+          language="bash"
+          code={`docker rm -f vaultscope-admin && docker rmi vaultscope-admin
+sudo rm /etc/nginx/sites-enabled/admin.example.com && sudo systemctl reload nginx`}
+        />
+        <p>Removing CAMOS does not affect VAMOS or customer data.</p>
+      </section>
+
+      <DocPagination />
+    </article>
   );
 };

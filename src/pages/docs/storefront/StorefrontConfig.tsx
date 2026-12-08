@@ -1,169 +1,130 @@
-import { useEffect } from 'react';
 import { DocHeader } from '../components/DocHeader';
 import { DocPagination } from '../components/DocPagination';
+import { DocTable } from '../components/DocTable';
 import { CodeBlock } from '../components/CodeBlock';
 import { Callout } from '../components/Callout';
+import { useDocsTitle } from '../useDocsLocale';
 
-const TOC = [
-  { id: 'env-matrix', label: 'Environment Variables' },
-  { id: 'env-sample', label: 'Sample .env File' },
-  { id: 'build-mechanics', label: 'Vite Build Mechanics' },
-  { id: 'i18n-routing', label: 'i18n & Locale Routing' },
-  { id: 'security-headers', label: 'Security Headers' },
+const VARS: Array<[string, string, string]> = [
+  ['VITE_API_URL', '/api (Docker), http://localhost:3000/api (.env.example)', 'Base URL of VAMOS. Relative values use the same origin.'],
+  ['VITE_STRIPE_PUBLISHABLE_KEY', 'none', 'Fallback Stripe key for invoice and add-on payments. Normally VAMOS supplies the key via /storefront/config.'],
+  ['VITE_STRIPE_PUBLIC_KEY', 'none', 'Same fallback, read by the order page. Set both to the same value if you rely on the fallback.'],
+  ['VITE_LISTMONK_URL', 'none', 'Newsletter (Listmonk). Leave unset to hide the signup.'],
+  ['VITE_LISTMONK_LIST_UUID', 'none', 'Listmonk list to subscribe to.'],
+  ['VITE_SENTRY_DSN', 'none', 'Error reporting. Unset disables Sentry.'],
+  ['VITE_SENTRY_ENVIRONMENT', 'production (Docker)', 'Sentry environment tag.'],
+  ['VITE_SENTRY_RELEASE', 'none', 'Sentry release name.'],
+  ['VITE_GTM_IDS', 'none', 'Comma-separated Google Tag Manager IDs, loaded only after consent.'],
 ];
 
 export const StorefrontConfig = () => {
-  useEffect(() => {
-    document.title = 'Storefront Configuration — VaultScope Docs';
-  }, []);
-
-  const sampleEnv = `# ==============================================================================
-# VaultScope Storefront Configuration
-# ==============================================================================
-
-# Backend REST API Endpoint (VAMOS)
-VITE_API_URL=https://api.vaultscope.de/api
-
-# Authentik OIDC Identity Federation
-VITE_AUTHENTIK_URL=https://auth.vaultscope.de
-VITE_OIDC_CLIENT_ID=vaultscope-storefront
-VITE_OIDC_REDIRECT_URI=https://vaultscope.de/auth/callback
-
-# Optional Payment Gateway (Stripe Elements)
-VITE_STRIPE_PUBLISHABLE_KEY=pk_live_51Pxxxxxxxxxxxxxxxxxxxx
-
-# Optional Newsletter & Transactional Subscription (Listmonk)
-VITE_LISTMONK_URL=https://subscribe.vaultscope.de`;
+  useDocsTitle('Configure the Storefront — VaultScope Systems');
 
   return (
-    <div className="space-y-8">
+    <article lang="en">
       <DocHeader
-        breadcrumbs={[
-          { label: 'Systems', path: '/docs/systems' },
-          { label: 'Storefront', path: '/docs/systems/storefront' },
-          { label: 'Configuration' },
-        ]}
-        title="Storefront Configuration"
-        badge={{ label: 'Reference' }}
-        description="Detailed guide to Vite build parameters, Authentik client settings, internationalization routing rules, and HTTP security headers."
+        breadcrumbs={[{ label: 'Storefront', path: '/docs/systems/storefront' }, { label: 'Configure' }]}
+        title="Configure the Storefront"
+        description="Build-time variables, how they reach the bundle, locale routing, and the headers Caddy sends."
         projectKey="storefront"
-        tocItems={TOC}
       />
 
-        <div className="space-y-12 text-sm leading-relaxed">
-          {/* Environment Variables Table */}
-          <section id="env-matrix" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Environment Variables</h2>
-            <p className="text-foreground/80">
-              The storefront expects the following build-time parameters. Variables prefixed with <code className="font-mono text-foreground">VITE_</code> are inlined by the compiler during production bundling.
-            </p>
+      <section id="env-matrix">
+        <h2>Build variables</h2>
+        <p>
+          All variables are optional. Every one listed here is read somewhere in <code>src/</code>; there are no Authentik
+          or OIDC variables, because the Storefront signs in through VAMOS directly.
+        </p>
+        <DocTable label="Storefront build variables">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Default</th>
+              <th>Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            {VARS.map(([name, def, effect]) => (
+              <tr key={name}>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td className="min-w-[8rem]">{def}</td>
+                <td className="min-w-[16rem]">{effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </DocTable>
+        <Callout type="info" title="Inconsistent Stripe variable names">
+          The code reads both <code>VITE_STRIPE_PUBLISHABLE_KEY</code> and <code>VITE_STRIPE_PUBLIC_KEY</code>, and the
+          Dockerfile only declares the first as a build argument. In normal operation neither is needed, because the key
+          comes from the API.
+        </Callout>
+      </section>
 
-            <div className="overflow-x-auto">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Variable</th>
-                    <th>Required</th>
-                    <th>Default / Example</th>
-                    <th>Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="font-mono font-medium text-[var(--fg)]">VITE_API_URL</td>
-                    <td className="font-mono text-[var(--fg)]">Yes</td>
-                    <td className="font-mono">https://api.domain.com/api</td>
-                    <td>Public base URL for VAMOS REST API endpoints.</td>
-                  </tr>
-                  <tr>
-                    <td className="font-mono font-medium text-[var(--fg)]">VITE_AUTHENTIK_URL</td>
-                    <td className="font-mono text-[var(--fg)]">Yes</td>
-                    <td className="font-mono">https://auth.domain.com</td>
-                    <td>Base URL of the Authentik identity provider.</td>
-                  </tr>
-                  <tr>
-                    <td className="font-mono font-medium text-[var(--fg)]">VITE_OIDC_CLIENT_ID</td>
-                    <td className="font-mono text-[var(--fg)]">Yes</td>
-                    <td className="font-mono">vaultscope-storefront</td>
-                    <td>OAuth2 Public Client ID defined in Authentik.</td>
-                  </tr>
-                  <tr>
-                    <td className="font-mono font-medium text-[var(--fg)]">VITE_OIDC_REDIRECT_URI</td>
-                    <td className="font-mono text-[var(--fg)]">Yes</td>
-                    <td className="font-mono">https://domain.com/auth/callback</td>
-                    <td>Registered OAuth2 callback URL on the storefront.</td>
-                  </tr>
-                  <tr>
-                    <td className="font-mono font-medium text-[var(--fg)]">VITE_STRIPE_PUBLISHABLE_KEY</td>
-                    <td className="font-mono text-[var(--fg-faint)]">Optional</td>
-                    <td className="font-mono">pk_live_...</td>
-                    <td>Stripe publishable API key for embedded card checkout.</td>
-                  </tr>
-                  <tr>
-                    <td className="font-mono font-medium text-[var(--fg)]">VITE_LISTMONK_URL</td>
-                    <td className="font-mono text-[var(--fg-faint)]">Optional</td>
-                    <td className="font-mono">https://subscribe.domain.com</td>
-                    <td>Endpoint for subscription newsletters and updates.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+      <section id="env-sample">
+        <h2>Example .env</h2>
+        <CodeBlock
+          language="ini"
+          title=".env"
+          code={`VITE_API_URL=https://api.example.com/api
 
-          {/* Sample Env File */}
-          <section id="env-sample" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Sample Configuration File</h2>
-            <p className="text-foreground/80">
-              Create a <code className="font-mono text-foreground">.env</code> file in the project root directory when building or running locally:
-            </p>
-            <CodeBlock
-              code={sampleEnv}
-              language="ini"
-              title=".env"
-            />
-          </section>
+# Optional
+# VITE_LISTMONK_URL=https://newsletter.example.com
+# VITE_LISTMONK_LIST_UUID=00000000-0000-0000-0000-000000000000
+# VITE_SENTRY_DSN=https://<key>@o<org>.ingest.de.sentry.io/<project>
+# VITE_GTM_IDS=GTM-XXXXXXX`}
+        />
+        <p>
+          <code>SENTRY_AUTH_TOKEN</code> (source map upload) is a build secret, not a <code>VITE_</code> variable. With
+          Docker, pass it as <code>--secret id=sentry_auth_token,src=token.txt</code> so it never ends up in an image
+          layer.
+        </p>
+      </section>
 
-          {/* Build Mechanics */}
-          <section id="build-mechanics" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Vite Build Mechanics</h2>
-            <p className="text-foreground/80">
-              Because Vite uses static asset replacement, string values like <code className="font-mono text-foreground">import.meta.env.VITE_API_URL</code> are replaced with static literals during the <code className="font-mono text-foreground">npm run build</code> step.
-            </p>
-            <Callout type="warning" title="Container Runtime Injections">
-              Setting environment variables inside a running Docker container via <code className="font-mono text-foreground">docker run -e</code> will have no effect on JavaScript files that are already bundled. Always supply build arguments or rebuild the image when updating endpoints.
-            </Callout>
-          </section>
+      <section id="build-mechanics">
+        <h2>Why changes need a rebuild</h2>
+        <p>
+          Vite replaces <code>import.meta.env.VITE_*</code> with literal strings during <code>npm run build</code>. A
+          running container serves those files unchanged, so new values only take effect after a rebuild with new
+          build arguments. Runtime variables of the container (<code>PORT</code>, <code>SEO_*</code>,{' '}
+          <code>INTERNAL_API_URL</code>) configure the servers, not the app.
+        </p>
+      </section>
 
-          {/* i18n & Locale Routing */}
-          <section id="i18n-routing" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">i18n & German Locale Routing</h2>
-            <p className="text-foreground/80">
-              VaultScope supports native English and German (<code className="font-mono text-foreground">de-DE</code>). All German routes are mounted with the <code className="font-mono text-foreground">/de/</code> URL prefix (e.g. <code className="font-mono text-foreground">/de/pricing</code>, <code className="font-mono text-foreground">/de/docs/projects/storefront</code>).
-            </p>
-            <p className="text-foreground/80">
-              When authoring internal navigation links in the storefront, always use the <code className="font-mono text-foreground">&lt;LocaleLink /&gt;</code> component or calculate the localized path using <code className="font-mono text-foreground">useLocation()</code> to preserve the active language context.
-            </p>
-          </section>
+      <section id="i18n-routing">
+        <h2>Locale routing</h2>
+        <p>
+          English is served without a prefix and German under <code>/de</code> (for example{' '}
+          <code>/de/docs/customer/ordering</code>). Translations live in <code>src/i18n</code>. For internal links use{' '}
+          <code>LocaleLink</code> or <code>useLocalePath()</code> from <code>src/i18n/context.tsx</code> so a German
+          visitor stays on German pages. The dashboard is English only.
+        </p>
+      </section>
 
-          {/* Security Headers */}
-          <section id="security-headers" className="space-y-4">
-            <h2 className="text-xl font-semibold text-foreground tracking-tight">Caddy Security Headers</h2>
-            <p className="text-foreground/80">
-              In production, the Caddy web server enforces modern HTTP headers to defend against clickjacking, MIME-type sniffing, and unauthorized framing:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-foreground/70">
-              <li><code className="font-mono text-foreground">X-Frame-Options: DENY</code>: Prevents embedding within external iframes.</li>
-              <li><code className="font-mono text-foreground">X-Content-Type-Options: nosniff</code>: Stops browsers from guessing content types.</li>
-              <li><code className="font-mono text-foreground">Strict-Transport-Security: max-age=31536000; includeSubDomains</code>: Enforces HTTPS.</li>
-              <li><code className="font-mono text-foreground">Referrer-Policy: strict-origin-when-cross-origin</code>: Protects referrer privacy.</li>
-            </ul>
-          </section>
+      <section id="security-headers">
+        <h2>Headers and caching</h2>
+        <p>The container’s Caddyfile sets these on every response:</p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <code>Strict-Transport-Security: max-age=31536000; includeSubDomains; preload</code>
+          </li>
+          <li>
+            <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>,{' '}
+            <code>Referrer-Policy: strict-origin-when-cross-origin</code>
+          </li>
+          <li>
+            A <code>Content-Security-Policy</code> that allows scripts only from the site, Stripe, and Google Tag Manager
+          </li>
+        </ul>
+        <p>
+          Hashed files under <code>/assets/</code> are cached for a year (<code>immutable</code>); a missing asset returns{' '}
+          <code>no-store</code> so a stale chunk name is never cached after a deploy. Edit the CSP in the{' '}
+          <code>Caddyfile</code> when you add a third-party script.
+        </p>
+      </section>
 
-          <DocPagination
-            prev={{ title: 'Storefront Installation', path: '/docs/systems/storefront/install' }}
-            next={{ title: 'Storefront Lifecycle & Updates', path: '/docs/systems/storefront/lifecycle' }}
-          />
-        </div>
-    </div>
+      <DocPagination />
+    </article>
   );
 };
