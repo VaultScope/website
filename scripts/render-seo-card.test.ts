@@ -154,8 +154,66 @@ describe('SEO card renderer & dynamic server', () => {
 
       const badEncodingRes = await fetch(`http://127.0.0.1:${port}/seo/%E0%A4%A.png`);
       expect(badEncodingRes.status).toBe(400);
+
+      // Unknown dynamic lookup should be rate-limited & negatively cached to avoid upstream fanout
+      const prevCalls = seenHeaders.length;
+      const miss1 = await fetch(`http://127.0.0.1:${port}/seo/ps/nonexistent-partner-xyz.png`, {
+        headers: { 'X-Forwarded-For': '198.51.100.99, 127.0.0.1' },
+      });
+      expect(miss1.status).toBe(404);
+      const afterMiss1 = seenHeaders.length;
+      expect(afterMiss1).toBe(prevCalls + 1);
+
+      const miss2 = await fetch(`http://127.0.0.1:${port}/seo/ps/nonexistent-partner-xyz.png`, {
+        headers: { 'X-Forwarded-For': '198.51.100.99, 127.0.0.1' },
+      });
+      expect(miss2.status).toBe(404);
+      expect(seenHeaders.length).toBe(afterMiss1);
+
+      // Uppercase miss must NOT negative-cache lowercase manifest route
+      const upperMiss = await fetch(`http://127.0.0.1:${port}/seo/DEPLOY.png`);
+      expect(upperMiss.status).toBe(404);
+      const validLowerRes = await fetch(`http://127.0.0.1:${port}/seo/deploy.png`);
+      expect(validLowerRes.status).toBe(200);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it('does not negative-cache transient API failures like 429 or timeouts', async () => {
+    let partnerCalls = 0;
+    const transientServer = createSeoServer({
+      staticRoutes: {},
+      fetchApi: async (endpointPath) => {
+        if (endpointPath === '/storefront/partners/transient') {
+          partnerCalls += 1;
+          if (partnerCalls === 1) {
+            const err = new Error('Upstream lookup temporarily unavailable') as Error & { statusCode: number };
+            err.statusCode = 503;
+            throw err;
+          }
+          return {
+            partner: { name: 'TransientPartner', headline: 'Back online' },
+            product: { trial_days: 14 },
+          };
+        }
+        return null;
+      },
+    });
+    await new Promise<void>((resolve) => transientServer.listen(0, '127.0.0.1', () => resolve()));
+
+    try {
+      const addr = transientServer.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+
+      const firstRes = await fetch(`http://127.0.0.1:${port}/seo/ps/transient.png`);
+      expect(firstRes.status).toBeGreaterThanOrEqual(500);
+
+      const secondRes = await fetch(`http://127.0.0.1:${port}/seo/ps/transient.png`);
+      expect(secondRes.status).toBe(200);
+      expect(partnerCalls).toBe(2);
+    } finally {
+      await new Promise<void>((resolve) => transientServer.close(() => resolve()));
     }
   });
 });

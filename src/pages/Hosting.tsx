@@ -117,28 +117,28 @@ export const Hosting = () => {
         align="left"
       />
 
-      {/* Two Core Hosting Offerings — Divided Structural Split */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      {/* Two Core Hosting Offerings — Recessed Chamber */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
         <div className="vs-container">
-          <div className="grid grid-cols-1 lg:grid-cols-2 border-t border-b border-[var(--line)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Cloud VPS */}
-            <div className="py-10 lg:pr-12 flex flex-col justify-between">
+            <div className="vs-card vs-squircle p-7 lg:p-8 flex flex-col justify-between gap-8">
               <div>
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <span className="font-mono text-xs text-[var(--fg-faint)]">
                     KVM / Proxmox VE
                   </span>
-                  <span className="font-mono text-xs text-[var(--fg-muted)]">
+                  <span className="text-xs font-medium text-[var(--fg-secondary)]">
                     {isDe ? 'Warteliste offen' : 'Waitlist Open'}
                   </span>
                 </div>
                 <h2 className="text-2xl font-semibold tracking-tight text-[var(--fg)] mb-2.5">
                   {t.hosting.cloudVps.title}
                 </h2>
-                <p className="text-body-m text-[var(--fg-muted)] mb-6">
+                <p className="text-body-m text-[var(--fg-secondary)] mb-6">
                   {t.hosting.cloudVps.description}
                 </p>
-                <ul className="space-y-2.5 mb-8 border-t border-[var(--line)] pt-5">
+                <ul className="space-y-2.5 mb-2 border-t border-[var(--line)] pt-5">
                   {t.hosting.cloudVps.features.map((item) => (
                     <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--fg)]">
                       <Check className="w-4 h-4 text-[var(--fg-secondary)] shrink-0 mt-0.5" />
@@ -148,7 +148,7 @@ export const Hosting = () => {
                 </ul>
               </div>
 
-              <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between">
+              <div className="vs-showcase-inset px-4 py-3 flex items-center justify-between">
                 <span className="font-mono text-xs text-[var(--fg-faint)]">DE / AT</span>
                 <LocaleLink
                   to="/infrastructure/cloud/"
@@ -161,13 +161,13 @@ export const Hosting = () => {
             </div>
 
             {/* Dedicated Servers */}
-            <div className="py-10 lg:pl-12 flex flex-col justify-between">
+            <div className="vs-card vs-squircle p-7 lg:p-8 flex flex-col justify-between gap-8">
               <div>
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <span className="font-mono text-xs text-[var(--fg-faint)]">
                     Single-Tenant Bare Metal
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-secondary)]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--fg-secondary)]">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--ok)]" />
                     {isDe ? 'Jetzt verfügbar' : 'Available Now'}
                   </span>
@@ -178,10 +178,10 @@ export const Hosting = () => {
                   </h2>
                   <span className="vs-tag-beta">Beta</span>
                 </div>
-                <p className="text-body-m text-[var(--fg-muted)] mb-6">
+                <p className="text-body-m text-[var(--fg-secondary)] mb-6">
                   {t.hosting.dedicated.description}
                 </p>
-                <ul className="space-y-2.5 mb-8 border-t border-[var(--line)] pt-5">
+                <ul className="space-y-2.5 mb-2 border-t border-[var(--line)] pt-5">
                   {t.hosting.dedicated.features.map((item) => (
                     <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--fg)]">
                       <Check className="w-4 h-4 text-[var(--fg-secondary)] shrink-0 mt-0.5" />
@@ -191,7 +191,7 @@ export const Hosting = () => {
                 </ul>
               </div>
 
-              <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between">
+              <div className="vs-showcase-inset px-4 py-3 flex items-center justify-between">
                 <span className="font-mono text-xs text-[var(--fg-faint)]">DE / AT</span>
                 <LocaleLink
                   to="/infrastructure/dedicated/"
@@ -211,29 +211,29 @@ export const Hosting = () => {
       </section>
 
       {/* Infrastructure Comparison Matrix & Availability */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <div className="mb-10">
             <h2 className="text-display-m text-[var(--fg)] mb-2">
               {isDe ? 'Architektur- & Verfügbarkeitsübersicht' : 'Architecture & Availability Matrix'}
             </h2>
-            <p className="text-body-m text-[var(--fg-muted)]">
+            <p className="text-body-m text-[var(--fg-secondary)]">
               {isDe
                 ? 'Direkter Vergleich unserer Infrastruktur-Plattformen, Isolationsmodelle und des aktuellen Bereitstellungsstatus.'
                 : 'Direct comparison of our infrastructure platforms, isolation models, and current deployment availability.'}
             </p>
           </div>
 
-          <RuledTable>
-            <table className="w-full min-w-[680px] text-left border-collapse border-t border-b border-[var(--line)]">
+          <RuledTable className="border-t border-[var(--line)]">
+            <table className="vs-table min-w-[680px] w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line)] text-xs font-sans text-[var(--fg-faint)]">
-                  <th className="py-3.5 pr-5 font-medium">{isDe ? 'Plattform' : 'Platform'}</th>
-                  <th className="py-3.5 px-4 font-medium">{isDe ? 'Isolationsmodell' : 'Isolation Model'}</th>
-                  <th className="py-3.5 px-4 font-medium">{isDe ? 'Speicher' : 'Storage'}</th>
-                  <th className="py-3.5 px-4 font-medium">{isDe ? 'Netzwerk & Standort' : 'Network & Region'}</th>
-                  <th className="py-3.5 px-4 font-medium">{isDe ? 'Status' : 'Availability'}</th>
-                  <th className="py-3.5 pl-5 font-medium text-right">{isDe ? 'Details' : 'Details'}</th>
+                <tr>
+                  <th className="pl-0">{isDe ? 'Plattform' : 'Platform'}</th>
+                  <th>{isDe ? 'Isolationsmodell' : 'Isolation Model'}</th>
+                  <th>{isDe ? 'Speicher' : 'Storage'}</th>
+                  <th>{isDe ? 'Netzwerk & Standort' : 'Network & Region'}</th>
+                  <th>{isDe ? 'Status' : 'Availability'}</th>
+                  <th className="text-right pr-0">{isDe ? 'Details' : 'Details'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--line)]">

@@ -403,17 +403,13 @@ export function Register() {
   };
 
   const inputCls =
-    'w-full rounded-[6px] border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] px-3.5 py-2 text-sm focus:outline-none focus:border-[var(--fg)] transition-colors placeholder:text-[var(--fg-faint)]';
+    'w-full rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:border-[var(--fg)] transition-colors placeholder:text-[var(--fg-faint)]';
   const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-muted)] mb-1.5';
 
   return (
     <div className="flex-1 w-full min-h-[calc(100dvh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)] text-[var(--fg)]">
       {/* Left Architectural Column (Sticky full-viewport height on desktop) */}
-      <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg)] px-6 py-10 sm:px-12 sm:py-12 lg:sticky lg:top-14 lg:h-[calc(100dvh-3.5rem)] lg:px-14 lg:py-14 xl:px-20 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--peel-grid)_1px,transparent_1px),linear-gradient(to_bottom,var(--peel-grid)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top_left,black_30%,transparent_80%)]"
-        />
+      <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg-secondary)] px-6 py-10 sm:px-12 sm:py-12 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:px-14 lg:py-14 xl:px-20 overflow-hidden">
 
         <div className="relative z-10 space-y-5">
           <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-faint)]">
@@ -786,7 +782,7 @@ export function Register() {
               <div className="pt-4 border-t border-[var(--line)] space-y-4">
                 {error && (
                   <div
-                    className="rounded-[6px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-400"
+                    className="rounded-[var(--radius-sm)] vs-squircle border border-[var(--err-border)] bg-[var(--err-bg)] px-4 py-3 text-xs text-[var(--err)]"
                     role="alert"
                   >
                     {error}

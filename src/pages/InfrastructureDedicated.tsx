@@ -63,8 +63,8 @@ export const InfrastructureDedicated = () => {
         align="left"
       />
 
-      {/* Pricing Tiers — Open Bare-Metal Ledger */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      {/* Pricing Tiers — Recessed Bare-Metal Chamber */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
         <div className="vs-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
@@ -122,13 +122,13 @@ export const InfrastructureDedicated = () => {
               </a>
             </div>
           ) : (
-            <RuledTable>
-              <table className="w-full min-w-[640px] sm:min-w-full text-left border-collapse border-t border-b border-[var(--line)]">
+            <RuledTable className="border-t border-[var(--line)]">
+              <table className="vs-table min-w-[640px] sm:min-w-full w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--line)] text-xs font-sans text-[var(--fg-faint)]">
-                    <th className="py-3.5 pr-5 font-medium">{locale === 'de' ? 'Serverprofil' : 'Chassis Profile'}</th>
-                    <th className="py-3.5 px-4 font-medium">{locale === 'de' ? 'Hardware-Spezifikationen' : 'Hardware Specifications'}</th>
-                    <th className="py-3.5 px-4 font-medium text-right">
+                  <tr>
+                    <th className="pl-0">{locale === 'de' ? 'Serverprofil' : 'Chassis Profile'}</th>
+                    <th>{locale === 'de' ? 'Hardware-Spezifikationen' : 'Hardware Specifications'}</th>
+                    <th className="text-right">
                       {isTaxExempt
                         ? locale === 'de'
                           ? 'Monatspreis (gem. § 19 UStG)'
@@ -137,7 +137,7 @@ export const InfrastructureDedicated = () => {
                           ? `Monatspreis (inkl. ${taxConfig.taxRatePercent}% MwSt.)`
                           : `Monthly Rate (incl. ${taxConfig.taxRatePercent}% VAT)`}
                     </th>
-                    <th className="py-3.5 pl-5 font-medium text-right">{locale === 'de' ? 'Aktion' : 'Action'}</th>
+                    <th className="text-right pr-0">{locale === 'de' ? 'Aktion' : 'Action'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--line)]">
@@ -216,7 +216,7 @@ export const InfrastructureDedicated = () => {
       </section>
 
       {/* Key Differentiators */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <div className="mb-10 max-w-2xl">
             <p className="vs-eyebrow mb-2">

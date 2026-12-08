@@ -156,8 +156,8 @@ export function InfrastructureStorage() {
         align="left"
       />
 
-      {/* Plans Section */}
-      <section id="plans" className="py-16 lg:py-24 border-b border-[var(--line)]">
+      {/* Plans Section — Recessed Tonal Chamber */}
+      <section id="plans" className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
         <div className="vs-container">
           <SectionHeader
             eyebrow={isDe ? 'ZFS Offsite-Speicher' : 'ZFS Offsite Storage'}
@@ -185,11 +185,11 @@ export function InfrastructureStorage() {
               fallbackLabel={isDe ? 'Anfrage stellen' : 'Contact Engineering'}
             />
           ) : storagePlans.length > 0 ? (
-            <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
+            <div className="space-y-4">
               {storagePlans.map((plan) => (
                 <div
                   key={plan.id}
-                  className="py-7 grid lg:grid-cols-12 gap-8 items-center hover:bg-[var(--bg-hover)] transition-colors px-2 -mx-2"
+                  className="vs-card vs-squircle p-6 lg:p-7 grid lg:grid-cols-12 gap-6 lg:gap-8 items-center"
                 >
                   <div className="lg:col-span-4">
                     <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight">
@@ -199,14 +199,14 @@ export function InfrastructureStorage() {
                       {plan.storage && plan.storage !== '—' ? plan.storage : 'ZFS SFTP Vault'}
                     </p>
                     {plan.description && (
-                      <p className="text-sm text-[var(--fg-muted)] leading-relaxed mt-2">
+                      <p className="text-sm text-[var(--fg-secondary)] leading-relaxed mt-2">
                         {plan.description}
                       </p>
                     )}
                   </div>
 
                   <div className="lg:col-span-5">
-                    <div className="grid sm:grid-cols-2 gap-2.5">
+                    <div className="vs-showcase-inset p-4 grid sm:grid-cols-2 gap-2.5">
                       {[
                         plan.storage && plan.storage !== '—' && `${isDe ? 'Kapazität' : 'Capacity'}: ${plan.storage}`,
                         plan.bandwidth && plan.bandwidth !== '—' && `${isDe ? 'Transfer' : 'Bandwidth'}: ${plan.bandwidth}`,
@@ -217,7 +217,7 @@ export function InfrastructureStorage() {
                         .filter((item): item is string => Boolean(item))
                         .slice(0, 6)
                         .map((feat, idx) => (
-                          <div key={idx} className="flex items-start gap-2 text-xs text-[var(--fg-muted)]">
+                          <div key={idx} className="flex items-start gap-2 text-xs text-[var(--fg-secondary)]">
                             <Check className="w-3.5 h-3.5 text-[var(--fg-secondary)] shrink-0 mt-0.5" />
                             <span>{feat}</span>
                           </div>
@@ -226,18 +226,18 @@ export function InfrastructureStorage() {
                   </div>
 
                   <div className="lg:col-span-3 flex sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-4">
-                    <div className="lg:text-right">
+                    <div className="lg:text-right whitespace-nowrap">
                       <div className="font-mono text-2xl font-semibold text-[var(--fg)] tabular-nums">
                         €{plan.grossMonthly.toFixed(2)}
                       </div>
-                      <div className="font-mono text-[11px] text-[var(--fg-muted)] tabular-nums">
+                      <div className="font-mono text-xs text-[var(--fg-faint)] tabular-nums">
                         €{plan.netMonthly.toFixed(2)} {isDe ? 'netto / Mo.' : 'net / mo'}
                       </div>
                     </div>
 
                     <LocaleLink
                       to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}
-                      className="btn-primary text-xs h-9 px-4"
+                      className="btn-primary text-xs h-10 px-4"
                     >
                       {isDe ? 'Speicher bereitstellen' : 'Deploy Storage'}
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -271,8 +271,8 @@ export function InfrastructureStorage() {
         </div>
       </section>
 
-      {/* Architecture & Protocol Compatibility — Flush 2x2 Structural Grid */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      {/* Architecture & Protocol Compatibility */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <SectionHeader
             eyebrow={isDe ? 'Protokolle & Sicherheit' : 'Protocols & Security'}
@@ -301,8 +301,8 @@ export function InfrastructureStorage() {
         </div>
       </section>
 
-      {/* Use Cases — Flush 3-Column Hairline Split */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      {/* Use Cases — Recessed Chamber */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
         <div className="vs-container">
           <SectionHeader
             eyebrow={isDe ? 'Einsatzbereiche' : 'Use Cases'}

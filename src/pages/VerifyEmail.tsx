@@ -96,7 +96,7 @@ export function VerifyEmail() {
 
   return (
     <div className="flex-1 flex flex-col w-full min-h-[calc(100dvh-4rem)] justify-center items-center px-6 py-16 bg-[var(--bg)] text-[var(--fg)]">
-      <div className="max-w-md w-full rounded-[8px] border border-[var(--line)] p-8 bg-[var(--bg-secondary)]">
+      <div className="max-w-md w-full rounded-[var(--radius-lg)] vs-squircle border border-[var(--line)] p-8 bg-[var(--bg-elevated)]">
         {loading ? (
           <div className="py-10 space-y-4 text-center">
             <Loader2 className="w-8 h-8 text-[var(--accent-bright)] mx-auto animate-spin" />
@@ -107,7 +107,7 @@ export function VerifyEmail() {
           </div>
         ) : success ? (
           <div className="space-y-5">
-            <div className="w-10 h-10 rounded-lg border border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok)] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-[var(--radius-sm)] vs-squircle border border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok)] flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>

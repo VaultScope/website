@@ -29,13 +29,13 @@ services:
   redis:
     image: redis:7-alpine
     container_name: vaultscope-redis
-    command: redis-server --save 60 1 --loglevel warning
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning", "--requirepass", "${REDIS_PASSWORD:-redis_dev}"]
     ports:
       - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_dev}", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -110,8 +110,9 @@ services:
       # Database
       DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres_dev}@postgres:5432/vaultscope}
 
-      # Redis (SEC-001: OIDC state validation)
+      # Redis (SEC-001: OIDC state validation; REDIS_PASSWORD is safely URL-encoded in VAMOS Config)
       REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_dev}
 
       # Server
       HOST: 0.0.0.0

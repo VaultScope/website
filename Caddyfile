@@ -71,6 +71,12 @@
 		uri strip_prefix /api/listmonk
 		reverse_proxy https://sub.vaultscope.de {
 			header_up Host sub.vaultscope.de
+			header_up -Cookie
+			header_up -Authorization
+			header_up -X-Csrf-Token
+			header_up -CF-Connecting-IP
+			header_up -sentry-trace
+			header_up -baggage
 		}
 	}
 
@@ -98,6 +104,10 @@
 	}
 	handle @dynamic_seo_img {
 		reverse_proxy 127.0.0.1:3100
+	}
+
+	handle /seo-routes.json {
+		respond 404
 	}
 
 	@seo_public {

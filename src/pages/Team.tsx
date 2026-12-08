@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Globe, Mail, Code2, Server, Terminal, Cpu } from 'lucide-react';
+import { ArrowUpRight, Globe, Mail } from 'lucide-react';
 import { useLanguage } from '../i18n';
+import { Breadcrumbs } from '../components/Shared';
+import { SeoHead } from '../components/SeoHead';
 
 interface TeamMember {
   name: string;
@@ -13,8 +15,6 @@ interface TeamMember {
   bioDe: string;
   focusEn: string[];
   focusDe: string[];
-  icon: typeof Code2;
-  accentGradient: string;
   github: string;
   website?: string;
   websiteLabel?: string;
@@ -34,8 +34,6 @@ const TEAM_MEMBERS: TeamMember[] = [
       'Gründer von VaultScope — leitet Architektur und Entwicklung der Pegasus-Plattform, VAMOS, CAMOS sowie der Kerninfrastruktur in Deutschland.',
     focusEn: ['Platform Architecture', 'Infrastructure', 'Pegasus & VAMOS'],
     focusDe: ['Plattform-Architektur', 'Infrastruktur', 'Pegasus & VAMOS'],
-    icon: Code2,
-    accentGradient: 'from-[#56369C]/14 via-[#56369C]/5 to-transparent',
     github: 'https://github.com/semiconstructor',
     email: 'tony@vaultscope.de',
   },
@@ -51,8 +49,6 @@ const TEAM_MEMBERS: TeamMember[] = [
       'Plant und betreibt die physischen Server, Linux-Systeme, Netzwerke und die verschlüsselte Speicherinfrastruktur von VaultScope.',
     focusEn: ['Server Hardware', 'Linux & Storage', 'Network Security'],
     focusDe: ['Server-Hardware', 'Linux & Speicher', 'Netzwerksicherheit'],
-    icon: Server,
-    accentGradient: 'from-[#4B328A]/14 via-[#56369C]/5 to-transparent',
     github: 'https://github.com/veroxjs',
     email: 'marek@vaultscope.de',
   },
@@ -68,8 +64,6 @@ const TEAM_MEMBERS: TeamMember[] = [
       'Entwickelt Backend-Dienste, APIs und Automatisierungs-Workflows für VAMOS, CAMOS und den Cloud-Provisioning-Stack von VaultScope.',
     focusEn: ['Backend Systems', 'API Engineering', 'Automation'],
     focusDe: ['Backend-Systeme', 'API-Entwicklung', 'Automatisierung'],
-    icon: Cpu,
-    accentGradient: 'from-[#5E3CA8]/12 via-[#56369C]/4 to-transparent',
     github: 'https://github.com/altifyx',
     email: 'jason@vaultscope.de',
   },
@@ -85,8 +79,6 @@ const TEAM_MEMBERS: TeamMember[] = [
       'Entwickelt Plattform-Funktionen, interne Werkzeuge und Integrationen für die Web-Anwendungen und Kundenoberflächen von VaultScope.',
     focusEn: ['Web Applications', 'Platform Tooling', 'Integrations'],
     focusDe: ['Web-Anwendungen', 'Plattform-Tools', 'Integrationen'],
-    icon: Terminal,
-    accentGradient: 'from-[#56369C]/12 via-[#56369C]/4 to-transparent',
     github: 'https://github.com/titsoujs',
     email: 'charlie@vaultscope.de',
   },
@@ -101,18 +93,26 @@ export const Team = () => {
   }, []);
 
   return (
-    <div className="bg-transparent text-[var(--fg)]">
+    <div className="w-full text-[var(--fg)]">
+      <SeoHead
+        title="Team"
+        description={
+          isDe
+            ? 'Das unabhängige Entwickler- und Infrastruktur-Team hinter VaultScope.'
+            : 'Meet the independent engineering and infrastructure team behind VaultScope.'
+        }
+        path="/company/team"
+      />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-12 md:pt-32 md:pb-16 overflow-hidden">
-        <div className="vs-container relative z-10">
-          <div className="max-w-3xl">
-            <h1 className="text-display-xl tracking-tight text-[var(--fg)] mb-4">
-              {isDe
-                ? 'Die Menschen hinter VaultScope.'
-                : 'Meet the people behind VaultScope.'}
+      <section className="bg-[var(--bg)] border-b border-[var(--line)] pt-16 pb-14 lg:pt-24 lg:pb-20">
+        <div className="vs-container">
+          <Breadcrumbs items={[{ label: isDe ? 'Unternehmen' : 'Company', href: '/company/about/' }, { label: 'Team' }]} />
+          <div className="max-w-3xl space-y-5">
+            <h1 className="text-display-xl text-[var(--fg)]">
+              {isDe ? 'Die Menschen hinter VaultScope.' : 'Meet the people behind VaultScope.'}
             </h1>
-            <p className="text-body-l text-[var(--fg-muted)] max-w-[62ch]">
+            <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">
               {isDe
                 ? 'Wir sind ein unabhängiges Team aus Entwicklern und Administratoren. Wir bauen unsere Software selbst, betreiben unsere eigene Hardware in Deutschland und helfen Ihnen bei Fragen direkt weiter.'
                 : 'We are an independent team of developers and systems engineers. We build our own software, run our own hardware in Germany, and support our users directly.'}
@@ -121,12 +121,11 @@ export const Team = () => {
         </div>
       </section>
 
-      {/* Team Profiles Grid */}
-      <section className="py-12 lg:py-16">
+      {/* Recessed Chamber: Team Profiles Grid */}
+      <section className="bg-[var(--bg-secondary)] border-b border-[var(--line)] py-16 lg:py-24">
         <div className="vs-container">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {TEAM_MEMBERS.map((member) => {
-              const Icon = member.icon;
               const role = isDe ? member.roleDe : member.roleEn;
               const bio = isDe ? member.bioDe : member.bioEn;
               const focus = isDe ? member.focusDe : member.focusEn;
@@ -134,14 +133,14 @@ export const Team = () => {
               return (
                 <article
                   key={member.name}
-                  className="flex flex-col justify-between gap-6"
+                  className="vs-card vs-squircle p-6 lg:p-7 flex flex-col justify-between gap-6"
                 >
-                  {/* Profile Content */}
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between pb-4 border-b border-[var(--line)]">
+                  <div className="space-y-5">
+                    {/* Header: Avatar + Name + Role */}
+                    <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--line)]">
                       <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-[6px] bg-[var(--bg-subtle)] flex items-center justify-center">
-                          <span className="font-mono text-sm font-bold text-[var(--accent-bright)]">
+                        <div className="w-11 h-11 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-inset)] border border-[var(--line)] flex items-center justify-center shrink-0">
+                          <span className="font-mono text-sm font-semibold text-[var(--fg)]">
                             {member.initials}
                           </span>
                         </div>
@@ -149,54 +148,47 @@ export const Team = () => {
                           <h2 className="text-lg font-semibold text-[var(--fg)] tracking-tight leading-snug">
                             {member.name}
                           </h2>
-                          <p className="text-xs font-mono text-[var(--fg-subtle)]">
-                            {member.handle}
+                          <p className="text-xs font-medium text-[var(--accent-bright)] mt-0.5">
+                            {role}
                           </p>
                         </div>
                       </div>
-                      <Icon className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
+                      <span className="font-mono text-xs text-[var(--fg-faint)] pt-0.5">
+                        {member.handle}
+                      </span>
                     </div>
 
-                    <p className="text-xs font-mono uppercase tracking-[0.06em] text-[var(--accent-bright)]">
-                      {role}
-                    </p>
+                    <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">{bio}</p>
 
-                    <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
-                      {bio}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {focus.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2 py-0.5 rounded-[4px] bg-[var(--bg-subtle)] text-[11px] font-mono text-[var(--fg-muted)]"
-                        >
+                        <span key={tag} className="vs-tag">
                           {tag}
                         </span>
                       ))}
                     </div>
                   </div>
 
-                  {/* Direct Links */}
-                  <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+                  {/* Concentric Inset Contact Footer */}
+                  <div className="vs-showcase-inset px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-4">
                       <a
                         href={member.github}
                         target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-mono text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
                       >
-                        <span>GitHub ({member.handle})</span>
-                        <ArrowUpRight className="w-3 h-3 text-[var(--accent-bright)]" />
+                        <span>GitHub</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
                       </a>
                       {member.website && member.websiteLabel && (
                         <a
                           href={member.website}
                           target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-mono text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
                         >
-                          <Globe className="w-3 h-3 text-[var(--accent-bright)]" />
+                          <Globe className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
                           <span>{member.websiteLabel}</span>
                         </a>
                       )}
@@ -205,9 +197,9 @@ export const Team = () => {
                     <a
                       href={`mailto:${member.email}`}
                       title={member.email}
-                      className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--fg-muted)] hover:text-[var(--accent-bright)] transition-colors"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
                     >
-                      <Mail className="w-3.5 h-3.5" />
+                      <Mail className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
                       <span>{member.email}</span>
                     </a>
                   </div>
@@ -219,24 +211,24 @@ export const Team = () => {
       </section>
 
       {/* Direct Contact Callout */}
-      <section className="py-12 lg:py-16">
+      <section className="bg-[var(--bg)] py-16 lg:py-24">
         <div className="vs-container">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div className="max-w-xl">
-              <h2 className="text-display-m text-[var(--fg)] mb-2">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+            <div className="max-w-xl space-y-2.5">
+              <h2 className="text-display-m text-[var(--fg)]">
                 {isDe ? 'Direkter Kontakt ohne Umwege' : 'Talk directly to the team'}
               </h2>
-              <p className="text-body-m text-[var(--fg-muted)]">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 {isDe
                   ? 'Bei uns landen Ihre Fragen nicht bei einem Chatbot, sondern direkt bei den Entwicklern.'
                   : 'When you reach out to VaultScope, you speak directly with the engineers who build and run the platform.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Link to={localePath('/company/contact/')} className="vs-btn-primary">
+              <Link to={localePath('/company/contact/')} className="vs-btn-primary h-11 px-6 text-sm">
                 <span>{isDe ? 'Nachricht senden' : 'Contact Us'}</span>
               </Link>
-              <a href="mailto:info@vaultscope.de" className="vs-btn-secondary font-mono text-xs">
+              <a href="mailto:info@vaultscope.de" className="vs-btn-secondary h-11 px-5 text-sm">
                 info@vaultscope.de
               </a>
             </div>

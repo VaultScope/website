@@ -38,7 +38,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
-import { getStoredClaims, logout } from '../lib/auth';
+import { getStoredClaims, logout, sanitizeSafeUrl } from '../lib/auth';
 import { api } from '../lib/api';
 import { openConsentPreferences } from '../lib/analytics';
 
@@ -75,12 +75,12 @@ export const Button = ({
   ...props
 }: any) => {
   const sizes: Record<string, string> = {
-    sm: 'h-8.5 px-3.5 text-xs',
-    md: 'h-10.5 px-5 text-sm',
-    lg: 'h-12 px-6 text-[15px]',
+    sm: 'h-9 px-3.5 text-xs',
+    md: 'h-10 px-4.5 text-sm',
+    lg: 'h-11 px-6 text-[15px]',
   };
   const base =
-    'font-sans font-medium tracking-[-0.01em] transition-colors duration-140 rounded-[6px] inline-flex items-center justify-center gap-2 cursor-pointer select-none disabled:opacity-45 disabled:pointer-events-none';
+    'font-sans font-medium tracking-[-0.01em] transition-colors duration-140 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center gap-2 cursor-pointer select-none touch-manipulation disabled:opacity-45 disabled:pointer-events-none';
   const variants: Record<string, string> = {
     primary: 'vs-btn-primary',
     accent: 'vs-btn-accent',
@@ -126,7 +126,7 @@ export const StatusChip = ({
   return (
     <span
       className={twMerge(
-        'inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)] text-xs text-[var(--fg)] leading-none',
+        'inline-flex items-center gap-2 px-2.5 py-1 rounded-[var(--radius-xs)] vs-squircle border border-[var(--line)] bg-[var(--bg-elevated)] text-xs text-[var(--fg)] leading-none',
         className,
       )}
     >
@@ -175,7 +175,7 @@ const ThemeToggle = ({ dark, toggle }: { dark: boolean; toggle: () => void }) =>
       onClick={toggle}
       aria-label={dark ? t.common.switchToLight : t.common.switchToDark}
       title={dark ? t.common.switchToLight : t.common.switchToDark}
-      className="w-8.5 h-8.5 rounded-md inline-flex items-center justify-center text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors duration-140 cursor-pointer shrink-0"
+      className="w-9 h-9 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors duration-140 cursor-pointer shrink-0 touch-manipulation"
     >
       {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </button>
@@ -208,7 +208,7 @@ const LanguageSwitcher = ({
         aria-label={t.common.selectLanguage}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`h-8.5 px-2.5 rounded-md inline-flex items-center justify-center transition-colors duration-140 cursor-pointer gap-1.5 text-xs font-medium shrink-0 ${
+        className={`h-9 px-2.5 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center transition-colors duration-140 cursor-pointer gap-1.5 text-xs font-medium shrink-0 touch-manipulation ${
           open
             ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
             : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
@@ -244,7 +244,7 @@ const LanguageSwitcher = ({
                       switchLocale(lang.code);
                       onClose();
                     }}
-                    className={`w-full px-3 py-2 rounded-md flex items-center justify-between gap-2 text-[13px] font-sans transition-colors duration-140 cursor-pointer ${
+                    className={`w-full px-3 py-2 rounded-[var(--radius-xs)] flex items-center justify-between gap-2 text-[13px] font-sans transition-colors duration-140 cursor-pointer ${
                       active
                         ? 'bg-[var(--bg-hover)] text-[var(--fg)] font-medium'
                         : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
@@ -448,7 +448,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         aria-expanded={open}
         onClick={() => !disabled && setOpen((prev) => !prev)}
         onKeyDown={handleKeyDown}
-        className={`w-full rounded-md bg-[var(--bg)] border px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2 transition-colors ${
+        className={`w-full rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg)] border px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2 transition-colors touch-manipulation ${
           open ? 'border-[var(--fg)]' : 'border-[var(--line)] hover:border-[var(--line-strong)]'
         } ${disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'}`}
       >
@@ -480,7 +480,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                   onChange(opt.value);
                   setOpen(false);
                 }}
-                className={`px-3 py-2 rounded-md text-xs cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+                className={`px-3 py-2 rounded-[var(--radius-xs)] text-xs cursor-pointer flex items-center justify-between gap-2 transition-colors ${
                   isSelected
                     ? 'bg-[var(--bg-hover)] text-[var(--fg)] font-medium'
                     : isFocused
@@ -956,22 +956,22 @@ export const Navbar = () => {
     <header
       ref={navRef}
       onMouseMove={handleHeaderMouseMove}
-      className="sticky top-0 left-0 right-0 h-14 z-50 bg-[var(--bg)] border-b border-[var(--line)]"
+      className="sticky top-0 left-0 right-0 h-16 z-50 bg-[var(--bg)] border-b border-[var(--line)]"
     >
-      <div className="w-full px-3 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-2 sm:gap-4">
+      <div className="vs-container h-full flex items-center justify-between gap-3 sm:gap-5">
         {/* Brand Lockup + Primary Desktop Navigation */}
-        <div className="flex items-center gap-4 xl:gap-8 h-full min-w-0">
+        <div className="flex items-center gap-5 xl:gap-8 h-full min-w-0">
           <LocaleLink
             to="/"
             aria-label="VaultScope Home"
-            className="inline-flex items-center h-full shrink-0 -ml-1 sm:-ml-2 focus-visible:rounded-md"
+            className="inline-flex items-center h-full shrink-0 focus-visible:rounded-[var(--radius-sm)]"
           >
-            <Logo imgClassName="h-[30px] sm:h-[40px] xl:h-[44px]" />
+            <Logo imgClassName="h-[24px] sm:h-[27px]" />
           </LocaleLink>
 
           <nav
             aria-label={t.nav.mainNavigation}
-            className="hidden lg:flex items-center gap-0.5"
+            className="hidden lg:flex items-center gap-1"
             onPointerLeave={scheduleMenuClose}
             onPointerEnter={cancelMenuClose}
           >
@@ -991,7 +991,7 @@ export const Navbar = () => {
                     onPointerEnter={(e) => handleTriggerPointerEnter(menu.id, e)}
                     onClick={() => handleTriggerClick(menu.id)}
                     onKeyDown={(e) => handleTriggerKeyDown(e, idx, menu.id)}
-                    className={`h-8.5 px-3 rounded-full inline-flex items-center gap-1.5 text-sm font-normal transition-colors duration-140 cursor-pointer ${
+                    className={`h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center gap-1.5 text-sm font-normal transition-colors duration-140 cursor-pointer touch-manipulation ${
                       isOpen || isRouteActive
                         ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
                         : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
@@ -1013,7 +1013,7 @@ export const Navbar = () => {
               onPointerEnter={() => {
                 if (!isAimingAtOpenPanel(0, 0)) scheduleMenuClose();
               }}
-              className={`h-8.5 px-3 rounded-full inline-flex items-center text-sm font-normal transition-colors duration-140 ${
+              className={`h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center text-sm font-normal transition-colors duration-140 ${
                 currentPath.startsWith('/docs')
                   ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
                   : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
@@ -1045,7 +1045,7 @@ export const Navbar = () => {
               <div className="flex items-center gap-2 relative">
                 <Link
                   to="/dashboard"
-                  className="vs-btn-secondary h-8.5 px-3.5 text-xs"
+                  className="vs-btn-secondary h-9 px-3.5 text-xs"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>{t.nav.dashboard}</span>
@@ -1061,7 +1061,7 @@ export const Navbar = () => {
                   aria-expanded={userMenuOpen}
                   aria-haspopup="menu"
                   aria-label="Account menu"
-                  className="h-8.5 px-2.5 rounded-md inline-flex items-center gap-2 text-xs font-medium bg-[var(--bg-secondary)] border border-[var(--line)] hover:border-[var(--line-strong)] text-[var(--fg)] cursor-pointer transition-colors"
+                  className="h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center gap-2 text-xs font-medium bg-[var(--bg-secondary)] border border-[var(--line)] hover:border-[var(--line-strong)] text-[var(--fg)] cursor-pointer transition-colors touch-manipulation"
                 >
                   <User className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
                   <span className="max-w-[120px] truncate">{user.name}</span>
@@ -1079,7 +1079,7 @@ export const Navbar = () => {
                         to="/dashboard"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
                       >
                         <LayoutDashboard className="w-3.5 h-3.5" />
                         <span>{t.nav.dashboard}</span>
@@ -1088,7 +1088,7 @@ export const Navbar = () => {
                         to="/dashboard/new"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{t.nav.deployService}</span>
@@ -1097,7 +1097,7 @@ export const Navbar = () => {
                         to="/dashboard/profile"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
                       >
                         <Settings className="w-3.5 h-3.5" />
                         <span>Profile &amp; Security</span>
@@ -1106,7 +1106,7 @@ export const Navbar = () => {
                         to="/dashboard/support"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
                       >
                         <LifeBuoy className="w-3.5 h-3.5" />
                         <span>Support</span>
@@ -1119,7 +1119,7 @@ export const Navbar = () => {
                             setUserMenuOpen(false);
                             logout();
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer"
                         >
                           <LogOut className="w-3.5 h-3.5" />
                           <span>Sign out</span>
@@ -1133,13 +1133,13 @@ export const Navbar = () => {
               <div className="flex items-center gap-2">
                 <LocaleLink
                   to="/login"
-                  className="vs-btn-secondary h-8.5 px-3.5 text-xs"
+                  className="vs-btn-secondary h-9 px-3.5 text-xs"
                 >
                   {t.nav.signIn}
                 </LocaleLink>
                 <LocaleLink
                   to="/register"
-                  className="vs-btn-primary h-8.5 px-3.5 text-xs"
+                  className="vs-btn-primary h-9 px-3.5 text-xs"
                 >
                   {t.nav.getStarted}
                 </LocaleLink>
@@ -1152,14 +1152,14 @@ export const Navbar = () => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden w-9 h-9 rounded-md inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--bg-hover)] border border-[var(--line)] cursor-pointer"
+            className="lg:hidden w-11 h-11 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--bg-hover)] border border-[var(--line)] cursor-pointer touch-manipulation"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Desktop Vercel-Inspired Mega Menu (Clean Architectural Grid, Zero Rounded Icon Boxes) */}
+      {/* Desktop Mega Menu (Aligned to shared container rails) */}
       {activeMegaSection && (
         <div
           id={`mega-panel-${activeMegaSection.id}`}
@@ -1168,9 +1168,9 @@ export const Navbar = () => {
           aria-label={activeMegaSection.label}
           onPointerEnter={cancelMenuClose}
           onPointerLeave={scheduleMenuClose}
-          className="hidden lg:block absolute left-0 right-0 top-full z-50 border-b border-[var(--line)] bg-[var(--bg-secondary)] shadow-2xl"
+          className="hidden lg:block absolute left-0 right-0 top-full z-50 border-b border-[var(--line)] bg-[var(--bg-secondary)] shadow-[var(--shadow-md)]"
         >
-          <div className="max-w-[1440px] px-4 sm:px-6 lg:px-8 py-8">
+          <div className="vs-container py-8">
             <div className="grid grid-cols-12 divide-x divide-[var(--line)]">
               {activeMegaSection.groups.map((group, gIdx) => (
                 <div
@@ -1212,7 +1212,7 @@ export const Navbar = () => {
                             rel="noopener noreferrer"
                             role="menuitem"
                             onClick={() => setOpenMenuId(null)}
-                            className="group flex items-start gap-3 p-3 rounded-md hover:bg-[var(--bg-hover)] transition-colors"
+                            className="group flex items-start gap-3 p-3 rounded-[var(--radius-sm)] vs-squircle hover:bg-[var(--bg-hover)] transition-colors"
                           >
                             {content}
                           </a>
@@ -1225,7 +1225,7 @@ export const Navbar = () => {
                           to={localePath(item.href)}
                           role="menuitem"
                           onClick={() => setOpenMenuId(null)}
-                          className="group flex items-start gap-3 p-3 rounded-md hover:bg-[var(--bg-hover)] transition-colors"
+                          className="group flex items-start gap-3 p-3 rounded-[var(--radius-sm)] vs-squircle hover:bg-[var(--bg-hover)] transition-colors"
                         >
                           {content}
                         </Link>
@@ -1243,7 +1243,7 @@ export const Navbar = () => {
       {mobileOpen && (
         <nav
           aria-label={t.nav.mobileNavigation}
-          className="lg:hidden fixed inset-x-0 top-14 bottom-0 z-50 bg-[var(--bg)] overflow-y-auto border-t border-[var(--line)]"
+          className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-50 bg-[var(--bg)] overflow-y-auto border-t border-[var(--line)]"
         >
           <div className="px-5 py-6 space-y-5">
             <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
@@ -1503,7 +1503,7 @@ export const Footer = () => {
 
   return (
     <footer className="border-t border-[var(--line)] bg-[var(--bg)] text-[var(--fg-secondary)]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 py-16 lg:py-20 2xl:border-x 2xl:border-[var(--line)]">
+      <div className="vs-container py-16 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           {/* Brand Identity */}
           <div className="lg:col-span-3 space-y-4">
@@ -1525,7 +1525,7 @@ export const Footer = () => {
                   rel="noopener noreferrer"
                   aria-label={social.label}
                   title={social.name}
-                  className="w-8.5 h-8.5 rounded-md border border-[var(--line)] bg-[var(--bg-surface)] text-[var(--fg-faint)] hover:text-[var(--fg)] hover:border-[var(--line-strong)] hover:bg-[var(--bg-hover)] inline-flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] bg-[var(--bg-surface)] text-[var(--fg-faint)] hover:text-[var(--fg)] hover:border-[var(--line-strong)] hover:bg-[var(--bg-hover)] inline-flex items-center justify-center transition-colors"
                 >
                   {social.icon}
                 </a>
@@ -1777,15 +1777,17 @@ export const PageHero = ({
 
   const renderCta = (label: string, url: string, variant: 'primary' | 'outline') => {
     if (isExternal(url)) {
+      const safeExternal = sanitizeSafeUrl(url, false);
       return (
-        <a href={url} target="_blank" rel="noreferrer">
+        <a href={safeExternal ?? '#'} target="_blank" rel="noopener noreferrer">
           <Button variant={variant} size="lg">{label}</Button>
         </a>
       );
     }
     if (isAnchor(url)) {
+      const safeHash = /^#[A-Za-z0-9._-]+$/.test(url) ? url : '#';
       return (
-        <a href={url}>
+        <a href={safeHash}>
           <Button variant={variant} size="lg">{label}</Button>
         </a>
       );
@@ -1926,7 +1928,7 @@ export const CatalogErrorState = ({
   return (
     <div role="alert" className="border-y border-[var(--line)] py-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div className="lg:col-span-8 space-y-2">
+        <div className="lg:col-span-7 space-y-2">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <span className="inline-flex items-center gap-1.5 text-[var(--warn)] font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--warn)]" />
@@ -1949,7 +1951,7 @@ export const CatalogErrorState = ({
           </p>
         </div>
 
-        <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3">
+        <div className="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-3">
           <button
             type="button"
             onClick={onRetry}
@@ -1957,7 +1959,14 @@ export const CatalogErrorState = ({
           >
             {isDe ? 'Erneut versuchen' : 'Retry Catalog'}
           </button>
-          <a href={resolvedFallbackHref} className="vs-btn-primary h-9.5 px-4 text-xs">
+          <a
+            href={
+              /^#[A-Za-z0-9_-]+$/.test(resolvedFallbackHref.trim())
+                ? resolvedFallbackHref.trim()
+                : sanitizeSafeUrl(resolvedFallbackHref, true) ?? '#'
+            }
+            className="vs-btn-primary h-9.5 px-4 text-xs"
+          >
             {resolvedFallbackLabel}
           </a>
           <Link
@@ -2095,7 +2104,7 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
                     <Link
                       key={doc.href}
                       to={localePath(doc.href)}
-                      className={`flex items-center justify-between px-3 py-2 rounded-md text-xs transition-colors ${
+                      className={`flex items-center justify-between px-3 py-2 rounded-[var(--radius-xs)] text-xs transition-colors ${
                         isActive
                           ? 'bg-[var(--bg-hover)] text-[var(--fg)] font-medium'
                           : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'

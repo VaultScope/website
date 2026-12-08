@@ -224,24 +224,28 @@ export const InfrastructureOverview = () => {
             </LocaleLink>
           </div>
 
-          {/* Minimal 3-Column European Standards Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 pt-14 mt-14 border-t border-[var(--line)]">
+          {/* European Standards Row (balanced column count matching real fact items) */}
+          <div
+            className={`grid grid-cols-1 ${
+              t.hosting.facts.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'
+            } gap-8 lg:gap-12 pt-12 mt-12 border-t border-[var(--line)]`}
+          >
             {t.hosting.facts.map((fact) => (
-              <div key={fact.label} className="space-y-1">
-                <p className="text-xs text-[var(--fg-faint)]">{fact.label}</p>
+              <div key={fact.label} className="space-y-1.5">
+                <p className="text-xs font-medium text-[var(--fg-faint)]">{fact.label}</p>
                 <p className="text-base font-semibold tracking-tight text-[var(--fg)]">
                   {fact.value}
                 </p>
-                <p className="text-xs text-[var(--fg-muted)] leading-relaxed">{fact.note}</p>
+                <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">{fact.note}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 2. Interactive Flagship Infrastructure Showcases + Secondary Platforms */}
-      <section id="platforms" className="py-20 lg:py-28 border-b border-[var(--line)]">
-        <div className="vs-container space-y-16">
+      {/* 2. Recessed Chamber: Infrastructure Platforms (Unified Showcase Cards + Secondary Strip) */}
+      <section id="platforms" className="py-20 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
+        <div className="vs-container space-y-12">
           <div className="max-w-2xl space-y-2.5">
             <h2 className="text-display-m text-[var(--fg)]">
               {isDe ? 'Infrastruktur-Plattformen' : 'Infrastructure Platforms'}
@@ -253,12 +257,14 @@ export const InfrastructureOverview = () => {
             </p>
           </div>
 
-          {/* Primary Interactive Showcases */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 border border-[var(--line)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
+          {/* Primary Unified Interactive Showcases */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <InteractiveShowcase
               variant="layer"
               title={t.infrastructureOverview.dedicated.title}
               beta
+              statusLabel={isDe ? 'Jetzt verfügbar' : 'Available Now'}
+              statusOk
               description={t.infrastructureOverview.dedicated.desc}
               nodes={
                 isDe
@@ -279,27 +285,37 @@ export const InfrastructureOverview = () => {
             />
 
             <InteractiveShowcase
-              variant="peel"
+              variant="layer"
               title={isDe ? 'SFTP- & Backup-Speicher' : 'SFTP & Backup Storage'}
+              statusLabel={isDe ? 'Jetzt verfügbar' : 'Available Now'}
+              statusOk
               description={
                 isDe
                   ? 'Chroot-isolierter Netzwerkspeicher auf ZFS-Basis für automatisierte Offsite-Backups mit BorgBackup, Restic, rsync und rclone.'
                   : 'Chroot-isolated network storage backed by redundant ZFS pools for automated offsite backups via BorgBackup, Restic, rsync, and rclone.'
               }
-              cornerCode="sftp.vaultscope.de"
-              cornerDetail="Port :2022 · OpenZFS"
-              specItems={
+              cornerCode="sftp.vaultscope.de · :2022"
+              cornerDetail="OpenZFS · Chroot"
+              nodes={
                 isDe
-                  ? ['Jetzt verfügbar', 'Chroot-Isolation', 'SSH Ed25519 / RSA']
-                  : ['Available Now', 'Chroot Isolation', 'SSH Ed25519 / RSA']
+                  ? [
+                      { label: 'Chroot-Isolation', detail: 'OS-Dateisystemgrenze' },
+                      { label: 'OpenZFS-Pools', detail: 'End-to-End Prüfsummen' },
+                      { label: 'SSH Ed25519 / RSA', detail: 'Sofortige Zugangsdaten' },
+                    ]
+                  : [
+                      { label: 'Chroot Isolation', detail: 'OS filesystem boundary' },
+                      { label: 'OpenZFS Pools', detail: 'End-to-end checksums' },
+                      { label: 'SSH Ed25519 / RSA', detail: 'Instant credentials' },
+                    ]
               }
               href="/infrastructure/storage/"
               cta={isDe ? 'Speicher ansehen' : 'Explore Storage'}
             />
           </div>
 
-          {/* Calm Open 3-Column Row for OCD, Cloud VPS & Managed */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-14 pt-2">
+          {/* Flush Open 3-Column Row for OCD, Cloud VPS & Managed */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-14 pt-10 border-t border-[var(--line)]">
             {secondaryPlatforms.map((platform) => (
               <div key={platform.href} className="flex flex-col justify-between gap-5">
                 <div className="space-y-2.5">
@@ -346,7 +362,7 @@ export const InfrastructureOverview = () => {
       </section>
 
       {/* 3. Side-by-Side Technical Comparison Matrix */}
-      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
+      <section className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <div className="mb-10 max-w-2xl">
             <h2 className="text-display-m text-[var(--fg)]">
@@ -356,22 +372,22 @@ export const InfrastructureOverview = () => {
             </h2>
           </div>
 
-          <RuledTable>
-            <table className="w-full min-w-[720px] text-left border-collapse border-t border-[var(--line)]">
+          <RuledTable className="border-t border-[var(--line)]">
+            <table className="vs-table min-w-[880px] w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line)] text-xs font-sans text-[var(--fg-faint)]">
-                  <th className="py-3.5 pr-5 font-medium">{isDe ? 'Plattform' : 'Platform'}</th>
-                  <th className="py-3.5 px-4 font-medium">{isDe ? 'Isolationsmodell' : 'Isolation Model'}</th>
-                  <th className="py-3.5 px-4 font-medium">{isDe ? 'Speicher' : 'Storage'}</th>
-                  <th className="py-3.5 px-4 font-medium">{isDe ? 'Zugriff & Protokolle' : 'Access & Protocols'}</th>
-                  <th className="py-3.5 px-4 font-medium">{isDe ? 'Verfügbarkeit' : 'Availability'}</th>
-                  <th className="py-3.5 pl-5 font-medium text-right">{isDe ? 'Seite' : 'Explore'}</th>
+                <tr>
+                  <th className="pl-0">{isDe ? 'Plattform' : 'Platform'}</th>
+                  <th>{isDe ? 'Isolationsmodell' : 'Isolation Model'}</th>
+                  <th>{isDe ? 'Speicher' : 'Storage'}</th>
+                  <th>{isDe ? 'Zugriff & Protokolle' : 'Access & Protocols'}</th>
+                  <th>{isDe ? 'Verfügbarkeit' : 'Availability'}</th>
+                  <th className="text-right pr-0">{isDe ? 'Seite' : 'Explore'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--line)]">
+              <tbody>
                 {comparisonRows.map((row) => (
                   <tr key={row.href} className="hover:bg-[var(--bg-hover)] transition-colors">
-                    <td className="py-4 pr-5">
+                    <td className="pl-0 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <LocaleLink
                           to={row.href}
@@ -382,23 +398,23 @@ export const InfrastructureOverview = () => {
                         {row.beta && <span className="vs-tag-beta">Beta</span>}
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-xs text-[var(--fg-secondary)]">{row.isolation}</td>
-                    <td className="py-4 px-4 text-xs text-[var(--fg-muted)]">{row.storage}</td>
-                    <td className="py-4 px-4 font-mono text-xs text-[var(--fg-muted)]">{row.access}</td>
-                    <td className="py-4 px-4">
-                      <span className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-secondary)]">
+                    <td className="text-xs text-[var(--fg-secondary)]">{row.isolation}</td>
+                    <td className="text-xs text-[var(--fg-secondary)]">{row.storage}</td>
+                    <td className="font-mono text-xs text-[var(--fg-secondary)] whitespace-nowrap">{row.access}</td>
+                    <td className="whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-[var(--fg)] font-medium">
                         <span
-                          className={`w-1.5 h-1.5 rounded-full ${
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                             row.available ? 'bg-[var(--ok)]' : 'bg-[var(--fg-faint)]'
                           }`}
                         />
                         {row.status}
                       </span>
                     </td>
-                    <td className="py-4 pl-5 text-right whitespace-nowrap">
+                    <td className="text-right pr-0 whitespace-nowrap">
                       <LocaleLink
                         to={row.href}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
+                        className="inline-flex items-center justify-end gap-1 text-xs font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
                       >
                         <span>{t.common.learnMore}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -413,7 +429,7 @@ export const InfrastructureOverview = () => {
       </section>
 
       {/* 4. Asymmetric Open-Source Stack Split */}
-      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
+      <section className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
         <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-5 space-y-5">
             <h2 className="text-display-m text-[var(--fg)]">

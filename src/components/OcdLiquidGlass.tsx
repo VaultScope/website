@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { sanitizeSafeUrl } from '../lib/auth';
 
 export interface GlassDiagnostic {
   type?: string;
@@ -157,8 +158,10 @@ export const OcdGlassButton: React.FC<OcdGlassButtonProps> = ({
   }
 
   if (href && !disabled) {
+    const safeHref = /^#[A-Za-z0-9._-]+$/.test(href) ? href : sanitizeSafeUrl(href, true);
+    if (!safeHref) return null;
     return (
-      <a href={href} onClick={onClick} title={title} aria-label={ariaLabel} className={baseClass}>
+      <a href={safeHref} onClick={onClick} title={title} aria-label={ariaLabel} className={baseClass}>
         {children}
       </a>
     );

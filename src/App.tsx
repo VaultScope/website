@@ -85,6 +85,7 @@ const SftpStorage = lazyWithRetry(() => import('./pages/dashboard/SftpStorage').
 
 const SupportList = lazyWithRetry(() => import('./pages/dashboard/SupportList').then(m => ({ default: m.SupportList })));
 const SupportDetail = lazyWithRetry(() => import('./pages/dashboard/SupportDetail').then(m => ({ default: m.SupportDetail })));
+const ApiKeys = lazyWithRetry(() => import('./pages/dashboard/ApiKeys').then(m => ({ default: m.ApiKeys })));
 
 const ProfileLayout = lazyWithRetry(() => import('./pages/dashboard/profile/Layout').then(m => ({ default: m.ProfileLayout })));
 const ProfileAccount = lazyWithRetry(() => import('./pages/dashboard/profile/Account').then(m => ({ default: m.ProfileAccount })));
@@ -185,6 +186,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'sftp', element: <SftpStorage /> },
       { path: 'support', element: <SupportList /> },
       { path: 'support/:id', element: <SupportDetail /> },
+      { path: 'api', element: <ApiKeys /> },
       { 
         path: 'profile', 
         element: <ProfileLayout />,
@@ -372,7 +374,6 @@ function AppContent() {
     trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search]);
 
-  const isDocs = location.pathname.includes('/docs');
   const isAuth = /^(\/de)?\/(login|register|verify-email)(\/|$)/.test(location.pathname);
 
   return (
@@ -387,9 +388,7 @@ function AppContent() {
       {!isDashboard && <Navbar />}
       <main
         id="main-content"
-        className={`relative z-10 flex-1 flex flex-col w-full ${
-          !isDashboard && !isDocs && !isAuth ? 'max-w-[1440px] mx-auto' : ''
-        }`}
+        className="relative z-10 flex-1 flex flex-col w-full"
       >
         <ErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={

@@ -135,4 +135,35 @@ describe('DashboardLayout auth & session hygiene', () => {
     expect(localStorage.getItem('vs_token')).toBe('exchanged.jwt.token');
     expect(localStorage.getItem('vs_impersonating')).toBe('true');
   });
+
+  it('toggles left sidebar collapse state and renders hover tooltips when collapsed', () => {
+    localStorage.setItem('vs_token', 'valid-jwt');
+    localStorage.setItem(
+      'vs_claims',
+      JSON.stringify({
+        sub: 'u1',
+        email: 'user@example.com',
+        username: 'user1',
+        role: 'customer',
+        audience: 'storefront',
+        exp: Math.floor(Date.now() / 1000) + 3600,
+        iat: Math.floor(Date.now() / 1000),
+      }),
+    );
+
+    renderLayout();
+
+    const sidebar = screen.getByLabelText('Dashboard sidebar');
+    expect(sidebar.className).toContain('w-56');
+    expect(screen.getByRole('link', { name: 'API' })).toBeDefined();
+
+    fireEvent.click(screen.getByLabelText('Collapse sidebar'));
+    expect(localStorage.getItem('vs_dashboard_sidebar_collapsed')).toBe('true');
+    expect(sidebar.className).toContain('w-16');
+    expect(screen.getByRole('tooltip', { name: 'API' })).toBeDefined();
+
+    fireEvent.click(screen.getByLabelText('Expand sidebar'));
+    expect(localStorage.getItem('vs_dashboard_sidebar_collapsed')).toBe('false');
+    expect(sidebar.className).toContain('w-56');
+  });
 });

@@ -1090,8 +1090,9 @@ server {
         proxy_set_header Connection 'upgrade';
         proxy_set_header Host \$host;
         proxy_cache_bypass \$http_upgrade;
+        proxy_set_header CF-Connecting-IP "";
         proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For \$remote_addr;
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
 }
@@ -1147,8 +1148,9 @@ server {
         proxy_set_header Connection 'upgrade';
         proxy_set_header Host \$host;
         proxy_cache_bypass \$http_upgrade;
+        proxy_set_header CF-Connecting-IP "";
         proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For \$remote_addr;
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
 }
@@ -1189,7 +1191,19 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 EOF
     chmod 644 /etc/nginx/snippets/vaultscope-security-headers.conf
 
-    local SPA_CSP="default-src 'self'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://${DOMAIN_API} wss://${DOMAIN_API} https://api.stripe.com https://nominatim.openstreetmap.org https://photon.komoot.io; frame-src https://js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    local SPA_CSP="default-src 'self'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://${DOMAIN_API} wss://${DOMAIN_API} https://api.stripe.com https://nominatim.openstreetmap.org https://photon.komoot.io; frame-src https://js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+    # Reject HTTP requests carrying unknown Host headers before virtual-host matching
+    cat > "/etc/nginx/sites-available/000-default-drop" <<EOF
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    return 444;
+}
+EOF
+    chmod 644 "/etc/nginx/sites-available/000-default-drop"
+    ln -sf "/etc/nginx/sites-available/000-default-drop" "/etc/nginx/sites-enabled/000-default-drop"
+    NGINX_CONFIGS_CREATED+=("/etc/nginx/sites-available/000-default-drop")
 
     # Storefront configuration (HTTPS)
     log "Creating HTTPS Nginx configuration for storefront..."
@@ -1203,7 +1217,7 @@ server {
     }
 
     location / {
-        return 301 https://\$host\$request_uri;
+        return 301 https://${DOMAIN_STOREFRONT}\$request_uri;
     }
 }
 
@@ -1221,7 +1235,6 @@ server {
     ssl_session_timeout 10m;
 
     include /etc/nginx/snippets/vaultscope-security-headers.conf;
-    add_header Content-Security-Policy "${SPA_CSP}" always;
 
     location / {
         proxy_pass http://127.0.0.1:8080;
@@ -1230,8 +1243,9 @@ server {
         proxy_set_header Connection 'upgrade';
         proxy_set_header Host \$host;
         proxy_cache_bypass \$http_upgrade;
+        proxy_set_header CF-Connecting-IP "";
         proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For \$remote_addr;
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
 }
@@ -1253,7 +1267,7 @@ server {
     }
 
     location / {
-        return 301 https://\$host\$request_uri;
+        return 301 https://${DOMAIN_API}\$request_uri;
     }
 }
 
@@ -1303,7 +1317,7 @@ server {
     }
 
     location / {
-        return 301 https://\$host\$request_uri;
+        return 301 https://${DOMAIN_ADMIN}\$request_uri;
     }
 }
 
@@ -1330,8 +1344,9 @@ server {
         proxy_set_header Connection 'upgrade';
         proxy_set_header Host \$host;
         proxy_cache_bypass \$http_upgrade;
+        proxy_set_header CF-Connecting-IP "";
         proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For \$remote_addr;
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
 }

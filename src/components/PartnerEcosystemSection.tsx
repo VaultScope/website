@@ -81,14 +81,14 @@ export const PartnerEcosystemSection: React.FC = () => {
           </LocaleLink>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 pt-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           {VERIFIED_OPEN_SOURCE_PARTNERS.map((partner) => (
             <a
               key={partner.id}
               href={partner.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col justify-between gap-5 py-2 focus:outline-none"
+              className="group vs-card vs-squircle p-6 lg:p-7 flex flex-col justify-between gap-5 hover:border-[var(--line-strong)] transition-colors focus-visible:outline-none"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-4 min-h-[2.25rem]">

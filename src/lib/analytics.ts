@@ -82,10 +82,23 @@ function injectGtmScripts() {
  */
 export function initAnalyticsConsent(): void {
   if (typeof window === 'undefined') return;
+  if (isSensitiveRoute(window.location.pathname)) {
+    if (typeof document !== 'undefined') {
+      document
+        .querySelectorAll('script[data-gtm-id]')
+        .forEach((node) => node.parentNode?.removeChild(node));
+    }
+    return;
+  }
   ensureGtagStub();
 
   const stored = getStoredConsent();
   const granted = stored?.status === 'accepted';
+  const ids = getGtmContainerIds();
+  const alreadyLoaded =
+    typeof document !== 'undefined' &&
+    ids.length > 0 &&
+    ids.every((id) => Boolean(document.querySelector(`script[data-gtm-id="${id}"]`)));
 
   window.gtag!('consent', 'default', {
     analytics_storage: granted ? 'granted' : 'denied',
@@ -97,7 +110,7 @@ export function initAnalyticsConsent(): void {
     wait_for_update: 500,
   });
 
-  if (granted) {
+  if (granted && !alreadyLoaded) {
     window.gtag!('js', new Date());
     injectGtmScripts();
   }
@@ -109,7 +122,7 @@ export function initAnalyticsConsent(): void {
  */
 export function setAnalyticsConsent(status: ConsentStatus): void {
   if (typeof window === 'undefined') return;
-  ensureGtagStub();
+  const sensitive = isSensitiveRoute(window.location.pathname);
 
   const payload: StoredConsent = {
     status,
@@ -121,21 +134,32 @@ export function setAnalyticsConsent(status: ConsentStatus): void {
     // Ignore storage write errors
   }
 
+  if (sensitive || status !== 'accepted') {
+    if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+    }
+    if (typeof document !== 'undefined') {
+      document
+        .querySelectorAll('script[data-gtm-id]')
+        .forEach((node) => node.parentNode?.removeChild(node));
+    }
+    return;
+  }
+
+  ensureGtagStub();
   window.gtag!('consent', 'update', {
-    analytics_storage: status === 'accepted' ? 'granted' : 'denied',
+    analytics_storage: 'granted',
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
   });
-
-  if (status === 'accepted') {
-    window.gtag!('js', new Date());
-    injectGtmScripts();
-  } else if (typeof document !== 'undefined') {
-    document
-      .querySelectorAll('script[data-gtm-id]')
-      .forEach((node) => node.parentNode?.removeChild(node));
-  }
+  window.gtag!('js', new Date());
+  injectGtmScripts();
 }
 
 function isSensitiveRoute(rawPath: string): boolean {
@@ -157,6 +181,8 @@ export function trackPageView(path: string, title?: string): void {
   const stored = getStoredConsent();
   if (stored?.status !== 'accepted') return;
   if (isSensitiveRoute(path) || isSensitiveRoute(window.location.pathname)) return;
+
+  initAnalyticsConsent();
 
   const cleanPath = path.split(/[?#]/)[0] || '/';
   const cleanLocation = `${window.location.origin}${window.location.pathname}`;

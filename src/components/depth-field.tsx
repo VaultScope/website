@@ -20,6 +20,7 @@ import {
   type DepthFieldRotationDirection,
 } from './depth-model';
 import { prepareDepthImage, renderDepthFrame } from './depth-renderer';
+import { sanitizeSafeUrl } from '../lib/auth';
 import './depth-field.css';
 export type { DepthFieldOrigin, DepthFieldRotationDirection } from './depth-model';
 
@@ -397,14 +398,17 @@ export const DepthField = forwardRef<DepthFieldHandle, DepthFieldProps>(function
           {(buttonText || secondaryButtonText) && (
             <div className="depth-field-actions">
               {buttonText && (
-                <a className="depth-field-button" href={buttonHref}>
+                <a
+                  className="depth-field-button"
+                  href={/^#[A-Za-z0-9._-]+$/.test(buttonHref) ? buttonHref : sanitizeSafeUrl(buttonHref, true) ?? '#'}
+                >
                   {buttonText}
                 </a>
               )}
               {secondaryButtonText && (
                 <a
                   className="depth-field-button depth-field-button-secondary"
-                  href={secondaryButtonHref}
+                  href={/^#[A-Za-z0-9._-]+$/.test(secondaryButtonHref) ? secondaryButtonHref : sanitizeSafeUrl(secondaryButtonHref, true) ?? '#'}
                 >
                   {secondaryButtonText}
                 </a>

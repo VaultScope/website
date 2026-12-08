@@ -256,4 +256,49 @@ describe('ApiClient', () => {
       expect(JSON.parse(putCall[1].body)).toEqual({ name: 'New Name' });
     });
   });
+
+  describe('production fallback origin guard', () => {
+    it('does not fall back to api.vaultscope.de on non-production subdomains', async () => {
+      vi.stubGlobal('location', { ...window.location, hostname: 'staging.vaultscope.de' });
+      vi.resetModules();
+      const { api: stagingApi } = await import('./api');
+
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status: 503,
+        statusText: 'Service Unavailable',
+        json: () => Promise.resolve({ error: 'Down' }),
+      });
+
+      await expect(stagingApi.get('/storefront/catalog')).rejects.toThrow('Down');
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+      for (const call of mockFetch.mock.calls) {
+        expect(String(call[0])).not.toContain('https://api.vaultscope.de');
+      }
+      vi.unstubAllGlobals();
+    });
+
+    it('falls back to api.vaultscope.de on attempt 2 only for vaultscope.de', async () => {
+      vi.stubGlobal('location', { ...window.location, hostname: 'vaultscope.de' });
+      vi.resetModules();
+      const { api: prodApi } = await import('./api');
+
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: false,
+          status: 503,
+          statusText: 'Service Unavailable',
+          json: () => Promise.resolve({ error: 'Down' }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ ok: true }),
+        });
+
+      await expect(prodApi.get('/storefront/catalog')).resolves.toEqual({ ok: true });
+      expect(mockFetch.mock.calls[1][0]).toBe('https://api.vaultscope.de/api/storefront/catalog');
+      vi.unstubAllGlobals();
+    });
+  });
 });

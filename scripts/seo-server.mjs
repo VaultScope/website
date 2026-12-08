@@ -28,14 +28,17 @@ const TEMPLATE_PATH =
 const INTERNAL_API_BASE = (
   process.env.INTERNAL_API_URL || 'http://vaultscope-api:3000/api'
 ).replace(/\/$/, '');
-const FALLBACK_API_BASE = 'https://api.vaultscope.de/api';
+const FALLBACK_API_BASE = (process.env.SEO_FALLBACK_API_URL || '').trim().replace(/\/$/, '');
 
 const STATIC_CACHE_TTL_MS = 60 * 60 * 1000;
 const DYNAMIC_CACHE_TTL_MS = 2 * 60 * 1000;
+const NEGATIVE_CACHE_TTL_MS = 30 * 1000;
 const BLOG_LIST_TTL_MS = 60 * 1000;
 const MAX_CACHE_ENTRIES = 320;
+const MAX_NEGATIVE_CACHE_ENTRIES = 2000;
 const DYNAMIC_RATE_WINDOW_MS = 60 * 1000;
 const DYNAMIC_RATE_MAX_RENDERS = 60;
+const MAX_RATE_BUCKETS = 2000;
 
 class HttpError extends Error {
   constructor(statusCode, message) {
@@ -45,22 +48,34 @@ class HttpError extends Error {
 }
 
 function isTrustedProxyAddress(rawAddr) {
-  const addr = String(rawAddr || '').replace(/^::ffff:/i, '');
+  const addr = String(rawAddr || '').replace(/^::ffff:/i, '').trim();
   if (!addr) return false;
   if (addr === '127.0.0.1' || addr === '::1') return true;
   if (addr.startsWith('10.') || addr.startsWith('192.168.')) return true;
   if (/^172\.(1[6-9]|2\d|3[01])\./.test(addr)) return true;
   if (/^f[cd][0-9a-f]{2}:/i.test(addr)) return true;
-  return false;
+  const extraTrusted = (process.env.TRUSTED_PROXY_IPS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return extraTrusted.includes(addr);
 }
 
 function resolveClientIp(req) {
-  const remote = req.socket?.remoteAddress || 'unknown';
+  const remote = String(req.socket?.remoteAddress || 'unknown').replace(/^::ffff:/i, '').trim();
   if (isTrustedProxyAddress(remote)) {
     const xff = req.headers['x-forwarded-for'];
     if (typeof xff === 'string' && xff.trim()) {
-      const first = xff.split(',')[0].trim();
-      if (first) return first;
+      const hops = xff
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      for (let i = hops.length - 1; i >= 0; i--) {
+        if (!isTrustedProxyAddress(hops[i])) {
+          return hops[i];
+        }
+      }
+      if (hops.length > 0) return hops[0];
     }
   }
   return remote;
@@ -100,10 +115,12 @@ function setCachedPng(key, buffer, ttlMs, isDynamic) {
 }
 
 async function fetchApiJson(endpointPath, extraHeaders = {}) {
-  const bases = INTERNAL_API_BASE === FALLBACK_API_BASE
-    ? [INTERNAL_API_BASE]
-    : [INTERNAL_API_BASE, FALLBACK_API_BASE];
+  const bases =
+    FALLBACK_API_BASE && FALLBACK_API_BASE !== INTERNAL_API_BASE
+      ? [INTERNAL_API_BASE, FALLBACK_API_BASE]
+      : [INTERNAL_API_BASE];
 
+  let sawTransientFailure = false;
   for (const base of bases) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 1800);
@@ -117,9 +134,15 @@ async function fetchApiJson(endpointPath, extraHeaders = {}) {
         return await res.json();
       }
       if (res.status === 404) return null;
+      sawTransientFailure = true;
+      if (res.status === 429) break;
     } catch {
       clearTimeout(timer);
+      sawTransientFailure = true;
     }
+  }
+  if (sawTransientFailure) {
+    throw new HttpError(503, 'Upstream lookup temporarily unavailable');
   }
   return null;
 }
@@ -283,6 +306,31 @@ export function createSeoServer(options = {}) {
   const routeManifest = options.staticRoutes ?? staticRoutes;
   const fetchApi = options.fetchApi ?? fetchApiJson;
   const dynamicRenderBuckets = new Map();
+  const negativeCache = new Map();
+
+  function isNegativelyCached(key) {
+    const exp = negativeCache.get(key);
+    if (!exp) return false;
+    if (Date.now() > exp) {
+      negativeCache.delete(key);
+      return false;
+    }
+    return true;
+  }
+
+  function setNegativeCache(key) {
+    const now = Date.now();
+    if (negativeCache.size >= MAX_NEGATIVE_CACHE_ENTRIES) {
+      for (const [k, exp] of negativeCache) {
+        if (exp <= now) negativeCache.delete(k);
+      }
+      if (negativeCache.size >= MAX_NEGATIVE_CACHE_ENTRIES) {
+        const oldestKey = negativeCache.keys().next().value;
+        if (oldestKey) negativeCache.delete(oldestKey);
+      }
+    }
+    negativeCache.set(key, now + NEGATIVE_CACHE_TTL_MS);
+  }
 
   function consumeDynamicQuota(ip) {
     const now = Date.now();
@@ -290,13 +338,26 @@ export function createSeoServer(options = {}) {
     const prev = dynamicRenderBuckets.get(ip) || [];
     const recent = prev.filter((ts) => ts > cutoff);
     if (recent.length >= DYNAMIC_RATE_MAX_RENDERS) {
+      dynamicRenderBuckets.delete(ip);
       dynamicRenderBuckets.set(ip, recent);
       return false;
     }
     recent.push(now);
-    if (dynamicRenderBuckets.size > 2000) {
-      dynamicRenderBuckets.clear();
+    if (dynamicRenderBuckets.size >= MAX_RATE_BUCKETS) {
+      for (const [k, timestamps] of dynamicRenderBuckets) {
+        if (!timestamps.some((ts) => ts > cutoff)) {
+          dynamicRenderBuckets.delete(k);
+        }
+      }
+      let evictCount = Math.ceil(MAX_RATE_BUCKETS * 0.2);
+      while (dynamicRenderBuckets.size >= MAX_RATE_BUCKETS && evictCount > 0) {
+        const oldestKey = dynamicRenderBuckets.keys().next().value;
+        if (!oldestKey) break;
+        dynamicRenderBuckets.delete(oldestKey);
+        evictCount--;
+      }
     }
+    dynamicRenderBuckets.delete(ip);
     dynamicRenderBuckets.set(ip, recent);
     return true;
   }
@@ -331,8 +392,29 @@ export function createSeoServer(options = {}) {
         return;
       }
 
+      if (!consumeDynamicQuota(resolveClientIp(req))) {
+        res.writeHead(429, {
+          'Content-Type': 'text/plain',
+          'Retry-After': '60',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        res.end('Too Many Requests');
+        return;
+      }
+
+      if (isNegativelyCached(cacheKey)) {
+        res.writeHead(404, {
+          'Content-Type': 'text/plain',
+          'X-Content-Type-Options': 'nosniff',
+          'X-Robots-Tag': 'noindex',
+        });
+        res.end('SEO card route not found');
+        return;
+      }
+
       const meta = await resolveRouteMeta(routePath, { routeManifest, fetchApi });
       if (!meta) {
+        setNegativeCache(cacheKey);
         res.writeHead(404, {
           'Content-Type': 'text/plain',
           'X-Content-Type-Options': 'nosniff',
@@ -349,15 +431,6 @@ export function createSeoServer(options = {}) {
       }
 
       if (!pngBuf) {
-        if (!consumeDynamicQuota(resolveClientIp(req))) {
-          res.writeHead(429, {
-            'Content-Type': 'text/plain',
-            'Retry-After': '60',
-            'X-Content-Type-Options': 'nosniff',
-          });
-          res.end('Too Many Requests');
-          return;
-        }
         const rendered = await renderSeoCard({
           eyebrow: meta.eyebrow,
           title: meta.title,

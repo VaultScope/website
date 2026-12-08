@@ -30,6 +30,7 @@ import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { SeoHead } from '../components/SeoHead';
 import { buildBreadcrumbList, localizedSiteUrl } from '../lib/seoSchema';
 import { api } from '../lib/api';
+import { sanitizeSafeUrl } from '../lib/auth';
 import { getAppTierCompatibility, OCD_TIER_SPECS, parseOcdPlanSpecs, type OcdTierKey } from '../lib/ocdTiers';
 
 export interface SelfHostedCatalogApp {
@@ -599,14 +600,14 @@ export function Odp() {
                   value={appSearch}
                   onChange={(e) => setAppSearch(e.target.value)}
                   placeholder={t.deploy.appDirectory.searchPlaceholder}
-                  className="w-full h-10 rounded-md bg-[var(--bg-surface)] border border-[var(--line)] pl-10 pr-3.5 text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+                  className="w-full h-10 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-surface)] border border-[var(--line)] pl-10 pr-3.5 text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg)] transition-colors"
                 />
               </div>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 aria-label={t.deploy.appDirectory.categoryAriaLabel}
-                className="h-10 rounded-md bg-[var(--bg-surface)] border border-[var(--line)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+                className="h-10 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-surface)] border border-[var(--line)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--fg)] transition-colors"
               >
                 {appCategories.map((cat) => (
                   <option
@@ -622,7 +623,7 @@ export function Odp() {
                 value={selectedMinTier}
                 onChange={(e) => setSelectedMinTier(e.target.value as 'all' | OcdTierKey)}
                 aria-label={t.deploy.appDirectory.tierFilterAriaLabel}
-                className="h-10 rounded-md bg-[var(--bg-surface)] border border-[var(--line)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+                className="h-10 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-surface)] border border-[var(--line)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--fg)] transition-colors"
               >
                 <option value="all" className="bg-[var(--bg-surface)] text-[var(--fg)]">
                   {t.deploy.appDirectory.allTiers}
@@ -709,20 +710,23 @@ export function Odp() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 text-xs font-mono text-[var(--fg-faint)]">
                     <span>{app.imageTag}</span>
-                    {app.sourceUrl && /^https?:\/\//i.test(app.sourceUrl) && (
-                      <>
-                        <span>·</span>
-                        <a
-                          href={app.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
-                        >
-                          <span>{t.deploy.appDirectory.sourceLink}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </>
-                    )}
+                    {(() => {
+                      const safeSourceUrl = sanitizeSafeUrl(app.sourceUrl, false);
+                      return safeSourceUrl ? (
+                        <>
+                          <span>·</span>
+                          <a
+                            href={safeSourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
+                          >
+                            <span>{t.deploy.appDirectory.sourceLink}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </>
+                      ) : null;
+                    })()}
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -786,8 +790,8 @@ export function Odp() {
         </div>
       </section>
 
-      {/* D. Infrastructure Capabilities — Interactive Folded-Corner Technical Showcases */}
-      <section className="py-20 lg:py-28 bg-[var(--bg)] border-b border-[var(--line)]">
+      {/* D. Infrastructure Capabilities — Unified Showcases */}
+      <section className="py-20 lg:py-28 bg-[var(--bg-secondary)] border-b border-[var(--line)]">
         <div className="vs-container space-y-12">
           <div className="max-w-2xl space-y-2.5">
             <h2 className="text-display-m text-[var(--fg)]">
@@ -798,7 +802,7 @@ export function Odp() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[var(--line)]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {t.deploy.capabilities.items.map((item) => {
               const meta = CAPABILITY_TELEMETRY[item.id] || {
                 cornerCode: 'VaultScope OCD',
@@ -808,13 +812,12 @@ export function Odp() {
               return (
                 <InteractiveShowcase
                   key={item.id}
-                  variant="peel"
+                  variant="layer"
                   title={item.title}
                   description={item.desc}
                   cornerCode={meta.cornerCode}
                   cornerDetail={meta.cornerDetail}
                   specItems={meta.specs}
-                  className="border-r border-b border-[var(--line)]"
                 />
               );
             })}

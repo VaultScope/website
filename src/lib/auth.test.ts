@@ -103,6 +103,7 @@ describe('logout', () => {
     localStorage.setItem('vs_user_name', 'User');
     localStorage.setItem('vs_username', 'user');
     localStorage.setItem('vs_preview_mode', '1');
+    localStorage.setItem('vs_impersonating', '1');
     sessionStorage.setItem('vs_redirect', '/dashboard/vps');
 
     logout();
@@ -121,6 +122,7 @@ describe('logout', () => {
     expect(localStorage.getItem('vs_user_name')).toBeNull();
     expect(localStorage.getItem('vs_username')).toBeNull();
     expect(localStorage.getItem('vs_preview_mode')).toBeNull();
+    expect(localStorage.getItem('vs_impersonating')).toBeNull();
     expect(sessionStorage.getItem('vs_redirect')).toBeNull();
   });
 });

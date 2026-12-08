@@ -71,16 +71,16 @@ export function GuidesIndex() {
               return (
                 <article
                   key={guide.slug}
-                  className="rounded-xl border border-[var(--line)] bg-[var(--bg-card)] p-6 flex flex-col justify-between gap-5 hover:border-[var(--accent-bright)]/50 transition-colors"
+                  className="vs-card vs-squircle p-6 flex flex-col justify-between gap-5 hover:border-[var(--line-strong)] transition-colors"
                 >
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[var(--text-faint)]">
-                      <span className="text-[var(--accent-bright)]">{content.category}</span>
-                      <span className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-faint)]">
+                      <span className="font-medium text-[var(--accent-bright)]">{content.category}</span>
+                      <span className="font-mono flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {content.readingTimeMin} min
                       </span>
-                      <span className="flex items-center gap-1">
+                      <span className="font-mono flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
                         {guide.publishedAt}
                       </span>
@@ -92,22 +92,22 @@ export function GuidesIndex() {
                       </h2>
                     </LocaleLink>
 
-                    <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                    <p className="text-sm text-[var(--text-muted)] leading-relaxed">
                       {content.excerpt}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
+                  <div className="flex items-center justify-between pt-3 border-t border-[var(--line)]">
                     <div className="flex flex-wrap gap-2">
                       {guide.tags.slice(0, 3).map((tag) => (
-                        <span key={tag} className="text-[10px] font-mono text-[var(--text-faint)]">
+                        <span key={tag} className="font-mono text-xs text-[var(--text-faint)]">
                           #{tag}
                         </span>
                       ))}
                     </div>
                     <LocaleLink
                       to={`/guides/${guide.slug}`}
-                      className="inline-flex items-center gap-1 text-xs font-mono text-[var(--accent-bright)] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[var(--fg)] hover:text-[var(--accent-bright)] transition-colors"
                     >
                       <span>{isDe ? 'Lesen' : 'Read guide'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -120,12 +120,12 @@ export function GuidesIndex() {
             {unlistedPosts.map((post) => (
               <article
                 key={post.id}
-                className="rounded-xl border border-[var(--line)] bg-[var(--bg-card)] p-6 flex flex-col justify-between gap-5 hover:border-[var(--accent-bright)]/50 transition-colors"
+                className="vs-card vs-squircle p-6 flex flex-col justify-between gap-5 hover:border-[var(--line-strong)] transition-colors"
               >
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[var(--text-faint)]">
-                    <span className="text-[var(--accent-bright)]">{post.category || 'Guide'}</span>
-                    <span className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-faint)]">
+                    <span className="font-medium text-[var(--accent-bright)]">{post.category || 'Guide'}</span>
+                    <span className="font-mono flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
                       {new Date(post.published_at).toISOString().slice(0, 10)}
                     </span>
@@ -137,12 +137,12 @@ export function GuidesIndex() {
                     </h2>
                   </LocaleLink>
 
-                  <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3">
+                  <p className="text-sm text-[var(--text-muted)] leading-relaxed line-clamp-3">
                     {post.excerpt || post.content.replace(/<[^>]+>/g, '').slice(0, 180)}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-end pt-2 border-t border-[var(--line)]">
+                <div className="flex items-center justify-end pt-3 border-t border-[var(--line)]">
                   <LocaleLink
                     to={`/guides/${encodeURIComponent(post.slug)}`}
                     className="inline-flex items-center gap-1 text-xs font-mono text-[var(--accent-bright)] hover:underline"

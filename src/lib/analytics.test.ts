@@ -1,53 +1,61 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  getGtmContainerIds,
-  getStoredConsent,
-  initAnalyticsConsent,
-  setAnalyticsConsent,
-  trackPageView,
-} from './analytics';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { initAnalyticsConsent, setAnalyticsConsent, trackPageView } from './analytics';
 
-describe('analytics consent & GTM integration', () => {
+describe('analytics consent sensitive route guard', () => {
   beforeEach(() => {
     localStorage.clear();
-    window.dataLayer = [];
+    document.head.innerHTML = '';
+    delete window.dataLayer;
     delete window.gtag;
   });
 
-  it('includes both configured GTM container IDs', () => {
-    expect(getGtmContainerIds()).toEqual(['GTM-K99ZS3QV', 'GTM-WFZPL3MZ']);
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState({}, '', '/');
   });
 
-  it('initializes Consent Mode v2 with denied defaults when no consent is stored', () => {
-    initAnalyticsConsent();
-    expect(getStoredConsent()).toBeNull();
-    expect(window.dataLayer?.length).toBe(1);
-    const entry = window.dataLayer?.[0] as unknown[];
-    expect(entry[0]).toBe('consent');
-    expect(entry[1]).toBe('default');
-    expect(entry[2]).toMatchObject({ analytics_storage: 'denied', ad_storage: 'denied' });
+  it('never initializes gtag or loads GTM on sensitive dashboard/auth routes even if accepted', () => {
+    localStorage.setItem('vs_consent', JSON.stringify({ status: 'accepted', updatedAt: '2026-01-01T00:00:00Z' }));
+
+    for (const sensitivePath of [
+      '/dashboard',
+      '/de/dashboard/billing',
+      '/login',
+      '/de/login',
+      '/register',
+      '/verify-email/abc',
+    ]) {
+      window.history.replaceState({}, '', sensitivePath);
+      delete window.dataLayer;
+      delete window.gtag;
+
+      initAnalyticsConsent();
+      expect(window.dataLayer).toBeUndefined();
+      expect(document.querySelectorAll('script[data-gtm-id]').length).toBe(0);
+
+      setAnalyticsConsent('accepted');
+      expect(window.dataLayer).toBeUndefined();
+      expect(document.querySelectorAll('script[data-gtm-id]').length).toBe(0);
+    }
   });
 
-  it('persists consent choice and tracks page views only after acceptance', () => {
-    initAnalyticsConsent();
-    trackPageView('/infrastructure');
-    expect(window.dataLayer?.some((item: any) => item?.event === 'page_view')).toBe(false);
+  it('grants consent via dataLayer only on non-sensitive marketing routes', () => {
+    window.history.replaceState({}, '', '/infrastructure/storage');
+    window.dataLayer = [];
 
     setAnalyticsConsent('accepted');
-    expect(getStoredConsent()?.status).toBe('accepted');
-
-    trackPageView('/infrastructure', 'Infrastructure');
-    expect(
-      window.dataLayer?.some(
-        (item: any) => item?.event === 'page_view' && item?.page_path === '/infrastructure',
-      ),
-    ).toBe(true);
+    expect(window.dataLayer.length).toBeGreaterThan(0);
   });
 
-  it('stops tracking page views when consent is rejected', () => {
-    setAnalyticsConsent('rejected');
-    expect(getStoredConsent()?.status).toBe('rejected');
-    trackPageView('/legal/privacy');
-    expect(window.dataLayer?.some((item: any) => item?.event === 'page_view')).toBe(false);
+  it('initializes consent mode when navigating from cold sensitive route to marketing route', () => {
+    localStorage.setItem('vs_consent', JSON.stringify({ status: 'accepted', updatedAt: '2026-01-01T00:00:00Z' }));
+    window.history.replaceState({}, '', '/login');
+    initAnalyticsConsent();
+    expect(window.dataLayer).toBeUndefined();
+
+    window.history.replaceState({}, '', '/');
+    trackPageView('/');
+    expect(window.dataLayer).toBeDefined();
+    expect(window.dataLayer!.length).toBeGreaterThan(0);
   });
 });

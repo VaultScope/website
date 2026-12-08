@@ -142,6 +142,7 @@ export function clearAuthStorage(): void {
   localStorage.removeItem('vs_user_name');
   localStorage.removeItem('vs_username');
   localStorage.removeItem('vs_preview_mode');
+  localStorage.removeItem('vs_impersonating');
   sessionStorage.removeItem('vs_redirect');
 }
 

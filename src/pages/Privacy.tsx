@@ -371,10 +371,10 @@ export const Privacy = () => {
                 <ul className="list-disc pl-5 space-y-1 text-sm text-foreground/70">
                   <li><code className="font-mono text-xs">vs-theme</code> (localStorage): {isDe ? 'Dark-/Light-Mode-Einstellung.' : 'dark/light theme preference.'}</li>
                   <li><code className="font-mono text-xs">vs_token</code>, <code className="font-mono text-xs">vs_claims</code>, <code className="font-mono text-xs">vs_user_name</code>, <code className="font-mono text-xs">vs_username</code> (localStorage): {isDe ? 'Authentifizierte Portal-Sitzung (JWT) und Anzeigename.' : 'authenticated portal JWT session and display identity.'}</li>
-                  <li><code className="font-mono text-xs">vs_quick_nav</code> (localStorage): {isDe ? 'Individuelle Dashboard-Schnellnavigation.' : 'customized dashboard quick-navigation shortcuts.'}</li>
+                  <li><code className="font-mono text-xs">vs_quick_nav</code> &amp; <code className="font-mono text-xs">vs_dashboard_sidebar_collapsed</code> (localStorage): {isDe ? 'Individuelle Dashboard-Schnellnavigation und Sidebar-Ansicht.' : 'customized dashboard quick-navigation shortcuts and sidebar state.'}</li>
                   <li><code className="font-mono text-xs">vs_consent</code> (localStorage): {isDe ? 'Speicherung Ihrer Datenschutz- und Analyse-Einwilligung.' : 'stores your privacy & analytics consent choice.'}</li>
                   <li><code className="font-mono text-xs">vs_thread_*</code> / <code className="font-mono text-xs">vs_forum_threads_*</code> (localStorage): {isDe ? 'Lokal im Browser gespeicherte Forum-Diskussionen/Antworten.' : 'locally persisted forum threads and replies in your browser.'}</li>
-                  <li><code className="font-mono text-xs">vs_redirect</code> &amp; <code className="font-mono text-xs">chunk_reload_triggered</code> (sessionStorage): {isDe ? 'Weiterleitungsziel nach Login und Asset-Reload-Schutz.' : 'post-login redirect target and asset reload guard.'}</li>
+                  <li><code className="font-mono text-xs">vs_redirect</code>, <code className="font-mono text-xs">chunk_reload_triggered</code> &amp; <code className="font-mono text-xs">chunk_reload_boundary</code> (sessionStorage): {isDe ? 'Weiterleitungsziel nach Login und Asset-Reload-Schutz.' : 'post-login redirect target and asset reload guard.'}</li>
                 </ul>
                 <p className="text-sm mt-2">
                   <span className="text-foreground/50 font-medium">{isDe ? 'Rechtsgrundlage: ' : 'Legal basis: '}</span>

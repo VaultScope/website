@@ -62,7 +62,7 @@ export const InfrastructureCloud = () => {
       />
 
       {/* Live Cloud VPS Catalog Ledger */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
         <div className="vs-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
@@ -124,15 +124,15 @@ export const InfrastructureCloud = () => {
               </a>
             </div>
           ) : (
-            <RuledTable>
-              <table className="w-full min-w-[580px] sm:min-w-full text-left border-collapse border-t border-b border-[var(--line)]">
+            <RuledTable className="border-t border-[var(--line)]">
+              <table className="vs-table min-w-[580px] sm:min-w-full w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--line)] text-xs font-sans text-[var(--fg-faint)]">
-                    <th className="py-3.5 pr-5 font-medium">{isDe ? 'Instanz' : 'Instance'}</th>
-                    <th className="py-3.5 px-4 font-medium">vCPU</th>
-                    <th className="py-3.5 px-4 font-medium">RAM</th>
-                    <th className="py-3.5 px-4 font-medium">{isDe ? 'Speicher' : 'Storage'}</th>
-                    <th className="py-3.5 px-4 font-medium text-right">
+                  <tr>
+                    <th className="pl-0">{isDe ? 'Instanz' : 'Instance'}</th>
+                    <th>vCPU</th>
+                    <th>RAM</th>
+                    <th>{isDe ? 'Speicher' : 'Storage'}</th>
+                    <th className="text-right">
                       {isTaxExempt
                         ? isDe
                           ? 'Monatspreis (gem. § 19 UStG)'
@@ -141,7 +141,7 @@ export const InfrastructureCloud = () => {
                           ? `Monatspreis (inkl. ${taxConfig.taxRatePercent}% MwSt.)`
                           : `Monthly Rate (incl. ${taxConfig.taxRatePercent}% VAT)`}
                     </th>
-                    <th className="py-3.5 pl-5 font-medium text-right">{isDe ? 'Aktion' : 'Action'}</th>
+                    <th className="text-right pr-0">{isDe ? 'Aktion' : 'Action'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--line)]">
@@ -196,7 +196,7 @@ export const InfrastructureCloud = () => {
       </section>
 
       {/* Architecture & Use Cases — Divided Two-Column Structural Split */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[var(--line)] items-start">
           <div className="lg:col-span-7 lg:pr-12 pb-12 lg:pb-0">
             <p className="vs-eyebrow mb-2">{isDe ? 'Plattform-Stack' : 'Platform Stack'}</p>

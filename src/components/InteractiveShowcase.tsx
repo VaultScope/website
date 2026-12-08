@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { LocaleLink } from '../i18n/LocaleLink';
 
 export interface ShowcaseLayerNode {
@@ -11,6 +11,8 @@ export interface InteractiveShowcaseProps {
   variant?: 'peel' | 'layer';
   title: string;
   beta?: boolean;
+  statusLabel?: string;
+  statusOk?: boolean;
   description: string;
   href?: string;
   cta?: string;
@@ -23,15 +25,15 @@ export interface InteractiveShowcaseProps {
 }
 
 /**
- * Restrained, Vercel-inspired interactive product showcase.
- * - `peel`: Folded-corner surface peel revealing an underlying blueprint grid and real technical telemetry.
- * - `layer`: Perspective layer shift aligning real architectural pipeline stages.
- * Supports pointer hover, keyboard `:focus-within`, touch tap-to-inspect toggle, and `prefers-reduced-motion`.
+ * Unified VaultScope ecosystem showcase card.
+ * Uses one consistent elevated surface, concentric inset spec panel,
+ * tabular/monospace alignment strictly for technical values, and optional progressive disclosure via Specs.
  */
 export const InteractiveShowcase: React.FC<InteractiveShowcaseProps> = ({
-  variant = 'peel',
   title,
   beta = false,
+  statusLabel,
+  statusOk = true,
   description,
   href,
   cta,
@@ -44,163 +46,112 @@ export const InteractiveShowcase: React.FC<InteractiveShowcaseProps> = ({
 }) => {
   const [revealed, setRevealed] = useState(false);
 
-  if (variant === 'layer') {
-    return (
-      <article
-        data-revealed={revealed ? 'true' : 'false'}
-        className={`vs-showcase vs-showcase-layer group flex flex-col justify-between ${className}`}
-      >
-        <div className="p-8 lg:p-10 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <h3 className="text-h3 text-[var(--fg)]">
-                {href ? (
-                  <LocaleLink
-                    to={href}
-                    className="hover:text-[var(--fg-secondary)] transition-colors focus:outline-none"
-                  >
-                    {title}
-                  </LocaleLink>
-                ) : (
-                  title
-                )}
-              </h3>
-              {beta && <span className="vs-tag-beta">Beta</span>}
-            </div>
+  const normalizedSpecs: ShowcaseLayerNode[] =
+    nodes.length > 0
+      ? nodes
+      : specItems.map((item) => ({
+          label: item,
+          detail: '',
+        }));
 
-            {nodes.length > 0 && (
-              <button
-                type="button"
-                aria-expanded={revealed}
-                onClick={() => setRevealed((v) => !v)}
-                className="sm:hidden text-[11px] font-mono text-[var(--fg-faint)] hover:text-[var(--fg)] px-2 py-0.5 rounded border border-[var(--line)] cursor-pointer"
-              >
-                {toggleInspectLabel}
-              </button>
-            )}
-          </div>
-
-          <p className="text-[15px] text-[var(--fg-secondary)] leading-relaxed max-w-[54ch]">
-            {description}
-          </p>
-        </div>
-
-        <div className="vs-showcase-layer-stage px-8 lg:px-10 py-6 space-y-5">
-          {nodes.length > 0 && (
-            <div className="vs-showcase-reveal-drawer grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {nodes.map((node, i) => (
-                <div
-                  key={node.label}
-                  style={{ transitionDelay: `${i * 35}ms` }}
-                  className="vs-showcase-layer-node px-3 py-2.5 rounded bg-[var(--bg)] border border-[var(--line)]"
-                >
-                  <div className="font-mono text-[11px] text-[var(--fg)] truncate">{node.label}</div>
-                  <div className="text-[11px] text-[var(--fg-faint)] truncate mt-0.5">
-                    {node.detail}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {href && cta && (
-            <div className="flex items-center justify-between pt-1">
-              <LocaleLink
-                to={href}
-                className="inline-flex items-center gap-2 text-sm font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
-              >
-                <span>{cta}</span>
-                <ArrowRight className="w-4 h-4 text-[var(--fg-faint)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 transition-all" />
-              </LocaleLink>
-              {cornerCode && (
-                <span className="font-mono text-[11px] text-[var(--fg-faint)]">{cornerCode}</span>
-              )}
-            </div>
-          )}
-        </div>
-      </article>
-    );
-  }
+  const hasSpecs = normalizedSpecs.length > 0 || Boolean(cornerCode || cornerDetail);
 
   return (
     <article
       data-revealed={revealed ? 'true' : 'false'}
-      className={`vs-showcase vs-showcase-peel group ${className}`}
+      className={`vs-showcase group p-6 lg:p-7 flex flex-col justify-between gap-6 ${className}`}
     >
-      {/* Blueprint grid & technical telemetry underneath peeled corner */}
-      <div className="vs-showcase-underlay" aria-hidden="true" />
-      {(cornerCode || cornerDetail) && (
-        <div className="vs-showcase-corner-spec font-mono" aria-hidden="true">
-          {cornerCode && (
-            <div className="text-[11px] font-medium text-[var(--fg)]">{cornerCode}</div>
-          )}
-          {cornerDetail && (
-            <div className="text-[10px] text-[var(--fg-faint)] mt-0.5 max-w-[110px] leading-tight">
-              {cornerDetail}
-            </div>
-          )}
-        </div>
-      )}
-      <div className="vs-showcase-flap" aria-hidden="true" />
-
-      {/* Foreground minimal surface */}
-      <div className="vs-showcase-surface p-8 lg:p-10 flex flex-col justify-between gap-10">
-        <div className="space-y-4 pr-8">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h3 className="text-h3 text-[var(--fg)]">
-                {href ? (
-                  <LocaleLink
-                    to={href}
-                    className="hover:text-[var(--fg-secondary)] transition-colors focus:outline-none"
-                  >
-                    {title}
-                  </LocaleLink>
-                ) : (
-                  title
-                )}
-              </h3>
-              {beta && <span className="vs-tag-beta">Beta</span>}
-            </div>
-
-            {(cornerCode || specItems.length > 0) && (
-              <button
-                type="button"
-                aria-expanded={revealed}
-                onClick={() => setRevealed((v) => !v)}
-                className="sm:hidden text-[11px] font-mono text-[var(--fg-faint)] hover:text-[var(--fg)] px-2 py-0.5 rounded border border-[var(--line)] cursor-pointer shrink-0"
-              >
-                {toggleInspectLabel}
-              </button>
-            )}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3 min-h-[24px]">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {statusLabel ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--fg-secondary)]">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    statusOk ? 'bg-[var(--ok)]' : 'bg-[var(--fg-faint)]'
+                  }`}
+                />
+                <span>{statusLabel}</span>
+              </span>
+            ) : cornerCode ? (
+              <span className="font-mono text-xs text-[var(--fg-secondary)]">{cornerCode}</span>
+            ) : null}
+            {beta && <span className="vs-tag-beta">Beta</span>}
           </div>
 
-          <p className="text-[15px] text-[var(--fg-secondary)] leading-relaxed max-w-[52ch]">
-            {description}
-          </p>
+          {hasSpecs && (
+            <button
+              type="button"
+              aria-expanded={revealed}
+              onClick={() => setRevealed((v) => !v)}
+              className={`h-7 px-2.5 rounded-[var(--radius-xs)] vs-squircle border text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer touch-manipulation ${
+                revealed
+                  ? 'border-[var(--accent-border)] bg-[var(--accent-subtle)] text-[var(--fg)]'
+                  : 'border-[var(--line)] bg-[var(--bg-inset)] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:border-[var(--line-strong)]'
+              }`}
+            >
+              <span>{toggleInspectLabel}</span>
+              <ChevronDown
+                className={`w-3 h-3 transition-transform duration-150 ${revealed ? 'rotate-180' : ''}`}
+              />
+            </button>
+          )}
         </div>
 
-        <div className="space-y-5">
-          {specItems.length > 0 && (
-            <div className="vs-showcase-reveal-drawer flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-xs text-[var(--fg-faint)]">
-              {specItems.map((spec) => (
-                <span key={spec}>{spec}</span>
-              ))}
-            </div>
-          )}
-
-          {href && cta && (
-            <div>
+        <div className="space-y-2">
+          <h3 className="text-h3 text-[var(--fg)]">
+            {href ? (
               <LocaleLink
                 to={href}
-                className="inline-flex items-center gap-2 text-sm font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
+                className="hover:text-[var(--fg-secondary)] transition-colors focus-visible:outline-none"
               >
-                <span>{cta}</span>
-                <ArrowRight className="w-4 h-4 text-[var(--fg-faint)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 transition-all" />
+                {title}
               </LocaleLink>
-            </div>
-          )}
+            ) : (
+              title
+            )}
+          </h3>
+          <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">{description}</p>
         </div>
+      </div>
+
+      <div className="space-y-4">
+        {normalizedSpecs.length > 0 && (
+          <div className="vs-showcase-inset p-3.5 space-y-2">
+            {normalizedSpecs.map((spec) => (
+              <div
+                key={spec.label}
+                className="flex items-baseline justify-between gap-3 text-xs leading-snug"
+              >
+                <span className="text-[var(--fg)] font-mono">{spec.label}</span>
+                {spec.detail && (
+                  <span className="text-[var(--fg-secondary)] text-right">{spec.detail}</span>
+                )}
+              </div>
+            ))}
+            {revealed && (cornerCode || cornerDetail) && (
+              <div className="pt-2 mt-2 border-t border-[var(--line)] flex items-baseline justify-between gap-3 text-xs font-mono text-[var(--fg-secondary)]">
+                {cornerCode && <span>{cornerCode}</span>}
+                {cornerDetail && <span className="text-right">{cornerDetail}</span>}
+              </div>
+            )}
+          </div>
+        )}
+
+        {href && cta && (
+          <div className="pt-1 flex items-center justify-between gap-3">
+            <LocaleLink
+              to={href}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
+            >
+              <span>{cta}</span>
+              <ArrowRight className="w-4 h-4 text-[var(--fg-faint)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 transition-all" />
+            </LocaleLink>
+            {statusLabel && cornerCode && (
+              <span className="font-mono text-xs text-[var(--fg-secondary)]">{cornerCode}</span>
+            )}
+          </div>
+        )}
       </div>
     </article>
   );

@@ -40,6 +40,7 @@ export const WaitlistForm = (_props: {
 
       const res = await fetch(endpoint, {
         method: 'POST',
+        credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: trimmedEmail,
@@ -87,7 +88,7 @@ export const WaitlistForm = (_props: {
           </LocaleLink>
           <a
             href="mailto:info@vaultscope.de?subject=VaultScope%20Allocation%20Inquiry"
-            className="btn-secondary h-9 px-4 text-xs font-mono"
+            className="btn-secondary h-10 px-4 text-xs"
           >
             info@vaultscope.de
           </a>
@@ -133,7 +134,7 @@ export const WaitlistForm = (_props: {
               placeholder={(t.waitlistForm as any).namePlaceholder || (locale === 'de' ? 'Ihr Name' : 'Your Name')}
               aria-label={(t.waitlistForm as any).namePlaceholder || (locale === 'de' ? 'Ihr Name' : 'Your Name')}
               disabled={status === 'loading'}
-              className="w-full h-10 px-3.5 rounded-md bg-[var(--bg)] border border-[var(--line)] text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg)] transition-colors disabled:opacity-50"
+              className="w-full h-11 px-3.5 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg)] border border-[var(--line)] text-base sm:text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg)] transition-colors disabled:opacity-50"
             />
           </div>
           <div className="sm:col-span-7">
@@ -156,13 +157,13 @@ export const WaitlistForm = (_props: {
                   (locale === 'de' ? 'E-Mail-Adresse' : 'Email address')
                 }
                 disabled={status === 'loading'}
-                className="flex-1 h-10 px-3.5 rounded-md bg-[var(--bg)] border border-[var(--line)] text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg)] transition-colors disabled:opacity-50"
+                className="w-full sm:flex-1 h-11 min-h-[44px] px-3.5 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg)] border border-[var(--line)] text-base sm:text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg)] transition-colors disabled:opacity-50"
               />
               <Button
                 type="submit"
                 variant="primary"
                 disabled={status === 'loading'}
-                className="h-10 px-5 shrink-0 disabled:opacity-50"
+                className="h-11 px-5 shrink-0 disabled:opacity-50"
               >
                 {status === 'loading' ? t.waitlistForm.sending : t.waitlistForm.notifyMe}
               </Button>

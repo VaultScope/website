@@ -94,14 +94,14 @@ const COMPONENTS = {
 function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
-    branch: 'dev', // Default release channel for latest features
+    branch: 'main',
     branchExplicit: false,
     components: 'all',
     skipDeps: false,
     skipEnv: false,
     skipGit: false,
     excludeAuthentik: true, // Default to true per system architecture
-    seed: true,
+    seed: false,
     yes: false,
     overwriteEnv: false,
   };
@@ -258,7 +258,7 @@ async function installDependencies(component) {
   try {
     if (type === 'node') {
       const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-      await execFileCommand(npmBin, ['install'], dir, process.platform === 'win32');
+      await execFileCommand(npmBin, ['ci'], dir, process.platform === 'win32');
       log.success(`Installed Node.js dependencies for ${name}`);
     } else if (type === 'rust') {
       log.info('Rust dependencies will be fetched on first build (cargo build/run)');
@@ -316,9 +316,30 @@ async function configureEnvironment(component, options) {
   }
 
   if (component === 'api') {
-    const dbPassword = process.env.VAULTSCOPE_DB_PASSWORD || 'vaultscope_dev';
+    const existingDbPass = (() => {
+      const match = envContent.match(/^DATABASE_URL=postgres:\/\/[^:]+:([^@]+)@/m);
+      if (!match) return null;
+      try {
+        const decoded = decodeURIComponent(match[1].trim());
+        if (decoded && decoded !== 'postgres_dev' && decoded !== 'vaultscope_dev' && !decoded.includes('change-me')) {
+          return decoded;
+        }
+      } catch {
+        // Ignore malformed URL encoding
+      }
+      return null;
+    })();
+    const dbPassword =
+      process.env.VAULTSCOPE_DB_PASSWORD?.trim() ||
+      existingDbPass ||
+      crypto.randomBytes(24).toString('base64url');
     if (!process.env.VAULTSCOPE_DB_PASSWORD) {
-      log.warn('Using default local dev DB password for DATABASE_URL (set VAULTSCOPE_DB_PASSWORD or update .env before any non-local deployment).');
+      process.env.VAULTSCOPE_DB_PASSWORD = dbPassword;
+      log.info(
+        existingDbPass
+          ? 'Reusing existing database password from DATABASE_URL.'
+          : 'Generated cryptographically random VAULTSCOPE_DB_PASSWORD for DATABASE_URL.',
+      );
     }
     envContent = updateEnvVar(
       envContent,
@@ -385,7 +406,7 @@ async function configureEnvironment(component, options) {
 async function runDatabaseSetup(options) {
   log.title('🗄️  Database Setup & Migrations');
 
-  const answer = await askQuestion('Run database migrations and seeding now? (Y/n): ', options, 'y');
+  const answer = await askQuestion('Run database migrations now? (Y/n): ', options, 'y');
   if (answer.toLowerCase() !== 'y') {
     log.info('Skipping database setup. You can run it anytime with:');
     log.info('  node scripts/setup-db.js');
@@ -396,9 +417,14 @@ async function runDatabaseSetup(options) {
     const setupScriptPath = path.join(__dirname, 'scripts', 'setup-db.js');
     if (fs.existsSync(setupScriptPath)) {
       log.info('Executing setup-db.js...');
+      if (options.seed) {
+        process.env.VAULTSCOPE_SEED_DB = 'true';
+      } else {
+        delete process.env.VAULTSCOPE_SEED_DB;
+      }
       const { runSetup } = require(setupScriptPath);
       runSetup();
-      log.success('Database migrations and seeding completed successfully.');
+      log.success('Database migrations completed successfully.');
     } else {
       log.warn(`Setup script not found at ${setupScriptPath}. Attempting sqlx fallback...`);
       const dbCrateDir = path.join('VaultScope-API', 'crates', 'db');
@@ -476,16 +502,16 @@ async function main() {
   // Unified release channel / branch selection across all repositories
   if (!options.branchExplicit && !options.yes) {
     console.log(`${colors.bright}Release Channel / Branch Selection:${colors.reset}`);
-    console.log(`  ${colors.green}1) dev${colors.reset}  - Latest active development (Recommended; required for upcoming updates)`);
-    console.log(`  ${colors.blue}2) main${colors.reset} - Production stable releases\n`);
+    console.log(`  ${colors.blue}1) main${colors.reset} - Production stable releases (Recommended)`);
+    console.log(`  ${colors.green}2) dev${colors.reset}  - Latest active development\n`);
     console.log(`${colors.gray}  Note: Branch is selected globally for all components because updates across`);
     console.log(`  Storefront, API, and Admin are coupled and may not be published to main simultaneously.${colors.reset}\n`);
 
-    const branchChoice = await askQuestion('Select branch [1=dev / 2=main] (default: dev): ', options, 'dev');
-    if (branchChoice === '2' || branchChoice.toLowerCase() === 'main') {
-      options.branch = 'main';
-    } else {
+    const branchChoice = await askQuestion('Select branch [1=main / 2=dev] (default: 1): ', options, '1');
+    if (branchChoice === '2' || branchChoice.toLowerCase() === 'dev') {
       options.branch = 'dev';
+    } else {
+      options.branch = 'main';
     }
     log.info(`Using release branch: ${colors.bright}${options.branch}${colors.reset}\n`);
   }

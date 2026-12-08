@@ -23,7 +23,7 @@ export const NotFound = () => {
 
   return (
     <div
-      className="relative flex-1 flex flex-col items-center justify-end min-h-[calc(100dvh-3.5rem)] overflow-hidden px-5 sm:px-6 pt-56 sm:pt-72 lg:pt-80 pb-12 sm:pb-14 bg-[var(--bg)] text-[var(--fg)] transition-colors duration-200"
+      className="relative flex-1 flex flex-col items-center justify-end min-h-[calc(100dvh-4rem)] overflow-hidden px-5 sm:px-6 pt-56 sm:pt-72 lg:pt-80 pb-12 sm:pb-14 bg-[var(--bg)] text-[var(--fg)] transition-colors duration-200"
     >
       {/* Full-bleed raymarched Schwarzschild Black Hole background (light & dark theme adaptive, zero cutting borders) */}
       <NotFoundBlackHoleScene isDe={isDe} />
@@ -38,7 +38,7 @@ export const NotFound = () => {
         </p>
 
         {/* Attempted Route Badge */}
-        <div className="mt-5 inline-flex items-center px-3.5 py-1 rounded-full border border-[var(--accent-border)] bg-[var(--bg-card)]/85 backdrop-blur-xs font-mono text-xs text-[var(--fg)] max-w-full overflow-hidden">
+        <div className="mt-5 inline-flex items-center px-3.5 py-1.5 rounded-[var(--radius-xs)] vs-squircle border border-[var(--accent-border)] bg-[var(--bg-elevated)] font-mono text-xs text-[var(--fg)] max-w-full overflow-hidden">
           <span className="truncate">{location.pathname || '/'}</span>
         </div>
 

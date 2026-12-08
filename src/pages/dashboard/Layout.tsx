@@ -8,6 +8,7 @@ import {
   Cpu,
   FolderLock,
   LifeBuoy,
+  KeyRound,
   User,
   LogOut,
   Plus,
@@ -18,6 +19,8 @@ import {
   ArrowUpRight,
   ChevronDown,
   ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useTheme } from '../../hooks/useTheme';
@@ -29,6 +32,8 @@ import {
   type AuthClaims,
 } from '../../lib/auth';
 
+const SIDEBAR_STORAGE_KEY = 'vs_dashboard_sidebar_collapsed';
+
 const navItems = [
   { name: 'Overview', path: '/dashboard', icon: LayoutDashboard, exact: true },
   { name: 'Orders', path: '/dashboard/orders', icon: ClipboardList },
@@ -37,6 +42,7 @@ const navItems = [
   { name: 'OCD', path: '/dashboard/odp', icon: Cpu, beta: true },
   { name: 'SFTP', path: '/dashboard/sftp', icon: FolderLock },
   { name: 'Support', path: '/dashboard/support', icon: LifeBuoy },
+  { name: 'API', path: '/dashboard/api', icon: KeyRound },
   { name: 'Account', path: '/dashboard/profile', icon: User },
 ];
 
@@ -45,6 +51,15 @@ export function DashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [hoveredTooltip, setHoveredTooltip] = useState<{ path: string; top: number } | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [impersonationError, setImpersonationError] = useState<string | null>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -160,6 +175,7 @@ export function DashboardLayout() {
       void import('./OdpDetail').catch(() => {});
       void import('./SftpStorage').catch(() => {});
       void import('./SupportList').catch(() => {});
+      void import('./ApiKeys').catch(() => {});
       void import('./NewService').catch(() => {});
     }, 150);
     return () => window.clearTimeout(timer);
@@ -182,6 +198,18 @@ export function DashboardLayout() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [userMenuOpen]);
+
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage restrictions
+      }
+      return next;
+    });
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('vs_impersonating');
@@ -250,6 +278,7 @@ export function DashboardLayout() {
     }
     return cleanPath === item.path || cleanPath.startsWith(item.path + '/');
   };
+  const activeItem = navItems.find(isItemActive) ?? navItems[0];
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col">
@@ -269,218 +298,356 @@ export function DashboardLayout() {
         </div>
       )}
 
-      {/* Operational Control-Plane Top Bar */}
-      <header className="sticky top-0 left-0 right-0 h-14 z-50 bg-[var(--bg)] border-b border-[var(--line)]">
-        <div className="w-full px-3 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-3 xl:gap-6 h-full min-w-0">
-            <Link
-              to="/"
-              className="inline-flex items-center h-full select-none shrink-0 -ml-1 sm:-ml-2"
-              title="Back to Storefront"
-            >
-              <img
-                src={
-                  theme === 'dark'
-                    ? '/logos/vaultscope-lockup-dark.png'
-                    : '/logos/vaultscope-lockup-light.png'
-                }
-                alt="VaultScope"
-                width={1705}
-                height={370}
-                className="h-[28px] sm:h-[40px] xl:h-[44px] w-auto aspect-[1705/370] object-contain shrink-0"
-              />
-            </Link>
-
-            <span className="hidden sm:inline-block h-4 w-px bg-[var(--line)]" aria-hidden="true" />
-
-            <nav
-              aria-label="Dashboard navigation"
-              className="hidden lg:flex items-center gap-0.5 h-full"
-            >
-              {navItems.map((item) => {
-                const active = isItemActive(item);
-                const Icon = item.icon;
-                return (
-                  <div key={item.path} className="relative h-full flex items-center">
-                    <Link
-                      to={item.path}
-                      className={`group h-8 px-2.5 rounded-md flex items-center gap-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-150 ${
-                        active
-                          ? 'text-[var(--fg)] bg-[var(--bg-elevated)]'
-                          : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)]/60'
-                      }`}
-                    >
-                      <Icon
-                        className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                          active
-                            ? 'text-[var(--fg)]'
-                            : 'text-[var(--fg-faint)] group-hover:text-[var(--fg-muted)]'
-                        }`}
-                      />
-                      <span>{item.name}</span>
-                      {item.beta && <span className="vs-tag-beta">Beta</span>}
-                    </Link>
-                    {active && (
-                      <span className="pointer-events-none absolute bottom-0 inset-x-2 h-[1.5px] bg-[var(--fg)]" />
-                    )}
-                  </div>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Right Operational Actions */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              to="/dashboard/new"
-              className="vs-btn-primary h-8 px-3 text-xs rounded-md"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Deploy</span>
-            </Link>
+      <div className="flex flex-1 min-h-0">
+        {/* Desktop Collapsible Left Sidebar */}
+        <aside
+          aria-label="Dashboard sidebar"
+          className={`hidden lg:flex flex-col shrink-0 border-r border-[var(--line)] bg-[var(--bg)] sticky top-0 h-screen z-40 transition-[width] duration-200 ease-out ${
+            sidebarCollapsed ? 'w-16' : 'w-56'
+          }`}
+        >
+          <div
+            className={`h-14 border-b border-[var(--line)] flex items-center shrink-0 ${
+              sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+            }`}
+          >
+            {!sidebarCollapsed && (
+              <Link
+                to="/"
+                className="inline-flex items-center h-full select-none min-w-0"
+                title="Back to Storefront"
+              >
+                <img
+                  src={
+                    theme === 'dark'
+                      ? '/logos/vaultscope-lockup-dark.png'
+                      : '/logos/vaultscope-lockup-light.png'
+                  }
+                  alt="VaultScope"
+                  width={1705}
+                  height={370}
+                  className="h-[32px] w-auto aspect-[1705/370] object-contain shrink-0"
+                />
+              </Link>
+            )}
 
             <button
               type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
+              onClick={toggleSidebarCollapsed}
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!sidebarCollapsed}
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] border border-transparent hover:border-[var(--line)] transition-colors cursor-pointer shrink-0"
             >
-              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            </button>
-
-            <div className="hidden sm:block h-4 w-px bg-[var(--line)] mx-0.5" />
-
-            <div className="relative hidden md:block" ref={userMenuRef}>
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((v) => !v)}
-                aria-expanded={userMenuOpen}
-                aria-haspopup="menu"
-                className={`flex items-center gap-2 h-8 px-2.5 rounded-md border text-xs font-medium text-[var(--fg)] transition-colors cursor-pointer max-w-[175px] ${
-                  userMenuOpen
-                    ? 'border-[var(--line-strong)] bg-[var(--bg-elevated)]'
-                    : 'border-[var(--line)] bg-[var(--bg-surface)] hover:border-[var(--line-strong)] hover:bg-[var(--bg-elevated)]'
-                }`}
-                title={storedUsername || claims?.email || 'Account'}
-              >
-                <User className="w-3.5 h-3.5 text-[var(--fg-muted)] shrink-0" />
-                <span className="truncate font-mono text-[11.5px]">
-                  {storedUsername ? `@${storedUsername}` : claims?.name || claims?.email || 'Account'}
-                </span>
-                <ChevronDown
-                  className={`w-3 h-3 text-[var(--fg-faint)] shrink-0 transition-transform duration-150 ${
-                    userMenuOpen ? 'rotate-180 text-[var(--fg)]' : ''
-                  }`}
-                />
-              </button>
-
-              {userMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 vs-dropdown-panel p-1.5 z-50">
-                  <div className="px-3 py-2 mb-1 border-b border-[var(--line)] min-w-0">
-                    <p className="text-xs font-semibold text-[var(--fg)] truncate">
-                      {storedUsername ? `@${storedUsername}` : claims?.name || 'VaultScope User'}
-                    </p>
-                    <p className="text-[11px] font-mono text-[var(--fg-muted)] truncate mt-0.5">
-                      {claims?.email || 'Authenticated Session'}
-                    </p>
-                  </div>
-
-                  <div className="space-y-0.5">
-                    <Link
-                      to="/dashboard/profile"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-2.5">
-                        <User className="w-3.5 h-3.5 text-[var(--fg-muted)] shrink-0" />
-                        <span>Account &amp; Quick Nav</span>
-                      </span>
-                      <ChevronRight className="w-3 h-3 text-[var(--fg-faint)]" />
-                    </Link>
-                    <Link
-                      to="/"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-2.5">
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-muted)] shrink-0" />
-                        <span>Return to Storefront</span>
-                      </span>
-                    </Link>
-                  </div>
-
-                  <div className="my-1 border-t border-[var(--line)]" />
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer text-left"
-                  >
-                    <LogOut className="w-3.5 h-3.5 text-[var(--err)] shrink-0" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
               )}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Sign out"
-              aria-label="Sign out"
-              className="md:hidden w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer shrink-0"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              aria-expanded={mobileMenuOpen}
-              className="lg:hidden w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer shrink-0"
-            >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
-        </div>
 
-        {/* Mobile Operational Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-4 pb-4 pt-2 bg-[var(--bg)] border-b border-[var(--line)] space-y-1 shadow-lg">
+          <nav aria-label="Dashboard navigation" className="flex-1 min-h-0 overflow-y-auto py-3 px-2 space-y-1">
             {navItems.map((item) => {
               const active = isItemActive(item);
               const Icon = item.icon;
               return (
-                <Link
+                <div
                   key={item.path}
-                  to={item.path}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-[var(--bg-elevated)] text-[var(--fg)]'
-                      : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)]'
-                  }`}
+                  className="relative group"
+                  onMouseEnter={(e) => {
+                    if (!sidebarCollapsed) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setHoveredTooltip({ path: item.path, top: rect.top + rect.height / 2 });
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredTooltip((prev) => (prev?.path === item.path ? null : prev));
+                  }}
+                  onFocus={(e) => {
+                    if (!sidebarCollapsed) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setHoveredTooltip({ path: item.path, top: rect.top + rect.height / 2 });
+                  }}
+                  onBlur={() => {
+                    setHoveredTooltip((prev) => (prev?.path === item.path ? null : prev));
+                  }}
                 >
-                  <Icon className="w-4 h-4 text-[var(--fg-secondary)]" />
-                  <span>{item.name}</span>
-                  {item.beta && <span className="vs-tag-beta">Beta</span>}
-                </Link>
+                  <Link
+                    to={item.path}
+                    aria-label={item.name}
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative flex items-center h-9 rounded-md text-[12.5px] font-medium transition-colors duration-150 ${
+                      sidebarCollapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5'
+                    } ${
+                      active
+                        ? 'text-[var(--fg)] bg-[var(--bg-elevated)]'
+                        : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)]/60'
+                    }`}
+                  >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r bg-[var(--fg)]"
+                      />
+                    )}
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        active
+                          ? 'text-[var(--fg)]'
+                          : 'text-[var(--fg-faint)] group-hover:text-[var(--fg-muted)]'
+                      }`}
+                    />
+                    {!sidebarCollapsed && (
+                      <>
+                        <span className="truncate">{item.name}</span>
+                        {item.beta && <span className="vs-tag-beta ml-auto">Beta</span>}
+                      </>
+                    )}
+                  </Link>
+                </div>
               );
             })}
-            <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between px-3 text-xs text-[var(--fg-muted)]">
-              <Link to="/" className="inline-flex items-center gap-1 hover:text-[var(--fg)]">
-                <span>Storefront</span>
-                <ArrowUpRight className="w-3 h-3" />
+          </nav>
+
+          {sidebarCollapsed &&
+            navItems.map((item) => {
+              const isVisible = hoveredTooltip?.path === item.path;
+              return (
+                <div
+                  key={`tooltip-${item.path}`}
+                  role="tooltip"
+                  style={isVisible ? { top: `${hoveredTooltip.top}px` } : { top: '-9999px' }}
+                  className={`pointer-events-none fixed left-16 -translate-y-1/2 ml-2.5 px-2.5 py-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--line-strong)] text-xs font-medium text-[var(--fg)] shadow-lg whitespace-nowrap z-50 flex items-center gap-1.5 transition-opacity duration-150 ${
+                    isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-1'
+                  }`}
+                >
+                  <span>{item.name}</span>
+                  {item.beta && <span className="vs-tag-beta">Beta</span>}
+                </div>
+              );
+            })}
+
+          <div className="p-2 border-t border-[var(--line)] shrink-0">
+            <div className="relative group">
+              <Link
+                to="/"
+                aria-label="Return to Storefront"
+                className={`flex items-center h-9 rounded-md text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)]/60 transition-colors ${
+                  sidebarCollapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5'
+                }`}
+              >
+                <ArrowUpRight className="w-4 h-4 shrink-0 text-[var(--fg-faint)] group-hover:text-[var(--fg-muted)]" />
+                {!sidebarCollapsed && <span className="truncate">Storefront</span>}
               </Link>
+              {sidebarCollapsed && (
+                <div
+                  role="tooltip"
+                  className="pointer-events-none opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-2.5 px-2.5 py-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--line-strong)] text-xs font-medium text-[var(--fg)] shadow-lg whitespace-nowrap z-50"
+                >
+                  Storefront
+                </div>
+              )}
             </div>
           </div>
-        )}
-      </header>
+        </aside>
 
-      {/* Main Control Plane Workspace */}
-      <main className="flex-1 w-full vs-container-wide py-7 sm:py-9">
-        <Outlet />
-      </main>
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* Operational Control-Plane Top Bar */}
+          <header className="sticky top-0 h-14 z-30 bg-[var(--bg)] border-b border-[var(--line)]">
+            <div className="w-full px-3 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-2 sm:gap-4">
+              <div className="flex items-center gap-3 h-full min-w-0">
+                <Link
+                  to="/"
+                  className="lg:hidden inline-flex items-center h-full select-none shrink-0 -ml-1 sm:-ml-2"
+                  title="Back to Storefront"
+                >
+                  <img
+                    src={
+                      theme === 'dark'
+                        ? '/logos/vaultscope-lockup-dark.png'
+                        : '/logos/vaultscope-lockup-light.png'
+                    }
+                    alt="VaultScope"
+                    width={1705}
+                    height={370}
+                    className="h-[28px] sm:h-[38px] w-auto aspect-[1705/370] object-contain shrink-0"
+                  />
+                </Link>
+
+                <div className="hidden lg:flex items-center gap-2 text-xs text-[var(--fg-muted)] min-w-0">
+                  <span className="font-mono uppercase tracking-wider text-[10px] text-[var(--fg-faint)]">
+                    Console
+                  </span>
+                  <span className="text-[var(--fg-faint)]">/</span>
+                  <span className="font-medium text-[var(--fg)] truncate">{activeItem.name}</span>
+                </div>
+              </div>
+
+              {/* Right Operational Actions */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Link
+                  to="/dashboard/new"
+                  className="vs-btn-primary h-8 px-3 text-xs rounded-md"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Deploy</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label="Toggle theme"
+                  className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] border border-transparent hover:border-[var(--line)] transition-colors cursor-pointer shrink-0"
+                >
+                  {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                </button>
+
+                <div className="hidden sm:block h-4 w-px bg-[var(--line)] mx-0.5" />
+
+                <div className="relative hidden md:block" ref={userMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setUserMenuOpen((v) => !v)}
+                    aria-expanded={userMenuOpen}
+                    aria-haspopup="menu"
+                    className={`flex items-center gap-2 h-8 px-2.5 rounded-md border text-xs font-medium text-[var(--fg)] transition-colors cursor-pointer max-w-[175px] ${
+                      userMenuOpen
+                        ? 'border-[var(--line-strong)] bg-[var(--bg-elevated)]'
+                        : 'border-[var(--line)] bg-[var(--bg-surface)] hover:border-[var(--line-strong)] hover:bg-[var(--bg-elevated)]'
+                    }`}
+                    title={storedUsername || claims?.email || 'Account'}
+                  >
+                    <User className="w-3.5 h-3.5 text-[var(--fg-muted)] shrink-0" />
+                    <span className="truncate font-mono text-[11.5px]">
+                      {storedUsername ? `@${storedUsername}` : claims?.name || claims?.email || 'Account'}
+                    </span>
+                    <ChevronDown
+                      className={`w-3 h-3 text-[var(--fg-faint)] shrink-0 transition-transform duration-150 ${
+                        userMenuOpen ? 'rotate-180 text-[var(--fg)]' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {userMenuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-60 vs-dropdown-panel p-1.5 z-50">
+                      <div className="px-3 py-2 mb-1 border-b border-[var(--line)] min-w-0">
+                        <p className="text-xs font-semibold text-[var(--fg)] truncate">
+                          {storedUsername ? `@${storedUsername}` : claims?.name || 'VaultScope User'}
+                        </p>
+                        <p className="text-[11px] font-mono text-[var(--fg-muted)] truncate mt-0.5">
+                          {claims?.email || 'Authenticated Session'}
+                        </p>
+                      </div>
+
+                      <div className="space-y-0.5">
+                        <Link
+                          to="/dashboard/profile"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <User className="w-3.5 h-3.5 text-[var(--fg-muted)] shrink-0" />
+                            <span>Account &amp; Quick Nav</span>
+                          </span>
+                          <ChevronRight className="w-3 h-3 text-[var(--fg-faint)]" />
+                        </Link>
+                        <Link
+                          to="/dashboard/api"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <KeyRound className="w-3.5 h-3.5 text-[var(--fg-muted)] shrink-0" />
+                            <span>API Keys</span>
+                          </span>
+                          <ChevronRight className="w-3 h-3 text-[var(--fg-faint)]" />
+                        </Link>
+                        <Link
+                          to="/"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="group flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors"
+                        >
+                          <span className="inline-flex items-center gap-2.5">
+                            <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-muted)] shrink-0" />
+                            <span>Return to Storefront</span>
+                          </span>
+                        </Link>
+                      </div>
+
+                      <div className="my-1 border-t border-[var(--line)]" />
+
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer text-left"
+                      >
+                        <LogOut className="w-3.5 h-3.5 text-[var(--err)] shrink-0" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="md:hidden w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer shrink-0"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((v) => !v)}
+                  aria-label="Toggle navigation menu"
+                  aria-expanded={mobileMenuOpen}
+                  className="lg:hidden w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer shrink-0"
+                >
+                  {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Operational Drawer */}
+            {mobileMenuOpen && (
+              <div className="lg:hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-4 pb-4 pt-2 bg-[var(--bg)] border-b border-[var(--line)] space-y-1 shadow-lg">
+                {navItems.map((item) => {
+                  const active = isItemActive(item);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+                        active
+                          ? 'bg-[var(--bg-elevated)] text-[var(--fg)]'
+                          : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 text-[var(--fg-secondary)]" />
+                      <span>{item.name}</span>
+                      {item.beta && <span className="vs-tag-beta">Beta</span>}
+                    </Link>
+                  );
+                })}
+                <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between px-3 text-xs text-[var(--fg-muted)]">
+                  <Link to="/" className="inline-flex items-center gap-1 hover:text-[var(--fg)]">
+                    <span>Storefront</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* Main Control Plane Workspace */}
+          <main className="flex-1 w-full vs-container-wide py-7 sm:py-9">
+            <Outlet />
+          </main>
+        </div>
+      </div>
     </div>
   );
 }

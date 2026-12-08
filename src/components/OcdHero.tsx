@@ -218,9 +218,10 @@ export const OcdHero: React.FC = () => {
       </div>
 
       <div className="relative z-10 vs-container pt-24 pb-24 lg:pt-36 lg:pb-36">
-        <div className="max-w-4xl mx-auto text-center space-y-7">
-          <div className="flex justify-center">
-            <span className="vs-tag-beta vs-tag-beta-lg">Beta</span>
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          <div className="inline-flex items-center justify-center gap-2.5">
+            <span className="vs-eyebrow">VaultScope OCD</span>
+            <span className="vs-tag-beta">Beta</span>
           </div>
 
           <h1 className="text-display-xl text-[var(--fg)]">

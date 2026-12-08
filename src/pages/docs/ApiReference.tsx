@@ -52,13 +52,16 @@ curl -X GET https://api.vaultscope.de/api/storefront/services \\
         <section id="auth-headers" className="space-y-4">
           <h2>Authentication</h2>
           <p>
-            With the exception of public catalog listings and health checks, all endpoints require an HTTP <code>Authorization</code> header containing a valid Bearer token:
+            With the exception of public catalog listings and health checks, all endpoints require an HTTP <code>Authorization</code> header containing either an interactive session JWT or a scoped Customer API Key (<code>vs_live_...</code>) created in the Dashboard under <strong>API</strong> (<code>/dashboard/api</code>):
           </p>
           <CodeBlock
             code={authExample}
             language="bash"
             title="Authenticate with Bearer Token"
           />
+          <Callout type="info" title="API Key Scope &amp; Security Boundaries">
+            Customer API Keys enforce their configured scopes (<code>read</code>, <code>services</code>, <code>support</code>, <code>full</code>) across <code>/api/storefront/*</code> and never expire browser sessions. Account deletion, password changes, 2FA management, and API key creation/revocation always require an interactive login JWT.
+          </Callout>
         </section>
 
         <section id="rate-limits" className="space-y-4">

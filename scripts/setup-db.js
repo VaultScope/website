@@ -72,9 +72,14 @@ function runSetup() {
   log.info('Running VaultScope Database Setup...');
 
   // 1. Ensure least-privilege vaultscope user (no SUPERUSER) and database exist
-  const dbPassword = process.env.VAULTSCOPE_DB_PASSWORD || 'vaultscope_dev';
-  if (!process.env.VAULTSCOPE_DB_PASSWORD) {
-    log.warn('Using default local dev DB password for role "vaultscope" (set VAULTSCOPE_DB_PASSWORD to override).');
+  const isDevMode = process.argv.includes('--dev');
+  const rawDbPassword = process.env.VAULTSCOPE_DB_PASSWORD?.trim();
+  if (!rawDbPassword && !isDevMode) {
+    throw new Error('VAULTSCOPE_DB_PASSWORD must be set (or pass --dev explicitly for local development).');
+  }
+  const dbPassword = rawDbPassword || 'vaultscope_dev';
+  if (!rawDbPassword && isDevMode) {
+    log.warn('Using default local dev DB password for role "vaultscope" (--dev mode).');
   }
   if (dbPassword.includes('$$') || /[\u0000-\u001F\u007F]/.test(dbPassword)) {
     throw new Error('VAULTSCOPE_DB_PASSWORD contains disallowed characters ($$ or control characters).');
@@ -157,11 +162,10 @@ function runSetup() {
     }
   }
 
-  // 4. Apply comprehensive seed data only in dev or when --seed is explicitly passed
+  // 4. Apply comprehensive seed data ONLY when explicitly opted in (--seed or VAULTSCOPE_SEED_DB=true)
   const shouldSeed =
     process.argv.includes('--seed') ||
-    process.env.VAULTSCOPE_SEED_DB === 'true' ||
-    process.env.NODE_ENV !== 'production';
+    process.env.VAULTSCOPE_SEED_DB === 'true';
   if (shouldSeed && fs.existsSync(SEED_FILE)) {
     log.info('Seeding database with full development data...');
     const seedSql = fs.readFileSync(SEED_FILE, 'utf-8');
