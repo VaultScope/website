@@ -17,6 +17,7 @@ import {
   useElements,
 } from '@stripe/react-stripe-js';
 import { api } from '../../../lib/api';
+import { LoadError } from '../../../components/LoadError';
 import { useToast } from '../../../components/Toast';
 
 interface InvoicePaymentModalProps {
@@ -232,6 +233,7 @@ function InvoicePaymentModal({
 
 export function ProfileBilling() {
   const [invoices, setInvoices] = useState<any[]>([]);
+  const [invoiceState, setInvoiceState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [billingInfo, setBillingInfo] = useState<any>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [payingId, setPayingId] = useState<string | null>(null);
@@ -248,8 +250,9 @@ export function ProfileBilling() {
       .get('/storefront/invoices')
       .then((data) => {
         if (Array.isArray(data)) setInvoices(data);
+        setInvoiceState('ready');
       })
-      .catch(() => {});
+      .catch(() => setInvoiceState('failed'));
 
     api
       .get('/storefront/billing')
@@ -562,7 +565,17 @@ export function ProfileBilling() {
       {/* Invoices */}
       <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4">
         <h2 className="text-sm font-medium text-[var(--fg-muted)]">Invoice Ledger</h2>
-        {invoices.length === 0 ? (
+        {invoiceState === 'loading' && invoices.length === 0 ? (
+          <div className="py-6 text-center text-xs text-[var(--fg-faint)] font-mono">Loading invoices...</div>
+        ) : invoiceState === 'failed' && invoices.length === 0 ? (
+          <LoadError
+            what="your invoices"
+            onRetry={() => {
+              setInvoiceState('loading');
+              loadBillingData();
+            }}
+          />
+        ) : invoices.length === 0 ? (
           <div className="py-6 text-center text-xs text-[var(--fg-faint)]">No invoices found</div>
         ) : (
           <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">

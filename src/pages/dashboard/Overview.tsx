@@ -12,6 +12,8 @@ import {
   Clock,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { classifyService, managePath as managePathFor } from '../../lib/serviceKind';
+import { LoadError } from '../../components/LoadError';
 import { getQuickNavItems, type QuickNavItem } from '../../lib/quickNav';
 import { getOrderStateDisplay } from '../../lib/orderState';
 
@@ -25,7 +27,8 @@ interface ServiceItem {
   order_state?: string;
   order_state_note?: string | null;
   product_id?: string;
-  provider_type?: string;
+  product_category?: string | null;
+  product_provider?: string | null;
   ip?: string;
   price?: string;
   billing_cycle?: string;
@@ -36,6 +39,7 @@ interface CatalogProduct {
   id: string;
   name: string;
   category?: string;
+  provider?: string;
   specs?: Record<string, unknown>;
 }
 
@@ -49,13 +53,23 @@ export function DashboardOverview() {
   const [loading, setLoading] = useState(true);
   const [quickNavItems, setQuickNavItems] = useState<QuickNavItem[]>(() => getQuickNavItems());
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     if (deploySlug) return;
+    let active = true;
     Promise.all([
-      api.get('/storefront/services').catch(() => []),
+      api.get('/storefront/services').then(
+        (d) => ({ ok: true as const, d }),
+        () => ({ ok: false as const, d: [] }),
+      ),
       api.get('/storefront/catalog').catch(() => []),
       api.get('/storefront/billing').catch(() => null),
-    ]).then(([srvData, catData, billData]) => {
+    ]).then(([srvRes, catData, billData]) => {
+      if (!active) return;
+      const srvData = srvRes.d;
+      setLoadFailed(!srvRes.ok);
       setServices(Array.isArray(srvData) ? srvData : []);
       const map: Record<string, CatalogProduct> = {};
       if (Array.isArray(catData)) {
@@ -69,7 +83,15 @@ export function DashboardOverview() {
       }
       setLoading(false);
     });
-  }, [deploySlug]);
+    return () => {
+      active = false;
+    };
+  }, [deploySlug, reloadKey]);
+
+  const retryLoad = () => {
+    setLoading(true);
+    setReloadKey((k) => k + 1);
+  };
 
   useEffect(() => {
     const syncQuickNav = () => setQuickNavItems(getQuickNavItems());
@@ -100,19 +122,7 @@ export function DashboardOverview() {
   const hasUnpaidInvoices = Boolean(billingInfo?.has_unpaid_invoices);
   const upcomingRenewalsCount = Number(billingInfo?.upcoming_renewals_count || 0);
 
-  const isSftpService = (service: ServiceItem, cat: string) =>
-    service.provider_type === 'sftp' ||
-    cat === 'storage' ||
-    cat === 'sftp' ||
-    (service.name || '').toLowerCase().includes('sftp') ||
-    (service.hostname || '').toLowerCase().includes('sftp');
-
-  const getCategoryIcon = (service: ServiceItem, cat: string) => {
-    if (isSftpService(service, cat)) return FolderLock;
-    if (cat === 'ds' || cat === 'dedicated') return HardDrive;
-    if (cat === 'odp' || cat === 'ocd') return Cpu;
-    return Server;
-  };
+  const KIND_ICON = { storage: FolderLock, dedicated: HardDrive, ocd: Cpu, vps: Server, unknown: Server } as const;
 
   if (deploySlug) {
     const target =
@@ -145,7 +155,7 @@ export function DashboardOverview() {
       </div>
 
       {/* Status & Payment Warnings */}
-      {!loading && !allOperational && (
+      {!loading && !loadFailed && !allOperational && (
         <div className="rounded-lg bg-[var(--warn-bg)] border border-[var(--warn-border)] px-4 py-3 flex items-center gap-2.5 text-xs font-mono text-[var(--warn)]">
           <span className="w-2 h-2 rounded-full bg-[var(--warn)] shrink-0" />
           <span>Some services need attention</span>
@@ -193,7 +203,7 @@ export function DashboardOverview() {
         <div className="sm:pr-6 space-y-1">
           <div className="text-xs text-[var(--fg-faint)]">Instances</div>
           <div className="text-lg font-semibold text-[var(--fg)] font-mono tabular-nums">
-            {loading
+            {loading || loadFailed
               ? '—'
               : `${activeServices.length} ${activeServices.length === 1 ? 'Service' : 'Services'}`}
           </div>
@@ -203,7 +213,7 @@ export function DashboardOverview() {
         <div className="sm:px-6 space-y-1">
           <div className="text-xs text-[var(--fg-faint)]">Run Rate</div>
           <div className="text-lg font-semibold text-[var(--fg)] font-mono tabular-nums">
-            {loading
+            {loading || loadFailed
               ? '—'
               : monthlyGross > 0
                 ? `€${monthlyGross.toFixed(2)} / month incl. VAT`
@@ -274,6 +284,8 @@ export function DashboardOverview() {
           <div className="vs-card p-10 text-center text-sm text-[var(--fg-muted)] font-mono">
             Loading services...
           </div>
+        ) : loadFailed ? (
+          <LoadError what="your services" onRetry={retryLoad} />
         ) : activeServices.length === 0 ? (
           <div className="vs-card p-10 text-center space-y-4">
             <div className="space-y-1">
@@ -293,12 +305,9 @@ export function DashboardOverview() {
           <div className="vs-card divide-y divide-[var(--line)] overflow-hidden">
             {activeServices.map((service) => {
               const prod = service.product_id ? catalog[service.product_id] : undefined;
-              const cat = prod?.category || 'vps';
-              const isSftp = isSftpService(service, cat);
-              const managePath = isSftp
-                ? '/dashboard/sftp'
-                : `/dashboard/${cat === 'dedicated' ? 'ds' : cat}/${service.id}`;
-              const Icon = getCategoryIcon(service, cat);
+              const kind = classifyService(service, prod);
+              const managePath = managePathFor(kind, service.id);
+              const Icon = KIND_ICON[kind];
               const isHealthy = service.status === 'running' || service.status === 'active';
               const isPending = service.status === 'provisioning' || service.status === 'pending';
 

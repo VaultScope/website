@@ -248,7 +248,7 @@ export const DocsLayout = () => {
 
       <div className="vs-docs-shell flex items-start gap-10 xl:gap-14 2xl:gap-16 pt-8 lg:pt-12">
         {/* Left: search, section switch, navigation */}
-        <aside className="hidden lg:block w-64 2xl:w-72 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pb-8 pr-1">
+        <aside className="hidden lg:block w-64 2xl:w-72 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto vs-scroll-quiet pb-8 pr-1">
           <button
             type="button"
             onClick={openDocsSearch}
@@ -275,7 +275,7 @@ export const DocsLayout = () => {
         {showOutline && (
           <aside
             aria-label={t('On this page', 'Auf dieser Seite')}
-            className="hidden xl:block w-56 2xl:w-64 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto"
+            className="hidden xl:block w-56 2xl:w-64 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto vs-scroll-quiet"
           >
             <p className="text-[13px] font-semibold text-[var(--fg)] mb-3">{t('On this page', 'Auf dieser Seite')}</p>
             <ul className="space-y-1 border-l border-[var(--line)] text-[13px]">
@@ -313,7 +313,7 @@ export const DocsLayout = () => {
               role="dialog"
               aria-modal="true"
               aria-label={t('Documentation menu', 'Dokumentationsmenü')}
-              className="vs-docs-drawer fixed inset-y-0 left-0 w-full max-w-xs bg-[var(--bg)] border-r border-[var(--line-control)] px-5 pb-8 overflow-y-auto z-10"
+              className="vs-docs-drawer fixed inset-y-0 left-0 w-full max-w-xs bg-[var(--bg)] border-r border-[var(--line-control)] px-5 pb-8 overflow-y-auto vs-scroll-quiet z-10"
             >
               <div className="flex items-center justify-between h-14 mb-4 border-b border-[var(--line)]">
                 <span className="text-sm font-semibold text-[var(--fg)]">{t('Documentation', 'Dokumentation')}</span>

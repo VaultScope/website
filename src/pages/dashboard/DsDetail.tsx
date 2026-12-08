@@ -15,6 +15,9 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { errorStatus } from '../../lib/httpError';
+import { classifyService, managePath as managePathFor } from '../../lib/serviceKind';
+import { LoadError } from '../../components/LoadError';
 import { sanitizeSafeUrl } from '../../lib/auth';
 import { useToast } from '../../components/Toast';
 import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
@@ -43,19 +46,38 @@ export function DsDetail() {
 
   const encodedId = id ? encodeURIComponent(id) : '';
 
+  const [loadError, setLoadError] = useState<'not_found' | 'failed' | null>(null);
+
   const loadData = useCallback(() => {
     if (!encodedId) return;
     Promise.all([
-      api.get(`/storefront/services/${encodedId}`).catch(() => null),
+      api.get(`/storefront/services/${encodedId}`),
       api.get('/storefront/catalog').catch(() => []),
-    ]).then(([srv, cat]) => {
-      setService(srv);
-      if (srv && Array.isArray(cat)) {
-        setProduct(cat.find((p: any) => p.id === (srv as any).product_id) || null);
-      }
-      setLoading(false);
-    });
-  }, [encodedId]);
+    ])
+      .then(([srv, cat]) => {
+        if (!srv) {
+          setLoadError('not_found');
+          setLoading(false);
+          return;
+        }
+        const matchedProd =
+          srv && Array.isArray(cat) ? cat.find((p: any) => p.id === (srv as any).product_id) || null : null;
+        const kind = classifyService(srv as any, matchedProd);
+        // Opened from an old link or the wrong list: send it to the page for its type.
+        if (kind !== 'dedicated' && kind !== 'unknown') {
+          navigate(managePathFor(kind, (srv as any).id), { replace: true });
+          return;
+        }
+        setService(srv);
+        setProduct(matchedProd);
+        setLoadError(null);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setLoadError(errorStatus(err) === 404 ? 'not_found' : 'failed');
+        setLoading(false);
+      });
+  }, [encodedId, navigate]);
 
   useEffect(() => {
     loadData();
@@ -160,8 +182,24 @@ export function DsDetail() {
 
   if (!service) {
     return (
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)]">
-        Service not found
+      <div className="space-y-6">
+        <Link to="/dashboard/ds" className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]">
+          ← Back to list
+        </Link>
+        {loadError === 'failed' ? (
+          <LoadError
+            what="this service"
+            onRetry={() => {
+              setLoading(true);
+              loadData();
+            }}
+          />
+        ) : (
+          <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-1">
+            <p className="text-sm text-[var(--fg)]">Service not found</p>
+            <p className="text-xs text-[var(--fg-muted)]">It may have been terminated, or it belongs to another account.</p>
+          </div>
+        )}
       </div>
     );
   }

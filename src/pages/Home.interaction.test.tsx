@@ -29,9 +29,13 @@ describe('Home page & Ecosystem Navigation interactions', () => {
   it('renders primary hero actions and supporting description in English and German', () => {
     const { unmount } = renderHome('/');
     const exploreLink = screen.getByRole('link', { name: /^Explore services$/i });
-    const plansLink = screen.getByRole('link', { name: /^View plans and pricing$/i });
+    const plansButton = screen.getByRole('button', { name: /^View plans and pricing$/i });
     expect(exploreLink.getAttribute('href')).toContain('/infrastructure');
-    expect(plansLink.getAttribute('href')).toBe('#catalog');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(plansButton);
+    expect(screen.getByRole('dialog', { name: /All plans & live pricing/i })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(
       screen.getByText(
         /Deploy Docker apps on managed European nodes or your own Linux server, rent dedicated bare.?metal hardware, or store backups on encrypted SFTP storage — engineered in Germany\./i,
@@ -94,7 +98,7 @@ describe('Home page & Ecosystem Navigation interactions', () => {
   });
 
   it('allows switching live catalog category filter buttons', async () => {
-    renderHome();
+    renderHome('/#catalog');
     const user = userEvent.setup();
 
     const tabButtons = screen.getAllByRole('button');

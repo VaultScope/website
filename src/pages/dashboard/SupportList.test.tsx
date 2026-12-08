@@ -102,7 +102,7 @@ describe('SupportList', () => {
 
     fireEvent.click(screen.getByText('Open Ticket'));
 
-    expect(screen.getByText('New Support Ticket')).toBeDefined();
+    expect(screen.getByRole('dialog', { name: 'New support ticket' })).toBeDefined();
     expect(screen.getByPlaceholderText('Subject')).toBeDefined();
     expect(screen.getByPlaceholderText('Describe your issue...')).toBeDefined();
   });

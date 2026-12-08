@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ClipboardList, Plus } from 'lucide-react';
 import { api } from '../../lib/api';
+import { classifyService, managePath as managePathFor } from '../../lib/serviceKind';
+import { LoadError } from '../../components/LoadError';
 import { getOrderStateDisplay } from '../../lib/orderState';
 
 interface ServiceOrder {
@@ -13,7 +15,8 @@ interface ServiceOrder {
   order_state_note?: string | null;
   order_state_updated_at?: string | null;
   product_id?: string;
-  provider_type?: string;
+  product_category?: string | null;
+  product_provider?: string | null;
   ip?: string;
   price?: string;
   created_at?: string;
@@ -32,50 +35,40 @@ export function DashboardOrders() {
   const [filterState, setFilterState] = useState<string>('all');
   const [loading, setLoading] = useState(true);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
-    Promise.all([
-      api.get('/storefront/services').catch(() => []),
-      api.get('/storefront/catalog').catch(() => []),
-    ]).then(([srvData, catData]) => {
-      setServices(Array.isArray(srvData) ? srvData : []);
-      const map: Record<string, CatalogProduct> = {};
-      if (Array.isArray(catData)) {
-        for (const p of catData) map[p.id] = p;
-      }
-      setCatalog(map);
-      setLoading(false);
-    });
-  }, []);
+    let active = true;
+    Promise.all([api.get('/storefront/services'), api.get('/storefront/catalog').catch(() => [])])
+      .then(([srvData, catData]) => {
+        if (!active) return;
+        setServices(Array.isArray(srvData) ? srvData : []);
+        const map: Record<string, CatalogProduct> = {};
+        if (Array.isArray(catData)) {
+          for (const p of catData) map[p.id] = p;
+        }
+        setCatalog(map);
+        setLoadFailed(false);
+      })
+      .catch(() => {
+        if (active) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
 
   const filtered = services.filter((s) => {
     if (filterState === 'all') return true;
     return (s.order_state || 'active').toLowerCase() === filterState;
   });
 
-  const resolveManagePath = (service: ServiceOrder, prod?: CatalogProduct) => {
-    const cat = String(prod?.category || '').toLowerCase();
-    const prov = String(prod?.provider || '').toLowerCase();
-    if (
-      service.provider_type === 'sftp' ||
-      cat === 'storage' ||
-      cat === 'sftp' ||
-      prov === 'sftpgo'
-    ) {
-      return '/dashboard/sftp';
-    }
-    if (
-      cat === 'ds' ||
-      cat === 'dedicated' ||
-      cat === 'dedicated servers' ||
-      cat === 'bare-metal' ||
-      prov === 'vaultscope_dedicated' ||
-      prov === 'reliablesite'
-    ) {
-      return `/dashboard/ds/${service.id}`;
-    }
-    if (cat === 'odp' || cat === 'ocd') return `/dashboard/odp/${service.id}`;
-    return `/dashboard/vps/${service.id}`;
-  };
+  const resolveManagePath = (service: ServiceOrder, prod?: CatalogProduct) =>
+    managePathFor(classifyService(service, prod), service.id);
 
   return (
     <div className="space-y-8">
@@ -114,6 +107,14 @@ export function DashboardOrders() {
         <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading orders...
         </div>
+      ) : loadFailed ? (
+        <LoadError
+          what="your orders"
+          onRetry={() => {
+            setLoading(true);
+            setReloadKey((k) => k + 1);
+          }}
+        />
       ) : filtered.length === 0 ? (
         <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-3">
           <ClipboardList className="w-6 h-6 mx-auto text-[var(--fg-faint)]" />

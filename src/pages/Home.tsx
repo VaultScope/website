@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Modal } from '../components/Modal';
 import { useLanguage } from '../i18n';
 import { WaitlistForm } from '../components/WaitlistForm';
 import { CatalogErrorState, RuledTable } from '../components/Shared';
@@ -95,6 +96,19 @@ export const Home = () => {
   const [catalogError, setCatalogError] = useState(false);
   const [taxConfig, setTaxConfig] = useState<StorefrontTaxConfig>(SAFE_DEFAULT_TAX_CONFIG);
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const location = useLocation();
+  const navigate = useNavigate();
+  // The full plan table lives in a dialog; `/#catalog` (navbar "Pricing") opens it.
+  const [catalogOpen, setCatalogOpen] = useState(() => location.hash === '#catalog');
+  const [lastHash, setLastHash] = useState(location.hash);
+  if (location.hash !== lastHash) {
+    setLastHash(location.hash);
+    if (location.hash === '#catalog') setCatalogOpen(true);
+  }
+  const closeCatalog = () => {
+    setCatalogOpen(false);
+    if (location.hash === '#catalog') navigate({ hash: '' }, { replace: true });
+  };
   const [ocdCounts, setOcdCounts] = useState<OcdAppCounts | null>(null);
 
   const fetchCatalog = () => {
@@ -206,59 +220,6 @@ export const Home = () => {
     }
     return a.name.localeCompare(b.name);
   });
-
-  const heroProducts = [
-    {
-      id: 'storage',
-      name: isDe ? 'SFTP-Speicher' : 'SFTP Storage',
-      href: '/infrastructure/storage/',
-      beta: false,
-      summary: catalogSummaries.storage,
-      fallbackStatus: isDe ? 'Jetzt verfügbar' : 'Available Now',
-      fallbackStatusOk: true,
-    },
-    {
-      id: 'dedicated',
-      name: isDe ? 'Dedizierte Server' : 'Dedicated Servers',
-      href: '/infrastructure/dedicated/',
-      beta: true,
-      summary: catalogSummaries.dedicated,
-      fallbackStatus: isDe ? 'Jetzt verfügbar' : 'Available Now',
-      fallbackStatusOk: true,
-    },
-    {
-      id: 'odp',
-      name: 'VaultScope OCD',
-      href: '/deploy/',
-      beta: true,
-      summary: catalogSummaries.odp,
-      fallbackStatus: isDe ? 'Jetzt verfügbar' : 'Available Now',
-      fallbackStatusOk: true,
-    },
-    {
-      id: 'vps',
-      name: 'Cloud VPS',
-      href: '/infrastructure/cloud/',
-      beta: false,
-      summary: catalogSummaries.vps,
-      fallbackStatus: isDe ? 'In Vorbereitung' : 'In Preparation',
-      fallbackStatusOk: false,
-    },
-    {
-      id: 'managed',
-      name: isDe ? 'Managed Infrastruktur' : 'Managed Infrastructure',
-      href: '/infrastructure/managed/',
-      beta: false,
-      summary: catalogSummaries.managed,
-      fallbackStatus: isDe ? 'Auf Anfrage' : 'On Request',
-      fallbackStatusOk: true,
-    },
-  ];
-
-  const anyHeroPriceVisible =
-    !loadingCatalog &&
-    !catalogError &&
-    heroProducts.some((item) => item.summary.lowestMonthlyGross !== null);
 
   const ocdAppsSpecLine = ocdCounts
     ? isDe
@@ -558,164 +519,33 @@ export const Home = () => {
         ]}
       />
 
-      {/* ─── SECTION 1: FULL-WIDTH FLAT BRAND PURPLE HERO + LIVE PRICE LIST ─── */}
+      {/* ─── SECTION 1: FULL-WIDTH FLAT BRAND PURPLE HERO ─── */}
       <section className="vs-band-brand py-14 md:py-16 lg:py-20">
         <div className="vs-container">
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(440px,0.95fr)] gap-10 lg:gap-12 xl:gap-16 items-end">
-            <div className="space-y-6">
-              <h1 className="text-display-xl text-[#FAFAFA] max-w-[17.5ch]">
-                {t.home.hero.headline}
-              </h1>
+          <div className="space-y-6">
+            <h1 className="text-display-xl text-[#FAFAFA] max-w-[17.5ch]">
+              {t.home.hero.headline}
+            </h1>
 
-              <p className="text-body-l text-[#D9CCFF] max-w-[54ch]">
-                {t.home.hero.subtext}
-              </p>
+            <p className="text-body-l text-[#D9CCFF] max-w-[54ch]">
+              {t.home.hero.subtext}
+            </p>
 
-              <div className="flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-3 sm:gap-y-4 pt-3">
-                <Link
-                  to={localePath('/infrastructure/')}
-                  className="vs-btn-primary px-6"
-                >
-                  {t.home.hero.ctaPrimary}
-                </Link>
-
-                <a
-                  href="#catalog"
-                  className="inline-flex items-center py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/45 underline-offset-4 hover:decoration-white transition-[color,text-decoration-color] duration-130"
-                >
-                  {t.home.hero.ctaSecondary}
-                </a>
-              </div>
-            </div>
-
-            {/* Right: Live Price List on Page Background Color (#000000 dark / #FFFFFF light) */}
-            <div>
-              <div
-                aria-label={isDe ? 'Produkte und Live-Preise' : 'Products and live pricing'}
-                className="vs-surface-page rounded-[var(--radius-lg)] vs-squircle overflow-hidden"
+            <div className="flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-3 sm:gap-y-4 pt-3">
+              <Link
+                to={localePath('/infrastructure/')}
+                className="vs-btn-primary px-6"
               >
-                <div className="px-5 sm:px-6 py-3.5 border-b border-[var(--line)] flex items-center justify-between gap-3">
-                  <h2 className="text-[13px] font-medium text-[var(--fg-secondary)]">
-                    {isDe ? 'Services & Live-Preise' : 'Services & Live Pricing'}
-                  </h2>
-                  <a
-                    href="#catalog"
-                    className="vs-link text-[13px] font-medium shrink-0"
-                  >
-                    {isDe ? 'Zum Katalog' : 'Full catalog'}
-                  </a>
-                </div>
+                {t.home.hero.ctaPrimary}
+              </Link>
 
-                <ul className="divide-y divide-[var(--line)]">
-                  {heroProducts.map((item) => {
-                    const hasPlans = item.summary.planCount > 0;
-                    const lowest = item.summary.lowestMonthlyGross;
-                    const locationsText = item.summary.locations.join(', ');
-                    const derivedInStock = hasPlans ? item.summary.inStockCount > 0 : item.fallbackStatusOk;
-                    const statusText = hasPlans
-                      ? derivedInStock
-                        ? isDe
-                          ? 'Jetzt verfügbar'
-                          : 'Available Now'
-                        : isDe
-                          ? 'Ausverkauft'
-                          : 'Out of Stock'
-                      : item.fallbackStatus;
-                    const reservesPricedHeight = item.id === 'storage' || item.id === 'dedicated';
-
-                    return (
-                      <li key={item.id}>
-                        <Link
-                          to={localePath(item.href)}
-                          className={`group flex flex-col justify-center sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4 px-4 sm:px-6 py-3 ${
-                            reservesPricedHeight ? 'min-h-[84px]' : 'min-h-[68px]'
-                          } sm:min-h-[68px] hover:bg-[var(--bg-hover)] transition-[background-color,color] duration-130`}
-                        >
-                          <div className="min-w-0 space-y-0.5">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-[15px] sm:text-base font-semibold text-[var(--fg)] group-hover:text-[var(--link)] transition-[color] duration-130 leading-snug">
-                                {item.name}
-                              </span>
-                              {item.beta && <span className="vs-tag-beta">Beta</span>}
-                            </div>
-
-                            {loadingCatalog ? (
-                              <div
-                                aria-hidden="true"
-                                className="h-4 w-32 rounded bg-[var(--bg-hover)]"
-                              />
-                            ) : catalogError ? null : lowest !== null ? (
-                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px] text-[var(--fg-secondary)]">
-                                <span className="inline-flex items-center gap-1.5">
-                                  <span
-                                    aria-hidden="true"
-                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                      derivedInStock ? 'bg-[var(--ok)]' : 'bg-[var(--fg-subtle)]'
-                                    }`}
-                                  />
-                                  <span>{statusText}</span>
-                                </span>
-                                {locationsText && (
-                                  <span className="text-[var(--fg-secondary)]">{locationsText}</span>
-                                )}
-                              </div>
-                            ) : hasPlans && locationsText ? (
-                              <div className="text-[13px] text-[var(--fg-secondary)]">
-                                {locationsText}
-                              </div>
-                            ) : null}
-                          </div>
-
-                          <div className="shrink-0 sm:text-right">
-                            {loadingCatalog ? (
-                              <div
-                                aria-hidden="true"
-                                className="h-5 w-24 rounded bg-[var(--bg-hover)] sm:ml-auto"
-                              />
-                            ) : catalogError ? (
-                              <span className="text-[13px] font-medium text-[var(--link)]">
-                                {isDe ? 'Ansehen' : 'View'}
-                              </span>
-                            ) : lowest !== null ? (
-                              <span className="text-sm sm:text-[15px] font-semibold text-[var(--fg)] tabular-nums whitespace-nowrap">
-                                {formatMonthlyFromPrice(lowest, isDe)}
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--fg-secondary)] whitespace-nowrap">
-                                <span
-                                  aria-hidden="true"
-                                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                    derivedInStock ? 'bg-[var(--ok)]' : 'bg-[var(--fg-subtle)]'
-                                  }`}
-                                />
-                                <span>{statusText}</span>
-                              </span>
-                            )}
-                          </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                {/* Reserved footer row prevents layout shift when live catalog prices resolve */}
-                <div className="px-5 sm:px-6 py-3 min-h-[42px] border-t border-[var(--line)] flex items-center text-xs text-[var(--fg-secondary)]">
-                  {loadingCatalog ? (
-                    <span
-                      aria-hidden="true"
-                      className="inline-block h-3.5 w-36 rounded bg-[var(--bg-hover)]"
-                    />
-                  ) : anyHeroPriceVisible ? (
-                    <span>{taxNoteShort}</span>
-                  ) : (
-                    <span>
-                      {isDe
-                        ? 'Direkte Links zu allen Produktseiten.'
-                        : 'Direct links to every product page.'}
-                    </span>
-                  )}
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setCatalogOpen(true)}
+                className="inline-flex items-center py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/45 underline-offset-4 hover:decoration-white transition-[color,text-decoration-color] duration-130 cursor-pointer"
+              >
+                {t.home.hero.ctaSecondary}
+              </button>
             </div>
           </div>
         </div>
@@ -733,12 +563,18 @@ export const Home = () => {
                 {t.home.infrastructure.subtext}
               </p>
             </div>
-            <Link
-              to={localePath('/infrastructure/')}
-              className="vs-link text-sm font-medium shrink-0 self-start lg:self-auto"
-            >
-              {isDe ? 'Isolationsmodelle vergleichen' : 'Compare isolation models'}
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 shrink-0 self-start lg:self-auto">
+              <button
+                type="button"
+                onClick={() => setCatalogOpen(true)}
+                className="vs-btn-secondary min-h-[36px] h-9 px-3.5 text-[13px]"
+              >
+                {isDe ? 'Alle Tarife vergleichen' : 'Compare all plans'}
+              </button>
+              <Link to={localePath('/infrastructure/')} className="vs-link text-sm font-medium">
+                {isDe ? 'Isolationsmodelle vergleichen' : 'Compare isolation models'}
+              </Link>
+            </div>
           </div>
 
           {/* Primary Available Self-Service Workflows — Wide Horizontal Decision Rows */}
@@ -926,27 +762,24 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* ─── SECTION 3: LIVE SELF-SERVICE CATALOG (NO PURPLE ON DATA TABLES) ─── */}
-      <section id="catalog" className="scroll-mt-20 py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
-        <div className="vs-container">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
-            <div className="max-w-2xl space-y-3">
-              <h2 className="text-display-m text-[var(--fg)]">
-                {isDe ? 'Live-Katalog' : 'Self-Service Catalog'}
-              </h2>
-              <p className="text-body-m text-[var(--fg-secondary)]">
-                {taxConfig.smallBusinessExempt || taxConfig.taxRatePercent <= 0
+      {/* ─── FULL PLAN TABLE (dialog; opened from the hero, the overview and the navbar "Pricing") ─── */}
+      <Modal
+        open={catalogOpen}
+        onClose={closeCatalog}
+        size="xl"
+        title={isDe ? 'Alle Tarife & Live-Preise' : 'All plans & live pricing'}
+        description={
+          taxConfig.smallBusinessExempt || taxConfig.taxRatePercent <= 0
                   ? isDe
                     ? 'Klare Monatspreise gem. § 19 UStG (keine USt.). Echtzeit-Verfügbarkeit direkt aus VAMOS.'
                     : 'Predictable monthly pricing, VAT\u2011exempt (§ 19 UStG). Real\u2011time availability queried from VAMOS.'
                   : isDe
                     ? `Klare Monatspreise inkl. ${taxConfig.taxRatePercent}\u00A0% MwSt. Echtzeit-Verfügbarkeit direkt aus VAMOS.`
-                    : `Predictable monthly pricing incl. ${taxConfig.taxRatePercent}% VAT. Real\u2011time availability queried from VAMOS.`}
-              </p>
-            </div>
-
+                    : `Predictable monthly pricing incl. ${taxConfig.taxRatePercent}% VAT. Real\u2011time availability queried from VAMOS.`
+        }
+      >
             <div
-              className="flex flex-wrap items-center gap-2 self-start lg:self-auto"
+              className="flex flex-wrap items-center gap-2 mb-5"
               role="group"
               aria-label={isDe ? 'Katalog-Kategorien' : 'Catalog categories'}
             >
@@ -969,7 +802,6 @@ export const Home = () => {
                 );
               })}
             </div>
-          </div>
 
           {loadingCatalog ? (
             <div className="border-t border-[var(--line)] divide-y divide-[var(--line)]">
@@ -1323,8 +1155,7 @@ export const Home = () => {
             </RuledTable>
             </>
           )}
-        </div>
-      </section>
+      </Modal>
 
       {/* ─── SECTION 4: FIRST-PARTY OPEN-SOURCE SOFTWARE & RUNTIME STACK (ASYMMETRIC HORIZONTAL LEDGER) ─── */}
       <section className="py-20 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">

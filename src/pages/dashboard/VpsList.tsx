@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, ArrowUpRight, Eye, EyeOff, Server } from 'lucide-react';
 import { api } from '../../lib/api';
+import { classifyService } from '../../lib/serviceKind';
+import { LoadError } from '../../components/LoadError';
 
 function maskIp(ip?: string) {
   if (!ip || ip === 'Pending' || ip === 'Unassigned') return ip || 'Pending';
@@ -16,28 +18,42 @@ export function VpsList() {
   const [loading, setLoading] = useState(true);
   const [revealedIps, setRevealedIps] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/storefront/services').catch(() => []),
-      api.get('/storefront/catalog').catch(() => []),
-    ]).then(([srvData, catData]) => {
-      const catMap: Record<string, any> = {};
-      if (Array.isArray(catData)) {
-        for (const p of catData) catMap[p.id] = p;
-      }
-      setCatalog(catMap);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-      if (Array.isArray(srvData)) {
-        const filtered = srvData.filter((s: any) => {
-          if (s.provider_type === 'sftp') return false;
-          const prod = catMap[s.product_id];
-          return !prod || prod.category === 'vps';
-        });
-        setServices(filtered);
-      }
-      setLoading(false);
-    });
-  }, []);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get('/storefront/services'),
+      // The catalog only adds display details; services still list without it.
+      api.get('/storefront/catalog').catch(() => []),
+    ])
+      .then(([srvData, catData]) => {
+        if (!active) return;
+        const catMap: Record<string, any> = {};
+        if (Array.isArray(catData)) {
+          for (const p of catData) catMap[p.id] = p;
+        }
+        setCatalog(catMap);
+        const list = Array.isArray(srvData) ? srvData : [];
+        setServices(list.filter((s: any) => classifyService(s, catMap[s.product_id]) === 'vps'));
+        setLoadFailed(false);
+      })
+      .catch(() => {
+        if (active) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setReloadKey((k) => k + 1);
+  };
 
   const toggleIp = (id: string) =>
     setRevealedIps((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -66,6 +82,8 @@ export function VpsList() {
         <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
+      ) : loadFailed ? (
+        <LoadError what="your services" onRetry={retry} />
       ) : services.length === 0 ? (
         <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-3">
           <p className="text-sm text-[var(--fg-muted)]">No VPS instances found.</p>

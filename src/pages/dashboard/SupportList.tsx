@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { Modal } from '../../components/Modal';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, ArrowUpRight, LifeBuoy } from 'lucide-react';
 import { api } from '../../lib/api';
+import { LoadError } from '../../components/LoadError';
 import { useToast } from '../../components/Toast';
 import { CustomSelect } from '../../components/Shared';
 
 export function SupportList() {
   const [tickets, setTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [subject, setSubject] = useState('');
   const [content, setContent] = useState('');
@@ -23,9 +26,13 @@ export function SupportList() {
       .get('/storefront/tickets')
       .then((data) => {
         if (Array.isArray(data)) setTickets(data);
+        setLoadFailed(false);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        setLoadFailed(true);
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -78,7 +85,7 @@ export function SupportList() {
         </div>
         <button
           type="button"
-          onClick={() => setShowNew((v) => !v)}
+          onClick={() => setShowNew(true)}
           className="vs-btn-primary text-xs py-2 px-4 self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -86,22 +93,35 @@ export function SupportList() {
         </button>
       </div>
 
-      {showNew && (
-        <form
-          onSubmit={handleCreate}
-          className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-5"
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[var(--fg)]">New Support Ticket</h2>
+      <Modal
+        open={showNew}
+        onClose={() => setShowNew(false)}
+        busy={submitting}
+        size="md"
+        title="New support ticket"
+        description="Engineers reply here and by email. Include service names and error messages if you have them."
+        footer={
+          <>
             <button
               type="button"
               onClick={() => setShowNew(false)}
-              className="text-xs text-[var(--fg-faint)] hover:text-[var(--fg)]"
+              disabled={submitting}
+              className="h-9 px-4 rounded-md border border-[var(--line)] text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer disabled:opacity-50"
             >
-              Close
+              Cancel
             </button>
-          </div>
-
+            <button
+              type="submit"
+              form="support-new-ticket"
+              disabled={submitting}
+              className="vs-btn-primary text-xs h-9 px-5 disabled:opacity-50"
+            >
+              {submitting ? 'Submitting...' : 'Submit Ticket'}
+            </button>
+          </>
+        }
+      >
+        <form id="support-new-ticket" onSubmit={handleCreate} className="space-y-5">
           <div>
             <label htmlFor="support-subject" className="block text-xs text-[var(--fg-muted)] mb-1.5">
               Subject
@@ -148,7 +168,7 @@ export function SupportList() {
                   { value: 'low', label: 'Low', hint: 'General inquiry' },
                   { value: 'normal', label: 'Normal', hint: 'Standard engineering SLA' },
                   { value: 'high', label: 'High', hint: 'Degraded workload' },
-                  { value: 'urgent', label: 'Urgent', hint: 'Production outage' },
+                  { value: 'critical', label: 'Urgent', hint: 'Production outage' },
                 ]}
               />
             </div>
@@ -168,30 +188,15 @@ export function SupportList() {
               className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
             />
           </div>
-
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowNew(false)}
-              className="px-4 py-2 rounded-lg text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="vs-btn-primary text-xs py-2 px-5 disabled:opacity-50"
-            >
-              {submitting ? 'Submitting...' : 'Submit Ticket'}
-            </button>
-          </div>
         </form>
-      )}
+      </Modal>
 
       {loading ? (
         <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
+      ) : loadFailed ? (
+        <LoadError what="your tickets" onRetry={loadTickets} />
       ) : tickets.length === 0 ? (
         <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-2">
           <LifeBuoy className="w-7 h-7 text-[var(--fg-faint)] mx-auto" />

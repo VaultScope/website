@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, ArrowUpRight, HardDrive } from 'lucide-react';
 import { api } from '../../lib/api';
+import { classifyService } from '../../lib/serviceKind';
+import { LoadError } from '../../components/LoadError';
 import { getOrderStateDisplay } from '../../lib/orderState';
 
 export function DsList() {
@@ -9,37 +11,42 @@ export function DsList() {
   const [catalog, setCatalog] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/storefront/services').catch(() => []),
-      api.get('/storefront/catalog').catch(() => []),
-    ]).then(([srvData, catData]) => {
-      const catMap: Record<string, any> = {};
-      if (Array.isArray(catData)) {
-        for (const p of catData) catMap[p.id] = p;
-      }
-      setCatalog(catMap);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-      if (Array.isArray(srvData)) {
-        const filtered = srvData.filter((s: any) => {
-          const prod = catMap[s.product_id];
-          if (!prod) return false;
-          const cat = String(prod.category || '').toLowerCase();
-          const prov = String(prod.provider || '').toLowerCase();
-          return (
-            cat === 'ds' ||
-            cat === 'dedicated' ||
-            cat === 'dedicated servers' ||
-            cat === 'bare-metal' ||
-            prov === 'vaultscope_dedicated' ||
-            prov === 'reliablesite'
-          );
-        });
-        setServices(filtered);
-      }
-      setLoading(false);
-    });
-  }, []);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get('/storefront/services'),
+      // The catalog only adds display details; services still list without it.
+      api.get('/storefront/catalog').catch(() => []),
+    ])
+      .then(([srvData, catData]) => {
+        if (!active) return;
+        const catMap: Record<string, any> = {};
+        if (Array.isArray(catData)) {
+          for (const p of catData) catMap[p.id] = p;
+        }
+        setCatalog(catMap);
+        const list = Array.isArray(srvData) ? srvData : [];
+        setServices(list.filter((s: any) => classifyService(s, catMap[s.product_id]) === 'dedicated'));
+        setLoadFailed(false);
+      })
+      .catch(() => {
+        if (active) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  const retry = () => {
+    setLoading(true);
+    setReloadKey((k) => k + 1);
+  };
 
   return (
     <div className="space-y-8">
@@ -70,6 +77,8 @@ export function DsList() {
         <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
+      ) : loadFailed ? (
+        <LoadError what="your services" onRetry={retry} />
       ) : services.length === 0 ? (
         <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-3">
           <p className="text-sm text-[var(--fg-muted)]">No Dedicated Servers found.</p>

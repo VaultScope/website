@@ -40,7 +40,7 @@ describe('Home', () => {
     mockHomeApi([]);
     const { Home } = await import('./Home');
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/#catalog']}>
         <LanguageProvider>
           <Home />
         </LanguageProvider>
@@ -88,7 +88,7 @@ describe('Home', () => {
 
     const { Home } = await import('./Home');
     const { container } = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/#catalog']}>
         <LanguageProvider>
           <Home />
         </LanguageProvider>
@@ -99,7 +99,7 @@ describe('Home', () => {
       expect(screen.getAllByText('VS-Cloud-NoBW').length).toBeGreaterThan(0);
     });
 
-    const text = container.textContent ?? '';
+    const text = document.body.textContent ?? '';
     expect(text).toContain('Germany (EU-Central)');
     expect(text).not.toContain('Germany (EU-Central) · —');
     expect(text).toContain('Falkenstein, DE');
@@ -143,7 +143,7 @@ describe('Home', () => {
 
     const { Home } = await import('./Home');
     const { container } = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/#catalog']}>
         <LanguageProvider>
           <Home />
         </LanguageProvider>
@@ -154,7 +154,7 @@ describe('Home', () => {
       expect(screen.getAllByText('VS-Cloud-NA').length).toBeGreaterThan(0);
     });
 
-    const text = container.textContent ?? '';
+    const text = document.body.textContent ?? '';
     expect(text).toContain('Germany (EU-Central)');
     expect(text).toContain('Frankfurt, DE');
     expect(text).not.toContain('· N/A');
@@ -177,7 +177,7 @@ describe('Home', () => {
 
     const { Home } = await import('./Home');
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/#catalog']}>
         <LanguageProvider>
           <Home />
         </LanguageProvider>
@@ -211,7 +211,7 @@ describe('Home', () => {
 
     const { Home } = await import('./Home');
     render(
-      <MemoryRouter initialEntries={['/de/']}>
+      <MemoryRouter initialEntries={['/de/#catalog']}>
         <LanguageProvider>
           <Home />
         </LanguageProvider>
@@ -291,7 +291,7 @@ describe('Home', () => {
 
     const { Home } = await import('./Home');
     const { container } = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/#catalog']}>
         <LanguageProvider>
           <Home />
         </LanguageProvider>
@@ -303,7 +303,7 @@ describe('Home', () => {
     });
 
     expect(api.get).toHaveBeenCalledWith('/storefront/catalog');
-    const text = container.textContent ?? '';
+    const text = document.body.textContent ?? '';
     expect(text).toContain('Available');
     expect(text).toContain('150 GB SFTP Storage');
     expect(text).toContain('SFTP, SCP, FTPS, WebDAV');
@@ -323,7 +323,7 @@ describe('Home', () => {
     mockHomeApi(new Error('Catalog API offline'));
     const { Home } = await import('./Home');
     const { container } = render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/#catalog']}>
         <LanguageProvider>
           <Home />
         </LanguageProvider>
@@ -334,8 +334,9 @@ describe('Home', () => {
       expect(screen.getByRole('button', { name: /Retry|Try again/i })).toBeDefined();
     });
 
-    const hero = container.querySelector('section');
-    const heroText = hero?.textContent ?? '';
+    // Products are presented once, in the overview section; without catalog data it shows no prices.
+    const overview = container.querySelector('#ecosystem');
+    const heroText = overview?.textContent ?? '';
     expect(heroText).toContain('SFTP Storage');
     expect(heroText).toContain('Dedicated Servers');
     expect(heroText).not.toMatch(/€\d/);

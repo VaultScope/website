@@ -65,6 +65,25 @@ describe('DsDetail', () => {
     });
   });
 
+  it('tells an outage apart from a missing service', async () => {
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) return Promise.reject(Object.assign(new Error('Bad gateway'), { status: 502 }));
+      return Promise.resolve([]);
+    });
+    renderComponent();
+    expect(await screen.findByText('Could not load this service.')).toBeDefined();
+    expect(screen.queryByText('Service not found')).toBeNull();
+  });
+
+  it('shows not found for a 404', async () => {
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) return Promise.reject(Object.assign(new Error('service not found'), { status: 404 }));
+      return Promise.resolve([]);
+    });
+    renderComponent();
+    expect(await screen.findByText('Service not found')).toBeDefined();
+  });
+
   it('renders server details after load', async () => {
     mockGet.mockImplementation((path: string) => {
       if (path.includes('/storefront/services/')) return Promise.resolve(mockService);

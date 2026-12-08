@@ -127,7 +127,8 @@ class ApiClient {
 
     if (!res.ok) {
       const body = await res.json().catch(() => ({ error: res.statusText }));
-      throw new Error(body.error || `API error ${res.status}`);
+      // `status` lets callers tell a missing resource (404) from an outage.
+      throw Object.assign(new Error(body.error || `API error ${res.status}`), { status: res.status });
     }
 
     return res.json();

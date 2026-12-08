@@ -1491,3 +1491,68 @@ html[data-theme='light'] .vs-partner-fthr {
 .markdown-preview th,
 .markdown-preview td { padding: 0.625em 0.85em; border-bottom: 1px solid var(--line); text-align: left; }
 .markdown-preview th { color: var(--fg); background: transparent; font-weight: 600; }
+
+/* ─── Scrollbars: thin, themed, no grey OS gutter ─────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--fg-subtle);
+}
+
+/* Sidebars and nav lists: no visible bar until the pointer is over them. */
+.vs-scroll-quiet {
+  scrollbar-color: transparent transparent;
+}
+.vs-scroll-quiet:hover,
+.vs-scroll-quiet:focus-within {
+  scrollbar-color: var(--line-strong) transparent;
+}
+.vs-scroll-quiet::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+.vs-scroll-quiet:hover::-webkit-scrollbar-thumb,
+.vs-scroll-quiet:focus-within::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+}
+
+/* Horizontal chip rows and tab strips: scroll without any bar. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Modal dialogs ─────────────────────────────────────────────────────────── */
+@keyframes vs-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes vs-modal-rise {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.vs-modal-backdrop,
+.vs-dialog-backdrop {
+  animation: vs-modal-fade 140ms ease-out;
+}
+.vs-modal-panel,
+.vs-dialog-panel {
+  animation: vs-modal-rise 180ms cubic-bezier(0.2, 0, 0, 1);
+}

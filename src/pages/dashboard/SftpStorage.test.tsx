@@ -14,6 +14,8 @@ const mockServices = [
   {
     id: 'sftp-svc-1',
     name: 'SFTP Storage Pro',
+    product_category: 'sftp',
+    product_provider: 'sftpgo',
     status: 'active',
     is_trial: false,
     hostname: 'custom.mybrand.io', // Custom hostname to verify official domain takes precedence

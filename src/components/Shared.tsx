@@ -1070,14 +1070,6 @@ export const Navbar = () => {
           <div className="hidden lg:flex items-center gap-2">
             {user ? (
               <div className="flex items-center gap-2 relative">
-                <Link
-                  to="/dashboard"
-                  className="vs-btn-secondary min-h-[36px] h-9 px-3.5 text-[13px]"
-                >
-                  <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{t.nav.dashboard}</span>
-                </Link>
-
                 <button
                   ref={userTriggerRef}
                   type="button"

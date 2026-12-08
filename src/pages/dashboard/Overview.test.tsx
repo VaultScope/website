@@ -128,8 +128,8 @@ describe('DashboardOverview', () => {
 
   it('routes SFTP services to /dashboard/sftp and VPS to /dashboard/vps/:id', async () => {
     mockGet.mockResolvedValue([
-      { id: 'sftp-1', name: 'SFTP Sovereign Storage', status: 'running', hostname: 'sftp.vaultscope.de', ip: '10.20.10.60', price: '12.00', next_due: null, config: {} },
-      { id: 'vps-1', name: 'Standard VPS Instance', status: 'running', hostname: 'vps.vaultscope.de', ip: '1.2.3.4', price: '20.00', next_due: null, config: {} },
+      { id: 'sftp-1', name: 'SFTP Sovereign Storage', product_category: 'sftp', product_provider: 'sftpgo', status: 'running', hostname: 'sftp.vaultscope.de', ip: '10.20.10.60', price: '12.00', next_due: null, config: {} },
+      { id: 'vps-1', name: 'Standard VPS Instance', product_category: 'vps', product_provider: 'hetzner_cloud', status: 'running', hostname: 'vps.vaultscope.de', ip: '1.2.3.4', price: '20.00', next_due: null, config: {} },
     ]);
     renderComponent();
 
@@ -241,5 +241,14 @@ describe('DashboardOverview', () => {
 
     expect(screen.getByTestId('loc').textContent).toBe('/dashboard/odp?deploy=n8n&mode=vps');
     expect(mockGet).not.toHaveBeenCalled();
+  });
+
+  it('shows a retryable error instead of an empty state when services fail to load', async () => {
+    mockGet.mockImplementation(((path: string) =>
+      path === '/storefront/services' ? Promise.reject(new Error('HTTP 503')) : Promise.resolve([])) as typeof api.get);
+    render(<MemoryRouter><DashboardOverview /></MemoryRouter>);
+    expect(await screen.findByText('Could not load your services.')).toBeDefined();
+    expect(screen.queryByText('No services yet')).toBeNull();
+    expect(screen.queryByText('Some services need attention')).toBeNull();
   });
 });

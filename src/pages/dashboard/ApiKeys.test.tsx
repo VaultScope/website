@@ -51,7 +51,9 @@ describe('ApiKeys dashboard page', () => {
 
     expect(await screen.findByText('Existing CLI')).toBeDefined();
     expect(screen.getByText('vs_live_11223344...')).toBeDefined();
+    expect(screen.queryByLabelText('Key Name')).toBeNull();
 
+    fireEvent.click(screen.getByRole('button', { name: 'New key' }));
     fireEvent.change(screen.getByLabelText('Key Name'), {
       target: { value: 'Claude MCP' },
     });
@@ -67,7 +69,11 @@ describe('ApiKeys dashboard page', () => {
     });
 
     expect(await screen.findByText(createdKey.token)).toBeDefined();
+    expect(screen.getByRole('dialog', { name: /Claude MCP.*created/ })).toBeDefined();
+    expect(screen.queryByLabelText('Key Name')).toBeNull();
     expect(getSpy).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: 'I saved the token' }));
+    expect(screen.queryByText(createdKey.token)).toBeNull();
 
     const revokeButtons = await screen.findAllByRole('button', { name: 'Revoke' });
     fireEvent.click(revokeButtons[0]);
@@ -112,6 +118,7 @@ describe('ApiKeys dashboard page', () => {
     expect(await screen.findByText('MCP only')).toBeDefined();
     expect(screen.getAllByText('Order OCD apps').length).toBeGreaterThan(0);
 
+    fireEvent.click(screen.getByRole('button', { name: 'New key' }));
     fireEvent.change(screen.getByLabelText('Key Name'), { target: { value: 'Claude' } });
     fireEvent.click(screen.getByRole('button', { name: /MCP only \(full\)/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Create API Key' }));
@@ -124,8 +131,11 @@ describe('ApiKeys dashboard page', () => {
       }),
     );
 
+    fireEvent.click(await screen.findByRole('button', { name: 'I saved the token' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New key' }));
     fireEvent.change(screen.getByLabelText('Key Name'), { target: { value: 'Ordering bot' } });
     fireEvent.click(screen.getByRole('button', { name: /Order OCD apps/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Permissions and channels/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /REST API/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /View billing/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Create API Key' }));
@@ -138,6 +148,8 @@ describe('ApiKeys dashboard page', () => {
       }),
     );
 
+    fireEvent.click(await screen.findByRole('button', { name: 'I saved the token' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New key' }));
     fireEvent.change(screen.getByLabelText('Key Name'), { target: { value: 'None' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /MCP/, checked: true }));
     fireEvent.click(screen.getByRole('button', { name: 'Create API Key' }));

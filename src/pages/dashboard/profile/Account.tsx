@@ -12,6 +12,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { api } from '../../../lib/api';
+import { Modal } from '../../../components/Modal';
 import { logout } from '../../../lib/auth';
 import {
   ALL_QUICK_NAV_ITEMS,
@@ -62,6 +63,7 @@ export function ProfileAccount() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [pwMsg, setPwMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const handleChangePassword = async () => {
@@ -87,6 +89,7 @@ export function ProfileAccount() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      setPasswordOpen(false);
       setPwMsg({
         type: 'ok',
         text: res?.message || 'Password updated and synchronized with Pelican OCD Panel.',
@@ -482,18 +485,26 @@ export function ProfileAccount() {
       </div>
 
       {/* Password & Pelican OCD Credential Sync */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-5">
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold text-[var(--fg)]">
-            Password &amp; Pelican OCD Credential Sync
-          </h2>
-          <p className="text-xs text-[var(--fg-muted)]">
-            Updating your password or username here automatically updates your externally-managed account on{' '}
-            <code className="font-mono">ocd.vaultscope.de</code>.
-          </p>
+      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-[var(--fg)]">Password</h2>
+            <p className="text-xs text-[var(--fg-muted)]">
+              Changing it here also updates your account on <code className="font-mono">ocd.vaultscope.de</code>.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setPwMsg(null);
+              setPasswordOpen(true);
+            }}
+            className="vs-btn-secondary self-start sm:self-auto shrink-0"
+          >
+            Change password
+          </button>
         </div>
-
-        {pwMsg && (
+        {pwMsg && !passwordOpen && (
           <div
             role={pwMsg.type === 'err' ? 'alert' : 'status'}
             className={`rounded-xl px-4 py-2.5 text-xs border ${
@@ -506,7 +517,58 @@ export function ProfileAccount() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      </div>
+
+      <Modal
+        open={passwordOpen}
+        onClose={() => setPasswordOpen(false)}
+        busy={changingPassword}
+        size="sm"
+        title="Change password"
+        description="Also updates your externally managed account on ocd.vaultscope.de."
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setPasswordOpen(false)}
+              disabled={changingPassword}
+              className="vs-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="change-password-form"
+              disabled={changingPassword}
+              className="vs-btn-primary disabled:opacity-50"
+            >
+              {changingPassword ? 'Updating...' : 'Update Password'}
+            </button>
+          </>
+        }
+      >
+        <form
+          id="change-password-form"
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleChangePassword();
+          }}
+        >
+        {pwMsg && passwordOpen && (
+          <div
+            role={pwMsg.type === 'err' ? 'alert' : 'status'}
+            className={`rounded-xl px-4 py-2.5 text-xs border ${
+              pwMsg.type === 'ok'
+                ? 'bg-emerald-500/10 border-emerald-500/25 text-[var(--ok)]'
+                : 'bg-rose-500/10 border-rose-500/25 text-[var(--err)]'
+            }`}
+          >
+            {pwMsg.text}
+          </div>
+        )}
+
+        <div className="space-y-4">
           <div>
             <label htmlFor="current-pw" className="block text-xs text-[var(--fg-muted)] mb-1.5">
               Current Password
@@ -547,18 +609,8 @@ export function ProfileAccount() {
             />
           </div>
         </div>
-
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={handleChangePassword}
-            disabled={changingPassword}
-            className="vs-btn-primary disabled:opacity-50"
-          >
-            {changingPassword ? 'Updating...' : 'Update Password'}
-          </button>
-        </div>
-      </div>
+        </form>
+      </Modal>
 
       {/* Customizable Quick Navigation */}
       <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-5">

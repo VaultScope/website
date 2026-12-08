@@ -12,6 +12,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { classifyService } from '../../lib/serviceKind';
 
 interface SftpService {
   id: string;
@@ -41,15 +42,12 @@ export default function SftpStorage() {
     setLoading(true);
     try {
       const [srvList, catList] = await Promise.all([
-        api.get<SftpService[]>('/storefront/services').catch(() => []),
+        api.get<SftpService[]>('/storefront/services'),
         api.get<any[]>('/storefront/catalog').catch(() => []),
       ]);
+      const catById = new Map((Array.isArray(catList) ? catList : []).map((p: any) => [p.id, p]));
       const sftpServices = (Array.isArray(srvList) ? srvList : []).filter(
-        (s) =>
-          s.name?.toLowerCase().includes('sftp') ||
-          s.config?.storage_gb ||
-          s.hostname?.includes('sftp') ||
-          (s as any).provider_type === 'sftp'
+        (s) => classifyService(s as any, catById.get((s as any).product_id)) === 'storage',
       );
       setServices(sftpServices);
       setCatalog(
