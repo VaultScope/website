@@ -13,7 +13,7 @@ type Bi = { en: string; de: string };
 
 const PERMISSIONS: Array<{ area: Bi; id: string; allows: Bi }> = [
   { area: { en: 'Account', de: 'Konto' }, id: 'account:read', allows: { en: 'Profile, activity log and the list of API keys (read only).', de: 'Profil, Aktivitätsprotokoll und Liste der API-Schlüssel (nur lesen).' } },
-  { area: { en: 'Services', de: 'Dienste' }, id: 'services:read', allows: { en: 'List services and read status, plan and network details.', de: 'Dienste auflisten und Status, Tarif und Netzwerkdaten lesen.' } },
+  { area: { en: 'Services', de: 'Dienste' }, id: 'services:read', allows: { en: 'List services and read status, plan and network details. OCD variable values and Compose files are redacted unless the key also has ocd:manage.', de: 'Dienste auflisten und Status, Tarif und Netzwerkdaten lesen. OCD-Variablenwerte und Compose-Dateien werden geschwärzt, sofern der Schlüssel nicht auch ocd:manage hat.' } },
   { area: { en: 'Services', de: 'Dienste' }, id: 'services:power', allows: { en: 'Start, stop, restart and force-kill services.', de: 'Dienste starten, stoppen, neu starten und hart beenden.' } },
   { area: { en: 'Services', de: 'Dienste' }, id: 'services:manage', allows: { en: 'Reinstall, cancel, resume and delete services.', de: 'Dienste neu installieren, kündigen, fortsetzen und löschen.' } },
   { area: { en: 'OCD', de: 'OCD' }, id: 'ocd:read', allows: { en: 'Logs, groups, own nodes, the database list and domains.', de: 'Logs, Gruppen, eigene Nodes, Datenbankliste und Domains.' } },
@@ -21,7 +21,7 @@ const PERMISSIONS: Array<{ area: Bi; id: string; allows: Bi }> = [
   { area: { en: 'Orders', de: 'Bestellungen' }, id: 'orders:ocd', allows: { en: 'Order OCD apps only. Other products are refused.', de: 'Nur OCD-Apps bestellen. Andere Produkte werden abgelehnt.' } },
   { area: { en: 'Orders', de: 'Bestellungen' }, id: 'orders:create', allows: { en: 'Order any product, and request dedicated server quotes.', de: 'Jedes Produkt bestellen und Angebote für dedizierte Server anfordern.' } },
   { area: { en: 'Billing', de: 'Abrechnung' }, id: 'billing:read', allows: { en: 'Invoices, invoice PDFs and the billing overview.', de: 'Rechnungen, Rechnungs-PDFs und Abrechnungsübersicht.' } },
-  { area: { en: 'Billing', de: 'Abrechnung' }, id: 'billing:pay', allows: { en: 'Start invoice payments and buy or cancel the Domain Add-On.', de: 'Rechnungszahlungen starten und das Domain-Add-on buchen oder kündigen.' } },
+  { area: { en: 'Billing', de: 'Abrechnung' }, id: 'billing:pay', allows: { en: 'Start invoice payments, submit payments already confirmed in Stripe, and cancel the Domain Add-On. A key can never charge a card itself.', de: 'Rechnungszahlungen starten, bereits in Stripe bestätigte Zahlungen einreichen und das Domain-Add-on kündigen. Ein Schlüssel kann nie selbst eine Karte belasten.' } },
   { area: { en: 'Support', de: 'Support' }, id: 'tickets:read', allows: { en: 'List tickets and read their messages.', de: 'Tickets auflisten und Nachrichten lesen.' } },
   { area: { en: 'Support', de: 'Support' }, id: 'tickets:write', allows: { en: 'Open tickets, reply and upload attachments.', de: 'Tickets eröffnen, antworten und Anhänge hochladen.' } },
 ];
@@ -449,8 +449,9 @@ export const ApiOrdersPage = () => {
         >
           <ul className="list-disc pl-5 space-y-1.5">
             <li>{t('402 is not a failure: the order is waiting for payment. Treat it as a normal result and hand checkout_url to a person.', '402 ist kein Fehler: Die Bestellung wartet auf Zahlung. Behandeln Sie sie als normales Ergebnis und geben Sie checkout_url an eine Person weiter.')}</li>
-            <li>{t('The link is valid for 24 hours and can be used once. After that, place the order again.', 'Der Link ist 24 Stunden gültig und einmal nutzbar. Danach die Bestellung erneut aufgeben.')}</li>
-            <li>{t('The checkout page shows the product, configuration, totals and the key that created it before you pay.', 'Die Checkout-Seite zeigt Produkt, Konfiguration, Beträge und den erzeugenden Schlüssel, bevor Sie bezahlen.')}</li>
+            <li>{t('The link is valid for 24 hours and can be used once. After that, place the order again. An account can have at most 20 open links.', 'Der Link ist 24 Stunden gültig und einmal nutzbar. Danach die Bestellung erneut aufgeben. Ein Konto kann höchstens 20 offene Links haben.')}</li>
+            <li>{t('Keys cannot attach a payment_intent_id; such requests are refused with 403, so every paid key order goes through a checkout link.', 'Schlüssel können keine payment_intent_id anhängen; solche Anfragen werden mit 403 abgelehnt, jede bezahlte Schlüssel-Bestellung läuft also über einen Checkout-Link.')}</li>
+            <li>{t('The checkout page shows the product, app, variable names, any custom Compose file, target node, promo code, totals and the key that created it. Only pay orders you recognise.', 'Die Checkout-Seite zeigt Produkt, App, Variablennamen, eine eigene Compose-Datei, Ziel-Node, Gutscheincode, Beträge und den erzeugenden Schlüssel. Bezahlen Sie nur Bestellungen, die Sie kennen.')}</li>
             <li>{t('The order payload, including environment variables, is stored with the pending checkout until it is completed or expires.', 'Die Bestelldaten, einschließlich Umgebungsvariablen, werden mit dem offenen Checkout gespeichert, bis er abgeschlossen ist oder abläuft.')}</li>
           </ul>
         </Split>
@@ -493,7 +494,7 @@ export const ApiReferencePage = () => {
         </Section>
       ))}
       <Section id="browser-only" title={t('Browser login only', 'Nur per Browser-Anmeldung')}>
-        <p className="mt-3">{t('These endpoints exist but refuse API keys with 403: creating and revoking keys, all profile changes (password, 2FA, VAT, invoice recipients, account deletion), service credentials, IPMI and console sessions, database password resets, checkout links, and paying invoices or orders.', 'Diese Endpunkte existieren, lehnen API-Schlüssel aber mit 403 ab: Schlüssel erstellen und widerrufen, alle Profiländerungen (Passwort, 2FA, USt-IdNr., Rechnungsempfänger, Kontolöschung), Dienst-Zugangsdaten, IPMI- und Konsolensitzungen, Zurücksetzen von Datenbank-Passwörtern, Checkout-Links und das Bezahlen von Rechnungen oder Bestellungen.')}</p>
+        <p className="mt-3">{t('These endpoints exist but refuse API keys with 403: creating and revoking keys, all profile changes (password, 2FA, VAT, invoice recipients, account deletion), service credentials, IPMI and console sessions, database password resets, checkout links, and starting order payments.', 'Diese Endpunkte existieren, lehnen API-Schlüssel aber mit 403 ab: Schlüssel erstellen und widerrufen, alle Profiländerungen (Passwort, 2FA, USt-IdNr., Rechnungsempfänger, Kontolöschung), Dienst-Zugangsdaten, IPMI- und Konsolensitzungen, Zurücksetzen von Datenbank-Passwörtern, Checkout-Links und das Starten von Bestellzahlungen.')}</p>
       </Section>
     </DocPage>
   );
@@ -534,6 +535,7 @@ export const ApiErrorsPage = () => {
           <div><dt>does not have the permission required</dt><dd>{t('Add the permission from the ', 'Ergänzen Sie die Berechtigung aus der ')}<Link to={path('/docs/api/reference')} className="vs-link">{t('reference', 'Referenz')}</Link>{t(' by creating a new key.', ' mit einem neuen Schlüssel.')}</dd></div>
           <div><dt>restricted to the VaultScope MCP server</dt><dd>{t('The key has only the mcp channel but was used directly.', 'Der Schlüssel hat nur den Kanal mcp, wurde aber direkt genutzt.')}</dd></div>
           <div><dt>not enabled for MCP</dt><dd>{t('The key has only the api channel but was used through the hosted MCP server.', 'Der Schlüssel hat nur den Kanal api, wurde aber über den gehosteten MCP-Server genutzt.')}</dd></div>
+          <div><dt>cannot attach payments</dt><dd>{t('A key sent payment_intent_id with an order. Leave it out; you get a checkout link.', 'Ein Schlüssel hat payment_intent_id mitgesendet. Weglassen; Sie erhalten einen Checkout-Link.')}</dd></div>
           <div><dt>may only order OCD products</dt><dd>{t('The key has orders:ocd and tried another product.', 'Der Schlüssel hat orders:ocd und versuchte ein anderes Produkt.')}</dd></div>
         </dl>
       </Section>

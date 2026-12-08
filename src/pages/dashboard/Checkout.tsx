@@ -139,8 +139,12 @@ export function Checkout() {
     return <div className="p-6 text-xs text-[var(--fg-muted)]">Loading checkout...</div>;
   }
 
-  const appSlug = data.payload.config?.app_slug;
-  const envCount = Object.keys(data.payload.config?.env ?? {}).length;
+  const cfg = data.payload.config ?? {};
+  const appSlug = cfg.app_slug;
+  const envNames = Object.keys(cfg.env ?? {});
+  const hasCompose = typeof cfg.custom_compose_yaml === 'string' && cfg.custom_compose_yaml.trim() !== '';
+  const targetNode = typeof cfg.ocd_target_node_id === 'string' ? cfg.ocd_target_node_id : null;
+  const promo = typeof data.payload.promo_code === 'string' ? data.payload.promo_code : null;
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -172,10 +176,35 @@ export function Checkout() {
               <dd className="text-[var(--fg)] font-mono">{data.payload.hostname}</dd>
             </div>
           )}
-          {envCount > 0 && (
+          {envNames.length > 0 && (
+            <div className="sm:col-span-2">
+              <dt className="text-[var(--fg-muted)]">Environment variables ({envNames.length})</dt>
+              <dd className="text-[var(--fg)] font-mono break-all">{envNames.join(', ')}</dd>
+            </div>
+          )}
+          {hasCompose && (
+            <div className="sm:col-span-2">
+              <dt className="text-[var(--fg-muted)]">Custom Docker Compose file</dt>
+              <dd>
+                <details>
+                  <summary className="cursor-pointer text-[var(--fg)]">Show the file that will run</summary>
+                  <pre className="mt-2 max-h-64 overflow-auto rounded border border-[var(--line)] p-2 text-[11px] whitespace-pre">
+                    {String(cfg.custom_compose_yaml)}
+                  </pre>
+                </details>
+              </dd>
+            </div>
+          )}
+          {targetNode && (
             <div>
-              <dt className="text-[var(--fg-muted)]">Environment variables</dt>
-              <dd className="text-[var(--fg)]">{envCount} set</dd>
+              <dt className="text-[var(--fg-muted)]">Runs on your node</dt>
+              <dd className="text-[var(--fg)] font-mono break-all">{targetNode}</dd>
+            </div>
+          )}
+          {promo && (
+            <div>
+              <dt className="text-[var(--fg-muted)]">Promo code</dt>
+              <dd className="text-[var(--fg)] font-mono">{promo}</dd>
             </div>
           )}
           <div>
@@ -200,6 +229,10 @@ export function Checkout() {
             <Clock className="w-3 h-3" /> Link valid until {new Date(data.expires_at).toLocaleString()}
           </span>
         </div>
+        <p className="text-[11px] text-[var(--fg-muted)] border-t border-[var(--line)] pt-3">
+          Only pay if you or your assistant asked for this order. If you don&rsquo;t recognise it, don&rsquo;t pay: revoke the key
+          under <Link to="/dashboard/api" className="vs-link">API keys</Link>; the link expires on its own.
+        </p>
       </section>
 
       {error && (

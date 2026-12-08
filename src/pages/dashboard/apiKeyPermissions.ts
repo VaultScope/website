@@ -22,7 +22,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     id: 'services',
     label: 'Services',
     permissions: [
-      { id: 'services:read', label: 'View services', detail: 'List services and read their status, plan and network details.' },
+      { id: 'services:read', label: 'View services', detail: 'List services and read their status, plan and network details. OCD variable values stay hidden without Manage OCD.' },
       { id: 'services:power', label: 'Power actions', detail: 'Start, stop, restart and force-kill services.' },
       { id: 'services:manage', label: 'Manage lifecycle', detail: 'Reinstall, cancel, resume and delete services.' },
     ],
@@ -48,7 +48,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     label: 'Billing',
     permissions: [
       { id: 'billing:read', label: 'View billing', detail: 'Invoices, invoice PDFs and the billing overview.' },
-      { id: 'billing:pay', label: 'Pay and buy add-ons', detail: 'Start invoice payments and buy the OCD domain add-on.' },
+      { id: 'billing:pay', label: 'Pay and buy add-ons', detail: 'Start invoice payments and submit payments already confirmed in Stripe. Keys never charge a card.' },
     ],
   },
   {
