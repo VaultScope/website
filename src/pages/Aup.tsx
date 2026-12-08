@@ -28,6 +28,7 @@ export const Aup = () => {
       />
 
       <PageHero
+        surface="page"
         title={isDe ? 'Nutzungsrichtlinie (AUP)' : 'Acceptable Use Policy'}
         description={
           isDe

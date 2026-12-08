@@ -165,6 +165,7 @@ export const Privacy = () => {
       />
 
       <PageHero
+        surface="page"
         title={isDe ? 'Datenschutzerklärung' : 'Privacy Policy'}
         description={
           isDe

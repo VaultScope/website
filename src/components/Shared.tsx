@@ -16,7 +16,6 @@ import {
   LifeBuoy,
   LogOut,
   ArrowUpRight,
-  ArrowRight,
   Plus,
   Layers,
   Server,
@@ -75,9 +74,9 @@ export const Button = ({
   ...props
 }: any) => {
   const sizes: Record<string, string> = {
-    sm: 'h-9 px-3.5 text-xs',
-    md: 'h-10 px-4.5 text-sm',
-    lg: 'h-11 px-6 text-[15px]',
+    sm: 'min-h-[36px] h-9 px-3.5 text-[13px]',
+    md: 'min-h-[40px] h-10 px-4.5 text-sm',
+    lg: 'min-h-[44px] h-11 px-6 text-[15px]',
   };
   const base =
     'font-sans font-medium tracking-[-0.01em] transition-colors duration-140 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center gap-2 cursor-pointer select-none touch-manipulation disabled:opacity-45 disabled:pointer-events-none';
@@ -95,8 +94,8 @@ export const Button = ({
     <button
       className={twMerge(
         base,
-        sizes[size] || sizes.md,
         variants[variant] || variants.primary,
+        sizes[size] || sizes.md,
         className,
       )}
       {...props}
@@ -126,11 +125,11 @@ export const StatusChip = ({
   return (
     <span
       className={twMerge(
-        'inline-flex items-center gap-2 px-2.5 py-1 rounded-[var(--radius-xs)] vs-squircle border border-[var(--line)] bg-[var(--bg-elevated)] text-xs text-[var(--fg)] leading-none',
+        'inline-flex items-center gap-2 px-2.5 py-1 rounded-[var(--radius-xs)] vs-squircle border border-[var(--line-strong)] bg-transparent text-xs text-[var(--fg)] leading-none',
         className,
       )}
     >
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColors[status]}`} />
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColors[status]}`} aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
@@ -251,12 +250,12 @@ const LanguageSwitcher = ({
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <span className="text-[11px] text-[var(--fg-faint)] font-medium">
+                      <span className="text-xs text-[var(--fg-subtle)] font-medium">
                         {lang.badge}
                       </span>
                       <span>{lang.label}</span>
                     </span>
-                    {active && <Check className="w-3.5 h-3.5 text-[var(--fg)] shrink-0" />}
+                    {active && <Check className="w-3.5 h-3.5 text-[var(--link)] shrink-0" />}
                   </button>
                 );
               })}
@@ -303,7 +302,7 @@ export const Breadcrumbs = ({ items }: { items: BreadcrumbItem[] }) => {
   const { localePath } = useLanguage();
   return (
     <nav aria-label="Breadcrumb" className="mb-6">
-      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--fg-faint)]">
+      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--fg-secondary)]">
         {items.map((raw, i) => {
           const item =
             typeof raw === 'string'
@@ -325,7 +324,7 @@ export const Breadcrumbs = ({ items }: { items: BreadcrumbItem[] }) => {
                 </Link>
               ) : (
                 <span
-                  className={i === items.length - 1 ? 'text-[var(--fg-secondary)] font-medium' : ''}
+                  className={i === items.length - 1 ? 'text-[var(--fg)] font-medium' : ''}
                   aria-current={i === items.length - 1 ? 'page' : undefined}
                 >
                   {item.label}
@@ -448,8 +447,8 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         aria-expanded={open}
         onClick={() => !disabled && setOpen((prev) => !prev)}
         onKeyDown={handleKeyDown}
-        className={`w-full rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg)] border px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2 transition-colors touch-manipulation ${
-          open ? 'border-[var(--fg)]' : 'border-[var(--line)] hover:border-[var(--line-strong)]'
+        className={`w-full min-h-[44px] rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-input)] border px-3.5 py-2.5 text-sm text-left flex items-center justify-between gap-2 transition-colors touch-manipulation ${
+          open ? 'border-[var(--fg)]' : 'border-[var(--line-control)] hover:border-[var(--line-control-hover)]'
         } ${disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'}`}
       >
         <span className={selectedOption ? 'text-[var(--fg)] truncate' : 'text-[var(--fg-faint)] truncate'}>
@@ -491,7 +490,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 <div className="min-w-0">
                   <div className="truncate">{opt.label}</div>
                   {opt.description && (
-                    <div className="text-[11px] text-[var(--fg-faint)] truncate mt-0.5">
+                    <div className="text-xs text-[var(--fg-secondary)] truncate mt-0.5">
                       {opt.description}
                     </div>
                   )}
@@ -956,17 +955,17 @@ export const Navbar = () => {
     <header
       ref={navRef}
       onMouseMove={handleHeaderMouseMove}
-      className="sticky top-0 left-0 right-0 h-16 z-50 bg-[var(--bg)] border-b border-[var(--line)]"
+      className="sticky top-0 left-0 right-0 h-[68px] sm:h-[72px] z-50 bg-[var(--bg)] border-b border-[var(--line)]"
     >
       <div className="vs-container h-full flex items-center justify-between gap-3 sm:gap-5">
         {/* Brand Lockup + Primary Desktop Navigation */}
-        <div className="flex items-center gap-5 xl:gap-8 h-full min-w-0">
+        <div className="flex items-center gap-6 xl:gap-10 h-full min-w-0">
           <LocaleLink
             to="/"
             aria-label="VaultScope Home"
-            className="inline-flex items-center h-full shrink-0 focus-visible:rounded-[var(--radius-sm)]"
+            className="inline-flex items-center h-full shrink-0 -ml-[5px] sm:-ml-[7px] xl:-ml-[8px] focus-visible:rounded-[var(--radius-sm)]"
           >
-            <Logo imgClassName="h-[24px] sm:h-[27px]" />
+            <Logo imgClassName="h-[30px] sm:h-[40px] xl:h-[44px]" />
           </LocaleLink>
 
           <nav
@@ -991,16 +990,23 @@ export const Navbar = () => {
                     onPointerEnter={(e) => handleTriggerPointerEnter(menu.id, e)}
                     onClick={() => handleTriggerClick(menu.id)}
                     onKeyDown={(e) => handleTriggerKeyDown(e, idx, menu.id)}
-                    className={`h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center gap-1.5 text-sm font-normal transition-colors duration-140 cursor-pointer touch-manipulation ${
-                      isOpen || isRouteActive
-                        ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
-                        : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
+                    className={`h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center gap-1.5 text-sm transition-colors duration-140 cursor-pointer touch-manipulation ${
+                      isOpen
+                        ? 'text-[var(--fg)] bg-[var(--bg-hover)] font-medium'
+                        : isRouteActive
+                          ? 'text-[var(--link)] font-medium hover:bg-[var(--bg-hover)]'
+                          : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
                     }`}
                   >
                     <span>{menu.label}</span>
                     <ChevronDown
+                      aria-hidden="true"
                       className={`w-3.5 h-3.5 transition-transform duration-140 ${
-                        isOpen ? 'rotate-180 text-[var(--fg)]' : 'text-[var(--fg-faint)]'
+                        isOpen
+                          ? 'rotate-180 text-[var(--fg)]'
+                          : isRouteActive
+                            ? 'text-[var(--link)]'
+                            : 'text-[var(--fg-subtle)]'
                       }`}
                     />
                   </button>
@@ -1013,9 +1019,9 @@ export const Navbar = () => {
               onPointerEnter={() => {
                 if (!isAimingAtOpenPanel(0, 0)) scheduleMenuClose();
               }}
-              className={`h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center text-sm font-normal transition-colors duration-140 ${
+              className={`h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center text-sm transition-colors duration-140 ${
                 currentPath.startsWith('/docs')
-                  ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
+                  ? 'text-[var(--link)] font-medium hover:bg-[var(--bg-hover)]'
                   : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
               }`}
             >
@@ -1045,9 +1051,9 @@ export const Navbar = () => {
               <div className="flex items-center gap-2 relative">
                 <Link
                   to="/dashboard"
-                  className="vs-btn-secondary h-9 px-3.5 text-xs"
+                  className="vs-btn-secondary min-h-[36px] h-9 px-3.5 text-[13px]"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t.nav.dashboard}</span>
                 </Link>
 
@@ -1061,54 +1067,54 @@ export const Navbar = () => {
                   aria-expanded={userMenuOpen}
                   aria-haspopup="menu"
                   aria-label="Account menu"
-                  className="h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center gap-2 text-xs font-medium bg-[var(--bg-secondary)] border border-[var(--line)] hover:border-[var(--line-strong)] text-[var(--fg)] cursor-pointer transition-colors touch-manipulation"
+                  className="h-9 px-3 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center gap-2 text-[13px] font-medium bg-transparent border border-[var(--line-control)] hover:border-[var(--line-control-hover)] hover:bg-[var(--bg-hover)] text-[var(--fg)] cursor-pointer transition-colors touch-manipulation"
                 >
-                  <User className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
+                  <User className="w-3.5 h-3.5 text-[var(--fg-secondary)]" aria-hidden="true" />
                   <span className="max-w-[120px] truncate">{user.name}</span>
-                  <ChevronDown className="w-3 h-3 text-[var(--fg-faint)]" />
+                  <ChevronDown className="w-3 h-3 text-[var(--fg-subtle)]" aria-hidden="true" />
                 </button>
 
                 {userMenuOpen && (
                   <div role="menu" className="absolute right-0 top-full pt-2 z-50 w-56">
                     <div className="vs-dropdown-panel p-1.5 space-y-1">
                       <div className="px-3 py-2 border-b border-[var(--line)]">
-                        <p className="text-xs font-medium text-[var(--fg)] truncate">{user.name}</p>
-                        <p className="text-[11px] text-[var(--fg-faint)] truncate">{user.email}</p>
+                        <p className="text-[13px] font-medium text-[var(--fg)] truncate">{user.name}</p>
+                        <p className="text-xs text-[var(--fg-secondary)] truncate">{user.email}</p>
                       </div>
                       <Link
                         to="/dashboard"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-[13px] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
                       >
-                        <LayoutDashboard className="w-3.5 h-3.5" />
+                        <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.nav.dashboard}</span>
                       </Link>
                       <Link
                         to="/dashboard/new"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-[13px] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.nav.deployService}</span>
                       </Link>
                       <Link
                         to="/dashboard/profile"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-[13px] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
                       >
-                        <Settings className="w-3.5 h-3.5" />
+                        <Settings className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Profile &amp; Security</span>
                       </Link>
                       <Link
                         to="/dashboard/support"
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-[13px] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
                       >
-                        <LifeBuoy className="w-3.5 h-3.5" />
+                        <LifeBuoy className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Support</span>
                       </Link>
                       <div className="border-t border-[var(--line)] pt-1">
@@ -1119,9 +1125,9 @@ export const Navbar = () => {
                             setUserMenuOpen(false);
                             logout();
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-xs text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-[13px] text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer"
                         >
-                          <LogOut className="w-3.5 h-3.5" />
+                          <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Sign out</span>
                         </button>
                       </div>
@@ -1133,13 +1139,13 @@ export const Navbar = () => {
               <div className="flex items-center gap-2">
                 <LocaleLink
                   to="/login"
-                  className="vs-btn-secondary h-9 px-3.5 text-xs"
+                  className="vs-btn-secondary min-h-[36px] h-9 px-3.5 text-[13px]"
                 >
                   {t.nav.signIn}
                 </LocaleLink>
                 <LocaleLink
                   to="/register"
-                  className="vs-btn-primary h-9 px-3.5 text-xs"
+                  className="vs-btn-primary min-h-[36px] h-9 px-4 text-[13px]"
                 >
                   {t.nav.getStarted}
                 </LocaleLink>
@@ -1152,14 +1158,14 @@ export const Navbar = () => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden w-11 h-11 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--bg-hover)] border border-[var(--line)] cursor-pointer touch-manipulation"
+            className="lg:hidden w-11 h-11 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--bg-hover)] border border-[var(--line-control)] cursor-pointer touch-manipulation"
           >
-            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* Desktop Mega Menu (Aligned to shared container rails) */}
+      {/* Desktop Mega Menu — Aligned strictly to container edges, separated from page, zero double divider */}
       {activeMegaSection && (
         <div
           id={`mega-panel-${activeMegaSection.id}`}
@@ -1168,72 +1174,74 @@ export const Navbar = () => {
           aria-label={activeMegaSection.label}
           onPointerEnter={cancelMenuClose}
           onPointerLeave={scheduleMenuClose}
-          className="hidden lg:block absolute left-0 right-0 top-full z-50 border-b border-[var(--line)] bg-[var(--bg-secondary)] shadow-[var(--shadow-md)]"
+          className="hidden lg:block absolute inset-x-0 top-full pt-2 z-50"
         >
-          <div className="vs-container py-8">
-            <div className="grid grid-cols-12 divide-x divide-[var(--line)]">
-              {activeMegaSection.groups.map((group, gIdx) => (
-                <div
-                  key={group.heading}
-                  className={`col-span-6 ${gIdx > 0 ? 'pl-10' : 'pr-10'}`}
-                >
-                  <div className="text-xs font-medium text-[var(--fg-faint)] mb-4 px-3">
-                    {group.heading}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                    {group.items.map((item) => {
-                      const Icon = item.icon;
-                      const content = (
-                        <>
-                          <Icon className="w-4 h-4 text-[var(--fg-faint)] group-hover:text-[var(--fg)] transition-colors shrink-0 mt-0.5" />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium text-[var(--fg)] leading-snug">
-                                {item.label}
-                              </span>
-                              {item.beta && <span className="vs-tag-beta">Beta</span>}
-                              {item.external && (
-                                <ArrowUpRight className="w-3 h-3 text-[var(--fg-faint)] shrink-0" />
-                              )}
+          <div className="vs-container">
+            <div className="rounded-[var(--radius-md)] vs-squircle bg-[var(--bg-menu)] border border-[var(--line-control)] shadow-[var(--shadow-lg)] p-6 xl:p-7">
+              <div className="grid grid-cols-12 divide-x divide-[var(--line)]">
+                {activeMegaSection.groups.map((group, gIdx) => (
+                  <div
+                    key={group.heading}
+                    className={`col-span-6 ${gIdx > 0 ? 'pl-8' : 'pr-8'}`}
+                  >
+                    <div className="text-[13px] font-medium text-[var(--fg-secondary)] mb-3 px-3">
+                      {group.heading}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        const content = (
+                          <>
+                            <Icon className="w-4 h-4 text-[var(--fg-secondary)] group-hover:text-[var(--fg)] transition-colors shrink-0 mt-0.5" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-medium text-[var(--fg)] leading-snug">
+                                  {item.label}
+                                </span>
+                                {item.beta && <span className="vs-tag-beta">Beta</span>}
+                                {item.external && (
+                                  <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-subtle)] shrink-0" aria-hidden="true" />
+                                )}
+                              </div>
+                              <p className="text-[13px] text-[var(--fg-secondary)] leading-relaxed mt-0.5 line-clamp-2">
+                                {item.desc}
+                              </p>
                             </div>
-                            <p className="text-xs text-[var(--fg-faint)] group-hover:text-[var(--fg-secondary)] leading-relaxed mt-0.5 line-clamp-2 transition-colors">
-                              {item.desc}
-                            </p>
-                          </div>
-                        </>
-                      );
+                          </>
+                        );
 
-                      if (item.external) {
+                        if (item.external) {
+                          return (
+                            <a
+                              key={item.href}
+                              href={item.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              role="menuitem"
+                              onClick={() => setOpenMenuId(null)}
+                              className="group flex items-start gap-3 p-3 rounded-[var(--radius-sm)] vs-squircle hover:bg-[var(--bg-hover)] transition-colors"
+                            >
+                              {content}
+                            </a>
+                          );
+                        }
+
                         return (
-                          <a
+                          <Link
                             key={item.href}
-                            href={item.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            to={localePath(item.href)}
                             role="menuitem"
                             onClick={() => setOpenMenuId(null)}
                             className="group flex items-start gap-3 p-3 rounded-[var(--radius-sm)] vs-squircle hover:bg-[var(--bg-hover)] transition-colors"
                           >
                             {content}
-                          </a>
+                          </Link>
                         );
-                      }
-
-                      return (
-                        <Link
-                          key={item.href}
-                          to={localePath(item.href)}
-                          role="menuitem"
-                          onClick={() => setOpenMenuId(null)}
-                          className="group flex items-start gap-3 p-3 rounded-[var(--radius-sm)] vs-squircle hover:bg-[var(--bg-hover)] transition-colors"
-                        >
-                          {content}
-                        </Link>
-                      );
-                    })}
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -1243,10 +1251,10 @@ export const Navbar = () => {
       {mobileOpen && (
         <nav
           aria-label={t.nav.mobileNavigation}
-          className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-50 bg-[var(--bg)] overflow-y-auto border-t border-[var(--line)]"
+          className="lg:hidden fixed inset-x-0 top-[68px] sm:top-[72px] bottom-0 z-50 bg-[var(--bg)] overflow-y-auto overscroll-contain"
         >
-          <div className="px-5 py-6 space-y-5">
-            <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+          <div className="vs-container py-6 space-y-6">
+            <div className="divide-y divide-[var(--line)] border-b border-[var(--line)]">
               {MEGA_MENUS.map((section) => {
                 const expanded = mobileExpanded === section.id;
                 return (
@@ -1255,11 +1263,12 @@ export const Navbar = () => {
                       type="button"
                       aria-expanded={expanded}
                       onClick={() => setMobileExpanded(expanded ? null : section.id)}
-                      className="w-full py-3 flex items-center justify-between text-base font-medium text-[var(--fg)] cursor-pointer"
+                      className="w-full py-3 flex items-center justify-between text-base font-medium text-[var(--fg)] cursor-pointer touch-manipulation"
                     >
                       <span>{section.label}</span>
                       <ChevronDown
-                        className={`w-4 h-4 text-[var(--fg-faint)] transition-transform ${
+                        aria-hidden="true"
+                        className={`w-4 h-4 text-[var(--fg-secondary)] transition-transform ${
                           expanded ? 'rotate-180' : ''
                         }`}
                       />
@@ -1269,7 +1278,7 @@ export const Navbar = () => {
                       <div className="pb-4 pt-1 space-y-4">
                         {section.groups.map((group) => (
                           <div key={group.heading} className="space-y-1">
-                            <div className="text-xs font-medium text-[var(--fg-faint)] px-2 pb-1">
+                            <div className="text-[13px] font-medium text-[var(--fg-secondary)] px-2 pb-1">
                               {group.heading}
                             </div>
                             {group.items.map((item) => {
@@ -1282,15 +1291,15 @@ export const Navbar = () => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={() => setMobileOpen(false)}
-                                    className="flex items-start gap-3 p-2.5 rounded-md hover:bg-[var(--bg-hover)]"
+                                    className="flex items-start gap-3 p-2.5 rounded-[var(--radius-sm)] hover:bg-[var(--bg-hover)]"
                                   >
-                                    <Icon className="w-4 h-4 text-[var(--fg-faint)] mt-0.5 shrink-0" />
+                                    <Icon className="w-4 h-4 text-[var(--fg-secondary)] mt-0.5 shrink-0" />
                                     <div className="min-w-0">
                                       <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--fg)]">
                                         <span>{item.label}</span>
-                                        <ArrowUpRight className="w-3 h-3 text-[var(--fg-faint)]" />
+                                        <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-subtle)]" aria-hidden="true" />
                                       </div>
-                                      <p className="text-xs text-[var(--fg-faint)] mt-0.5">
+                                      <p className="text-[13px] text-[var(--fg-secondary)] mt-0.5">
                                         {item.desc}
                                       </p>
                                     </div>
@@ -1302,15 +1311,15 @@ export const Navbar = () => {
                                   key={item.href}
                                   to={localePath(item.href)}
                                   onClick={() => setMobileOpen(false)}
-                                  className="flex items-start gap-3 p-2.5 rounded-md hover:bg-[var(--bg-hover)]"
+                                  className="flex items-start gap-3 p-2.5 rounded-[var(--radius-sm)] hover:bg-[var(--bg-hover)]"
                                 >
-                                  <Icon className="w-4 h-4 text-[var(--fg-faint)] mt-0.5 shrink-0" />
+                                  <Icon className="w-4 h-4 text-[var(--fg-secondary)] mt-0.5 shrink-0" />
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2 text-sm font-medium text-[var(--fg)]">
                                       <span>{item.label}</span>
                                       {item.beta && <span className="vs-tag-beta">Beta</span>}
                                     </div>
-                                    <p className="text-xs text-[var(--fg-faint)] mt-0.5">
+                                    <p className="text-[13px] text-[var(--fg-secondary)] mt-0.5">
                                       {item.desc}
                                     </p>
                                   </div>
@@ -1325,14 +1334,13 @@ export const Navbar = () => {
                 );
               })}
 
-              <div className="py-2 divide-y divide-[var(--line)]">
+              <div className="py-2">
                 <LocaleLink
                   to="/docs"
                   onClick={() => setMobileOpen(false)}
-                  className="py-3 text-base font-medium text-[var(--fg)] flex items-center justify-between"
+                  className="py-3 text-base font-medium text-[var(--fg)] block"
                 >
-                  <span>{t.nav.documentation}</span>
-                  <ArrowRight className="w-4 h-4 text-[var(--fg-faint)]" />
+                  {t.nav.documentation}
                 </LocaleLink>
               </div>
             </div>
@@ -1344,9 +1352,9 @@ export const Navbar = () => {
                   <Link
                     to="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="vs-btn-primary w-full py-3 text-sm"
+                    className="vs-btn-primary w-full text-sm"
                   >
-                    <LayoutDashboard className="w-4 h-4" />
+                    <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
                     <span>{t.nav.dashboard}</span>
                   </Link>
                   <button
@@ -1355,9 +1363,9 @@ export const Navbar = () => {
                       setMobileOpen(false);
                       logout();
                     }}
-                    className="vs-btn-secondary w-full py-3 text-sm text-[var(--err)]"
+                    className="vs-btn-secondary w-full text-sm text-[var(--err)]"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
                     <span>Sign out</span>
                   </button>
                 </>
@@ -1366,14 +1374,14 @@ export const Navbar = () => {
                   <LocaleLink
                     to="/register"
                     onClick={() => setMobileOpen(false)}
-                    className="vs-btn-primary w-full py-3 text-sm"
+                    className="vs-btn-primary w-full text-sm"
                   >
                     {t.nav.getStarted}
                   </LocaleLink>
                   <LocaleLink
                     to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="vs-btn-secondary w-full py-3 text-sm"
+                    className="vs-btn-secondary w-full text-sm"
                   >
                     {t.nav.signIn}
                   </LocaleLink>
@@ -1507,13 +1515,13 @@ export const Footer = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           {/* Brand Identity */}
           <div className="lg:col-span-3 space-y-4">
-            <LocaleLink to="/" aria-label="VaultScope Home" className="inline-flex">
-              <Logo />
+            <LocaleLink to="/" aria-label="VaultScope Home" className="inline-flex -ml-[5px]">
+              <Logo imgClassName="h-[28px] sm:h-[32px]" />
             </LocaleLink>
             <p className="text-sm text-[var(--fg)] font-medium tracking-tight">
               Beyond Today. Built For What&apos;s Next.
             </p>
-            <p className="text-sm text-[var(--fg-faint)] leading-relaxed max-w-xs">
+            <p className="text-sm text-[var(--fg-secondary)] leading-relaxed max-w-xs">
               {t.footer.tagline}
             </p>
             <div className="pt-2 flex items-center gap-2" aria-label={isDe ? 'Soziale Medien' : 'Social Media'}>
@@ -1525,7 +1533,7 @@ export const Footer = () => {
                   rel="noopener noreferrer"
                   aria-label={social.label}
                   title={social.name}
-                  className="w-9 h-9 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] bg-[var(--bg-surface)] text-[var(--fg-faint)] hover:text-[var(--fg)] hover:border-[var(--line-strong)] hover:bg-[var(--bg-hover)] inline-flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line-control)] bg-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:border-[var(--line-control-hover)] hover:bg-[var(--bg-hover)] inline-flex items-center justify-center transition-colors"
                 >
                   {social.icon}
                 </a>
@@ -1537,7 +1545,7 @@ export const Footer = () => {
           <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
             {columns.map((col) => (
               <div key={col.heading} className="space-y-3.5 min-w-0">
-                <h3 className="text-xs font-medium text-[var(--fg)]">{col.heading}</h3>
+                <h3 className="text-[13px] font-medium text-[var(--fg)]">{col.heading}</h3>
                 <ul className="space-y-2.5 text-[13px]">
                   {col.links.map((link) => (
                     <li key={link.href}>
@@ -1546,15 +1554,15 @@ export const Footer = () => {
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors"
+                          className="inline-flex items-center gap-1 text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
                         >
                           <span>{link.label}</span>
-                          <ArrowUpRight className="w-3 h-3" />
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </a>
                       ) : (
                         <Link
                           to={localePath(link.href)}
-                          className="inline-flex items-center gap-2 text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors"
+                          className="inline-flex items-center gap-2 text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
                         >
                           <span>{link.label}</span>
                           {link.beta && <span className="vs-tag-beta">Beta</span>}
@@ -1567,7 +1575,7 @@ export const Footer = () => {
                       <button
                         type="button"
                         onClick={openConsentPreferences}
-                        className="text-left text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+                        className="text-left text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors cursor-pointer"
                       >
                         {t.nav.cookieSettings}
                       </button>
@@ -1580,10 +1588,9 @@ export const Footer = () => {
         </div>
 
         {/* Bottom Legal & Status Bar */}
-        <div className="mt-16 pt-8 border-t border-[var(--line)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--fg-faint)]">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="mt-16 pt-8 border-t border-[var(--line)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-[var(--fg-secondary)]">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <span>{t.footer.copyright}</span>
-            <span>·</span>
             <span>{isDe ? 'Deutschland / EU (DSGVO)' : 'Germany / EU (GDPR)'}</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
@@ -1594,7 +1601,7 @@ export const Footer = () => {
               className="hover:text-[var(--fg)] transition-colors inline-flex items-center gap-1"
             >
               <span>Forgejo</span>
-              <ArrowUpRight className="w-3 h-3" />
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
             <a
               href="https://status.vaultscope.de/status/vs"
@@ -1603,7 +1610,7 @@ export const Footer = () => {
               className="hover:text-[var(--fg)] transition-colors inline-flex items-center gap-1"
             >
               <span>{t.nav.status}</span>
-              <ArrowUpRight className="w-3 h-3" />
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -1748,6 +1755,7 @@ export const PageHero = ({
   breadcrumbs,
   children,
   align = 'left',
+  surface = 'brand',
 }: {
   eyebrow?: string;
   badge?: string;
@@ -1761,6 +1769,7 @@ export const PageHero = ({
   breadcrumbs?: BreadcrumbItem[];
   children?: React.ReactNode;
   align?: 'center' | 'left';
+  surface?: 'brand' | 'page';
 }) => {
   const { localePath } = useLanguage();
   const isExternal = (url?: string) => url?.startsWith('http');
@@ -1775,31 +1784,41 @@ export const PageHero = ({
   const resolvedSecondaryHref =
     typeof secondaryCta === 'object' ? secondaryCta.href : secondaryLink;
 
+  const centered = align === 'center' && !children;
+  const isBrand = surface === 'brand';
+
   const renderCta = (label: string, url: string, variant: 'primary' | 'outline') => {
+    const content =
+      variant === 'primary' ? (
+        <Button variant="primary" size="lg">
+          {label}
+        </Button>
+      ) : (
+        <span
+          className={
+            isBrand
+              ? 'inline-flex items-center py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/45 underline-offset-4 hover:decoration-white transition-colors'
+              : 'vs-link inline-flex items-center py-2 text-[15px] font-medium'
+          }
+        >
+          {label}
+        </span>
+      );
+
     if (isExternal(url)) {
       const safeExternal = sanitizeSafeUrl(url, false);
       return (
         <a href={safeExternal ?? '#'} target="_blank" rel="noopener noreferrer">
-          <Button variant={variant} size="lg">{label}</Button>
+          {content}
         </a>
       );
     }
     if (isAnchor(url)) {
       const safeHash = /^#[A-Za-z0-9._-]+$/.test(url) ? url : '#';
-      return (
-        <a href={safeHash}>
-          <Button variant={variant} size="lg">{label}</Button>
-        </a>
-      );
+      return <a href={safeHash}>{content}</a>;
     }
-    return (
-      <Link to={localePath(url)}>
-        <Button variant={variant} size="lg">{label}</Button>
-      </Link>
-    );
+    return <Link to={localePath(url)}>{content}</Link>;
   };
-
-  const centered = align === 'center' && !children;
 
   const mainCopy = (
     <div
@@ -1813,12 +1832,12 @@ export const PageHero = ({
         <span className="vs-eyebrow mb-4">{resolvedTag}</span>
       ) : null}
 
-      <h1 className="text-display-l text-[var(--fg)] mb-6 max-w-5xl">{parseHighlight(title)}</h1>
+      <h1 className="text-display-l text-[var(--fg)] mb-5 max-w-4xl">{parseHighlight(title)}</h1>
 
       {resolvedDescription && (
         <p
-          className={`text-body-l text-[var(--fg-secondary)] max-w-[64ch] ${
-            resolvedPrimaryLabel || resolvedSecondaryLabel ? 'mb-9' : ''
+          className={`text-body-l text-[var(--fg-secondary)] max-w-[60ch] ${
+            resolvedPrimaryLabel || resolvedSecondaryLabel ? 'mb-8' : ''
           }`}
         >
           {resolvedDescription}
@@ -1827,7 +1846,7 @@ export const PageHero = ({
 
       {(resolvedPrimaryLabel || resolvedSecondaryLabel) && (
         <div
-          className={`flex flex-wrap gap-3.5 w-full ${
+          className={`flex flex-wrap items-center gap-4 w-full ${
             centered ? 'justify-center' : 'justify-start'
           }`}
         >
@@ -1843,7 +1862,13 @@ export const PageHero = ({
   );
 
   return (
-    <section className="pt-16 pb-16 md:pt-24 md:pb-20 border-b border-[var(--line)] bg-[var(--bg)]">
+    <section
+      className={
+        isBrand
+          ? 'vs-band-brand py-16 md:py-24'
+          : 'pt-14 pb-14 md:pt-20 md:pb-16 border-b border-[var(--line)] bg-[var(--bg)]'
+      }
+    >
       <div className="vs-container">
         {children ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
@@ -2104,14 +2129,14 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
                     <Link
                       key={doc.href}
                       to={localePath(doc.href)}
-                      className={`flex items-center justify-between px-3 py-2 rounded-[var(--radius-xs)] text-xs transition-colors ${
+                      className={`flex items-center justify-between px-3 py-2 rounded-[var(--radius-xs)] text-[13px] transition-colors ${
                         isActive
-                          ? 'bg-[var(--bg-hover)] text-[var(--fg)] font-medium'
+                          ? 'bg-[var(--bg-hover)] text-[var(--link)] font-medium'
                           : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
                       }`}
                     >
                       <span>{isDe ? doc.de : doc.en}</span>
-                      <span className="font-mono text-[10px] text-[var(--fg-faint)]">
+                      <span className="text-xs text-[var(--fg-subtle)]">
                         {doc.code}
                       </span>
                     </Link>
@@ -2141,7 +2166,7 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
                   <dt className="text-[var(--fg-faint)]">
                     {isDe ? 'Datenschutz-E-Mail' : 'Privacy Contact'}
                   </dt>
-                  <dd className="font-mono text-[11px] text-[var(--fg)] break-all sm:break-normal">
+                  <dd className="font-mono text-xs text-[var(--fg)] break-all sm:break-normal">
                     data@vaultscope.de
                   </dd>
                 </div>
@@ -2149,7 +2174,7 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
                   <dt className="text-[var(--fg-faint)]">
                     {isDe ? 'Rechts- & DSA-Kontakt' : 'Legal & DSA Contact'}
                   </dt>
-                  <dd className="font-mono text-[11px] text-[var(--fg)] break-all sm:break-normal">
+                  <dd className="font-mono text-xs text-[var(--fg)] break-all sm:break-normal">
                     administration@vaultscope.de
                   </dd>
                 </div>

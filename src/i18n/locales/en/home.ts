@@ -8,7 +8,7 @@ export const home = {
     tag: 'EUROPEAN INFRASTRUCTURE & SOFTWARE',
     headline: 'Infrastructure and software, engineered together in Germany.',
     subtext:
-      'We operate high-performance cloud servers and reliable SFTP storage solutions, built on open-source technologies as well as dedicated infrastructure in European data centers. Our focus is on transparent pricing, dependable services, and responsible handling of data.',
+      'We operate high-performance cloud servers, reliable SFTP storage, and dedicated European infrastructure built on open\u2011source technology—with transparent pricing and responsible data handling.',
     ctaPrimary: 'Explore Services',
     ctaSecondary: 'Create Account',
     stats: [
@@ -44,8 +44,8 @@ export const home = {
       {
         title: 'Dedicated Servers',
         status: 'Available Now',
-        desc: 'Single-tenant physical servers delivering unshared hardware performance and full root control. Provisioning regularly takes up to 7 business days after payment.',
-        specs: ['Single-Tenant Hardware', 'Up to 7 Business Days', '10 Gbps Network'],
+        desc: 'Single\u2011tenant physical servers delivering unshared hardware performance and full root control. Standard configurations provision in up to 7 business days after payment (pre\u2011order systems up to 2 weeks).',
+        specs: ['Single\u2011Tenant Hardware', 'IPMI / KVM Console', '1 Gbps Unmetered'],
         href: '/infrastructure/dedicated/',
         cta: 'Configure Server',
       },

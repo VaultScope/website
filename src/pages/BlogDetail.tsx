@@ -213,15 +213,15 @@ export function BlogDetail() {
                     </span>
                   )}
                   {article.tags?.map((tag) => (
-                    <span key={tag} className="text-[11px] font-mono text-[var(--text-muted)]">
+                    <span key={tag} className="text-xs font-mono text-[var(--text-muted)]">
                       #{tag}
                     </span>
                   ))}
-                  <span className="text-[11px] font-mono text-[var(--text-faint)] flex items-center gap-1.5 tabular-nums">
+                  <span className="text-xs font-mono text-[var(--text-faint)] flex items-center gap-1.5 tabular-nums">
                     <Clock className="w-3 h-3" />
                     {readingTime} min read
                   </span>
-                  <span className="text-[11px] font-mono text-[var(--text-faint)] flex items-center gap-1.5 tabular-nums">
+                  <span className="text-xs font-mono text-[var(--text-faint)] flex items-center gap-1.5 tabular-nums">
                     <Calendar className="w-3 h-3" />
                     {publishedDateFormatted}
                   </span>
@@ -241,7 +241,7 @@ export function BlogDetail() {
                   <span className="text-xs font-semibold block text-[var(--text)]">
                     {authorDisplay}
                   </span>
-                  <span className="text-[11px] text-[var(--text-faint)] font-mono">
+                  <span className="text-xs text-[var(--text-faint)] font-mono">
                     {authorRoleDisplay}
                   </span>
                 </div>
@@ -294,10 +294,10 @@ export function BlogDetail() {
             <aside className="lg:col-span-4 lg:sticky lg:top-28 lg:pl-8 space-y-10">
               <div className="space-y-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-bright)]">
+                  <span className="text-xs font-mono uppercase tracking-wider text-[var(--accent-bright)]">
                     Dispatch Metadata
                   </span>
-                  <span className="text-[11px] font-mono text-[var(--text-faint)]">
+                  <span className="text-xs font-mono text-[var(--text-faint)]">
                     #{article.slug.slice(0, 14)}
                   </span>
                 </div>
@@ -307,7 +307,7 @@ export function BlogDetail() {
                     <dt className="font-mono text-[var(--text-faint)]">Author</dt>
                     <dd className="text-right">
                       <span className="font-semibold text-[var(--text)] block">{authorDisplay}</span>
-                      <span className="text-[11px] font-mono text-[var(--text-muted)]">{authorRoleDisplay}</span>
+                      <span className="text-xs font-mono text-[var(--text-muted)]">{authorRoleDisplay}</span>
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 pb-2">
@@ -328,12 +328,12 @@ export function BlogDetail() {
 
                 {article.tags && article.tags.length > 0 && (
                   <div className="space-y-2 pt-1">
-                    <span className="text-[11px] font-mono text-[var(--text-faint)] block">Topics</span>
+                    <span className="text-xs font-mono text-[var(--text-faint)] block">Topics</span>
                     <div className="flex flex-wrap gap-2">
                       {article.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="text-[11px] font-mono text-[var(--text-muted)]"
+                          className="text-xs font-mono text-[var(--text-muted)]"
                         >
                           #{tag}
                         </span>

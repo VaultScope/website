@@ -334,34 +334,34 @@ export const Roadmap = () => {
         <div className="vs-container">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-8 py-6 border-t border-b border-[var(--line)]">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-faint)] mb-1">
+              <div className="text-xs text-[var(--fg-secondary)] mb-1">
                 {isDe ? 'Aktuelle Phase' : 'Current Phase'}
               </div>
-              <div className="font-mono text-base sm:text-lg font-semibold text-[var(--accent-bright)]">
+              <div className="text-base sm:text-lg font-semibold text-[var(--link)] tabular-nums">
                 Q4 2026
               </div>
             </div>
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-faint)] mb-1">
+              <div className="text-xs text-[var(--fg-secondary)] mb-1">
                 {isDe ? 'Abgeschlossen (Q4)' : 'Completed (Q4)'}
               </div>
-              <div className="font-mono text-base sm:text-lg font-semibold text-[var(--fg)] tabular-nums">
+              <div className="text-base sm:text-lg font-semibold text-[var(--fg)] tabular-nums">
                 {completedItems} / {ROADMAP_QUARTERS[0].items.length}
               </div>
             </div>
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-faint)] mb-1">
+              <div className="text-xs text-[var(--fg-secondary)] mb-1">
                 {isDe ? 'Meilensteine Gesamt' : 'Total Milestones'}
               </div>
-              <div className="font-mono text-base sm:text-lg font-semibold text-[var(--fg)] tabular-nums">
+              <div className="text-base sm:text-lg font-semibold text-[var(--fg)] tabular-nums">
                 {totalItems}
               </div>
             </div>
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fg-faint)] mb-1">
+              <div className="text-xs text-[var(--fg-secondary)] mb-1">
                 {isDe ? 'Zeithorizont' : 'Planning Horizon'}
               </div>
-              <div className="font-mono text-sm sm:text-lg font-semibold text-[var(--fg)]">
+              <div className="text-sm sm:text-lg font-semibold text-[var(--fg)] tabular-nums">
                 Q4 2026 — Q3 2027
               </div>
             </div>
@@ -385,18 +385,18 @@ export const Roadmap = () => {
                 {/* Quarter Header Column */}
                 <div className="lg:col-span-4 lg:sticky lg:top-24">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="font-mono text-sm font-semibold text-[var(--accent-bright)]">
+                    <span className="text-sm font-semibold text-[var(--link)] tabular-nums">
                       {phase.quarter}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono ${
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium ${
                         phase.active
-                          ? 'bg-[var(--accent-subtle)] text-[var(--accent-bright)]'
-                          : 'bg-[var(--bg-elevated)] text-[var(--fg-muted)]'
+                          ? 'text-[var(--fg)]'
+                          : 'text-[var(--fg-secondary)]'
                       }`}
                     >
                       {phase.active && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-bright)]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--ok)]" aria-hidden="true" />
                       )}
                       {isDe ? phase.statusLabelDe : phase.statusLabel}
                     </span>
@@ -460,7 +460,7 @@ export const Roadmap = () => {
                         </div>
 
                         <span
-                          className={`font-mono text-[11px] shrink-0 pt-0.5 ${
+                          className={`font-mono text-xs shrink-0 pt-0.5 ${
                             item.completed
                               ? 'text-[var(--ok)]'
                               : 'text-[var(--fg-faint)]'

@@ -26,6 +26,7 @@ export const Imprint = () => {
       />
 
       <PageHero
+        surface="page"
         title={isDe ? 'Impressum' : 'Imprint'}
         description={
           isDe

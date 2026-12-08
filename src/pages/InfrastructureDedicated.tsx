@@ -1,5 +1,4 @@
 import { PageHero, Button, RuledTable, CatalogErrorState } from '../components/Shared';
-import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
 import {
@@ -14,8 +13,15 @@ const stripHighlight = (str: string) => str.replace(/\*/g, '');
 
 export const InfrastructureDedicated = () => {
   const { t, locale } = useLanguage();
+  const isDe = locale === 'de';
   const { products, taxConfig, status, error, refetch } = useCatalogProducts('dedicated');
   const isTaxExempt = taxConfig.smallBusinessExempt || taxConfig.taxRatePercent <= 0;
+
+  // Sort dedicated servers ascending by price
+  const sortedProducts = [...products].sort((a, b) => {
+    if (a.grossMonthly !== b.grossMonthly) return a.grossMonthly - b.grossMonthly;
+    return a.name.localeCompare(b.name);
+  });
 
   return (
     <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
@@ -26,24 +32,24 @@ export const InfrastructureDedicated = () => {
         jsonLd={[
           buildInfrastructureServiceSchema(
             {
-              name: locale === 'de' ? 'VaultScope Dedizierte Server' : 'VaultScope Dedicated Servers',
+              name: isDe ? 'VaultScope Dedizierte Server' : 'VaultScope Dedicated Servers',
               description: t.infrastructureDedicated.metaDescription,
               path: '/infrastructure/dedicated',
               serviceType: 'Dedicated Bare-Metal Server Hosting',
               offers: summarizeOfferRange(products),
             },
-            locale === 'de',
+            isDe,
           ),
           buildBreadcrumbList(
             [
               { name: 'VaultScope', path: '/' },
-              { name: locale === 'de' ? 'Infrastruktur' : 'Infrastructure', path: '/infrastructure' },
+              { name: isDe ? 'Infrastruktur' : 'Infrastructure', path: '/infrastructure' },
               {
-                name: locale === 'de' ? 'Dedizierte Server' : 'Dedicated Servers',
+                name: isDe ? 'Dedizierte Server' : 'Dedicated Servers',
                 path: '/infrastructure/dedicated',
               },
             ],
-            locale === 'de',
+            isDe,
           ),
         ]}
       />
@@ -53,193 +59,353 @@ export const InfrastructureDedicated = () => {
           { label: t.nav.infrastructure, href: '/infrastructure/' },
           { label: t.infrastructureDedicated.breadcrumb },
         ]}
-        eyebrow={t.infrastructureDedicated.eyebrow}
-        title={<span>{t.infrastructureDedicated.heroTitle}</span>}
+        title={t.infrastructureDedicated.heroTitle}
         description={t.infrastructureDedicated.heroDescription}
-        primaryCta={locale === 'de' ? 'Server konfigurieren' : 'Configure & Order'}
+        primaryCta={isDe ? 'Server konfigurieren' : 'Configure & Order'}
         primaryLink="/dashboard/new?category=ds"
         secondaryCta={t.common.getInTouch}
         secondaryLink="/company/contact/"
         align="left"
       />
 
-      {/* Pricing Tiers — Recessed Bare-Metal Chamber */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
+      {/* Dedicated Servers Live Catalog — Pure Page Surface, No Grey Bands */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div>
-              <div className="flex flex-wrap items-center gap-3 mb-2.5">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-display-m text-[var(--fg)]">
-                  {locale === 'de' ? 'Dedizierte Bare-Metal-Server' : 'Dedicated Bare-Metal Servers'}
+                  {isDe ? 'Dedizierte Bare\u2011Metal-Server' : 'Dedicated Bare\u2011Metal Servers'}
                 </h2>
                 <span className="vs-tag-beta">Beta</span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--fg-secondary)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--ok)]" />
-                  {locale === 'de' ? 'Jetzt verfügbar · Live-Bestand' : 'Available Now · Live Inventory'}
-                </span>
               </div>
-              <p className="text-body-m text-[var(--fg-muted)] max-w-3xl">
-                {locale === 'de'
-                  ? 'Physische Single-Tenant-Hardware ohne geteilte Ressourcen. Die Bereitstellung dauert nach erfolgreicher Zahlung regulär bis zu 7 Werktage.'
-                  : 'Single-tenant physical hardware with unshared compute and storage. Provisioning regularly takes up to 7 business days after payment succeeds.'}
+              <p className="text-body-m text-[var(--fg-secondary)] max-w-[66ch]">
+                {isDe
+                  ? 'Physische Single\u2011Tenant-Hardware ohne geteilte Ressourcen. Standardkonfigurationen werden regulär in bis zu 7 Werktagen bereitgestellt; Vorbestellungen bis zu 2 Wochen.'
+                  : 'Single\u2011tenant physical hardware with unshared compute and storage. Standard builds provision in up to 7 business days after payment; pre\u2011order servers take up to 2 weeks.'}
               </p>
             </div>
           </div>
 
           {status === 'loading' ? (
-            <div className="py-8 border-t border-b border-[var(--line)] text-sm font-mono text-[var(--fg-muted)]">
-              {locale === 'de'
-                ? 'Dedizierte Server werden aus dem VAMOS-Katalog geladen...'
-                : 'Loading dedicated servers from VAMOS catalog...'}
+            <div className="py-8 border-t border-b border-[var(--line)] text-sm text-[var(--fg-secondary)]">
+              {isDe
+                ? 'Dedizierte Server werden aus dem VAMOS-Katalog geladen…'
+                : 'Loading dedicated servers from VAMOS catalog…'}
             </div>
           ) : status === 'error' ? (
             <CatalogErrorState
               locale={locale}
-              productLabel={locale === 'de' ? 'Dedizierte Bare-Metal-Server' : 'Dedicated Bare-Metal Servers'}
+              productLabel={isDe ? 'Dedizierte Bare-Metal-Server' : 'Dedicated Bare-Metal Servers'}
               error={error}
               onRetry={refetch}
-              fallbackHref="#waitlist"
-              fallbackLabel={t.common.joinWaitlist}
+              fallbackHref="/company/contact/"
+              fallbackLabel={t.common.getInTouch}
             />
-          ) : products.length === 0 ? (
+          ) : sortedProducts.length === 0 ? (
             <div className="py-8 border-t border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-[var(--fg)] mb-1">
-                  {locale === 'de'
+                  {isDe
                     ? 'Dedizierte Server befinden sich in Vorbereitung'
                     : 'Dedicated Server configurations are currently in preparation'}
                 </h3>
-                <p className="text-sm text-[var(--fg-muted)]">
-                  {locale === 'de'
-                    ? 'Tragen Sie sich in die Warteliste ein, um beim Start benachrichtigt zu werden.'
-                    : 'Join the waitlist below to be notified when bare-metal chassis tiers become available.'}
+                <p className="text-sm text-[var(--fg-secondary)]">
+                  {isDe
+                    ? 'Kontaktieren Sie unser Team für individuelle Bare-Metal-Anfragen.'
+                    : 'Reach out to our team for custom bare\u2011metal configurations.'}
                 </p>
               </div>
-              <a href="#waitlist" className="shrink-0">
-                <Button variant="outline" className="h-9 px-4 text-xs">
-                  {t.common.joinWaitlist}
-                </Button>
-              </a>
+              <LocaleLink to="/company/contact/" className="vs-link text-sm font-medium shrink-0">
+                {t.common.getInTouch}
+              </LocaleLink>
             </div>
           ) : (
-            <RuledTable className="border-t border-[var(--line)]">
-              <table className="vs-table min-w-[640px] sm:min-w-full w-full text-left border-collapse">
-                <thead>
-                  <tr>
-                    <th className="pl-0">{locale === 'de' ? 'Serverprofil' : 'Chassis Profile'}</th>
-                    <th>{locale === 'de' ? 'Hardware-Spezifikationen' : 'Hardware Specifications'}</th>
-                    <th className="text-right">
-                      {isTaxExempt
-                        ? locale === 'de'
-                          ? 'Monatspreis (gem. § 19 UStG)'
-                          : 'Monthly Rate (§ 19 UStG)'
-                        : locale === 'de'
-                          ? `Monatspreis (inkl. ${taxConfig.taxRatePercent}% MwSt.)`
-                          : `Monthly Rate (incl. ${taxConfig.taxRatePercent}% VAT)`}
-                    </th>
-                    <th className="text-right pr-0">{locale === 'de' ? 'Aktion' : 'Action'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--line)]">
-                  {products.map((plan) => (
-                    <tr
+            <>
+              {/* Mobile stacked list (no horizontal clipping) */}
+              <div className="md:hidden divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
+                {sortedProducts.map((plan) => {
+                  const specEntries: Array<{ label: string; value: string }> = [
+                    plan.cpu !== '—' ? { label: 'CPU', value: plan.cpu } : null,
+                    plan.ram !== '—' ? { label: 'RAM', value: plan.ram } : null,
+                    plan.storage !== '—'
+                      ? { label: isDe ? 'Speicher' : 'Disk', value: plan.storage }
+                      : null,
+                    plan.gpu !== '—' ? { label: 'GPU', value: plan.gpu } : null,
+                    plan.bandwidth !== '—'
+                      ? { label: isDe ? 'Traffic' : 'Traffic', value: plan.bandwidth }
+                      : null,
+                  ].filter((x): x is { label: string; value: string } => Boolean(x));
+
+                  return (
+                    <article
                       key={plan.id}
-                      className="hover:bg-[var(--bg-hover)] transition-colors"
+                      className={`py-5 space-y-3 ${plan.outOfStock ? 'text-[var(--fg-secondary)]' : ''}`}
                     >
-                      <td className="py-6 pr-5 align-top">
-                        <h3 className="text-base font-sans font-semibold text-[var(--fg)] mb-1">
-                          {plan.name}
-                        </h3>
-                        {plan.target && (
-                          <p className="text-xs font-mono text-[var(--fg-muted)]">
-                            {plan.target}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3
+                            className={`text-base font-semibold leading-snug ${
+                              plan.outOfStock ? 'text-[var(--fg-secondary)]' : 'text-[var(--fg)]'
+                            }`}
+                          >
+                            {plan.name.trim()}
+                          </h3>
+                          <p className="text-xs text-[var(--fg-secondary)] mt-0.5">
+                            {plan.preorder
+                              ? isDe
+                                ? 'Vorbestellung — bis zu 2 Wochen Bereitstellung'
+                                : 'Pre\u2011order — up to 2 weeks setup'
+                              : isDe
+                                ? 'Bereitstellung bis zu 7 Werktage'
+                                : 'Up to 7 business days setup'}
                           </p>
-                        )}
-                      </td>
-                      <td className="py-6 px-4 align-middle">
-                        <div className="grid sm:grid-cols-2 gap-x-8 gap-y-2">
-                          {Object.entries(plan.specs)
-                            .filter(
-                              ([key, value]) =>
-                                key !== 'raw' &&
-                                typeof value === 'string' &&
-                                value !== '—' &&
-                                value.trim() !== ''
-                            )
-                            .map(([key, value]) => (
-                              <div
-                                key={key}
-                                className="flex items-center justify-between gap-3 text-xs border-b border-[var(--line)] pb-1.5"
-                              >
-                                <span className="font-sans text-[var(--fg-muted)] capitalize">
-                                  {key.replace(/_/g, ' ')}
-                                </span>
-                                <span className="font-mono text-[var(--fg)]">
-                                  {String(value)}
-                                </span>
-                              </div>
-                            ))}
                         </div>
-                      </td>
-                      <td className="py-6 px-4 align-middle text-right whitespace-nowrap">
-                        <div className="font-mono text-xl font-semibold text-[var(--fg)] tabular-nums">
-                          {plan.priceGrossFormatted}
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-xs font-medium shrink-0 ${
+                            plan.outOfStock ? 'text-[var(--fg-secondary)]' : 'text-[var(--fg)]'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                              plan.outOfStock ? 'bg-[var(--fg-subtle)]' : 'bg-[var(--ok)]'
+                            }`}
+                          />
+                          {plan.outOfStock
+                            ? isDe
+                              ? 'Ausverkauft'
+                              : 'Out of Stock'
+                            : isDe
+                              ? 'Verfügbar'
+                              : 'Available'}
+                        </span>
+                      </div>
+
+                      <dl className="grid grid-cols-1 gap-y-1 text-sm">
+                        {specEntries.map((spec) => (
+                          <div key={spec.label} className="flex flex-wrap gap-x-2">
+                            <dt className="text-[13px] text-[var(--fg-secondary)]">
+                              {spec.label}:
+                            </dt>
+                            <dd
+                              className={
+                                plan.outOfStock
+                                  ? 'text-[var(--fg-secondary)]'
+                                  : 'text-[var(--fg)]'
+                              }
+                            >
+                              {spec.value}
+                            </dd>
+                          </div>
+                        ))}
+                        <div className="flex flex-wrap gap-x-2">
+                          <dt className="text-[13px] text-[var(--fg-secondary)]">
+                            {isDe ? 'Standort:' : 'Location:'}
+                          </dt>
+                          <dd className="text-[var(--fg-secondary)]">{plan.location}</dd>
                         </div>
-                        <div className="font-mono text-[11px] text-[var(--fg-muted)] tabular-nums">
-                          {isTaxExempt
-                            ? locale === 'de'
-                              ? 'gem. § 19 UStG (keine USt.) / Monat'
-                              : 'VAT-exempt (§ 19 UStG) / mo'
-                            : `${plan.priceNetFormatted} ${locale === 'de' ? 'netto' : 'net'} / mo`}
+                      </dl>
+
+                      <div className="flex items-end justify-between gap-4 pt-1">
+                        <div>
+                          <div
+                            className={`text-base font-semibold tabular-nums whitespace-nowrap ${
+                              plan.outOfStock ? 'text-[var(--fg-secondary)]' : 'text-[var(--fg)]'
+                            }`}
+                          >
+                            {`${plan.priceGrossFormatted}\u00A0/\u00A0${isDe ? 'Monat' : 'mo'}`}
+                          </div>
+                          <div className="text-xs text-[var(--fg-secondary)]">
+                            {isTaxExempt
+                              ? isDe
+                                ? 'gem. § 19 UStG'
+                                : 'VAT\u2011exempt (§ 19 UStG)'
+                              : `${plan.priceNetFormatted} ${isDe ? 'netto' : 'net'}`}
+                          </div>
                         </div>
-                      </td>
-                      <td className="py-6 pl-5 align-middle text-right whitespace-nowrap">
                         {plan.outOfStock ? (
-                          <span className="font-mono text-xs text-[var(--fg-faint)]">
-                            {locale === 'de' ? 'Ausverkauft' : 'Out of Stock'}
-                          </span>
+                          <span className="text-sm text-[var(--fg-subtle)]">—</span>
                         ) : (
-                          <LocaleLink to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}>
-                            <Button variant="primary" className="h-9 px-4 text-xs">
-                              {locale === 'de' ? 'Bereitstellen' : 'Deploy Now'}
-                            </Button>
+                          <LocaleLink
+                            to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}
+                            className="vs-link text-sm font-medium py-1"
+                          >
+                            {isDe ? 'Bereitstellen' : 'Deploy'}
                           </LocaleLink>
                         )}
-                      </td>
-                    </tr>
-                  ))}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <RuledTable className="hidden md:block border-t border-[var(--line)]">
+                <table className="vs-table min-w-[740px] lg:min-w-full w-full text-left border-collapse">
+                <thead>
+                  <tr>
+                    <th>{isDe ? 'Serverprofil' : 'Chassis Profile'}</th>
+                    <th>{isDe ? 'Hardware & Speicher' : 'Hardware & Disk'}</th>
+                    <th>{isDe ? 'Standort' : 'Location'}</th>
+                    <th>{isDe ? 'Status' : 'Status'}</th>
+                    <th className="text-right">
+                      {isTaxExempt
+                        ? isDe
+                          ? 'Monatlich (§ 19 UStG)'
+                          : 'Monthly (§ 19 UStG)'
+                        : isDe
+                          ? `Monatlich (inkl. ${taxConfig.taxRatePercent}\u00A0% MwSt.)`
+                          : `Monthly (incl. ${taxConfig.taxRatePercent}% VAT)`}
+                    </th>
+                    <th className="text-right">{isDe ? 'Aktion' : 'Action'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedProducts.map((plan) => {
+                    const specEntries: Array<{ label: string; value: string }> = [
+                      plan.cpu !== '—' ? { label: 'CPU', value: plan.cpu } : null,
+                      plan.ram !== '—' ? { label: 'RAM', value: plan.ram } : null,
+                      plan.storage !== '—'
+                        ? { label: isDe ? 'Speicher' : 'Disk', value: plan.storage }
+                        : null,
+                      plan.gpu !== '—' ? { label: 'GPU', value: plan.gpu } : null,
+                      plan.bandwidth !== '—'
+                        ? { label: isDe ? 'Traffic' : 'Traffic', value: plan.bandwidth }
+                        : null,
+                    ].filter((x): x is { label: string; value: string } => Boolean(x));
+
+                    return (
+                      <tr
+                        key={plan.id}
+                        className={`hover:bg-[var(--bg-hover)] transition-colors ${
+                          plan.outOfStock ? 'text-[var(--fg-secondary)]' : ''
+                        }`}
+                      >
+                        <td className="align-top">
+                          <h3
+                            className={`text-base font-semibold leading-snug ${
+                              plan.outOfStock ? 'text-[var(--fg-secondary)]' : 'text-[var(--fg)]'
+                            }`}
+                          >
+                            {plan.name.trim()}
+                          </h3>
+                          <p className="text-xs text-[var(--fg-secondary)] mt-1">
+                            {plan.preorder
+                              ? isDe
+                                ? 'Vorbestellung — bis zu 2 Wochen Bereitstellung'
+                                : 'Pre\u2011order — up to 2 weeks setup'
+                              : isDe
+                                ? 'Bereitstellung bis zu 7 Werktage'
+                                : 'Up to 7 business days setup'}
+                          </p>
+                        </td>
+
+                        <td className="align-top">
+                          <dl className="space-y-1 text-sm">
+                            {specEntries.map((spec) => (
+                              <div key={spec.label} className="flex flex-wrap gap-x-2">
+                                <dt className="text-[13px] text-[var(--fg-secondary)]">
+                                  {spec.label}:
+                                </dt>
+                                <dd
+                                  className={
+                                    plan.outOfStock
+                                      ? 'text-[var(--fg-secondary)]'
+                                      : 'text-[var(--fg)]'
+                                  }
+                                >
+                                  {spec.value}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </td>
+
+                        <td className="align-top text-[13px] text-[var(--fg-secondary)] whitespace-nowrap">
+                          {plan.location}
+                        </td>
+
+                        <td className="align-top whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center gap-2 text-[13px] font-medium ${
+                              plan.outOfStock ? 'text-[var(--fg-secondary)]' : 'text-[var(--fg)]'
+                            }`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                plan.outOfStock ? 'bg-[var(--fg-subtle)]' : 'bg-[var(--ok)]'
+                              }`}
+                            />
+                            {plan.outOfStock
+                              ? isDe
+                                ? 'Ausverkauft'
+                                : 'Out of Stock'
+                              : isDe
+                                ? 'Verfügbar'
+                                : 'Available'}
+                          </span>
+                        </td>
+
+                        <td className="align-top text-right whitespace-nowrap">
+                          <div
+                            className={`text-base font-semibold tabular-nums whitespace-nowrap ${
+                              plan.outOfStock ? 'text-[var(--fg-secondary)]' : 'text-[var(--fg)]'
+                            }`}
+                          >
+                            {`${plan.priceGrossFormatted}\u00A0/\u00A0${isDe ? 'Monat' : 'mo'}`}
+                          </div>
+                          <div className="text-xs text-[var(--fg-secondary)] mt-0.5">
+                            {isTaxExempt
+                              ? isDe
+                                ? 'gem. § 19 UStG'
+                                : 'VAT\u2011exempt (§ 19 UStG)'
+                              : `${plan.priceNetFormatted} ${isDe ? 'netto' : 'net'}`}
+                          </div>
+                        </td>
+
+                        <td className="align-top text-right whitespace-nowrap">
+                          {plan.outOfStock ? (
+                            <span className="text-sm text-[var(--fg-subtle)]">—</span>
+                          ) : (
+                            <LocaleLink
+                              to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}
+                              className="vs-link text-sm font-medium"
+                            >
+                              {isDe ? 'Bereitstellen' : 'Deploy'}
+                            </LocaleLink>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </RuledTable>
+            </>
           )}
         </div>
       </section>
 
-      {/* Key Differentiators */}
+      {/* Key Differentiators — Unnumbered Hairline Rows */}
       <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <div className="mb-10 max-w-2xl">
-            <p className="vs-eyebrow mb-2">
-              {locale === 'de' ? 'Hardware-Architektur' : 'Hardware Architecture'}
-            </p>
             <h2 className="text-display-m text-[var(--fg)]">
               {stripHighlight(t.infrastructureDedicated.differentiators.title)}
             </h2>
           </div>
 
           <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
-            {t.infrastructureDedicated.differentiators.items.map((item, idx) => (
+            {t.infrastructureDedicated.differentiators.items.map((item) => (
               <div
                 key={item.title}
                 className="py-7 grid md:grid-cols-12 gap-4 items-baseline"
               >
-                <div className="md:col-span-4 flex items-baseline gap-3">
-                  <span className="font-mono text-xs text-[var(--fg-faint)]">0{idx + 1}</span>
-                  <h3 className="text-base font-sans font-semibold text-[var(--fg)]">
-                    {item.title}
-                  </h3>
-                </div>
-                <p className="md:col-span-8 text-sm font-sans text-[var(--fg-muted)] leading-relaxed max-w-3xl">
+                <h3 className="md:col-span-4 text-h3 text-[var(--fg)]">
+                  {item.title}
+                </h3>
+                <p className="md:col-span-8 text-body-m text-[var(--fg-secondary)] max-w-3xl">
                   {item.desc}
                 </p>
               </div>
@@ -249,12 +415,9 @@ export const InfrastructureDedicated = () => {
       </section>
 
       {/* Use Cases — Flush 4-Column Structural Grid */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <div className="mb-10 max-w-2xl">
-            <p className="vs-eyebrow mb-2">
-              {locale === 'de' ? 'Workloads' : 'Workloads'}
-            </p>
             <h2 className="text-display-m text-[var(--fg)]">
               {stripHighlight(t.infrastructureDedicated.useCases.title)}
             </h2>
@@ -272,10 +435,10 @@ export const InfrastructureDedicated = () => {
                       : 'lg:px-8'
                 } sm:px-5 first:sm:pl-0 last:sm:pr-0`}
               >
-                <h3 className="text-base font-sans font-semibold text-[var(--fg)] mb-2">
+                <h3 className="text-lg font-semibold text-[var(--fg)] mb-2">
                   {item.title}
                 </h3>
-                <p className="text-sm font-sans text-[var(--fg-muted)] leading-relaxed">
+                <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -285,27 +448,27 @@ export const InfrastructureDedicated = () => {
       </section>
 
       {/* Contact CTA */}
-      <section className="py-16 lg:py-24">
+      <section className="py-16 lg:py-24 bg-[var(--bg)]">
         <div className="vs-container flex flex-col md:flex-row md:items-center justify-between gap-8">
-          <div className="max-w-2xl">
-            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
-              {locale === 'de' ? 'Individuelle Bare-Metal-Konfiguration benötigt?' : 'Need a custom Bare-Metal configuration?'}
+          <div className="max-w-2xl space-y-2.5">
+            <h2 className="text-display-m text-[var(--fg)]">
+              {isDe
+                ? 'Individuelle Bare\u2011Metal-Konfiguration benötigt?'
+                : 'Need a custom bare\u2011metal configuration?'}
             </h2>
-            <p className="text-body-m text-[var(--fg-muted)]">
-              {locale === 'de'
+            <p className="text-body-m text-[var(--fg-secondary)]">
+              {isDe
                 ? 'Kontaktieren Sie unser Infrastruktur-Team für dedizierte Einzelanforderungen, BGP oder individuelle Hardware.'
                 : 'Reach out to our infrastructure team for custom dedicated hardware, BGP routing, or private racks.'}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <LocaleLink to="/dashboard/new?category=dedicated" className="btn-primary h-10 px-5 text-xs">
-              {locale === 'de' ? 'Server konfigurieren' : 'Configure Server'}
-              <ArrowRight className="w-3.5 h-3.5" />
+          <div className="flex flex-wrap items-center gap-5 shrink-0">
+            <LocaleLink to="/dashboard/new?category=dedicated">
+              <Button variant="primary" size="lg">
+                {isDe ? 'Server konfigurieren' : 'Configure Server'}
+              </Button>
             </LocaleLink>
-            <LocaleLink
-              to="/company/contact/"
-              className="btn-secondary h-10 px-5 text-xs"
-            >
+            <LocaleLink to="/company/contact/" className="vs-link text-sm font-medium">
               {t.common.getInTouch}
             </LocaleLink>
           </div>

@@ -1,5 +1,5 @@
-import { PageHero, SectionHeader, CTABlock, CatalogErrorState } from '../components/Shared';
-import { HardDrive, Lock, Terminal, Shield, Check, ArrowRight } from 'lucide-react';
+import { PageHero, CTABlock, CatalogErrorState, RuledTable } from '../components/Shared';
+import { HardDrive, Lock, Terminal, Shield } from 'lucide-react';
 import { LocaleLink, useTranslation } from '../i18n/context';
 import { useCatalogProducts } from '../lib/catalog';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
@@ -13,7 +13,13 @@ import {
 export function InfrastructureStorage() {
   const { locale } = useTranslation();
   const isDe = locale === 'de';
-  const { products: storagePlans, loading, error, reload } = useCatalogProducts('storage');
+  const { products: storagePlans, taxConfig, loading, error, reload } = useCatalogProducts('storage');
+  const isTaxExempt = taxConfig.smallBusinessExempt || taxConfig.taxRatePercent <= 0;
+
+  const sortedPlans = [...storagePlans].sort((a, b) => {
+    if (a.grossMonthly !== b.grossMonthly) return a.grossMonthly - b.grossMonthly;
+    return a.name.localeCompare(b.name);
+  });
 
   const storageTitle = isDe
     ? 'SFTP-Speicher — Verschlüsselter Offsite-Backup-Speicher | VaultScope'
@@ -30,46 +36,46 @@ export function InfrastructureStorage() {
   const features = isDe
     ? [
         {
-          icon: <Terminal className="w-4 h-4 text-[var(--fg)]" />,
+          icon: <Terminal className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />,
           title: 'Volle Tool-Kompatibilität',
           desc: 'Funktioniert direkt mit rsync, BorgBackup, Restic, Duplicacy, rclone, FileZilla, WinSCP und jedem OpenSSH-kompatiblen Client.',
         },
         {
-          icon: <Lock className="w-4 h-4 text-[var(--fg)]" />,
+          icon: <Lock className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />,
           title: 'Isolierte Chroot-Umgebung',
           desc: 'Jedes Konto wird auf Systemebene strikt in einem eigenen Verzeichnisbaum isoliert. Keine geteilten Dateisystempfade zwischen Mandanten.',
         },
         {
-          icon: <HardDrive className="w-4 h-4 text-[var(--fg)]" />,
+          icon: <HardDrive className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />,
           title: 'Redundante ZFS-Speicherpools',
           desc: 'Daten werden auf Enterprise-Festplatten im ZFS-Verbund mit kontinuierlicher Prüfsummenvalidierung gegen Bit-Rot gespeichert.',
         },
         {
-          icon: <Shield className="w-4 h-4 text-[var(--fg)]" />,
+          icon: <Shield className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />,
           title: 'SSH-Key-Authentifizierung',
           desc: 'Hinterlegen Sie Ed25519- oder RSA-Schlüssel für passwortlose, automatisierte Cron-Backups und verschlüsselte Offsite-Archive.',
         },
       ]
     : [
         {
-          icon: <Terminal className="w-4 h-4 text-[var(--fg)]" />,
+          icon: <Terminal className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />,
           title: 'Broad Tool Compatibility',
           desc: 'Works out of the box with rsync, BorgBackup, Restic, Duplicacy, rclone, FileZilla, WinSCP, and any OpenSSH-compatible client.',
         },
         {
-          icon: <Lock className="w-4 h-4 text-[var(--fg)]" />,
+          icon: <Lock className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />,
           title: 'Isolated Chroot Environment',
           desc: 'Each storage account is strictly isolated to its own directory tree at the OS level. Zero shared filesystem paths across tenants.',
         },
         {
-          icon: <HardDrive className="w-4 h-4 text-[var(--fg)]" />,
+          icon: <HardDrive className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />,
           title: 'Redundant ZFS Storage Pools',
-          desc: 'Backed by enterprise drives in redundant ZFS pools with continuous end-to-end checksum verification against silent bit-rot.',
+          desc: 'Backed by enterprise drives in redundant ZFS pools with continuous end\u2011to\u2011end checksum verification against silent bit\u2011rot.',
         },
         {
-          icon: <Shield className="w-4 h-4 text-[var(--fg)]" />,
+          icon: <Shield className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />,
           title: 'SSH Key Authentication',
-          desc: 'Deploy Ed25519 or RSA public keys for passwordless, automated cron backups and client-side encrypted offsite archives.',
+          desc: 'Deploy Ed25519 or RSA public keys for passwordless, automated cron backups and client\u2011side encrypted offsite archives.',
         },
       ];
 
@@ -95,7 +101,7 @@ export function InfrastructureStorage() {
         },
         {
           title: 'Encrypted Offsite Archives',
-          desc: 'Combine client-side encryption with isolated European storage to maintain GDPR-compliant offsite disaster recovery copies.',
+          desc: 'Combine client\u2011side encryption with isolated European storage to maintain GDPR\u2011compliant offsite disaster recovery copies.',
         },
         {
           title: 'Artifact & Media Repository',
@@ -130,6 +136,7 @@ export function InfrastructureStorage() {
           ),
         ]}
       />
+
       <PageHero
         breadcrumbs={[
           { label: isDe ? 'Infrastruktur' : 'Infrastructure', href: '/infrastructure/' },
@@ -143,7 +150,7 @@ export function InfrastructureStorage() {
         subtitle={
           isDe
             ? 'Dedizierter, chroot-isolierter Netzwerkspeicher auf ZFS-Basis. Entwickelt für automatisierte Offsite-Backups mit BorgBackup, Restic, rsync und rclone.'
-            : 'Dedicated, chroot-isolated network storage backed by redundant ZFS pools. Built for automated offsite backups with BorgBackup, Restic, rsync, and rclone.'
+            : 'Dedicated, chroot\u2011isolated network storage backed by redundant ZFS pools. Built for automated offsite backups with BorgBackup, Restic, rsync, and rclone.'
         }
         primaryCta={{
           label: isDe ? 'Speicher-Tarife ansehen' : 'View Storage Tiers',
@@ -156,24 +163,27 @@ export function InfrastructureStorage() {
         align="left"
       />
 
-      {/* Plans Section — Recessed Tonal Chamber */}
-      <section id="plans" className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
+      {/* Plans Section — Pure Page Background, Shared Hairline Table */}
+      <section id="plans" className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
-          <SectionHeader
-            eyebrow={isDe ? 'ZFS Offsite-Speicher' : 'ZFS Offsite Storage'}
-            title={isDe ? 'SFTP-Speicherpakete' : 'SFTP Storage Plans'}
-            subtitle={
-              isDe
-                ? 'Transparente monatliche Preise inklusive Traffic für Ihre Backups.'
-                : 'Transparent monthly pricing with generous transfer allowances for automated backups.'
-            }
-          />
+          <div className="mb-10 max-w-3xl space-y-3">
+            <h2 className="text-display-m text-[var(--fg)]">
+              {isDe ? 'SFTP-Speicherpakete' : 'SFTP Storage Plans'}
+            </h2>
+            <p className="text-body-m text-[var(--fg-secondary)]">
+              {isTaxExempt
+                ? isDe
+                  ? 'Klare Monatspreise gem. § 19 UStG (keine USt.). Sofortige Zugangsdaten unter sftp.vaultscope.de:2022.'
+                  : 'Predictable monthly pricing, VAT\u2011exempt (§ 19 UStG). Instant credentials on sftp.vaultscope.de:2022.'
+                : isDe
+                  ? `Klare Monatspreise inkl. ${taxConfig.taxRatePercent}\u00A0% MwSt. Sofortige Zugangsdaten unter sftp.vaultscope.de:2022.`
+                  : `Predictable monthly pricing incl. ${taxConfig.taxRatePercent}% VAT. Instant credentials on sftp.vaultscope.de:2022.`}
+            </p>
+          </div>
 
           {loading ? (
-            <div className="py-8 border-t border-b border-[var(--line)]">
-              <p className="text-sm text-[var(--fg-muted)] font-mono">
-                {isDe ? 'Speicher-Katalog wird geladen...' : 'Loading storage catalog...'}
-              </p>
+            <div className="py-8 border-t border-b border-[var(--line)] text-sm text-[var(--fg-secondary)]">
+              {isDe ? 'Speicher-Katalog wird geladen…' : 'Loading storage catalog…'}
             </div>
           ) : error ? (
             <CatalogErrorState
@@ -184,68 +194,185 @@ export function InfrastructureStorage() {
               fallbackHref="/company/contact/"
               fallbackLabel={isDe ? 'Anfrage stellen' : 'Contact Engineering'}
             />
-          ) : storagePlans.length > 0 ? (
-            <div className="space-y-4">
-              {storagePlans.map((plan) => (
-                <div
-                  key={plan.id}
-                  className="vs-card vs-squircle p-6 lg:p-7 grid lg:grid-cols-12 gap-6 lg:gap-8 items-center"
-                >
-                  <div className="lg:col-span-4">
-                    <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight">
-                      {plan.name}
-                    </h3>
-                    <p className="font-mono text-xs text-[var(--fg-secondary)] mt-1">
-                      {plan.storage && plan.storage !== '—' ? plan.storage : 'ZFS SFTP Vault'}
-                    </p>
-                    {plan.description && (
-                      <p className="text-sm text-[var(--fg-secondary)] leading-relaxed mt-2">
-                        {plan.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="lg:col-span-5">
-                    <div className="vs-showcase-inset p-4 grid sm:grid-cols-2 gap-2.5">
-                      {[
-                        plan.storage && plan.storage !== '—' && `${isDe ? 'Kapazität' : 'Capacity'}: ${plan.storage}`,
-                        plan.bandwidth && plan.bandwidth !== '—' && `${isDe ? 'Transfer' : 'Bandwidth'}: ${plan.bandwidth}`,
-                        isDe ? 'SFTP / SCP / rsync über SSH' : 'SFTP / SCP / rsync over SSH',
-                        isDe ? 'Chroot-Verzeichnisisolation' : 'Chroot directory isolation',
-                        ...plan.features,
-                      ]
-                        .filter((item): item is string => Boolean(item))
-                        .slice(0, 6)
-                        .map((feat, idx) => (
-                          <div key={idx} className="flex items-start gap-2 text-xs text-[var(--fg-secondary)]">
-                            <Check className="w-3.5 h-3.5 text-[var(--fg-secondary)] shrink-0 mt-0.5" />
-                            <span>{feat}</span>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-3 flex sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-4">
-                    <div className="lg:text-right whitespace-nowrap">
-                      <div className="font-mono text-2xl font-semibold text-[var(--fg)] tabular-nums">
-                        €{plan.grossMonthly.toFixed(2)}
+          ) : sortedPlans.length > 0 ? (
+            <>
+              <div className="md:hidden divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
+                {sortedPlans.map((plan) => (
+                  <article
+                    key={plan.id}
+                    className={`py-5 space-y-2.5 ${plan.outOfStock ? 'text-[var(--fg-secondary)]' : ''}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-semibold text-[var(--fg)]">
+                          {plan.name.trim()}
+                        </h3>
+                        {plan.hasTrial && (
+                          <p className="text-xs text-[var(--fg-secondary)] mt-0.5">
+                            {isDe
+                              ? `${plan.trialDays} Tage Testzeitraum`
+                              : `${plan.trialDays}-day trial available`}
+                          </p>
+                        )}
                       </div>
-                      <div className="font-mono text-xs text-[var(--fg-faint)] tabular-nums">
-                        €{plan.netMonthly.toFixed(2)} {isDe ? 'netto / Mo.' : 'net / mo'}
-                      </div>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--fg)] shrink-0">
+                        <span
+                          aria-hidden="true"
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            plan.outOfStock ? 'bg-[var(--fg-subtle)]' : 'bg-[var(--ok)]'
+                          }`}
+                        />
+                        {plan.outOfStock
+                          ? isDe
+                            ? 'Ausverkauft'
+                            : 'Out of Stock'
+                          : isDe
+                            ? 'Verfügbar'
+                            : 'Available'}
+                      </span>
                     </div>
 
-                    <LocaleLink
-                      to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}
-                      className="btn-primary text-xs h-10 px-4"
+                    <dl className="space-y-1 text-[13px]">
+                      <div className="flex flex-wrap gap-x-2">
+                        <dt className="text-[var(--fg-secondary)]">
+                          {isDe ? 'Kapazität:' : 'Capacity:'}
+                        </dt>
+                        <dd className="text-[var(--fg)] font-medium">
+                          {plan.storage !== '—' ? plan.storage : 'OpenZFS Volume'}
+                        </dd>
+                      </div>
+                      <div className="flex flex-wrap gap-x-2">
+                        <dt className="text-[var(--fg-secondary)]">
+                          {isDe ? 'Standort:' : 'Location:'}
+                        </dt>
+                        <dd className="text-[var(--fg-secondary)]">{plan.location}</dd>
+                      </div>
+                    </dl>
+                    <div className="font-mono text-xs text-[var(--fg-secondary)]">
+                      {plan.protocols !== '—' ? plan.protocols : 'SFTP, SCP, FTPS, WebDAV'}
+                    </div>
+
+                    <div className="flex items-end justify-between gap-4 pt-1">
+                      <div>
+                        <div className="text-base font-semibold text-[var(--fg)] tabular-nums whitespace-nowrap">
+                          {`€${plan.grossMonthly.toFixed(2)}\u00A0/\u00A0${isDe ? 'Monat' : 'mo'}`}
+                        </div>
+                        <div className="text-xs text-[var(--fg-secondary)]">
+                          {isTaxExempt
+                            ? isDe
+                              ? 'gem. § 19 UStG'
+                              : 'VAT\u2011exempt (§ 19 UStG)'
+                            : `${plan.priceNetFormatted} ${isDe ? 'netto' : 'net'}`}
+                        </div>
+                      </div>
+                      {plan.outOfStock ? (
+                        <span className="text-sm text-[var(--fg-subtle)]">—</span>
+                      ) : (
+                        <LocaleLink
+                          to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}
+                          className="vs-link text-sm font-medium py-1"
+                        >
+                          {isDe ? 'Bereitstellen' : 'Deploy'}
+                        </LocaleLink>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <RuledTable className="hidden md:block border-t border-[var(--line)]">
+                <table className="vs-table min-w-[700px] lg:min-w-full w-full text-left border-collapse">
+                <thead>
+                  <tr>
+                    <th>{isDe ? 'Tarif' : 'Plan'}</th>
+                    <th>{isDe ? 'Kapazität & Protokolle' : 'Capacity & Protocols'}</th>
+                    <th>{isDe ? 'Standort & Traffic' : 'Location & Traffic'}</th>
+                    <th>{isDe ? 'Status' : 'Status'}</th>
+                    <th className="text-right">{isDe ? 'Monatlich' : 'Monthly'}</th>
+                    <th className="text-right">{isDe ? 'Aktion' : 'Action'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedPlans.map((plan) => (
+                    <tr
+                      key={plan.id}
+                      className={`hover:bg-[var(--bg-hover)] transition-colors ${
+                        plan.outOfStock ? 'text-[var(--fg-secondary)]' : ''
+                      }`}
                     >
-                      {isDe ? 'Speicher bereitstellen' : 'Deploy Storage'}
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </LocaleLink>
-                  </div>
-                </div>
-              ))}
-            </div>
+                      <td className="align-top">
+                        <div className="text-base font-semibold text-[var(--fg)]">
+                          {plan.name.trim()}
+                        </div>
+                        {plan.hasTrial && (
+                          <div className="text-xs text-[var(--fg-secondary)] mt-0.5">
+                            {isDe
+                              ? `${plan.trialDays} Tage Testzeitraum`
+                              : `${plan.trialDays}-day trial available`}
+                          </div>
+                        )}
+                      </td>
+                      <td className="align-top">
+                        <div className="text-sm font-medium text-[var(--fg)]">
+                          {plan.storage !== '—' ? plan.storage : 'OpenZFS Volume'}
+                        </div>
+                        <div className="font-mono text-xs text-[var(--fg-secondary)] mt-0.5">
+                          {plan.protocols !== '—' ? plan.protocols : 'SFTP, SCP, FTPS, WebDAV'}
+                        </div>
+                      </td>
+                      <td className="align-top text-[13px]">
+                        <div className="text-[var(--fg)]">{plan.location}</div>
+                        {plan.bandwidth !== '—' && (
+                          <div className="text-[var(--fg-secondary)] mt-0.5">{plan.bandwidth}</div>
+                        )}
+                      </td>
+                      <td className="align-top whitespace-nowrap">
+                        <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--fg)]">
+                          <span
+                            aria-hidden="true"
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                              plan.outOfStock ? 'bg-[var(--fg-subtle)]' : 'bg-[var(--ok)]'
+                            }`}
+                          />
+                          {plan.outOfStock
+                            ? isDe
+                              ? 'Ausverkauft'
+                              : 'Out of Stock'
+                            : isDe
+                              ? 'Verfügbar'
+                              : 'Available'}
+                        </span>
+                      </td>
+                      <td className="align-top text-right whitespace-nowrap">
+                        <div className="text-base font-semibold text-[var(--fg)] tabular-nums whitespace-nowrap">
+                          {`€${plan.grossMonthly.toFixed(2)}\u00A0/\u00A0${isDe ? 'Monat' : 'mo'}`}
+                        </div>
+                        <div className="text-xs text-[var(--fg-secondary)] mt-0.5">
+                          {isTaxExempt
+                            ? isDe
+                              ? 'gem. § 19 UStG'
+                              : 'VAT\u2011exempt (§ 19 UStG)'
+                            : `${plan.priceNetFormatted} ${isDe ? 'netto' : 'net'}`}
+                        </div>
+                      </td>
+                      <td className="align-top text-right whitespace-nowrap">
+                        {plan.outOfStock ? (
+                          <span className="text-sm text-[var(--fg-subtle)]">—</span>
+                        ) : (
+                          <LocaleLink
+                            to={`/dashboard/new?product=${encodeURIComponent(plan.id)}`}
+                            className="vs-link text-sm font-medium"
+                          >
+                            {isDe ? 'Bereitstellen' : 'Deploy'}
+                          </LocaleLink>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </RuledTable>
+            </>
           ) : (
             <div className="py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-b border-[var(--line)]">
               <div>
@@ -254,16 +381,13 @@ export function InfrastructureStorage() {
                     ? 'Aktuell sind keine SFTP-Speicher-Tarife verfügbar'
                     : 'No SFTP Storage plans are currently available'}
                 </h3>
-                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
+                <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
                   {isDe
                     ? 'Kontaktieren Sie unser Team für individuelle Speicher-Kontingente.'
                     : 'Contact our team for custom ZFS SFTP storage allocations.'}
                 </p>
               </div>
-              <LocaleLink
-                to="/company/contact/"
-                className="shrink-0 btn-secondary h-9 px-4 text-xs"
-              >
+              <LocaleLink to="/company/contact/" className="vs-link text-sm font-medium shrink-0">
                 {isDe ? 'Kontakt aufnehmen' : 'Get in Touch'}
               </LocaleLink>
             </div>
@@ -271,43 +395,49 @@ export function InfrastructureStorage() {
         </div>
       </section>
 
-      {/* Architecture & Protocol Compatibility */}
+      {/* Architecture & Protocol Compatibility — Flush 2x2 Hairline Grid */}
       <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
-          <SectionHeader
-            eyebrow={isDe ? 'Protokolle & Sicherheit' : 'Protocols & Security'}
-            title={
-              isDe
+          <div className="mb-12 max-w-3xl space-y-3">
+            <h2 className="text-display-m text-[var(--fg)]">
+              {isDe
                 ? 'Entwickelt für zuverlässige Offsite-Datensicherung'
-                : 'Engineered for Dependable Offsite Data Protection'
-            }
-            subtitle={
-              isDe
-                ? 'Keine proprietären Agenten erforderlich. Nutzen Sie bewährte Open-Source-Backup-Werkzeuge über Standard-SSH-Protokolle.'
-                : 'No proprietary agents required. Use proven open-source backup tools over standard SSH protocols.'
-            }
-          />
-          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[var(--line)]">
-            {features.map((f) => (
-              <div key={f.title} className="p-8 lg:p-10 border-r border-b border-[var(--line)] space-y-3">
+                : 'Engineered for Dependable Offsite Data Protection'}
+            </h2>
+            <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">
+              {isDe
+                ? 'Keine proprietären Agenten erforderlich. Nutzen Sie bewährte Open\u2011Source-Backup-Werkzeuge über Standard-SSH-Protokolle.'
+                : 'No proprietary agents required. Use proven open\u2011source backup tools over standard SSH protocols.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--line)]">
+            {features.map((f, idx) => (
+              <div
+                key={f.title}
+                className={`py-8 border-b border-[var(--line)] space-y-3 ${
+                  idx % 2 === 0 ? 'md:pr-10 md:border-r' : 'md:pl-10'
+                }`}
+              >
                 <div className="flex items-center gap-2.5">
                   <span className="shrink-0">{f.icon}</span>
-                  <h3 className="text-base font-semibold text-[var(--fg)]">{f.title}</h3>
+                  <h3 className="text-h3 text-[var(--fg)]">{f.title}</h3>
                 </div>
-                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{f.desc}</p>
+                <p className="text-body-m text-[var(--fg-secondary)]">{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Use Cases — Recessed Chamber */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
+      {/* Use Cases — Pure Page Background */}
+      <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
-          <SectionHeader
-            eyebrow={isDe ? 'Einsatzbereiche' : 'Use Cases'}
-            title={isDe ? 'Typische Einsatzszenarien' : 'Common Deployment Scenarios'}
-          />
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-display-m text-[var(--fg)]">
+              {isDe ? 'Typische Einsatzszenarien' : 'Common Deployment Scenarios'}
+            </h2>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-[var(--line)] divide-y md:divide-y-0 md:divide-x divide-[var(--line)]">
             {useCases.map((u, idx) => (
               <div
@@ -320,8 +450,8 @@ export function InfrastructureStorage() {
                       : 'md:px-8'
                 }`}
               >
-                <h3 className="text-base font-semibold text-[var(--fg)] mb-2">{u.title}</h3>
-                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{u.desc}</p>
+                <h3 className="text-h3 text-[var(--fg)] mb-2">{u.title}</h3>
+                <p className="text-body-m text-[var(--fg-secondary)]">{u.desc}</p>
               </div>
             ))}
           </div>

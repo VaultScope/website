@@ -172,7 +172,7 @@ if engine.is_live_pelican() {
         </p>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            <strong>Docker App Store &amp; Shared vCPU/RAM Plans (<code className="font-mono text-xs text-[var(--fg)]">/deploy</code> &amp; <code className="font-mono text-xs text-[var(--fg)]">/dashboard/new?category=odp</code>):</strong> Customers browse 65+ SPDX-verified open-source applications (mapped across 31 Pelican Eggs and 76 verified Docker images) and deploy them onto Shared vCPU &amp; Shared RAM compute tiers.
+            <strong>Docker App Store &amp; Shared vCPU/RAM Plans (<code className="font-mono text-xs text-[var(--fg)]">/deploy</code> &amp; <code className="font-mono text-xs text-[var(--fg)]">/dashboard/new?category=odp</code>):</strong> Customers browse SPDX-verified open&#8209;source applications from the live OCD catalog and deploy them onto Shared vCPU &amp; Shared RAM compute tiers or export stacks for BYO VPS nodes.
           </li>
           <li>
             <strong>1 Free Cloudflare Auto-Subdomain per OCD Instance:</strong> When an OCD container is provisioned, VAMOS automatically creates a free <code className="font-mono text-xs text-[var(--fg)]">&lt;slug&gt;-&lt;id&gt;.vaultscope.dev</code> DNS <code className="font-mono text-xs text-[var(--fg)]">A</code> record in Cloudflare pointing to <code className="font-mono text-xs text-[var(--fg)]">176.9.0.167</code> (<code className="font-mono text-xs text-[var(--fg)]">fsn1.vaultscope.dev:&lt;port&gt;</code>). Customers can also create or replace their free <code className="font-mono text-xs text-[var(--fg)]">*.vaultscope.dev</code> subdomains in the <strong>Domains &amp; Routing</strong> tab, which auto-creates and deletes records via the Cloudflare DNS v4 API.

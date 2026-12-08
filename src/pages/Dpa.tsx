@@ -28,6 +28,7 @@ export const Dpa = () => {
       />
 
       <PageHero
+        surface="page"
         title={isDe ? 'Auftragsverarbeitungsvertrag (AVV)' : 'Data Processing Agreement'}
         description={
           isDe

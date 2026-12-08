@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { PageHero } from '../components/Shared';
 import { SeoHead } from '../components/SeoHead';
@@ -46,31 +45,24 @@ export const Partners = () => {
           { label: isDe ? 'Unternehmen' : 'Company', href: '/company/about/' },
           { label: isDe ? 'Partner' : 'Partners' },
         ]}
-        eyebrow={isDe ? 'Open-Source-Ökosystem' : 'Open-Source Ecosystem'}
         title={isDe ? 'Unsere Partner.' : 'Our Partners.'}
         description={
           isDe
             ? 'Wir arbeiten gezielt mit ausgewählten Projekten zusammen, die unsere Werte für Open-Source-Transparenz, Datenschutz und kompromisslose Software-Qualität teilen.'
-            : 'We partner selectively with projects that share our commitment to open-source transparency, user privacy, and uncompromising software engineering.'
+            : 'We partner selectively with projects that share our commitment to open\u2011source transparency, user privacy, and uncompromising software engineering.'
         }
+        primaryCta={{
+          label: isDe ? 'Partnerschaft anfragen' : 'Inquire About Partnership',
+          href: '/company/partners/new/',
+        }}
         align="left"
-      >
-        <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-          <Link to={localePath('/company/partners/new/')} className="vs-btn-primary">
-            <span>{isDe ? 'Partnerschaft anfragen' : 'Inquire About Partnership'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </PageHero>
+      />
 
       {/* ─── PARTNER 01: FTHR CLIPS (TRANSPARENT LOGO, NO SQUARE CARD BOX) ─── */}
       <section className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          <div className="lg:col-span-4 space-y-3">
-            <span className="vs-eyebrow block">
-              {isDe ? 'Offizieller Partner' : 'Official Partner'}
-            </span>
-            <div className="group inline-flex items-center gap-4 pt-1">
+          <div className="lg:col-span-4 space-y-2">
+            <div className="group inline-flex items-center gap-4">
               <img
                 src="/assets/partners/fthrclips-logo.png"
                 alt="FTHR Clips"
@@ -78,6 +70,9 @@ export const Partners = () => {
               />
               <h2 className="text-display-m text-[var(--fg)]">FTHR Clips</h2>
             </div>
+            <p className="text-[13px] text-[var(--fg-secondary)]">
+              {isDe ? 'Offizieller Partner' : 'Official Partner'}
+            </p>
           </div>
 
           <div className="lg:col-span-8 space-y-5 max-w-[64ch]">
@@ -98,10 +93,9 @@ export const Partners = () => {
                 href="https://fthrclips.com"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
+                className="vs-link text-sm font-medium"
               >
-                <span>FTHRClips.com</span>
-                <ArrowUpRight className="w-4 h-4" />
+                fthrclips.com
               </a>
             </div>
           </div>
@@ -111,11 +105,8 @@ export const Partners = () => {
       {/* ─── PARTNER 02: NODVARD (TRANSPARENT PROPORTIONAL LOCKUP) ─── */}
       <section className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          <div className="lg:col-span-4 space-y-3">
-            <span className="vs-eyebrow block">
-              {isDe ? 'Offizieller Partner' : 'Official Partner'}
-            </span>
-            <h2 className="group inline-flex items-center pt-1">
+          <div className="lg:col-span-4 space-y-2">
+            <h2 className="group inline-flex items-center">
               <span className="sr-only">Nodvard</span>
               <img
                 src="/assets/partners/nodvard.png"
@@ -123,6 +114,9 @@ export const Partners = () => {
                 className="h-9 sm:h-10 w-auto object-contain select-none vs-partner-nodvard"
               />
             </h2>
+            <p className="text-[13px] text-[var(--fg-secondary)]">
+              {isDe ? 'Offizieller Partner' : 'Official Partner'}
+            </p>
           </div>
 
           <div className="lg:col-span-8 space-y-5 max-w-[64ch]">
@@ -143,10 +137,9 @@ export const Partners = () => {
                 href="https://nodvard.com"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
+                className="vs-link text-sm font-medium"
               >
-                <span>nodvard.com</span>
-                <ArrowUpRight className="w-4 h-4" />
+                nodvard.com
               </a>
             </div>
           </div>
@@ -158,9 +151,6 @@ export const Partners = () => {
         <section className="py-20 lg:py-28 border-b border-[var(--line)]">
           <div className="vs-container space-y-12">
             <div className="max-w-2xl space-y-2.5">
-              <p className="vs-eyebrow">
-                {isDe ? 'Community-Aktionen' : 'Community Allocations'}
-              </p>
               <h2 className="text-display-m text-[var(--fg)]">
                 {isDe ? 'Aktive Partner-Aktionen' : 'Active Partner Campaigns'}
               </h2>
@@ -176,12 +166,12 @@ export const Partners = () => {
                 <Link
                   key={camp.slug}
                   to={localePath(`/ps/${camp.slug}`)}
-                  className="py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                  className="py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-[var(--bg-hover)] px-2 -mx-2 transition-colors"
                 >
                   <div className="space-y-1">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-baseline gap-3">
                       <h3 className="text-lg font-semibold text-[var(--fg)]">{camp.name}</h3>
-                      <span className="font-mono text-xs text-[var(--fg-faint)]">
+                      <span className="text-[13px] text-[var(--fg-secondary)]">
                         {camp.badge_text || 'Partner'}
                       </span>
                     </div>
@@ -191,9 +181,8 @@ export const Partners = () => {
                       </p>
                     )}
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg)] shrink-0">
-                    <span>{isDe ? 'Aktion ansehen' : 'View Campaign'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[var(--fg-faint)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 transition-all" />
+                  <span className="vs-link text-sm font-medium shrink-0">
+                    {isDe ? 'Aktion ansehen' : 'View Campaign'}
                   </span>
                 </Link>
               ))}
@@ -216,9 +205,8 @@ export const Partners = () => {
             </p>
           </div>
           <div className="shrink-0">
-            <Link to={localePath('/company/partners/new/')} className="vs-btn-primary">
-              <span>{isDe ? 'Partnerschaft anfragen' : 'Inquire About Partnership'}</span>
-              <ArrowRight className="w-4 h-4" />
+            <Link to={localePath('/company/partners/new/')} className="vs-btn-primary px-6">
+              {isDe ? 'Partnerschaft anfragen' : 'Inquire About Partnership'}
             </Link>
           </div>
         </div>

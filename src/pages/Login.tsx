@@ -154,21 +154,15 @@ export function Login() {
     ? `${localePath('/register')}?redirect=${encodeURIComponent(redirectParam)}`
     : localePath('/register');
 
-  const inputCls =
-    'w-full rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--fg)] transition-colors placeholder:text-[var(--fg-faint)]';
-  const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-muted)] mb-1.5';
+  const inputCls = 'vs-input';
+  const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-secondary)] mb-1.5';
 
   return (
     <div className="flex-1 w-full min-h-[calc(100dvh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)] text-[var(--fg)]">
       {/* Left Architectural Column */}
       <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg-secondary)] px-6 py-10 sm:px-12 sm:py-14 lg:px-14 lg:py-16 xl:px-20 overflow-hidden">
 
-        <div className="relative z-10 space-y-6">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-faint)]">
-            <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
-            <span>{isDe ? 'VaultScope Kontrollzentrum' : 'VaultScope Control Plane'}</span>
-          </div>
-
+        <div className="relative z-10 space-y-5">
           <h1 className="text-3xl sm:text-4xl xl:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--fg)]">
             {mfaRequired
               ? isDe
@@ -202,7 +196,9 @@ export function Login() {
               {isDe ? 'Impressum' : 'Imprint'}
             </Link>
           </div>
-          <span className="font-mono text-[11px]">DE / AT · GDPR</span>
+          <span className="text-xs text-[var(--fg-secondary)]">
+            {isDe ? 'Deutschland / EU (DSGVO)' : 'Germany / EU (GDPR)'}
+          </span>
         </div>
       </div>
 
@@ -230,7 +226,7 @@ export function Login() {
                     : 'Enter your email address or username to continue.'}
               </p>
             </div>
-            <span className="font-mono text-[11px] text-[var(--fg-faint)] shrink-0">
+            <span className="font-mono text-xs text-[var(--fg-faint)] shrink-0">
               TLS 1.3
             </span>
           </div>

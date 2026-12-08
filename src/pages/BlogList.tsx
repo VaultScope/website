@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { LocaleLink } from '../i18n';
 import { SeoHead } from '../components/SeoHead';
+import { PageHero } from '../components/Shared';
 import {
   Search,
   X,
@@ -152,17 +153,18 @@ export function BlogList() {
         path="/resources/blog"
       />
 
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-        <div className="vs-container">
-          {/* Header */}
-          <header className="pb-10 mb-10 space-y-3">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[var(--text)]">
-              News, Guides &amp; Updates
-            </h1>
-            <p className="text-base text-[var(--text-muted)] max-w-2xl leading-relaxed">
-              Product updates, infrastructure tutorials, platform announcements, and articles from the VaultScope team.
-            </p>
-          </header>
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pb-24">
+        <PageHero
+          breadcrumbs={[
+            { label: 'Resources', href: '/docs' },
+            { label: 'Blog' },
+          ]}
+          title="News, Guides & Updates"
+          description="Product updates, infrastructure tutorials, platform announcements, and articles from the VaultScope team."
+          align="left"
+        />
+
+        <div className="vs-container pt-14 lg:pt-16">
 
           {/* Controls Bar: Search & Topic Filter */}
           <div className="space-y-4 mb-10">
@@ -192,7 +194,7 @@ export function BlogList() {
                       }`}
                     >
                       <span>#{tag}</span>
-                      {isActive && <span className="text-[10px] leading-none">&times;</span>}
+                      {isActive && <span className="text-xs leading-none">&times;</span>}
                     </button>
                   );
                 })}
@@ -207,7 +209,7 @@ export function BlogList() {
                   placeholder="Search articles & topics..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-9 py-2 bg-[var(--bg-surface)] border border-[var(--line)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+                  className="w-full pl-9 pr-9 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
                 />
                 {searchQuery && (
                   <button
@@ -305,11 +307,11 @@ export function BlogList() {
                       <div className="space-y-4">
                         <div className="flex flex-wrap items-center gap-3">
                           <span className="text-xs font-mono text-[var(--accent-bright)]">Featured Dispatch</span>
-                          <span className="text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1.5 tabular-nums">
+                          <span className="text-xs font-mono text-[var(--text-muted)] flex items-center gap-1.5 tabular-nums">
                             <Clock className="w-3.5 h-3.5 text-[var(--text-faint)]" />
                             {calculateReadingTime(featuredPost.content)} min read
                           </span>
-                          <span className="text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1.5 tabular-nums">
+                          <span className="text-xs font-mono text-[var(--text-muted)] flex items-center gap-1.5 tabular-nums">
                             <Calendar className="w-3.5 h-3.5 text-[var(--text-faint)]" />
                             {new Date(featuredPost.published_at).toLocaleDateString('en-US', {
                               year: 'numeric',
@@ -339,7 +341,7 @@ export function BlogList() {
                                   e.stopPropagation();
                                   setSelectedTag(selectedTag === tag ? null : tag);
                                 }}
-                                className="text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--accent-bright)] transition-colors cursor-pointer"
+                                className="text-xs font-mono text-[var(--text-muted)] hover:text-[var(--accent-bright)] transition-colors cursor-pointer"
                               >
                                 #{tag}
                               </button>
@@ -355,7 +357,7 @@ export function BlogList() {
                               featuredPost.author_name ||
                               (featuredPost.author_username ? `@${featuredPost.author_username}` : 'VaultScope Team')}
                           </span>
-                          <span className="text-[11px] text-[var(--text-faint)] font-mono">
+                          <span className="text-xs text-[var(--text-faint)] font-mono">
                             {featuredPost.author?.role ||
                               (featuredPost.author_username
                                 ? `Published by @${featuredPost.author_username}`
@@ -398,7 +400,7 @@ export function BlogList() {
 
                       <div className="flex-1 flex flex-col justify-between space-y-4">
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] tabular-nums">
+                          <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] tabular-nums">
                             <span className="flex items-center gap-1">
                               <Calendar className="w-3 h-3 text-[var(--text-faint)]" />
                               {new Date(post.published_at).toLocaleDateString('en-US', {
@@ -433,7 +435,7 @@ export function BlogList() {
                                     e.stopPropagation();
                                     setSelectedTag(selectedTag === tag ? null : tag);
                                   }}
-                                  className="text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--accent-bright)] transition-colors cursor-pointer"
+                                  className="text-xs font-mono text-[var(--text-muted)] hover:text-[var(--accent-bright)] transition-colors cursor-pointer"
                                 >
                                   #{tag}
                                 </button>
@@ -443,7 +445,7 @@ export function BlogList() {
                         </div>
 
                         <div className="pt-4 flex items-center justify-between text-xs">
-                          <span className="text-[11px] font-mono text-[var(--text-muted)] truncate max-w-[140px]">
+                          <span className="text-xs font-mono text-[var(--text-muted)] truncate max-w-[140px]">
                             {post.author?.name ||
                               post.author_name ||
                               (post.author_username ? `@${post.author_username}` : 'VaultScope Team')}

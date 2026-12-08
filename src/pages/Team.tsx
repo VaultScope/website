@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Globe, Mail } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { Breadcrumbs } from '../components/Shared';
 import { SeoHead } from '../components/SeoHead';
@@ -8,7 +7,6 @@ import { SeoHead } from '../components/SeoHead';
 interface TeamMember {
   name: string;
   handle: string;
-  initials: string;
   roleEn: string;
   roleDe: string;
   bioEn: string;
@@ -25,7 +23,6 @@ const TEAM_MEMBERS: TeamMember[] = [
   {
     name: 'Anton Schmidt',
     handle: '@semiconstructor',
-    initials: 'AS',
     roleEn: 'Founder',
     roleDe: 'Gründer',
     bioEn:
@@ -40,7 +37,6 @@ const TEAM_MEMBERS: TeamMember[] = [
   {
     name: 'Marek M.',
     handle: '@veroxjs',
-    initials: 'MM',
     roleEn: 'Systems & Infrastructure Engineer',
     roleDe: 'Systems & Infrastructure Engineer',
     bioEn:
@@ -55,7 +51,6 @@ const TEAM_MEMBERS: TeamMember[] = [
   {
     name: 'Jason T.',
     handle: '@altifyx',
-    initials: 'JT',
     roleEn: 'Backend & Platform Developer',
     roleDe: 'Backend- & Plattform-Entwickler',
     bioEn:
@@ -70,7 +65,6 @@ const TEAM_MEMBERS: TeamMember[] = [
   {
     name: 'Charlie P.',
     handle: '@titsoujs',
-    initials: 'CP',
     roleEn: 'Full-Stack Developer',
     roleDe: 'Full-Stack-Entwickler',
     bioEn:
@@ -93,7 +87,7 @@ export const Team = () => {
   }, []);
 
   return (
-    <div className="w-full text-[var(--fg)]">
+    <div className="w-full bg-[var(--bg)] text-[var(--fg)]">
       <SeoHead
         title="Team"
         description={
@@ -104,15 +98,20 @@ export const Team = () => {
         path="/company/team"
       />
 
-      {/* Hero */}
-      <section className="bg-[var(--bg)] border-b border-[var(--line)] pt-16 pb-14 lg:pt-24 lg:pb-20">
+      {/* Flat Brand Purple Page Header */}
+      <section className="vs-band-brand py-16 md:py-24">
         <div className="vs-container">
-          <Breadcrumbs items={[{ label: isDe ? 'Unternehmen' : 'Company', href: '/company/about/' }, { label: 'Team' }]} />
+          <Breadcrumbs
+            items={[
+              { label: isDe ? 'Unternehmen' : 'Company', href: '/company/about/' },
+              { label: 'Team' },
+            ]}
+          />
           <div className="max-w-3xl space-y-5">
-            <h1 className="text-display-xl text-[var(--fg)]">
+            <h1 className="text-display-l text-[#FAFAFA]">
               {isDe ? 'Die Menschen hinter VaultScope.' : 'Meet the people behind VaultScope.'}
             </h1>
-            <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">
+            <p className="text-body-l text-[#D9CCFF] max-w-[60ch]">
               {isDe
                 ? 'Wir sind ein unabhängiges Team aus Entwicklern und Administratoren. Wir bauen unsere Software selbst, betreiben unsere eigene Hardware in Deutschland und helfen Ihnen bei Fragen direkt weiter.'
                 : 'We are an independent team of developers and systems engineers. We build our own software, run our own hardware in Germany, and support our users directly.'}
@@ -121,86 +120,67 @@ export const Team = () => {
         </div>
       </section>
 
-      {/* Recessed Chamber: Team Profiles Grid */}
-      <section className="bg-[var(--bg-secondary)] border-b border-[var(--line)] py-16 lg:py-24">
+      {/* Team Grid — Pure Page Surface, Shared 1px Hairlines, Zero Boxes Inside Cards */}
+      <section className="bg-[var(--bg)] border-b border-[var(--line)] py-20 lg:py-28">
         <div className="vs-container">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {TEAM_MEMBERS.map((member) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--line)]">
+            {TEAM_MEMBERS.map((member, idx) => {
               const role = isDe ? member.roleDe : member.roleEn;
               const bio = isDe ? member.bioDe : member.bioEn;
               const focus = isDe ? member.focusDe : member.focusEn;
+              const isLeftCol = idx % 2 === 0;
 
               return (
                 <article
                   key={member.name}
-                  className="vs-card vs-squircle p-6 lg:p-7 flex flex-col justify-between gap-6"
+                  className={`py-10 border-b border-[var(--line)] flex flex-col justify-between gap-6 ${
+                    isLeftCol ? 'md:pr-12 md:border-r' : 'md:pl-12'
+                  }`}
                 >
-                  <div className="space-y-5">
-                    {/* Header: Avatar + Name + Role */}
-                    <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--line)]">
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-inset)] border border-[var(--line)] flex items-center justify-center shrink-0">
-                          <span className="font-mono text-sm font-semibold text-[var(--fg)]">
-                            {member.initials}
-                          </span>
-                        </div>
-                        <div>
-                          <h2 className="text-lg font-semibold text-[var(--fg)] tracking-tight leading-snug">
-                            {member.name}
-                          </h2>
-                          <p className="text-xs font-medium text-[var(--accent-bright)] mt-0.5">
-                            {role}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="font-mono text-xs text-[var(--fg-faint)] pt-0.5">
-                        {member.handle}
-                      </span>
-                    </div>
-
-                    <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">{bio}</p>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {focus.map((tag) => (
-                        <span key={tag} className="vs-tag">
-                          {tag}
+                  <div className="space-y-4">
+                    {/* Strict hierarchy: Name -> Role -> Description */}
+                    <div>
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h2 className="text-h3 text-[var(--fg)]">{member.name}</h2>
+                        <span className="text-[13px] text-[var(--fg-secondary)] shrink-0">
+                          {member.handle}
                         </span>
-                      ))}
+                      </div>
+                      <p className="text-sm font-medium text-[var(--link)] mt-1">{role}</p>
                     </div>
+
+                    <p className="text-body-m text-[var(--fg-secondary)] max-w-[54ch]">{bio}</p>
+
+                    <p className="text-[13px] text-[var(--fg-muted)]">
+                      {focus.join(', ')}
+                    </p>
                   </div>
 
-                  {/* Concentric Inset Contact Footer */}
-                  <div className="vs-showcase-inset px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-4">
+                  {/* Direct links — plain text links on page canvas, no inset box */}
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm">
+                    <a
+                      href={member.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="vs-link font-medium"
+                    >
+                      GitHub
+                    </a>
+                    {member.website && member.websiteLabel && (
                       <a
-                        href={member.github}
+                        href={member.website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
+                        className="vs-link font-medium"
                       >
-                        <span>GitHub</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
+                        {member.websiteLabel}
                       </a>
-                      {member.website && member.websiteLabel && (
-                        <a
-                          href={member.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
-                        >
-                          <Globe className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
-                          <span>{member.websiteLabel}</span>
-                        </a>
-                      )}
-                    </div>
-
+                    )}
                     <a
                       href={`mailto:${member.email}`}
-                      title={member.email}
-                      className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
+                      className="vs-link font-medium"
                     >
-                      <Mail className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
-                      <span>{member.email}</span>
+                      {member.email}
                     </a>
                   </div>
                 </article>
@@ -211,7 +191,7 @@ export const Team = () => {
       </section>
 
       {/* Direct Contact Callout */}
-      <section className="bg-[var(--bg)] py-16 lg:py-24">
+      <section className="bg-[var(--bg)] py-20 lg:py-28">
         <div className="vs-container">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
             <div className="max-w-xl space-y-2.5">
@@ -224,11 +204,11 @@ export const Team = () => {
                   : 'When you reach out to VaultScope, you speak directly with the engineers who build and run the platform.'}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link to={localePath('/company/contact/')} className="vs-btn-primary h-11 px-6 text-sm">
-                <span>{isDe ? 'Nachricht senden' : 'Contact Us'}</span>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Link to={localePath('/company/contact/')} className="vs-btn-primary px-6">
+                {isDe ? 'Nachricht senden' : 'Contact Us'}
               </Link>
-              <a href="mailto:info@vaultscope.de" className="vs-btn-secondary h-11 px-5 text-sm">
+              <a href="mailto:info@vaultscope.de" className="vs-link text-[15px] font-medium py-1">
                 info@vaultscope.de
               </a>
             </div>

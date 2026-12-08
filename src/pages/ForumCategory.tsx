@@ -273,7 +273,7 @@ export function ForumCategory() {
                       placeholder="e.g. Dual-stack BGP announce with BIRD2 on Debian"
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
-                      className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--line)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
+                      className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
                     />
                   </div>
 
@@ -287,7 +287,7 @@ export function ForumCategory() {
                       placeholder="e.g. sysadmin_mark"
                       value={newAuthor}
                       onChange={(e) => setNewAuthor(e.target.value)}
-                      className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--line)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
+                      className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
                     />
                   </div>
                 </div>
@@ -302,7 +302,7 @@ export function ForumCategory() {
                     placeholder="Describe your architecture question or operational workflow..."
                     value={newContent}
                     onChange={(e) => setNewContent(e.target.value)}
-                    className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--line)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
+                    className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
                   />
                 </div>
 
@@ -336,7 +336,7 @@ export function ForumCategory() {
                 placeholder="Search threads in this channel..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-9 py-2 bg-[var(--bg-surface)] border border-[var(--line)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+                className="w-full pl-9 pr-9 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
               />
               {searchQuery && (
                 <button
@@ -407,19 +407,19 @@ export function ForumCategory() {
                         {thread.title}
                       </h3>
                       {thread.status === 'solved' && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[var(--ok)] uppercase tracking-wider shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--ok)] uppercase tracking-wider shrink-0">
                           <CheckCircle2 className="w-3 h-3" />
                           Solved
                         </span>
                       )}
                       {thread.status === 'locked' && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[var(--text-faint)] uppercase tracking-wider shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-faint)] uppercase tracking-wider shrink-0">
                           <Lock className="w-3 h-3" />
                           Locked
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-[11px] font-mono text-[var(--text-faint)]">
+                    <div className="flex items-center gap-3 text-xs font-mono text-[var(--text-faint)]">
                       <span className="flex items-center gap-1 text-[var(--text-muted)]">
                         <User className="w-3 h-3" />
                         {thread.author}
@@ -441,7 +441,7 @@ export function ForumCategory() {
                     <div>
                       {thread.replyCount} {thread.replyCount === 1 ? 'reply' : 'replies'}
                     </div>
-                    <div className="text-[11px] text-[var(--text-faint)]">{thread.viewCount} views</div>
+                    <div className="text-xs text-[var(--text-faint)]">{thread.viewCount} views</div>
                   </div>
                 </LocaleLink>
               ))}

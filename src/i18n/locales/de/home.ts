@@ -8,7 +8,7 @@ export const home = {
     tag: 'EUROPÄISCHE INFRASTRUKTUR & SOFTWARE',
     headline: 'Infrastruktur und Software – gemeinsam entwickelt in Deutschland.',
     subtext:
-      'Wir betreiben leistungsstarke Cloud-Server, zuverlässige SFTP-Speicherlösungen und setzen auf Open-Source-Technologien sowie dedizierte Infrastruktur in europäischen Rechenzentren. Dabei stehen transparente Preise, zuverlässige Dienste und ein verantwortungsvoller Umgang mit Daten im Mittelpunkt.',
+      'Wir betreiben leistungsstarke Cloud-Server, zuverlässigen SFTP-Speicher und dedizierte europäische Infrastruktur auf Open\u2011Source-Basis – mit transparenten Preisen und verantwortungsvollem Umgang mit Daten.',
     ctaPrimary: 'Services entdecken',
     ctaSecondary: 'Konto erstellen',
     stats: [
@@ -44,8 +44,8 @@ export const home = {
       {
         title: 'Dedizierte Server',
         status: 'Jetzt verfügbar',
-        desc: 'Exklusive Bare-Metal-Server mit ungeteilter Hardware-Performance und vollem Root-Zugriff. Die Bereitstellung dauert nach erfolgreicher Zahlung regulär bis zu 7 Werktage.',
-        specs: ['Dedizierte Hardware', 'Bis zu 7 Werktage', '10-Gbit/s-Anbindung'],
+        desc: 'Exklusive Bare\u2011Metal-Server mit ungeteilter Hardware-Performance und vollem Root-Zugriff. Standardkonfigurationen werden regulär in bis zu 7 Werktagen bereitgestellt (Vorbestellungen bis zu 2 Wochen).',
+        specs: ['Dedizierte Hardware', 'IPMI / KVM Konsole', '1 Gbit/s Unmetered'],
         href: '/infrastructure/dedicated/',
         cta: 'Server konfigurieren',
       },

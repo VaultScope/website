@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
-import { PageHero, Button } from '../components/Shared';
+import { PageHero } from '../components/Shared';
 import { Shield, GitBranch, Globe } from 'lucide-react';
-import { motion } from 'framer-motion';
 
 const PROJECTS = [
   {
@@ -65,72 +64,60 @@ export const Projects = () => {
   }, []);
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg-primary)] text-[var(--text)]">
+    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
       <PageHero
         title="Software from the VaultScope ecosystem."
         description="Projects developed and operated by VaultScope — running on VaultScope's own infrastructure."
         align="left"
       />
 
-      <section className="py-12 lg:py-16 relative">
-        <div className="container mx-auto px-6 lg:px-12 max-w-[1400px]">
+      <section className="py-20 lg:py-28">
+        <div className="vs-container">
           <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
-            {PROJECTS.map((project, i) => {
+            {PROJECTS.map((project) => {
               const ProjectIcon = project.icon;
               return (
-                <motion.div
+                <article
                   key={project.title}
-                  initial={{ opacity: 0, y: 8 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: i * 0.08 }}
-                  className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+                  className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
                 >
-                  <div className="lg:col-span-4 space-y-2">
+                  <div className="lg:col-span-4 space-y-1.5">
                     <div className="flex items-center gap-2.5">
-                      <span className="text-xs font-mono text-[var(--accent-bright)]">
-                        {project.n}
-                      </span>
-                      <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--fg-subtle)]">
-                        {project.tag}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <ProjectIcon className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                      <h2 className="text-xl font-semibold text-[var(--text)] tracking-[-0.02em]">
+                      <ProjectIcon className="w-4 h-4 text-[var(--fg-secondary)] shrink-0" aria-hidden="true" />
+                      <h2 className="text-h3 text-[var(--fg)]">
                         {project.title}
                       </h2>
                     </div>
+                    <p className="text-[13px] font-medium text-[var(--link)]">
+                      {project.tag}
+                    </p>
                   </div>
 
                   <div className="lg:col-span-8 space-y-5">
-                    <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                    <p className="text-body-m text-[var(--fg-secondary)]">
                       {project.description}
                     </p>
                     <div className="flex flex-wrap items-center justify-between gap-4">
-                      <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-                        {project.techTags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="text-xs font-mono text-[var(--fg-muted)]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="flex flex-wrap gap-2.5">
+                      <p className="text-[13px] text-[var(--fg-muted)]">
+                        {project.techTags.join(', ')}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                         {project.links.map((link) => (
-                          <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                            <Button variant="outline" className="h-8 px-4 text-xs flex items-center gap-2">
-                              <link.Icon className="w-3.5 h-3.5" />
-                              {link.label}
-                            </Button>
+                          <a
+                            key={link.href}
+                            href={link.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="vs-link inline-flex items-center gap-1.5 text-sm font-medium"
+                          >
+                            <link.Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{link.label}</span>
                           </a>
                         ))}
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </article>
               );
             })}
           </div>

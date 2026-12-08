@@ -58,7 +58,7 @@ export function ReportDmca() {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div>
@@ -71,7 +71,7 @@ export function ReportDmca() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div>
@@ -84,7 +84,7 @@ export function ReportDmca() {
             rows={3}
             value={infringingUrls}
             onChange={(e) => setInfringingUrls(e.target.value)}
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm font-mono text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm font-mono text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div>
@@ -97,7 +97,7 @@ export function ReportDmca() {
             rows={3}
             value={originalWork}
             onChange={(e) => setOriginalWork(e.target.value)}
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <label className="flex items-start gap-2.5 cursor-pointer">

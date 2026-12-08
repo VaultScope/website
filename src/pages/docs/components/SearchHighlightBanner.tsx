@@ -19,7 +19,7 @@ export const SearchHighlightBanner = ({ query, onClear }: SearchHighlightBannerP
       <button
         type="button"
         onClick={onClear}
-        className="flex items-center gap-1 text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+        className="flex items-center gap-1 text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors cursor-pointer"
         aria-label="Clear keyword highlight"
       >
         <span>Clear</span>

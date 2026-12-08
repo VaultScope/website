@@ -33,7 +33,7 @@ export const infrastructureOverview = {
   },
   waitlist: {
     title: 'Be the first to know.',
-    description: 'Cloud VPS and Dedicated Server services are currently in preparation. Leave your email and we\'ll notify you the moment they launch.',
+    description: 'Cloud VPS is currently in preparation. Leave your email for launch updates and new server availability.',
   },
 };
 
@@ -104,13 +104,13 @@ export const infrastructureDedicated = {
   technical: [
     { label: 'Operating System', value: 'Debian', note: 'Stable, production-grade Linux distribution.' },
     { label: 'Location', value: 'European Union', note: 'EU-based partner datacentres under GDPR jurisdiction.' },
-    { label: 'Provisioning', value: 'Up to 7 business days', note: 'Regular hardware setup timeframe after payment succeeds.' },
+    { label: 'Provisioning', value: 'Up to 7 business days', note: 'Standard builds after payment (pre\u2011order servers up to 2 weeks).' },
     { label: 'Infrastructure', value: 'Enterprise Hardware', note: 'Premium physical hardware.' },
   ],
   pricing: 'Live configurations and pricing are available directly in the catalog.',
   waitlist: {
     title: 'Hardware updates & restocks.',
-    description: 'Dedicated servers are available for order. Provisioning regularly takes up to 7 business days after payment succeeds. Leave your email for restock or new location alerts.',
+    description: 'Dedicated servers are available for order. Standard builds provision in up to 7 business days after payment (pre\u2011order servers up to 2 weeks). Leave your email for restock or new location alerts.',
   },
 };
 

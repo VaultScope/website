@@ -19,7 +19,7 @@ export const SftpGuide = () => {
       <DocHeader
         breadcrumbs={[{ label: 'SFTP Storage' }]}
         title="SFTP Storage Guide"
-        description="Access your encrypted ZFS storage vault hosted in Germany via SFTP, SSHFS, Rclone, rsync (always port 2022), the Built-in Web File Manager (/web/client), or the dashboard FTHR clipping preset."
+        description="Access your encrypted ZFS storage vault hosted in Frankfurt (Germany) and Helsinki (Finland) via SFTP, SSHFS, Rclone, rsync (always port 2022), the Built-in Web File Manager (/web/client), or the dashboard FTHR clipping preset."
       />
 
       <div className="space-y-12">

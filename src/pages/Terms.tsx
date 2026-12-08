@@ -26,6 +26,7 @@ export const Terms = () => {
       />
 
       <PageHero
+        surface="page"
         title={isDe ? 'Nutzungsbedingungen (AGB)' : 'Terms of Service'}
         description={
           isDe

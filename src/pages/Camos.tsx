@@ -86,9 +86,6 @@ export const Camos = () => {
         <div className="vs-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
-              <p className="vs-eyebrow mb-2">
-                {isDe ? 'Systemarchitektur' : 'System Architecture'}
-              </p>
               <h2 className="text-display-m text-[var(--fg)]">
                 {isDe ? 'CAMOS Architektur & Datenmodelle' : 'CAMOS Architecture & Data Models'}
               </h2>
@@ -120,8 +117,8 @@ export const Camos = () => {
                     onClick={() => setActiveTab(tab.id as ArchitectureTab)}
                     className={`flex items-center gap-2 py-3.5 border-b-2 font-medium transition-colors whitespace-nowrap cursor-pointer ${
                       isActive
-                        ? 'border-[var(--fg)] text-[var(--fg)]'
-                        : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                        ? 'border-[var(--link)] text-[var(--link)]'
+                        : 'border-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                     }`}
                   >
                     <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[var(--fg)]' : 'text-[var(--fg-faint)]'}`} />

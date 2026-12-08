@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { Button } from '../components/Shared';
 import { NotFoundBlackHoleScene } from '../components/NotFoundBlackHoleScene';
 import { useLanguage } from '../i18n';
@@ -33,40 +32,37 @@ export const NotFound = () => {
           {isDe ? '404 Seite nicht gefunden' : '404 Page not found'}
         </h1>
 
-        <p className="mt-3 text-base sm:text-lg text-[var(--accent-bright)] max-w-[44ch] dark:drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
+        <p className="mt-3 text-base sm:text-lg text-[var(--link)] max-w-[44ch]">
           {isDe ? 'Ein Schwarzes Loch hat sie wohl verschluckt...' : 'A black hole might got it...'}
         </p>
 
         {/* Attempted Route Badge */}
-        <div className="mt-5 inline-flex items-center px-3.5 py-1.5 rounded-[var(--radius-xs)] vs-squircle border border-[var(--accent-border)] bg-[var(--bg-elevated)] font-mono text-xs text-[var(--fg)] max-w-full overflow-hidden">
+        <div className="mt-5 inline-flex items-center px-3.5 py-1.5 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line-control)] bg-[var(--bg-input)] font-mono text-xs text-[var(--fg)] max-w-full overflow-hidden">
           <span className="truncate">{location.pathname || '/'}</span>
         </div>
 
         {/* Primary Recovery Actions */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-4 w-full sm:w-auto">
           <LocaleLink to="/" className="w-full sm:w-auto">
             <Button className="w-full sm:w-auto">
-              <span>{isDe ? 'Zur Startseite' : 'Go Home'}</span>
-              <ArrowRight className="w-4 h-4 ml-1.5" />
+              {isDe ? 'Zur Startseite' : 'Go Home'}
             </Button>
           </LocaleLink>
-          <LocaleLink to="/company/contact/" className="w-full sm:w-auto">
-            <Button variant="outline" className="w-full sm:w-auto">
-              {isDe ? 'Kontakt' : 'Contact Us'}
-            </Button>
+          <LocaleLink to="/company/contact/" className="vs-link text-[15px] font-medium py-1">
+            {isDe ? 'Kontakt' : 'Contact Us'}
           </LocaleLink>
         </div>
 
         {/* Discrete Quick Links */}
         <div className="mt-8 pt-6 border-t border-[var(--line)] flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
-          <span className="font-mono uppercase tracking-wider text-[var(--fg-faint)]">
+          <span className="text-[var(--fg-secondary)]">
             {isDe ? 'Schnellzugriff:' : 'Try instead:'}
           </span>
           {quickDestinations.map((dest) => (
             <LocaleLink
               key={dest.to}
               to={dest.to}
-              className="text-[var(--fg-secondary)] hover:text-[var(--fg)] underline underline-offset-4 transition-colors"
+              className="vs-link font-medium"
             >
               {dest.label}
             </LocaleLink>

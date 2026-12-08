@@ -38,6 +38,6 @@ export const contactPage = {
   },
   waitlist: {
     title: 'Interested in hosting?',
-    description: 'Dedicated Servers (provisioning up to 7 business days after payment) and SFTP Storage are available now; Cloud VPS is in preparation. Leave your email for upcoming releases.',
+    description: 'Dedicated Servers (standard builds up to 7 business days, pre\u2011order up to 2 weeks) and SFTP Storage are available now; Cloud VPS is in preparation. Leave your email for upcoming releases.',
   },
 };

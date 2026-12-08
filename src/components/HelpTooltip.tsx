@@ -147,7 +147,7 @@ export function HelpTooltip({
         aria-expanded={isOpen || isPinned}
         aria-label={title || "Information"}
         className={`inline-flex items-center justify-center transition-all cursor-pointer rounded-full select-none min-w-[24px] min-h-[24px] ${
-          size === 'sm' ? 'w-6 h-6 text-[11px]' : 'w-6 h-6 text-xs'
+          size === 'sm' ? 'w-6 h-6 text-xs' : 'w-6 h-6 text-xs'
         } ${
           isPinned || isOpen
             ? 'bg-foreground text-background shadow-md'
@@ -173,7 +173,7 @@ export function HelpTooltip({
               <Info className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               {title && <h4 className="text-xs font-semibold tracking-tight text-foreground">{title}</h4>}
               {badge && (
-                <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-foreground/10 text-muted-foreground">
+                <span className="text-xs font-mono uppercase px-1.5 py-0.5 rounded bg-foreground/10 text-muted-foreground">
                   {badge}
                 </span>
               )}
@@ -196,8 +196,8 @@ export function HelpTooltip({
 
           {example && (
             <div className="mt-2.5 pt-2 border-t border-border/50">
-              <span className="text-[10px] font-medium text-foreground/50 uppercase tracking-wider block mb-0.5">Example / Format</span>
-              <code className="text-[11px] font-mono text-foreground/80 bg-foreground/5 px-1.5 py-0.5 rounded block truncate">
+              <span className="text-xs font-medium text-foreground/50 uppercase tracking-wider block mb-0.5">Example / Format</span>
+              <code className="text-xs font-mono text-foreground/80 bg-foreground/5 px-1.5 py-0.5 rounded block truncate">
                 {example}
               </code>
             </div>
@@ -209,7 +209,7 @@ export function HelpTooltip({
                 href={docUrl.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] text-foreground hover:underline font-medium"
+                className="inline-flex items-center gap-1 text-xs text-foreground hover:underline font-medium"
               >
                 Documentation <ExternalLink className="w-2.5 h-2.5" />
               </a>
@@ -217,7 +217,7 @@ export function HelpTooltip({
           )}
 
           {isPinned && (
-            <div className="mt-2 text-[9px] text-muted-foreground/60 italic text-right">
+            <div className="mt-2 text-xs text-muted-foreground/60 italic text-right">
               Pinned (click anywhere outside to close)
             </div>
           )}

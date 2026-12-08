@@ -1,4 +1,4 @@
-import { ArrowRight, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { PageHero } from '../components/Shared';
 import { SeoHead } from '../components/SeoHead';
@@ -59,7 +59,6 @@ export const PartnersNew = () => {
           { label: isDe ? 'Partner' : 'Partners', href: '/company/partners/' },
           { label: isDe ? 'Partner werden' : 'Become a partner' },
         ]}
-        eyebrow={isDe ? 'Partnerschaften' : 'Partnerships'}
         title={isDe ? 'Partner von VaultScope werden.' : 'Partner with VaultScope.'}
         description={
           isDe
@@ -72,18 +71,14 @@ export const PartnersNew = () => {
       <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-4 space-y-2.5">
-            <span className="vs-eyebrow block">{isDe ? 'Entscheidung' : 'How we decide'}</span>
             <h2 className="text-display-m text-[var(--fg)]">
               {isDe ? 'Zwei Fragen.' : 'Two questions.'}
             </h2>
           </div>
           <div className="lg:col-span-8 divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
-            {criteria.map((c, i) => (
-              <div key={c.title} className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3">
-                <div className="sm:col-span-4 flex items-baseline gap-3">
-                  <span className="font-mono text-xs text-[var(--fg-faint)]">0{i + 1}</span>
-                  <h3 className="text-base font-semibold text-[var(--fg)]">{c.title}</h3>
-                </div>
+            {criteria.map((c) => (
+              <div key={c.title} className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 items-baseline">
+                <h3 className="sm:col-span-4 text-base font-semibold text-[var(--fg)]">{c.title}</h3>
                 <p className="sm:col-span-8 text-sm text-[var(--fg-secondary)] leading-relaxed">{c.desc}</p>
               </div>
             ))}
@@ -94,7 +89,6 @@ export const PartnersNew = () => {
       <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-4 space-y-2.5">
-            <span className="vs-eyebrow block">{isDe ? 'Für wen' : 'Who it is for'}</span>
             <h2 className="text-display-m text-[var(--fg)]">
               {isDe ? 'Creator, Entwickler, Projekte.' : 'Creators, developers, projects.'}
             </h2>
@@ -113,7 +107,6 @@ export const PartnersNew = () => {
       <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-4 space-y-2.5">
-            <span className="vs-eyebrow block">{isDe ? 'Konditionen' : 'Terms'}</span>
             <h2 className="text-display-m text-[var(--fg)]">
               {isDe ? 'Bis zu 15 %.' : 'Up to 15%.'}
             </h2>
@@ -149,11 +142,10 @@ export const PartnersNew = () => {
             href={`mailto:partner@vaultscope.de?subject=${encodeURIComponent(
               isDe ? 'Partnerschaftsanfrage' : 'Partnership request',
             )}`}
-            className="vs-btn-primary shrink-0"
+            className="vs-btn-primary px-6 shrink-0"
           >
-            <Mail className="w-4 h-4" />
+            <Mail className="w-4 h-4" aria-hidden="true" />
             <span>partner@vaultscope.de</span>
-            <ArrowRight className="w-4 h-4" />
           </a>
         </div>
       </section>

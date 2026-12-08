@@ -16,7 +16,7 @@ export const InThisArticle = ({ items }: InThisArticleProps) => {
     <div className="not-prose my-6 p-4 border border-[var(--line)] bg-[var(--bg-card)]">
       <div className="flex items-center gap-2 mb-2.5">
         <Hash className="w-3.5 h-3.5 text-[var(--text-faint)]" />
-        <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--text-muted)] font-semibold">
+        <span className="text-xs font-medium text-[var(--fg-secondary)]">
           In this article
         </span>
       </div>

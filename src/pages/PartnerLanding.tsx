@@ -502,7 +502,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                 {/* Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--line)]">
                   <div>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--fg-faint)] block mb-1.5">
+                    <span className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)] block mb-1.5">
                       {product.category.toUpperCase()} {isDe ? 'TARIF' : 'INSTANCE'}
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)]">{product.name}</h2>
@@ -515,7 +515,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
 
                 {/* Curated Specification Grid */}
                 <div className="space-y-3">
-                  <div className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono">
+                  <div className="text-xs uppercase tracking-wider text-[var(--fg-faint)] font-mono">
                     {isDe ? 'Technische Spezifikationen' : 'Technical Specifications'}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-[var(--line)]">
@@ -525,7 +525,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                           key={item.key}
                           className="p-4 border-r border-b border-[var(--line)] flex flex-col gap-1"
                         >
-                          <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono">
+                          <span className="text-xs uppercase tracking-wider text-[var(--fg-faint)] font-mono">
                             {item.label}
                           </span>
                           <span className="text-sm font-medium font-mono text-[var(--fg)] break-words">
@@ -536,7 +536,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                     ) : (
                       <>
                         <div className="p-4 border-r border-b border-[var(--line)] flex flex-col gap-1">
-                          <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono">
+                          <span className="text-xs uppercase tracking-wider text-[var(--fg-faint)] font-mono">
                             {isDe ? 'Kategorie' : 'Category'}
                           </span>
                           <span className="text-sm font-medium font-mono uppercase text-[var(--fg)]">
@@ -544,7 +544,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                           </span>
                         </div>
                         <div className="p-4 border-r border-b border-[var(--line)] flex flex-col gap-1">
-                          <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono">
+                          <span className="text-xs uppercase tracking-wider text-[var(--fg-faint)] font-mono">
                             {isDe ? 'Abrechnung' : 'Billing Cycle'}
                           </span>
                           <span className="text-sm font-medium font-mono text-[var(--fg)]">
@@ -587,7 +587,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                   {priceNum > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)]">
                       <div className="p-5 space-y-2">
-                        <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono block">
+                        <span className="text-xs uppercase tracking-wider text-[var(--fg-faint)] font-mono block">
                           {isDe ? `Während ${trialDays}-Tage-Test` : `During ${trialDays}-day trial period`}
                         </span>
                         <div className="flex items-baseline gap-2.5 font-mono">
@@ -600,7 +600,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                       </div>
 
                       <div className="p-5 space-y-2 bg-[var(--bg-hover)]/40">
-                        <span className="text-[11px] uppercase tracking-wider text-[var(--fg-faint)] font-mono block">
+                        <span className="text-xs uppercase tracking-wider text-[var(--fg-faint)] font-mono block">
                           {isDe
                             ? `Regulärer Preis nach ${trialDays}-Tage-Test`
                             : `Regular price after ${trialDays}-day trial`}
@@ -688,7 +688,7 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                             {formattedPostTrialPrice}
                           </span>
                         </div>
-                        <div className="text-[11px] text-[var(--fg-faint)] text-right">
+                        <div className="text-xs text-[var(--fg-faint)] text-right">
                           {taxNote}
                         </div>
                       </>

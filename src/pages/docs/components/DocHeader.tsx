@@ -50,7 +50,7 @@ export const DocHeader = ({
       {/* Clean Sans-Serif Breadcrumbs */}
       <nav
         aria-label="Breadcrumbs"
-        className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--fg-faint)]"
+        className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--fg-secondary)]"
       >
         <Link
           to={getPath(projectKey ? '/docs/systems' : '/docs')}
@@ -78,7 +78,7 @@ export const DocHeader = ({
           {title}
         </h1>
         {description && (
-          <p className="text-[15.5px] text-[var(--fg-secondary)] leading-relaxed max-w-[66ch]">
+          <p className="text-[15.5px] text-[var(--fg-secondary)] leading-relaxed max-w-[33rem]">
             {description}
           </p>
         )}
@@ -97,8 +97,8 @@ export const DocHeader = ({
                 to={getPath(tab.path)}
                 className={`pb-2.5 -mb-[29px] border-b transition-colors shrink-0 ${
                   isActive
-                    ? 'border-[var(--fg)] text-[var(--fg)] font-medium'
-                    : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'
+                    ? 'border-[var(--link)] text-[var(--link)] font-medium'
+                    : 'border-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                 }`}
               >
                 {tab.label}

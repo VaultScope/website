@@ -402,9 +402,8 @@ export function Register() {
     }
   };
 
-  const inputCls =
-    'w-full rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] px-3.5 py-2 text-base sm:text-sm focus:outline-none focus:border-[var(--fg)] transition-colors placeholder:text-[var(--fg-faint)]';
-  const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-muted)] mb-1.5';
+  const inputCls = 'vs-input';
+  const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-secondary)] mb-1.5';
 
   return (
     <div className="flex-1 w-full min-h-[calc(100dvh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)] text-[var(--fg)]">
@@ -412,11 +411,6 @@ export function Register() {
       <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg-secondary)] px-6 py-10 sm:px-12 sm:py-12 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:px-14 lg:py-14 xl:px-20 overflow-hidden">
 
         <div className="relative z-10 space-y-5">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-faint)]">
-            <span className="w-1.5 h-1.5 bg-[var(--accent)]" />
-            <span>{isDe ? 'Konto-Bereitstellung' : 'Account Provisioning'}</span>
-          </div>
-
           <h1 className="text-3xl sm:text-4xl xl:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--fg)]">
             {step === 'verify_notice'
               ? isDe
@@ -464,7 +458,9 @@ export function Register() {
                 {isDe ? 'Impressum' : 'Imprint'}
               </Link>
             </div>
-            <span className="font-mono text-[11px]">DE / AT · GDPR</span>
+            <span className="text-xs text-[var(--fg-secondary)]">
+              {isDe ? 'Deutschland / EU (DSGVO)' : 'Germany / EU (GDPR)'}
+            </span>
           </div>
         </div>
       </div>
@@ -480,7 +476,7 @@ export function Register() {
                   <h2 className="text-sm font-semibold text-[var(--fg)]">
                     {isDe ? '01 · Kontozugangsdaten' : '01 · Account Credentials'}
                   </h2>
-                  <span className="font-mono text-[11px] text-[var(--fg-faint)]">
+                  <span className="text-xs text-[var(--fg-secondary)]">
                     {isDe ? 'Pflichtfelder *' : 'Required *'}
                   </span>
                 </div>
@@ -602,12 +598,12 @@ export function Register() {
                     </h2>
                   </div>
                   {isAddressVerified ? (
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ok)] font-mono bg-[var(--ok-bg)] border border-[var(--ok-border)] px-2 py-0.5 rounded-[4px] shrink-0">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ok)] font-mono bg-[var(--ok-bg)] border border-[var(--ok-border)] px-2 py-0.5 rounded-[4px] shrink-0">
                       <CheckCircle2 className="w-3 h-3" />{' '}
                       {isDe ? 'Automatisch ausgefüllt' : 'Autofilled'}
                     </span>
                   ) : (
-                    <span className="font-mono text-[11px] text-[var(--fg-faint)]">
+                    <span className="font-mono text-xs text-[var(--fg-faint)]">
                       {isDe ? 'Adress-Autofill aktiv' : 'Live address lookup'}
                     </span>
                   )}
@@ -665,7 +661,7 @@ export function Register() {
                             <span className="font-semibold text-[var(--fg)] block truncate">
                               {s.street}
                             </span>
-                            <span className="text-[11px] text-[var(--fg-muted)] block truncate">
+                            <span className="text-xs text-[var(--fg-muted)] block truncate">
                               {[s.postal_code, s.city].filter(Boolean).join(' ')}
                               {s.country ? `, ${s.country}` : ''}
                             </span>
@@ -738,7 +734,7 @@ export function Register() {
                       ? '03 · Unternehmen & USt-IdNr.'
                       : '03 · Company & VAT ID'}
                   </h2>
-                  <span className="font-mono text-[11px] text-[var(--fg-faint)]">
+                  <span className="font-mono text-xs text-[var(--fg-faint)]">
                     {isDe ? 'Optional' : 'Optional'}
                   </span>
                 </div>

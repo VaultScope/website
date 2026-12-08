@@ -59,7 +59,7 @@ export function ReportAbuse() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="security@example.com"
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div>
@@ -73,7 +73,7 @@ export function ReportAbuse() {
             value={target}
             onChange={(e) => setTarget(e.target.value)}
             placeholder="e.g. 192.0.2.10 or https://example.com"
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm font-mono text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm font-mono text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div>
@@ -86,7 +86,7 @@ export function ReportAbuse() {
             rows={5}
             value={evidence}
             onChange={(e) => setEvidence(e.target.value)}
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm font-mono text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm font-mono text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div className="flex flex-wrap items-center gap-4 pt-2">

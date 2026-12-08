@@ -47,7 +47,7 @@ export function LiquidGlassLab() {
 
       <div className="relative z-10 vs-container space-y-10">
         <header className="max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--accent-bright)]">
+          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent-bright)]">
             <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>{lab.eyebrow}</span>
           </div>
@@ -170,7 +170,7 @@ export function LiquidGlassLab() {
                   className="p-6"
                   contentClassName="space-y-3"
                 >
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#DCD0FF]">
+                  <div className="flex items-center justify-between text-xs font-mono text-[#DCD0FF]">
                     <span>
                       {lab.slabBadgePrefix}
                       {refractionPx}
@@ -191,7 +191,7 @@ export function LiquidGlassLab() {
                   className="p-6"
                   contentClassName="space-y-3"
                 >
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#C4B5FD]">
+                  <div className="flex items-center justify-between text-xs font-mono text-[#C4B5FD]">
                     <span>{lab.inspectorBadge}</span>
                     <Activity className="w-4 h-4 text-[#38BDF8]" />
                   </div>
@@ -209,19 +209,19 @@ export function LiquidGlassLab() {
                   className="p-6"
                   contentClassName="space-y-3"
                 >
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#7DD3FC]">
+                  <div className="flex items-center justify-between text-xs font-mono text-[#7DD3FC]">
                     <span>{lab.controlsBadge}</span>
                     <span>{webGpuSupported ? lab.engineWebGpu : lab.engineCss}</span>
                   </div>
                   <h2 className="text-lg font-semibold text-white">{lab.controlsTitle}</h2>
-                  <div className="font-mono text-[11px] text-white/75 space-y-2">
+                  <div className="font-mono text-xs text-white/75 space-y-2">
                     <div>
                       {lab.modeLabel}: {selectedTab} · {lab.engineLabel}:{' '}
                       {lastDiagnostic || lab.readyStatus}
                     </div>
                     {webGpuSupported ? (
                       <div className="space-y-3 pt-1">
-                        <label className="flex items-center justify-between gap-3 text-[11px]">
+                        <label className="flex items-center justify-between gap-3 text-xs">
                           <span>{lab.internalFilaments}</span>
                           <GlassSwitch
                             checked={filamentsEnabled}
@@ -230,7 +230,7 @@ export function LiquidGlassLab() {
                           />
                         </label>
                         <div className="space-y-1">
-                          <div className="flex justify-between text-[10px] text-white/60">
+                          <div className="flex justify-between text-xs text-white/60">
                             <span>{lab.refractionDisplacement}</span>
                             <span>{refractionPx}px</span>
                           </div>

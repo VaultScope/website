@@ -1,36 +1,36 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { WaitlistForm } from '../components/WaitlistForm';
 import { CatalogErrorState, RuledTable } from '../components/Shared';
-import { InteractiveShowcase } from '../components/InteractiveShowcase';
 import { PartnerEcosystemSection } from '../components/PartnerEcosystemSection';
 import { api } from '../lib/api';
 import {
+  fetchOcdAppCounts,
   fetchStorefrontTaxConfig,
   SAFE_DEFAULT_TAX_CONFIG,
+  summarizeCategoryCatalog,
+  type OcdAppCounts,
+  type RawCatalogProduct,
   type StorefrontTaxConfig,
 } from '../lib/catalog';
 import { SeoHead } from '../components/SeoHead';
 
-interface CatalogProduct {
-  id: string;
-  name: string;
-  category: string;
-  provider: string;
+interface CatalogProduct extends RawCatalogProduct {
   price: string;
   stock: number | null;
-  hidden?: boolean;
   specs: {
     cpu?: number | string;
     ram?: number | string;
     storage?: number | string;
+    disk?: number | string;
+    gpu?: string;
     bandwidth?: string;
     traffic?: string;
     protocols?: string;
     location?: string;
     description?: string;
+    preorder?: boolean | string;
   } | null;
 }
 
@@ -41,7 +41,16 @@ function formatPriceGross(netPriceStr: string, taxRatePercent: number): string {
   return (numeric * multiplier).toFixed(2);
 }
 
-function getCategoryMeta(rawCategory: string, rawProvider: string, isDe: boolean): { label: string; rank: number } {
+function formatMonthlyFromPrice(amount: number, isDe: boolean): string {
+  const formatted = `€${amount.toFixed(2)}`;
+  return isDe ? `ab\u00A0${formatted}\u00A0/\u00A0Monat` : `from\u00A0${formatted}\u00A0/\u00A0mo`;
+}
+
+function getCategoryMeta(
+  rawCategory: string | undefined,
+  rawProvider: string | undefined,
+  isDe: boolean,
+): { label: string; rank: number } {
   const cat = (rawCategory || '').trim().toLowerCase();
   const prov = (rawProvider || '').trim().toLowerCase();
   if (cat === 'odp' || cat === 'ocd' || prov === 'pelican' || prov === 'ocd_engine') {
@@ -53,11 +62,28 @@ function getCategoryMeta(rawCategory: string, rawProvider: string, isDe: boolean
   if (cat === 'vps' || cat === 'cloud' || prov === 'hetzner' || prov === 'proxmox') {
     return { label: 'Cloud VPS', rank: 3 };
   }
-  if (cat === 'dedicated' || cat === 'ds' || cat === 'bare-metal' || prov === 'vaultscope_dedicated' || prov === 'reliablesite') {
+  if (
+    cat === 'dedicated' ||
+    cat === 'ds' ||
+    cat === 'bare-metal' ||
+    prov === 'vaultscope_dedicated' ||
+    prov === 'reliablesite'
+  ) {
     return { label: isDe ? 'Dediziert' : 'Dedicated', rank: 4 };
   }
-  const normalized = cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : isDe ? 'Sonstige' : 'Other';
+  const normalized = cat
+    ? cat.charAt(0).toUpperCase() + cat.slice(1)
+    : isDe
+      ? 'Sonstige'
+      : 'Other';
   return { label: normalized, rank: 5 };
+}
+
+function cleanSpecStr(val: unknown): string | null {
+  if (val === null || val === undefined) return null;
+  const s = String(val).trim();
+  if (!s || s === '-' || s === '–' || s === '—' || s.toUpperCase() === 'N/A') return null;
+  return s;
 }
 
 export const Home = () => {
@@ -69,7 +95,7 @@ export const Home = () => {
   const [catalogError, setCatalogError] = useState(false);
   const [taxConfig, setTaxConfig] = useState<StorefrontTaxConfig>(SAFE_DEFAULT_TAX_CONFIG);
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [activeStackLayer, setActiveStackLayer] = useState<number>(0);
+  const [ocdCounts, setOcdCounts] = useState<OcdAppCounts | null>(null);
 
   const fetchCatalog = () => {
     setLoadingCatalog(true);
@@ -107,6 +133,11 @@ export const Home = () => {
       .finally(() => {
         if (active) setLoadingCatalog(false);
       });
+
+    fetchOcdAppCounts().then((counts) => {
+      if (active && counts) setOcdCounts(counts);
+    });
+
     return () => {
       active = false;
     };
@@ -116,6 +147,26 @@ export const Home = () => {
     document.title = t.home.seo.title;
   }, [t.home.seo.title]);
 
+  const effectiveTaxRate = taxConfig.smallBusinessExempt ? 0 : taxConfig.taxRatePercent;
+  const taxNoteShort =
+    taxConfig.smallBusinessExempt || taxConfig.taxRatePercent <= 0
+      ? isDe
+        ? 'Preise gem. § 19 UStG (keine USt.).'
+        : 'VAT\u2011exempt (§ 19 UStG).'
+      : isDe
+        ? `Preise inkl. ${taxConfig.taxRatePercent}\u00A0% MwSt.`
+        : `Prices incl. ${taxConfig.taxRatePercent}% VAT.`;
+
+  const catalogSummaries = useMemo(() => {
+    return {
+      storage: summarizeCategoryCatalog(products, 'storage', effectiveTaxRate),
+      dedicated: summarizeCategoryCatalog(products, 'dedicated', effectiveTaxRate),
+      odp: summarizeCategoryCatalog(products, 'odp', effectiveTaxRate),
+      vps: summarizeCategoryCatalog(products, 'vps', effectiveTaxRate),
+      managed: summarizeCategoryCatalog(products, 'managed', effectiveTaxRate),
+    };
+  }, [products, effectiveTaxRate]);
+
   const filteredProducts =
     activeCategory === 'all'
       ? products
@@ -123,7 +174,7 @@ export const Home = () => {
           const cat = (p.category || '').toLowerCase();
           const prov = (p.provider || '').toLowerCase();
           if (activeCategory === 'odp') {
-            return cat === 'odp' || cat === 'ocd' || prov === 'pelican';
+            return cat === 'odp' || cat === 'ocd' || prov === 'pelican' || prov === 'ocd_engine';
           }
           if (activeCategory === 'vps') {
             return cat === 'vps' || cat === 'cloud' || prov === 'hetzner' || prov === 'proxmox';
@@ -143,10 +194,8 @@ export const Home = () => {
           return cat === activeCategory;
         });
 
+  // Sort strictly by category then ascending monthly price
   const sortedProducts = [...filteredProducts].sort((a, b) => {
-    const aOut = a.stock !== null && a.stock !== undefined && a.stock === 0 ? 1 : 0;
-    const bOut = b.stock !== null && b.stock !== undefined && b.stock === 0 ? 1 : 0;
-    if (aOut !== bOut) return aOut - bOut;
     const aRank = getCategoryMeta(a.category, a.provider, isDe).rank;
     const bRank = getCategoryMeta(b.category, b.provider, isDe).rank;
     if (aRank !== bRank) return aRank - bRank;
@@ -158,67 +207,244 @@ export const Home = () => {
     return a.name.localeCompare(b.name);
   });
 
-  const stackLayers = isDe
-    ? [
-        {
-          id: 'control',
-          layer: '03 · Control Plane',
-          name: 'VAMOS & CAMOS',
-          summary:
-            'Quelloffene Rust-API-Engine und RBAC-Administrations-Suite für Provisionierung, Abrechnung und Self-Service.',
-          tech: 'Rust · Axum · PostgreSQL',
-          scope: 'Open Source',
-        },
-        {
-          id: 'runtime',
-          layer: '02 · Isolation & Runtime',
-          name: 'KVM & OCI-Container',
-          summary:
-            'Pelican-Container-Orchestrierung für OCD-Anwendungen sowie Proxmox-VE-KVM für virtuelle Linux-Server.',
-          tech: 'Pelican · Docker · Proxmox VE',
-          scope: 'OCD · Root VPS',
-        },
-        {
-          id: 'foundation',
-          layer: '01 · Hardware & Speicher',
-          name: 'Single-Tenant & OpenZFS',
-          summary:
-            'Exklusive europäische Bare-Metal-Systeme und prüfsummengesicherte ZFS-Pools in Deutschland und Österreich.',
-          tech: 'Bare Metal · OpenZFS · Chroot SFTP',
-          scope: 'DE / AT',
-        },
-      ]
-    : [
-        {
-          id: 'control',
-          layer: '03 · Control Plane',
-          name: 'VAMOS & CAMOS',
-          summary:
-            'Open-source Rust API engine and RBAC control plane automating provisioning, billing, and customer self-service.',
-          tech: 'Rust · Axum · PostgreSQL',
-          scope: 'Open Source',
-        },
-        {
-          id: 'runtime',
-          layer: '02 · Isolation & Runtime',
-          name: 'KVM & OCI Containers',
-          summary:
-            'Pelican container isolation for OCD deployments alongside Proxmox VE KVM hypervisors for Linux virtual servers.',
-          tech: 'Pelican · Docker · Proxmox VE',
-          scope: 'OCD · Root VPS',
-        },
-        {
-          id: 'foundation',
-          layer: '01 · Physical & Storage',
-          name: 'Single-Tenant & OpenZFS',
-          summary:
-            'Unshared European bare-metal chassis and end-to-end checksummed ZFS storage pools in Germany and Austria.',
-          tech: 'Bare Metal · OpenZFS · Chroot SFTP',
-          scope: 'DE / AT',
-        },
-      ];
+  const heroProducts = [
+    {
+      id: 'storage',
+      name: isDe ? 'SFTP-Speicher' : 'SFTP Storage',
+      href: '/infrastructure/storage/',
+      beta: false,
+      summary: catalogSummaries.storage,
+      fallbackStatus: isDe ? 'Jetzt verfügbar' : 'Available Now',
+      fallbackStatusOk: true,
+    },
+    {
+      id: 'dedicated',
+      name: isDe ? 'Dedizierte Server' : 'Dedicated Servers',
+      href: '/infrastructure/dedicated/',
+      beta: true,
+      summary: catalogSummaries.dedicated,
+      fallbackStatus: isDe ? 'Jetzt verfügbar' : 'Available Now',
+      fallbackStatusOk: true,
+    },
+    {
+      id: 'odp',
+      name: 'VaultScope OCD',
+      href: '/deploy/',
+      beta: true,
+      summary: catalogSummaries.odp,
+      fallbackStatus: isDe ? 'Jetzt verfügbar' : 'Available Now',
+      fallbackStatusOk: true,
+    },
+    {
+      id: 'vps',
+      name: 'Cloud VPS',
+      href: '/infrastructure/cloud/',
+      beta: false,
+      summary: catalogSummaries.vps,
+      fallbackStatus: isDe ? 'In Vorbereitung' : 'In Preparation',
+      fallbackStatusOk: false,
+    },
+    {
+      id: 'managed',
+      name: isDe ? 'Managed Infrastruktur' : 'Managed Infrastructure',
+      href: '/infrastructure/managed/',
+      beta: false,
+      summary: catalogSummaries.managed,
+      fallbackStatus: isDe ? 'Auf Anfrage' : 'On Request',
+      fallbackStatusOk: true,
+    },
+  ];
 
-  const activeLayerSpec = stackLayers[activeStackLayer] || stackLayers[0];
+  const anyHeroPriceVisible =
+    !loadingCatalog &&
+    !catalogError &&
+    heroProducts.some((item) => item.summary.lowestMonthlyGross !== null);
+
+  const ocdAppsSpecLine = ocdCounts
+    ? isDe
+      ? `${ocdCounts.total} Katalog-Apps (${ocdCounts.managed} Managed Hosting, alle BYO-VPS)`
+      : `${ocdCounts.total} catalog apps (${ocdCounts.managed} managed hosting, all BYO VPS)`
+    : isDe
+      ? 'Open\u2011Source-App-Katalog & Custom Compose'
+      : 'Open\u2011source app catalog & custom Compose';
+
+  const productGridItems = [
+    {
+      id: 'odp',
+      title: 'VaultScope OCD',
+      beta: true,
+      statusLabel: isDe ? 'Jetzt verfügbar' : 'Available Now',
+      statusOk: true,
+      isDataDerivedStatus: false,
+      description: isDe
+        ? 'Container-Anwendungen und eigene Docker-Compose-Stacks auf verwalteten EU-Nodes oder eigenen Linux-Servern betreiben und migrieren.'
+        : 'Deploy and migrate containerized apps or custom Docker Compose stacks across managed European nodes or your own Linux servers.',
+      specs: [
+        { text: ocdAppsSpecLine, mono: false },
+        {
+          prefix: isDe ? 'Automatisches HTTPS unter ' : 'Automatic HTTPS on ',
+          code: '*.vaultscope.dev',
+        },
+        {
+          text: isDe
+            ? 'Portabler OCI- & Compose-Export ohne Lock-in'
+            : 'Portable OCI & Compose export to any VPS',
+          mono: false,
+        },
+      ],
+      summary: catalogSummaries.odp,
+      href: '/deploy/',
+      cta: isDe ? 'OCD entdecken' : 'Explore OCD',
+    },
+    {
+      id: 'dedicated',
+      title: isDe ? 'Dedizierte Server' : 'Dedicated Servers',
+      beta: true,
+      statusLabel: isDe ? 'Jetzt verfügbar' : 'Available Now',
+      statusOk: true,
+      isDataDerivedStatus: true,
+      description: isDe
+        ? 'Exklusive Single\u2011Tenant-Hardware mit vollem Root-Zugriff und ungeteilter Performance.'
+        : 'Single\u2011tenant bare\u2011metal servers with full root control and unshared hardware performance.',
+      specs: [
+        {
+          text: isDe
+            ? 'AMD EPYC & Ryzen mit DDR5 und NVMe'
+            : 'AMD EPYC & Ryzen with DDR5 and NVMe',
+          mono: false,
+        },
+        {
+          text: isDe
+            ? 'Dedizierte IPMI-/KVM-Konsole mit Virtual Media'
+            : 'Dedicated IPMI / KVM console with virtual media',
+          mono: false,
+        },
+        {
+          text: isDe
+            ? 'Standard bis zu 7 Werktage, Vorbestellung bis zu 2 Wochen'
+            : 'Standard up to 7 business days, pre\u2011order up to 2 weeks',
+          mono: false,
+        },
+      ],
+      summary: catalogSummaries.dedicated,
+      href: '/infrastructure/dedicated/',
+      cta: isDe ? 'Server konfigurieren' : 'Configure Server',
+    },
+    {
+      id: 'storage',
+      title: isDe ? 'SFTP-Speicher' : 'SFTP Storage',
+      beta: false,
+      statusLabel: isDe ? 'Jetzt verfügbar' : 'Available Now',
+      statusOk: true,
+      isDataDerivedStatus: true,
+      description: isDe
+        ? 'Verschlüsselter OpenZFS-Speicher mit SSH-Key-Authentifizierung und sofortigen Zugangsdaten.'
+        : 'Encrypted OpenZFS storage volumes with SSH key authentication and instant credentials.',
+      specs: [
+        {
+          prefix: isDe ? 'Endpunkt ' : 'Endpoint ',
+          code: 'sftp.vaultscope.de:2022',
+        },
+        {
+          text: isDe
+            ? 'Chroot-Isolation & tägliche Snapshots inklusive'
+            : 'Chroot isolation & daily snapshots included',
+          mono: false,
+        },
+        {
+          code: 'SFTP, SCP, FTPS, WebDAV',
+          suffix: isDe ? ' — Borg, Restic, rsync' : ' — Borg, Restic, rsync',
+        },
+      ],
+      summary: catalogSummaries.storage,
+      href: '/infrastructure/storage/',
+      cta: isDe ? 'Speicher ansehen' : 'Explore Storage',
+    },
+    {
+      id: 'vps',
+      title: 'Cloud VPS',
+      beta: false,
+      statusLabel: isDe ? 'In Vorbereitung' : 'In Preparation',
+      statusOk: false,
+      isDataDerivedStatus: false,
+      description: isDe
+        ? 'KVM\u2011isolierte virtuelle Linux-Server auf Basis von Proxmox VE und Debian.'
+        : 'KVM\u2011isolated Linux virtual servers built on Proxmox VE and Debian.',
+      specs: [
+        {
+          text: isDe ? 'Lokaler Enterprise-Speicher' : 'Local enterprise storage',
+          mono: false,
+        },
+        { text: isDe ? 'Voller Root-SSH-Zugang' : 'Full root SSH access', mono: false },
+        { text: isDe ? 'IPv4- und /64-IPv6-Anbindung' : 'IPv4 & /64 IPv6 connectivity', mono: false },
+      ],
+      summary: catalogSummaries.vps,
+      href: '/infrastructure/cloud/',
+      cta: isDe ? 'Mehr erfahren' : 'Learn More',
+    },
+    {
+      id: 'managed',
+      title: isDe ? 'Managed Infrastruktur' : 'Managed Infrastructure',
+      beta: false,
+      statusLabel: isDe ? 'Auf Anfrage' : 'On Request',
+      statusOk: true,
+      isDataDerivedStatus: false,
+      description: isDe
+        ? 'Individuelle Infrastruktur-Architektur, betrieben und gewartet durch unsere Ingenieure.'
+        : 'Custom infrastructure architecture operated and maintained directly by our engineers.',
+      specs: [
+        {
+          text: isDe
+            ? 'Systemhärtung & Sicherheitsupdates'
+            : 'System hardening & security updates',
+          mono: false,
+        },
+        {
+          text: isDe ? 'Automatisierte Backups & Wiederherstellung' : 'Automated backups & recovery',
+          mono: false,
+        },
+        {
+          text: isDe
+            ? '24/7-Monitoring & direkter Engineering-Kontakt'
+            : '24/7 monitoring & direct incident response',
+          mono: false,
+        },
+      ],
+      summary: catalogSummaries.managed,
+      href: '/infrastructure/managed/',
+      cta: isDe ? 'Mehr erfahren' : 'Learn More',
+    },
+    {
+      id: 'docs',
+      title: isDe ? 'Dokumentation & Guides' : 'Documentation & Guides',
+      beta: false,
+      statusLabel: isDe ? 'Anleitungen & API' : 'Guides & API',
+      statusOk: false,
+      isDataDerivedStatus: false,
+      description: isDe
+        ? 'Praxisnahe Anleitungen für Konto, OCD, SFTP und Server neben der vollständigen Systemdokumentation.'
+        : 'Practical guides for accounts, OCD, SFTP, and servers alongside complete open\u2011source system docs.',
+      specs: [
+        {
+          text: isDe ? 'Kunden-Guides & Fehlerbehebung' : 'Customer setup & troubleshooting guides',
+          mono: false,
+        },
+        {
+          text: isDe ? 'REST-API- & Authentik-OIDC-Referenz' : 'REST API & Authentik OIDC reference',
+          mono: false,
+        },
+        {
+          text: isDe
+            ? 'Architektur von VAMOS, CAMOS & Storefront'
+            : 'VAMOS, CAMOS & Storefront architecture',
+          mono: false,
+        },
+      ],
+      summary: null,
+      href: '/docs',
+      cta: isDe ? 'Dokumentation öffnen' : 'Read Documentation',
+    },
+  ];
 
   const categories = [
     { id: 'all', label: isDe ? 'Alle Tarife' : 'All Plans' },
@@ -228,84 +454,84 @@ export const Home = () => {
     { id: 'storage', label: isDe ? 'Speicher' : 'Storage' },
   ];
 
-  const additionalPlatforms = [
-    {
-      title: 'Cloud VPS',
-      status: isDe ? 'In Vorbereitung' : 'In Preparation',
-      desc: isDe
-        ? 'KVM-isolierte virtuelle Linux-Server auf Basis von Proxmox VE und Debian mit lokalem Enterprise-Speicher.'
-        : 'KVM-isolated Linux virtual servers built on Proxmox VE and Debian, backed by local Enterprise storage.',
-      href: '/infrastructure/cloud/',
-      cta: isDe ? 'Mehr erfahren' : 'Learn More',
-    },
-    {
-      title: isDe ? 'Managed Infrastruktur' : 'Managed Infrastructure',
-      status: isDe ? 'Auf Anfrage' : 'On Request',
-      desc: isDe
-        ? 'Individuelle Infrastruktur-Architektur, Härtung, automatisierte Backups und 24/7-Monitoring durch unsere Ingenieure.'
-        : 'Custom architecture design, system hardening, automated backups, and 24/7 monitoring operated by engineers.',
-      href: '/infrastructure/managed/',
-      cta: isDe ? 'Beratung anfragen' : 'Learn More',
-    },
-    {
-      title: isDe ? 'Dokumentation & Guides' : 'Documentation & Guides',
-      status: isDe ? 'Kunden & Systeme' : 'Guides & API',
-      desc: isDe
-        ? 'Praxisnahe Anleitungen für SFTP-Clients und Kontosicherheit sowie vollständige Systemdokumentation.'
-        : 'Practical setup manuals for SFTP clients and account security alongside complete open-source system docs.',
-      href: '/docs',
-      cta: isDe ? 'Dokumentation öffnen' : 'Read Documentation',
-    },
-  ];
-
   const softwareSystems = [
     {
       name: 'VAMOS',
-      role: isDe ? 'Rust API & Orchestrierung' : 'Rust API & Orchestration',
+      role: isDe ? 'Rust-API & Orchestrierung' : 'Rust API & Orchestration',
       desc: isDe
-        ? 'Unser in Rust und Axum entwickeltes Kernsystem für Ressourcen-Provisionierung, Authentifizierung, Abrechnungs-Lifecycles und Storefront-APIs.'
-        : 'Our core Rust and Axum backend engine handling resource provisioning, authentication, billing lifecycles, and storefront APIs.',
-      stack: 'Rust · Axum · PostgreSQL · SQLx',
+        ? 'Kernsystem in Rust und Axum für Ressourcen-Provisionierung, Authentifizierung, Abrechnungs-Lifecycles und Storefront-APIs.'
+        : 'Core Rust and Axum backend engine handling resource provisioning, authentication, billing lifecycles, and storefront APIs.',
+      stack: 'Rust, Axum, PostgreSQL, SQLx',
       href: '/software/vamos/',
     },
     {
       name: 'CAMOS',
       role: isDe ? 'Administrations-Suite' : 'Administration Control Plane',
       desc: isDe
-        ? 'Unsere Administrations-Suite zur zentralen Verwaltung von Kunden, Produktkatalogen, rollenbasierter Zugriffskontrolle (RBAC) und Betriebsabläufen.'
-        : 'Our administration control plane built to manage customers, product catalogs, role-based access control (RBAC), and internal operations.',
-      stack: 'React 19 · TypeScript · RBAC',
+        ? 'Zentrale Verwaltung für Kunden, Produktkataloge, rollenbasierte Zugriffskontrolle (RBAC) und interne Betriebsabläufe.'
+        : 'Control plane built to manage customers, product catalogs, role\u2011based access control (RBAC), and internal operations.',
+      stack: 'React 19, TypeScript, RBAC',
       href: '/software/camos/',
     },
     {
       name: 'Pegasus',
       role: isDe ? 'Community-Plattform' : 'Community Operations',
       desc: isDe
-        ? 'Unsere Discord-Plattform für strukturierte Server-Moderation, Support-Tickets, Automatisierung und Community-Verwaltung.'
-        : 'Our Discord platform engineered for structured server moderation, support tickets, automation, and community operations.',
-      stack: 'TypeScript · Next.js · PostgreSQL · Docker',
+        ? 'Discord-Plattform für strukturierte Server-Moderation, Support-Tickets, Automatisierung und Community-Verwaltung.'
+        : 'Discord platform engineered for structured server moderation, support tickets, automation, and community operations.',
+      stack: 'TypeScript, Next.js, PostgreSQL, Docker',
       href: '/software/pegasus/',
     },
   ];
+
+  const runtimeFoundation = isDe
+    ? [
+        {
+          layer: 'Container-Orchestrierung',
+          detail: 'Pelican und Docker isolieren OCD-Anwendungen und Custom-Compose-Stacks.',
+        },
+        {
+          layer: 'KVM-Virtualisierung',
+          detail: 'Proxmox VE auf Debian betreibt virtuelle Linux-Server.',
+        },
+        {
+          layer: 'Hardware & Speicher',
+          detail: 'Single\u2011Tenant-Server und prüfsummengesicherte OpenZFS-Pools mit Chroot-SFTP.',
+        },
+      ]
+    : [
+        {
+          layer: 'Container Isolation',
+          detail: 'Pelican and Docker orchestrate OCD deployments and custom Compose stacks.',
+        },
+        {
+          layer: 'KVM Virtualization',
+          detail: 'Proxmox VE on Debian powers Linux virtual servers.',
+        },
+        {
+          layer: 'Physical & Storage',
+          detail: 'Single\u2011tenant bare\u2011metal chassis and checksummed OpenZFS pools with Chroot SFTP.',
+        },
+      ];
 
   const principles = [
     {
       title: isDe ? 'Transparenz' : 'Transparency',
       desc: isDe
-        ? 'Transparenz bildet das Fundament von VaultScope. Von offen einsehbaren Preisen und Hardwarespezifikationen bis hin zu unserem Quellcode und Betriebsstatus arbeiten wir ohne Blackboxen, versteckte Drosselungen oder intransparente Abhängigkeiten.'
-        : 'Transparency is the foundation of VaultScope. From public pricing and hardware specifications to our open-source codebase and operational status, we operate in the open—with no black boxes, hidden throttling, or undisclosed dependencies.',
+        ? 'Offen einsehbare Preise, Hardwarespezifikationen, Quellcode und Betriebsstatus — ohne Blackboxen, versteckte Drosselungen oder unklare Abhängigkeiten.'
+        : 'Public pricing, hardware specifications, open\u2011source code, and live operational status—no black boxes, hidden throttling, or undisclosed dependencies.',
     },
     {
       title: 'Community',
       desc: isDe
-        ? 'Wir entwickeln VaultScope im direkten Austausch mit den Entwicklern, Systemadministratoren und Teams, die unsere Plattform täglich nutzen. Öffentliche Roadmaps, offene Repositories und direkter technischer Dialog sorgen dafür, dass echtes Feedback unmittelbar in die Weiterentwicklung einfließt.'
-        : 'We build VaultScope alongside the developers, system administrators, and teams who run on our platform. Public roadmaps, open repositories, and direct technical dialogue ensure real-world feedback directly shapes what we ship next.',
+        ? 'Wir entwickeln VaultScope im direkten Austausch mit Entwicklern, Administratoren und Teams über öffentliche Roadmaps und offene Repositories.'
+        : 'We build VaultScope alongside developers, system administrators, and self\u2011hosters through public roadmaps, open repositories, and direct technical dialogue.',
     },
     {
       title: isDe ? 'Vertrauen' : 'Trust',
       desc: isDe
-        ? 'Vertrauen entsteht durch Verlässlichkeit und gegenseitigen Respekt. Wir begegnen unseren Kunden auf Augenhöhe – mit vollem Root-Zugriff, überprüfbbarer Infrastruktur und klaren Zusagen statt restriktiver Verträge oder künstlichem Lock-in.'
-        : 'Trust is earned through consistency and mutual respect. We treat our clients as engineering peers—providing full root access, verifiable infrastructure, and clear commitments rather than restrictive contracts or artificial lock-in.',
+        ? 'Voller Root-Zugriff, überprüfbare Infrastruktur und klare Zusagen statt restriktiver Verträge oder künstlichem Lock-in.'
+        : 'Full root access, verifiable infrastructure, and clear commitments instead of restrictive contracts or artificial lock\u2011in.',
     },
   ];
 
@@ -332,270 +558,327 @@ export const Home = () => {
         ]}
       />
 
-      {/* ─── SECTION 1: ASYMMETRIC ARCHITECTURAL HERO ─── */}
-      <section className="border-b border-[var(--line)] bg-[var(--bg)]">
-        <div className="vs-container py-16 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+      {/* ─── SECTION 1: FULL-WIDTH FLAT BRAND PURPLE HERO + LIVE PRICE LIST ─── */}
+      <section className="vs-band-brand py-16 md:py-20 lg:py-24">
+        <div className="vs-container">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <p className="vs-eyebrow">
+              <p className="text-[13px] font-medium text-[#D9CCFF]">
                 Beyond Today. Built For What&apos;s Next.
               </p>
 
-              <h1 className="text-display-xl text-[var(--fg)] max-w-[20ch]">
+              <h1 className="text-display-xl text-[#FAFAFA] max-w-[16ch]">
                 {t.home.hero.headline}
               </h1>
 
-              <p className="text-body-l text-[var(--fg-secondary)] max-w-[56ch]">
+              <p className="text-body-l text-[#D9CCFF] max-w-[52ch]">
                 {t.home.hero.subtext}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">
                 <Link
                   to={localePath('/infrastructure/')}
-                  className="vs-btn-primary h-11 px-6 text-sm"
+                  className="vs-btn-primary px-6"
                 >
-                  <span>{t.home.hero.ctaPrimary}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  {t.home.hero.ctaPrimary}
                 </Link>
+
                 <Link
                   to={localePath('/deploy/')}
-                  className="vs-btn-secondary h-11 px-5 text-sm"
+                  className="inline-flex items-center gap-2 py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/40 underline-offset-4 hover:decoration-white transition-colors"
                 >
                   <span>VaultScope OCD</span>
                   <span className="vs-tag-beta">Beta</span>
                 </Link>
+
                 <Link
                   to={localePath('/company/about/')}
-                  className="inline-flex items-center gap-1.5 px-3 h-11 text-sm text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
+                  className="inline-flex items-center py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/40 underline-offset-4 hover:decoration-white transition-colors"
                 >
-                  <span>{isDe ? 'Über VaultScope' : 'About VaultScope'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  {isDe ? 'Über VaultScope' : 'About VaultScope'}
                 </Link>
               </div>
             </div>
 
-            {/* Interactive 3-Layer Stack Visual built strictly from real VaultScope architecture */}
+            {/* Right: Live Price List on Page Background Color (#000000 dark / #FFFFFF light) */}
             <div className="lg:col-span-5">
-              <div className="rounded-[var(--radius-xl)] vs-squircle bg-[var(--bg-secondary)] border border-[var(--line)] p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between px-1 pb-0.5 text-xs">
-                  <span className="font-medium text-[var(--fg-secondary)]">
-                    {isDe ? 'VaultScope Stack-Architektur' : 'VaultScope Stack Architecture'}
-                  </span>
-                  <span className="font-mono text-[var(--fg-faint)]">DE / AT</span>
+              <div
+                aria-label={isDe ? 'Produkte und Live-Preise' : 'Products and live pricing'}
+                className="vs-surface-page rounded-[var(--radius-lg)] vs-squircle overflow-hidden"
+              >
+                <div className="px-5 sm:px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+                  <h2 className="text-[13px] font-medium text-[var(--fg-secondary)]">
+                    {isDe ? 'Services & Live-Preise' : 'Services & Live Pricing'}
+                  </h2>
+                  <a
+                    href="#catalog"
+                    className="vs-link text-[13px] font-medium shrink-0"
+                  >
+                    {isDe ? 'Zum Katalog' : 'Full catalog'}
+                  </a>
                 </div>
 
-                <div className="space-y-2" role="group" aria-label={isDe ? 'Architektur-Ebenen' : 'Architecture layers'}>
-                  {stackLayers.map((layer, idx) => {
-                    const isSelected = idx === activeStackLayer;
+                <ul className="divide-y divide-[var(--line)]">
+                  {heroProducts.map((item) => {
+                    const hasPlans = item.summary.planCount > 0;
+                    const lowest = item.summary.lowestMonthlyGross;
+                    const locationsText = item.summary.locations.join(', ');
+                    const derivedInStock = hasPlans ? item.summary.inStockCount > 0 : item.fallbackStatusOk;
+                    const statusText = hasPlans
+                      ? derivedInStock
+                        ? isDe
+                          ? 'Jetzt verfügbar'
+                          : 'Available Now'
+                        : isDe
+                          ? 'Ausverkauft'
+                          : 'Out of Stock'
+                      : item.fallbackStatus;
+
                     return (
-                      <button
-                        key={layer.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setActiveStackLayer(idx)}
-                        className={`w-full text-left p-3.5 rounded-[var(--radius-md)] vs-squircle border transition-colors cursor-pointer touch-manipulation ${
-                          isSelected
-                            ? 'bg-[var(--bg-elevated)] border-[var(--accent-border)]'
-                            : 'bg-[var(--bg)] border-[var(--line)] hover:border-[var(--line-strong)]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs text-[var(--fg-faint)]">{layer.layer}</span>
-                          <span
-                            className={`w-2 h-2 rounded-full transition-colors ${
-                              isSelected ? 'bg-[var(--accent)]' : 'bg-[var(--line-strong)]'
-                            }`}
-                          />
-                        </div>
-                        <div className="text-sm font-semibold text-[var(--fg)] mt-1">{layer.name}</div>
-                        <div className="font-mono text-xs text-[var(--fg-secondary)] mt-0.5">{layer.tech}</div>
-                      </button>
+                      <li key={item.id}>
+                        <Link
+                          to={localePath(item.href)}
+                          className="group flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-4 min-h-[68px] hover:bg-[var(--bg-hover)] transition-colors"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[15px] sm:text-base font-semibold text-[var(--fg)] group-hover:text-[var(--link)] transition-colors leading-snug">
+                                {item.name}
+                              </span>
+                              {item.beta && <span className="vs-tag-beta">Beta</span>}
+                            </div>
+
+                            {loadingCatalog ? (
+                              <div
+                                aria-hidden="true"
+                                className="h-4 w-32 rounded bg-[var(--bg-hover)] animate-pulse"
+                              />
+                            ) : catalogError ? null : lowest !== null ? (
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px] text-[var(--fg-secondary)]">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <span
+                                    aria-hidden="true"
+                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                      derivedInStock ? 'bg-[var(--ok)]' : 'bg-[var(--fg-subtle)]'
+                                    }`}
+                                  />
+                                  <span>{statusText}</span>
+                                </span>
+                                {locationsText && (
+                                  <span className="text-[var(--fg-secondary)]">{locationsText}</span>
+                                )}
+                              </div>
+                            ) : hasPlans && locationsText ? (
+                              <div className="text-[13px] text-[var(--fg-secondary)]">
+                                {locationsText}
+                              </div>
+                            ) : null}
+                          </div>
+
+                          <div className="shrink-0 text-right">
+                            {loadingCatalog ? (
+                              <div
+                                aria-hidden="true"
+                                className="h-5 w-24 rounded bg-[var(--bg-hover)] animate-pulse ml-auto"
+                              />
+                            ) : catalogError ? (
+                              <span className="text-[13px] font-medium text-[var(--link)]">
+                                {isDe ? 'Ansehen' : 'View'}
+                              </span>
+                            ) : lowest !== null ? (
+                              <span className="text-sm sm:text-[15px] font-semibold text-[var(--fg)] tabular-nums whitespace-nowrap">
+                                {formatMonthlyFromPrice(lowest, isDe)}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--fg-secondary)] whitespace-nowrap">
+                                <span
+                                  aria-hidden="true"
+                                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                    derivedInStock ? 'bg-[var(--ok)]' : 'bg-[var(--fg-subtle)]'
+                                  }`}
+                                />
+                                <span>{statusText}</span>
+                              </span>
+                            )}
+                          </div>
+                        </Link>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
 
-                <div className="rounded-[var(--radius-md)] vs-squircle bg-[var(--bg-elevated)] border border-[var(--line)] p-4 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-medium text-[var(--fg)]">{activeLayerSpec.name}</span>
-                    <span className="font-mono text-[var(--fg-secondary)]">{activeLayerSpec.scope}</span>
+                {anyHeroPriceVisible && (
+                  <div className="px-5 sm:px-6 py-3 border-t border-[var(--line)] text-xs text-[var(--fg-secondary)]">
+                    {taxNoteShort}
                   </div>
-                  <p className="text-xs text-[var(--fg-secondary)] leading-relaxed">
-                    {activeLayerSpec.summary}
-                  </p>
-                </div>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 2: RECESSED TONAL CHAMBER — ECOSYSTEM PLATFORMS ─── */}
-      <section id="ecosystem" className="py-20 lg:py-24 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
+      {/* ─── SECTION 2: HOME PRODUCTS (ONE SHARED 1PX LINE GRID, FLUSH WITH CONTAINER RAIL) ─── */}
+      <section id="ecosystem" className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container space-y-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-3">
+            <div className="max-w-3xl space-y-3">
               <h2 className="text-display-m text-[var(--fg)]">
                 {isDe
                   ? 'Eine Plattform für Bereitstellung, Server und Speicher.'
                   : 'One ecosystem across deployment, compute, and storage.'}
               </h2>
-              <p className="text-body-m text-[var(--fg-secondary)]">
+              <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">
                 {t.home.infrastructure.subtext}
               </p>
             </div>
             <Link
               to={localePath('/infrastructure/')}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors shrink-0 self-start lg:self-auto"
+              className="vs-link text-sm font-medium shrink-0 self-start lg:self-auto"
             >
-              <span>{isDe ? 'Isolationsmodelle vergleichen' : 'Compare isolation models'}</span>
-              <ArrowRight className="w-4 h-4" />
+              {isDe ? 'Isolationsmodelle vergleichen' : 'Compare isolation models'}
             </Link>
           </div>
 
-          {/* 3 Unified Flagship Product Cards (Consistent Anatomy, Zero Folded Flaps) */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <InteractiveShowcase
-              variant="layer"
-              title="VaultScope OCD"
-              beta
-              statusLabel={isDe ? 'Jetzt verfügbar' : 'Available Now'}
-              statusOk
-              description={
-                isDe
-                  ? 'Deployen, verwalten und migrieren Sie Container-Anwendungen und eigene Docker-Compose-Stacks auf verwalteten EU-Nodes oder Ihren eigenen Linux-Servern – ohne Vendor-Lock-in.'
-                  : 'Deploy, manage, and migrate containerized applications and custom Docker Compose stacks across managed European nodes and your own Linux servers without vendor lock-in.'
-              }
-              cornerCode="OCI + Compose"
-              cornerDetail="*.vaultscope.dev auto-TLS"
-              nodes={
-                isDe
-                  ? [
-                      { label: '65+ Open-Source-Apps', detail: 'Katalog & Custom Compose' },
-                      { label: 'Automatisches TLS', detail: 'HTTPS Edge Routing' },
-                      { label: 'Portierbare Migration', detail: 'Export zu eigenem VPS' },
-                    ]
-                  : [
-                      { label: '65+ Open-Source Apps', detail: 'Catalog & Custom Compose' },
-                      { label: 'Automatic TLS', detail: 'HTTPS Edge Routing' },
-                      { label: 'Portable VPS Migration', detail: 'Zero lock-in export' },
-                    ]
-              }
-              href="/deploy/"
-              cta={isDe ? 'OCD entdecken' : 'Explore OCD'}
-              className="h-full"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-[var(--line)]">
+            {productGridItems.map((item, idx) => {
+              const hasPlans = Boolean(item.summary && item.summary.planCount > 0);
+              const lowest = item.summary?.lowestMonthlyGross ?? null;
+              const locations = item.summary?.locations.join(', ') ?? '';
+              const showDataDriven = !loadingCatalog && !catalogError && hasPlans;
+              const inStock = hasPlans ? (item.summary?.inStockCount ?? 0) > 0 : item.statusOk;
+              const resolvedStatus =
+                catalogError && item.isDataDerivedStatus
+                  ? null
+                  : hasPlans && !catalogError
+                    ? inStock
+                      ? isDe
+                        ? 'Jetzt verfügbar'
+                        : 'Available Now'
+                      : isDe
+                        ? 'Ausverkauft'
+                        : 'Out of Stock'
+                    : item.statusLabel;
 
-            <InteractiveShowcase
-              variant="layer"
-              title={isDe ? 'Dedizierte Server' : 'Dedicated Servers'}
-              beta
-              statusLabel={isDe ? 'Jetzt verfügbar' : 'Available Now'}
-              statusOk
-              description={
-                isDe
-                  ? 'Exklusive Single-Tenant-Hardware mit vollem Root-Zugriff und ungeteilter Performance. Die Bereitstellung dauert nach erfolgreicher Zahlung regulär bis zu 7 Werktage.'
-                  : 'Single-tenant bare-metal servers with full root control and unshared hardware performance. Provisioning regularly takes up to 7 business days after payment succeeds.'
-              }
-              cornerCode="DE / AT"
-              cornerDetail={isDe ? 'Physische Bare-Metal-Nodes' : 'Physical bare-metal nodes'}
-              nodes={
-                isDe
-                  ? [
-                      { label: 'Single-Tenant Chassis', detail: 'Keine geteilten Ressourcen' },
-                      { label: 'IPMI / KVM Konsole', detail: 'Out-of-Band Zugriff' },
-                      { label: 'Bis zu 7 Werktage', detail: 'Physisches Provisioning' },
-                    ]
-                  : [
-                      { label: 'Single-Tenant Chassis', detail: 'Zero hypervisor sharing' },
-                      { label: 'IPMI / KVM Console', detail: 'Out-of-band hardware control' },
-                      { label: 'Up to 7 business days', detail: 'Verified bare-metal setup' },
-                    ]
-              }
-              href="/infrastructure/dedicated/"
-              cta={isDe ? 'Server konfigurieren' : 'Configure Server'}
-              className="h-full"
-            />
+              // Flush edge padding on desktop 3-col and tablet 2-col grids
+              const col3 = idx % 3;
+              const col2 = idx % 2;
+              const edgePadClass = [
+                'py-8 border-b border-[var(--line)]',
+                col2 === 0 ? 'md:pr-8 md:border-r' : 'md:pl-8',
+                col3 === 0
+                  ? 'lg:pl-0 lg:pr-9 lg:border-r'
+                  : col3 === 1
+                    ? 'lg:px-9 lg:border-r'
+                    : 'lg:pl-9 lg:pr-0 lg:border-r-0',
+              ].join(' ');
 
-            <InteractiveShowcase
-              variant="layer"
-              title={isDe ? 'SFTP-Speicher' : 'SFTP Storage'}
-              statusLabel={isDe ? 'Jetzt verfügbar' : 'Available Now'}
-              statusOk
-              description={
-                isDe
-                  ? 'Verschlüsselter ZFS-Speicher für jeden gängigen SFTP-, SCP-, FTPS- oder WebDAV-Client mit SSH-Key-Authentifizierung und sofortiger Bereitstellung.'
-                  : 'Encrypted ZFS storage volumes accessible via standard SFTP, SCP, FTPS, and WebDAV clients with SSH key authentication and instant credentials.'
-              }
-              cornerCode="Port :2022"
-              cornerDetail="sftp.vaultscope.de · OpenZFS"
-              nodes={
-                isDe
-                  ? [
-                      { label: 'Chroot-Isolation', detail: 'Getrennte Dateibäume' },
-                      { label: 'Redundante ZFS-Pools', detail: 'Prüfsummen-Schutz' },
-                      { label: 'Borg · Restic · rsync', detail: 'Sofortiger SSH-Zugang' },
-                    ]
-                  : [
-                      { label: 'Chroot Isolation', detail: 'Isolated directory tree' },
-                      { label: 'Redundant ZFS Pools', detail: 'Checksum verified' },
-                      { label: 'Borg · Restic · rsync', detail: 'Instant SSH credentials' },
-                    ]
-              }
-              href="/infrastructure/storage/"
-              cta={isDe ? 'Speicher ansehen' : 'Explore Storage'}
-              className="h-full"
-            />
-          </div>
+              return (
+                <article
+                  key={item.id}
+                  className={`${edgePadClass} bg-[var(--bg)] flex flex-col justify-between gap-6`}
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2.5 flex-wrap min-h-[24px]">
+                      {resolvedStatus && (
+                        <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--fg-secondary)]">
+                          <span
+                            aria-hidden="true"
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                              inStock ? 'bg-[var(--ok)]' : 'bg-[var(--fg-subtle)]'
+                            }`}
+                          />
+                          <span>{resolvedStatus}</span>
+                        </span>
+                      )}
+                      {item.beta && <span className="vs-tag-beta">Beta</span>}
+                    </div>
 
-          {/* Flush Secondary Offerings Strip aligned to exact container width */}
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[var(--line)] pt-10 gap-10 lg:gap-14">
-            {additionalPlatforms.map((item) => (
-              <Link
-                key={item.href}
-                to={localePath(item.href)}
-                className="group flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-lg font-semibold tracking-tight text-[var(--fg)]">
-                      {item.title}
-                    </h3>
-                    <span className="text-xs font-medium text-[var(--fg-faint)]">{item.status}</span>
+                    <div className="space-y-2">
+                      <h3 className="text-h3 text-[var(--fg)]">
+                        <Link
+                          to={localePath(item.href)}
+                          className="hover:text-[var(--link)] transition-colors"
+                        >
+                          {item.title}
+                        </Link>
+                      </h3>
+                      <p className="text-body-m text-[var(--fg-secondary)]">{item.description}</p>
+                    </div>
+
+                    <ul className="space-y-2 pt-3 border-t border-[var(--line)] text-sm text-[var(--fg-secondary)]">
+                      {item.specs.map((spec, sIdx) => (
+                        <li key={sIdx} className="leading-snug">
+                          {'prefix' in spec && spec.prefix}
+                          {'code' in spec && spec.code && (
+                            <code className="font-mono text-[13px] text-[var(--fg)]">
+                              {spec.code}
+                            </code>
+                          )}
+                          {'suffix' in spec && spec.suffix}
+                          {'text' in spec && spec.text}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg)]">
-                  <span>{item.cta}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[var(--fg-faint)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 transition-all" />
-                </span>
-              </Link>
-            ))}
+
+                  <div className="pt-4 border-t border-[var(--line)] space-y-2.5">
+                    {loadingCatalog && item.isDataDerivedStatus ? (
+                      <div
+                        aria-hidden="true"
+                        className="h-5 w-32 rounded bg-[var(--bg-hover)] animate-pulse"
+                      />
+                    ) : showDataDriven && lowest !== null ? (
+                      <div className="space-y-0.5">
+                        <p className="text-base font-semibold text-[var(--fg)] tabular-nums whitespace-nowrap">
+                          {formatMonthlyFromPrice(lowest, isDe)}
+                        </p>
+                        <p className="text-xs text-[var(--fg-secondary)]">
+                          {locations ? `${locations} — ${taxNoteShort}` : taxNoteShort}
+                        </p>
+                      </div>
+                    ) : null}
+
+                    <div>
+                      <Link
+                        to={localePath(item.href)}
+                        className="vs-link inline-block text-sm font-medium py-0.5"
+                      >
+                        {item.cta}
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 3: LIVE SELF-SERVICE CATALOG (ALIGNED OPEN LEDGER) ─── */}
+      {/* ─── SECTION 3: LIVE SELF-SERVICE CATALOG (NO PURPLE ON DATA TABLES) ─── */}
       <section id="catalog" className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
-            <div className="max-w-2xl">
-              <h2 className="text-display-m text-[var(--fg)] mb-3">
+            <div className="max-w-2xl space-y-3">
+              <h2 className="text-display-m text-[var(--fg)]">
                 {isDe ? 'Live-Katalog' : 'Self-Service Catalog'}
               </h2>
               <p className="text-body-m text-[var(--fg-secondary)]">
                 {taxConfig.smallBusinessExempt || taxConfig.taxRatePercent <= 0
                   ? isDe
                     ? 'Klare Monatspreise gem. § 19 UStG (keine USt.). Echtzeit-Verfügbarkeit direkt aus VAMOS.'
-                    : 'Predictable monthly pricing, VAT-exempt (§ 19 UStG). Real-time availability queried from VAMOS.'
+                    : 'Predictable monthly pricing, VAT\u2011exempt (§ 19 UStG). Real\u2011time availability queried from VAMOS.'
                   : isDe
-                    ? `Klare Monatspreise inkl. ${taxConfig.taxRatePercent} % MwSt. Echtzeit-Verfügbarkeit direkt aus VAMOS.`
-                    : `Predictable monthly pricing incl. ${taxConfig.taxRatePercent}% VAT. Real-time availability queried from VAMOS.`}
+                    ? `Klare Monatspreise inkl. ${taxConfig.taxRatePercent}\u00A0% MwSt. Echtzeit-Verfügbarkeit direkt aus VAMOS.`
+                    : `Predictable monthly pricing incl. ${taxConfig.taxRatePercent}% VAT. Real\u2011time availability queried from VAMOS.`}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 self-start lg:self-auto">
+            <div
+              className="flex flex-wrap items-center gap-2 self-start lg:self-auto"
+              role="group"
+              aria-label={isDe ? 'Katalog-Kategorien' : 'Catalog categories'}
+            >
               {categories.map((cat) => {
                 const active = activeCategory === cat.id;
                 return (
@@ -604,10 +887,10 @@ export const Home = () => {
                     type="button"
                     onClick={() => setActiveCategory(cat.id)}
                     aria-pressed={active}
-                    className={`h-9 px-3.5 rounded-[var(--radius-sm)] vs-squircle text-xs font-medium border transition-colors cursor-pointer touch-manipulation ${
+                    className={`min-h-[36px] h-9 px-3.5 rounded-[var(--radius-sm)] vs-squircle text-[13px] font-medium border transition-colors cursor-pointer touch-manipulation ${
                       active
-                        ? 'bg-[var(--fg)] text-[var(--bg)] border-[var(--fg)]'
-                        : 'bg-[var(--bg-secondary)] text-[var(--fg-secondary)] border-[var(--line)] hover:text-[var(--fg)] hover:border-[var(--line-strong)]'
+                        ? 'bg-[var(--cta-bg)] text-[var(--cta-fg)] border-[var(--cta-bg)]'
+                        : 'bg-transparent text-[var(--fg-secondary)] border-[var(--line-control)] hover:text-[var(--fg)] hover:border-[var(--line-control-hover)] hover:bg-[var(--bg-hover)]'
                     }`}
                   >
                     {cat.label}
@@ -619,19 +902,19 @@ export const Home = () => {
 
           {loadingCatalog ? (
             <div className="border-t border-[var(--line)] divide-y divide-[var(--line)]">
-              <div className="py-4 flex items-center justify-between text-xs text-[var(--fg-faint)]">
+              <div className="py-4 flex items-center justify-between text-[13px] text-[var(--fg-secondary)]">
                 <span>{isDe ? 'Tarife werden geladen…' : 'Loading plans…'}</span>
-                <span className="font-mono">/api/storefront/catalog</span>
+                <span className="font-mono text-xs">/api/storefront/catalog</span>
               </div>
-              {[0, 1, 2].map((row) => (
+              {[0, 1, 2, 3].map((row) => (
                 <div
                   key={row}
                   className="py-5 grid grid-cols-2 sm:grid-cols-4 gap-4 items-center"
                 >
-                  <div className="h-3.5 w-28 rounded bg-[var(--bg-elevated)] animate-pulse" />
-                  <div className="h-3 w-full max-w-[12rem] rounded bg-[var(--bg-elevated)] animate-pulse" />
-                  <div className="hidden sm:block h-3 w-28 rounded bg-[var(--bg-elevated)] animate-pulse" />
-                  <div className="hidden sm:block h-3.5 w-20 rounded bg-[var(--bg-elevated)] animate-pulse justify-self-end" />
+                  <div className="h-4 w-32 rounded bg-[var(--bg-hover)] animate-pulse" />
+                  <div className="h-4 w-full max-w-[14rem] rounded bg-[var(--bg-hover)] animate-pulse" />
+                  <div className="hidden sm:block h-4 w-28 rounded bg-[var(--bg-hover)] animate-pulse" />
+                  <div className="hidden sm:block h-4 w-20 rounded bg-[var(--bg-hover)] animate-pulse justify-self-end" />
                 </div>
               ))}
             </div>
@@ -639,7 +922,7 @@ export const Home = () => {
             <CatalogErrorState isDe={isDe} onRetry={fetchCatalog} />
           ) : sortedProducts.length === 0 ? (
             <div className="border-t border-[var(--line)] pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-[15px] text-[var(--fg-secondary)]">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 {activeCategory === 'all'
                   ? isDe
                     ? 'Keine öffentlichen Selbstbedienungs-Tarife im Live-Katalog freigeschaltet.'
@@ -652,24 +935,149 @@ export const Home = () => {
                 <button
                   type="button"
                   onClick={() => setActiveCategory('all')}
-                  className="vs-btn-secondary text-xs h-9 px-4 shrink-0"
+                  className="vs-btn-secondary min-h-[36px] h-9 px-4 text-[13px] shrink-0"
                 >
                   {isDe ? 'Alle Tarife anzeigen' : 'Show All Plans'}
                 </button>
               )}
             </div>
           ) : (
-            <RuledTable className="border-t border-[var(--line)]">
-              <table className="vs-table min-w-[780px] w-full text-left border-collapse">
+            <>
+              {/* Mobile stacked catalog rows (< md) so price & Deploy are immediately visible without horizontal scrolling */}
+              <div className="md:hidden border-t border-[var(--line)] divide-y divide-[var(--line)]">
+                {sortedProducts.map((plan) => {
+                  const inStock =
+                    plan.stock === null ||
+                    plan.stock === undefined ||
+                    plan.stock < 0 ||
+                    plan.stock > 0;
+                  const categoryMeta = getCategoryMeta(plan.category, plan.provider, isDe);
+                  const cpuStr = cleanSpecStr(plan.specs?.cpu);
+                  const cpuLabel = cpuStr
+                    ? /[a-zA-Z]/.test(cpuStr)
+                      ? cpuStr
+                      : `${cpuStr} vCPU`
+                    : null;
+                  const ramStr = cleanSpecStr(plan.specs?.ram);
+                  const ramLabel = ramStr
+                    ? /[a-zA-Z]/.test(ramStr)
+                      ? ramStr
+                      : `${ramStr} GB RAM`
+                    : null;
+                  const diskRaw = cleanSpecStr(plan.specs?.disk ?? plan.specs?.storage);
+                  const diskLabel = diskRaw
+                    ? /[a-zA-Z]/.test(diskRaw)
+                      ? diskRaw
+                      : `${diskRaw} GB Storage`
+                    : null;
+                  const gpuLabel = cleanSpecStr(plan.specs?.gpu);
+                  const protocolsLabel =
+                    !cpuLabel && !ramLabel ? cleanSpecStr(plan.specs?.protocols) : null;
+                  const primarySpecs = [cpuLabel, ramLabel].filter(Boolean).join(', ');
+                  const secondarySpecs = [diskLabel, gpuLabel].filter(Boolean).join(', ');
+                  const rawLoc = cleanSpecStr(plan.specs?.location);
+                  const cleanLoc =
+                    rawLoc || (isDe ? 'Deutschland (EU-Zentral)' : 'Germany (EU-Central)');
+                  const cleanBw = cleanSpecStr(plan.specs?.bandwidth ?? plan.specs?.traffic);
+                  const isPreorder =
+                    plan.specs?.preorder === true ||
+                    String(plan.specs?.preorder ?? '').toLowerCase() === 'true' ||
+                    /^pre-?order/i.test(plan.name);
+                  const grossFormatted = formatPriceGross(plan.price, effectiveTaxRate);
+
+                  return (
+                    <div key={`m-${plan.id}`} className="py-5 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p
+                            className={`text-base font-semibold leading-snug ${
+                              inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'
+                            }`}
+                          >
+                            {plan.name.trim()}
+                          </p>
+                          <p className="text-xs text-[var(--fg-secondary)] mt-0.5">
+                            {categoryMeta.label}
+                            {isPreorder
+                              ? isDe
+                                ? ' — Bereitstellung bis zu 2 Wochen'
+                                : ' — Up to 2 weeks setup'
+                              : ''}
+                          </p>
+                        </div>
+                        <span
+                          className={`text-[15px] font-semibold tabular-nums whitespace-nowrap shrink-0 ${
+                            inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'
+                          }`}
+                        >
+                          {`€${grossFormatted}\u00A0/\u00A0${isDe ? 'Monat' : 'mo'}`}
+                        </span>
+                      </div>
+
+                      <div className="space-y-0.5 text-sm text-[var(--fg-secondary)]">
+                        {primarySpecs && (
+                          <div className={inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'}>
+                            {primarySpecs}
+                          </div>
+                        )}
+                        {secondarySpecs && <div>{secondarySpecs}</div>}
+                        {protocolsLabel && (
+                          <div className="font-mono text-xs">{protocolsLabel}</div>
+                        )}
+                        <div className="text-[13px]">
+                          {cleanLoc}
+                          {cleanBw ? ` — ${cleanBw}` : ''}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 pt-1">
+                        <span
+                          className={`inline-flex items-center gap-2 text-[13px] font-medium ${
+                            inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                              inStock ? 'bg-[var(--ok)]' : 'bg-[var(--fg-subtle)]'
+                            }`}
+                          />
+                          {inStock
+                            ? isDe
+                              ? 'Verfügbar'
+                              : 'Available'
+                            : isDe
+                              ? 'Ausverkauft'
+                              : 'Out of Stock'}
+                        </span>
+                        {inStock ? (
+                          <Link
+                            to={localePath(`/dashboard/new?product=${encodeURIComponent(plan.id)}`)}
+                            className="vs-link text-sm font-medium"
+                          >
+                            {isDe ? 'Bereitstellen' : 'Deploy'}
+                          </Link>
+                        ) : (
+                          <span className="text-sm text-[var(--fg-subtle)]">—</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop / tablet aligned ledger table (>= md) */}
+              <RuledTable className="hidden md:block border-t border-[var(--line)]">
+                <table className="vs-table min-w-[740px] lg:min-w-full w-full text-left border-collapse">
                 <thead>
                   <tr>
-                    <th className="pl-0">{isDe ? 'Tarif' : 'Plan'}</th>
+                    <th>{isDe ? 'Tarif' : 'Plan'}</th>
                     <th>{isDe ? 'Kategorie' : 'Category'}</th>
-                    <th>{isDe ? 'Ressourcen' : 'Resources'}</th>
-                    <th>{isDe ? 'Standort & Traffic' : 'Location & Bandwidth'}</th>
+                    <th>{isDe ? 'Spezifikationen' : 'Specifications'}</th>
+                    <th>{isDe ? 'Standort & Traffic' : 'Location & Traffic'}</th>
                     <th>{isDe ? 'Status' : 'Status'}</th>
                     <th className="text-right">{isDe ? 'Monatlich' : 'Monthly'}</th>
-                    <th className="text-right pr-0">{isDe ? 'Aktion' : 'Action'}</th>
+                    <th className="text-right">{isDe ? 'Aktion' : 'Action'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -680,81 +1088,121 @@ export const Home = () => {
                       plan.stock < 0 ||
                       plan.stock > 0;
                     const categoryMeta = getCategoryMeta(plan.category, plan.provider, isDe);
-                    const cpuStr = plan.specs?.cpu !== undefined ? String(plan.specs.cpu).trim() : '';
+
+                    const cpuStr = cleanSpecStr(plan.specs?.cpu);
                     const cpuLabel = cpuStr
                       ? /[a-zA-Z]/.test(cpuStr)
                         ? cpuStr
                         : `${cpuStr} vCPU`
                       : null;
-                    const ramStr = plan.specs?.ram !== undefined ? String(plan.specs.ram).trim() : '';
+
+                    const ramStr = cleanSpecStr(plan.specs?.ram);
                     const ramLabel = ramStr
                       ? /[a-zA-Z]/.test(ramStr)
                         ? ramStr
                         : `${ramStr} GB RAM`
                       : null;
-                    const storageStr =
-                      plan.specs?.storage !== undefined ? String(plan.specs.storage).trim() : '';
-                    const storageLabel = storageStr
-                      ? /[a-zA-Z]/.test(storageStr)
-                        ? storageStr
-                        : `${storageStr} GB Storage`
+
+                    const diskRaw = cleanSpecStr(plan.specs?.disk ?? plan.specs?.storage);
+                    const diskLabel = diskRaw
+                      ? /[a-zA-Z]/.test(diskRaw)
+                        ? diskRaw
+                        : `${diskRaw} GB Storage`
                       : null;
+
+                    const gpuLabel = cleanSpecStr(plan.specs?.gpu);
                     const protocolsLabel =
-                      !cpuLabel && !ramLabel && plan.specs?.protocols
-                        ? String(plan.specs.protocols).trim()
-                        : null;
-                    const rawDesc = plan.specs?.description?.trim();
-                    const cleanDesc =
-                      rawDesc && rawDesc !== '-' && rawDesc !== '—' && rawDesc.toUpperCase() !== 'N/A'
-                        ? rawDesc
-                        : null;
-                    const specTokens = [cpuLabel, ramLabel, storageLabel, protocolsLabel].filter(
-                      (v): v is string => Boolean(v),
-                    );
-                    const specSummary =
-                      specTokens.join(' · ') ||
-                      cleanDesc ||
-                      (isDe ? 'Standard-Konfiguration' : 'Standard configuration');
+                      !cpuLabel && !ramLabel ? cleanSpecStr(plan.specs?.protocols) : null;
+                    const cleanDesc = cleanSpecStr(plan.specs?.description);
 
-                    const rawLoc = plan.specs?.location?.trim();
+                    const primarySpecs = [cpuLabel, ramLabel].filter(Boolean).join(', ');
+                    const secondarySpecs = [diskLabel, gpuLabel].filter(Boolean).join(', ');
+                    const hasStructuredSpecs = Boolean(primarySpecs || secondarySpecs || protocolsLabel);
+
+                    const rawLoc = cleanSpecStr(plan.specs?.location);
                     const cleanLoc =
-                      rawLoc && rawLoc !== '-' && rawLoc !== '—' && rawLoc.toUpperCase() !== 'N/A'
-                        ? rawLoc
-                        : isDe
-                          ? 'Deutschland (EU-Zentral)'
-                          : 'Germany (EU-Central)';
+                      rawLoc ||
+                      (isDe ? 'Deutschland (EU-Zentral)' : 'Germany (EU-Central)');
+                    const cleanBw = cleanSpecStr(plan.specs?.bandwidth ?? plan.specs?.traffic);
 
-                    const rawBw = (plan.specs?.bandwidth || plan.specs?.traffic)?.trim();
-                    const cleanBw =
-                      rawBw && rawBw !== '-' && rawBw !== '—' && rawBw.toUpperCase() !== 'N/A'
-                        ? rawBw
-                        : null;
+                    const isPreorder =
+                      plan.specs?.preorder === true ||
+                      String(plan.specs?.preorder ?? '').toLowerCase() === 'true' ||
+                      /^pre-?order/i.test(plan.name);
 
-                    const locBwText = cleanBw ? `${cleanLoc} · ${cleanBw}` : cleanLoc;
+                    const grossFormatted = formatPriceGross(plan.price, effectiveTaxRate);
 
                     return (
-                      <tr key={plan.id} className="hover:bg-[var(--bg-hover)] transition-colors">
-                        <td className="pl-0 font-semibold text-[var(--fg)] whitespace-nowrap">
-                          {plan.name}
+                      <tr
+                        key={plan.id}
+                        className={`transition-colors hover:bg-[var(--bg-hover)] ${
+                          !inStock ? 'text-[var(--fg-secondary)]' : ''
+                        }`}
+                      >
+                        <td className="align-top">
+                          <div
+                            className={`text-[15px] font-semibold leading-snug ${
+                              inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'
+                            }`}
+                          >
+                            {plan.name.trim()}
+                          </div>
+                          {isPreorder && (
+                            <div className="text-xs text-[var(--fg-secondary)] mt-0.5">
+                              {isDe ? 'Bereitstellung bis zu 2 Wochen' : 'Up to 2 weeks setup'}
+                            </div>
+                          )}
                         </td>
-                        <td className="whitespace-nowrap">
-                          <span className="vs-tag">{categoryMeta.label}</span>
+
+                        <td className="align-top whitespace-nowrap text-[13px] text-[var(--fg-secondary)]">
+                          {categoryMeta.label}
                         </td>
-                        <td className="font-mono text-xs text-[var(--fg)] whitespace-nowrap">
-                          {specSummary}
+
+                        <td className="align-top">
+                          {hasStructuredSpecs ? (
+                            <div className="space-y-0.5 text-sm leading-snug">
+                              {primarySpecs && (
+                                <div className={inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'}>
+                                  {primarySpecs}
+                                </div>
+                              )}
+                              {secondarySpecs && (
+                                <div className={primarySpecs ? 'text-[13px] text-[var(--fg-secondary)]' : inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'}>
+                                  {secondarySpecs}
+                                </div>
+                              )}
+                              {protocolsLabel && (
+                                <div className="font-mono text-xs text-[var(--fg-secondary)]">
+                                  {protocolsLabel}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-sm text-[var(--fg-secondary)]">
+                              {cleanDesc || (isDe ? 'Standard-Konfiguration' : 'Standard configuration')}
+                            </span>
+                          )}
                         </td>
-                        <td className="text-xs text-[var(--fg-secondary)] whitespace-nowrap">
-                          {locBwText}
+
+                        <td className="align-top text-[13px] leading-snug">
+                          <div className={inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'}>
+                            {cleanLoc}
+                          </div>
+                          {cleanBw && (
+                            <div className="text-[var(--fg-secondary)] mt-0.5">{cleanBw}</div>
+                          )}
                         </td>
-                        <td className="whitespace-nowrap">
+
+                        <td className="align-top whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-2 text-xs font-medium ${
-                              inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-faint)]'
+                            className={`inline-flex items-center gap-2 text-[13px] font-medium ${
+                              inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'
                             }`}
                           >
                             <span
+                              aria-hidden="true"
                               className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                inStock ? 'bg-[var(--ok)]' : 'bg-[var(--fg-faint)]'
+                                inStock ? 'bg-[var(--ok)]' : 'bg-[var(--fg-subtle)]'
                               }`}
                             />
                             {inStock
@@ -766,27 +1214,34 @@ export const Home = () => {
                                 : 'Out of Stock'}
                           </span>
                         </td>
-                        <td className="text-right font-mono font-semibold tabular-nums text-[var(--fg)] whitespace-nowrap">
-                          <span>
-                            €{formatPriceGross(plan.price, taxConfig.smallBusinessExempt ? 0 : taxConfig.taxRatePercent)}
-                          </span>
-                          <span className="text-xs font-sans font-normal text-[var(--fg-faint)] ml-1">
-                            / {isDe ? 'Monat' : 'mo'}
+
+                        <td className="align-top text-right whitespace-nowrap">
+                          <span
+                            className={`text-[15px] font-semibold tabular-nums whitespace-nowrap ${
+                              inStock ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)]'
+                            }`}
+                          >
+                            {`€${grossFormatted}\u00A0/\u00A0${isDe ? 'Monat' : 'mo'}`}
                           </span>
                         </td>
-                        <td className="text-right pr-0 whitespace-nowrap">
+
+                        <td className="align-top text-right whitespace-nowrap">
                           {inStock ? (
                             <Link
                               to={localePath(
                                 `/dashboard/new?product=${encodeURIComponent(plan.id)}`,
                               )}
-                              className="inline-flex items-center justify-end gap-1.5 text-xs font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors"
+                              className="vs-link text-sm font-medium"
                             >
-                              <span>{isDe ? 'Bereitstellen' : 'Deploy'}</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
+                              {isDe ? 'Bereitstellen' : 'Deploy'}
                             </Link>
                           ) : (
-                            <span className="text-xs text-[var(--fg-faint)]">—</span>
+                            <span
+                              aria-label={isDe ? 'Nicht verfügbar' : 'Unavailable'}
+                              className="text-sm text-[var(--fg-subtle)]"
+                            >
+                              —
+                            </span>
                           )}
                         </td>
                       </tr>
@@ -795,59 +1250,71 @@ export const Home = () => {
                 </tbody>
               </table>
             </RuledTable>
+            </>
           )}
         </div>
       </section>
 
-      {/* ─── SECTION 4: RECESSED CHAMBER — FIRST-PARTY OPEN-SOURCE SOFTWARE ─── */}
-      <section className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
+      {/* ─── SECTION 4: FIRST-PARTY OPEN-SOURCE SOFTWARE & RUNTIME STACK ─── */}
+      <section className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container space-y-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <div className="max-w-3xl">
-              <h2 className="text-display-m text-[var(--fg)] mb-4">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl space-y-3">
+              <h2 className="text-display-m text-[var(--fg)]">
                 {t.home.software.headline}
               </h2>
-              <p className="text-body-l text-[var(--fg-secondary)]">
+              <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">
                 {t.home.software.subtext}
               </p>
             </div>
             <Link
               to={localePath('/company/open-source/')}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg)] hover:text-[var(--fg-secondary)] transition-colors shrink-0 self-start lg:self-auto"
+              className="vs-link text-sm font-medium shrink-0 self-start lg:self-auto"
             >
-              <span>{isDe ? 'Open-Source-Übersicht' : 'Open-Source Directory'}</span>
-              <ArrowRight className="w-4 h-4" />
+              {isDe ? 'Open\u2011Source-Übersicht' : 'Open\u2011Source Directory'}
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {softwareSystems.map((sw) => (
-              <Link
+          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-[var(--line)] divide-y md:divide-y-0 md:divide-x divide-[var(--line)]">
+            {softwareSystems.map((sw, idx) => (
+              <div
                 key={sw.name}
-                to={localePath(sw.href)}
-                className="group vs-card p-6 lg:p-7 flex flex-col justify-between gap-6 hover:border-[var(--line-strong)] transition-colors vs-squircle"
+                className={`py-8 lg:py-10 flex flex-col justify-between gap-6 ${
+                  idx === 0
+                    ? 'md:pr-8 lg:pr-10'
+                    : idx === softwareSystems.length - 1
+                      ? 'md:pl-8 lg:pl-10'
+                      : 'md:px-8 lg:px-10'
+                }`}
               >
                 <div className="space-y-3">
-                  <div className="flex items-baseline justify-between gap-2">
+                  <div className="space-y-1">
                     <h3 className="text-h3 text-[var(--fg)]">{sw.name}</h3>
-                    <span className="text-xs text-[var(--fg-faint)]">{sw.role}</span>
+                    <p className="text-[13px] text-[var(--fg-secondary)]">{sw.role}</p>
                   </div>
-
-                  <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
-                    {sw.desc}
-                  </p>
+                  <p className="text-body-m text-[var(--fg-secondary)]">{sw.desc}</p>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="vs-showcase-inset px-3.5 py-2.5">
-                    <p className="font-mono text-xs text-[var(--fg-secondary)]">{sw.stack}</p>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg)]">
-                    <span>{isDe ? `${sw.name} ansehen` : `Explore ${sw.name}`}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[var(--fg-faint)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 transition-all" />
-                  </span>
+                <div className="space-y-3 pt-4 border-t border-[var(--line)]">
+                  <p className="text-[13px] text-[var(--fg-secondary)]">{sw.stack}</p>
+                  <Link
+                    to={localePath(sw.href)}
+                    className="vs-link inline-block text-sm font-medium"
+                  >
+                    {isDe ? `${sw.name} ansehen` : `Explore ${sw.name}`}
+                  </Link>
                 </div>
-              </Link>
+              </div>
+            ))}
+          </div>
+
+          {/* Runtime & isolation layers (carried over from the previous stack architecture summary) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-2">
+            {runtimeFoundation.map((item) => (
+              <div key={item.layer} className="space-y-1.5">
+                <h3 className="text-base font-semibold text-[var(--fg)]">{item.layer}</h3>
+                <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">{item.detail}</p>
+              </div>
             ))}
           </div>
         </div>
@@ -856,55 +1323,73 @@ export const Home = () => {
       {/* ─── SECTION 5: OPEN-SOURCE PARTNERS ECOSYSTEM ─── */}
       <PartnerEcosystemSection />
 
-      {/* ─── SECTION 6: RECESSED CHAMBER — PRINCIPLES ─── */}
-      <section className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg-secondary)]">
-        <div className="vs-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-5 space-y-4">
-              <span className="vs-eyebrow block">Our Principles</span>
-              <h2 className="text-display-m text-[var(--fg)]">
+      {/* ─── SECTION 6: PRINCIPLES (SECOND FULL-WIDTH FLAT BRAND PURPLE BAND) ─── */}
+      <section className="vs-band-brand py-20 lg:py-28">
+        <div className="vs-container space-y-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl space-y-3">
+              <h2 className="text-display-m text-[#FAFAFA]">
                 {t.home.principles.headline}
               </h2>
-              <p className="text-body-m text-[var(--fg-secondary)]">
+              <p className="text-body-l text-[#D9CCFF] max-w-[60ch]">
                 {t.home.principles.subtext}
               </p>
             </div>
+            <Link
+              to={localePath('/company/about/')}
+              className="text-sm font-medium text-[#FAFAFA] underline decoration-white/40 underline-offset-4 hover:decoration-white transition-colors shrink-0 self-start lg:self-auto"
+            >
+              {isDe ? 'Mehr über VaultScope' : 'Read about VaultScope'}
+            </Link>
+          </div>
 
-            <div className="lg:col-span-7 divide-y divide-[var(--line)] border-y border-[var(--line)]">
-              {principles.map((p, idx) => (
-                <div key={p.title} className="py-7 grid sm:grid-cols-12 gap-4 items-baseline">
-                  <div className="sm:col-span-4 flex items-baseline gap-2.5">
-                    <span className="font-mono text-xs text-[var(--fg-faint)]">0{idx + 1}</span>
-                    <h3 className="text-base font-semibold text-[var(--fg)]">{p.title}</h3>
-                  </div>
-                  <p className="sm:col-span-8 text-[15px] text-[var(--fg-secondary)] leading-relaxed">
-                    {p.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-white/25 divide-y md:divide-y-0 md:divide-x divide-white/25">
+            {principles.map((p, idx) => (
+              <div
+                key={p.title}
+                className={`py-8 lg:py-10 space-y-3 ${
+                  idx === 0
+                    ? 'md:pr-8 lg:pr-10'
+                    : idx === principles.length - 1
+                      ? 'md:pl-8 lg:pl-10'
+                      : 'md:px-8 lg:px-10'
+                }`}
+              >
+                <h3 className="text-h3 text-[#FAFAFA]">{p.title}</h3>
+                <p className="text-body-m text-[#D9CCFF]">{p.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 7: NEWSLETTER & DIRECT CONTACT ─── */}
+      {/* ─── SECTION 7: NEWSLETTER & SEPARATE SECONDARY CONTACT ─── */}
       <section className="py-20 lg:py-28 bg-[var(--bg)]" id="waitlist">
         <div className="vs-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-5 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+            <div className="lg:col-span-5 space-y-3">
               <h2 className="text-display-m text-[var(--fg)]">Newsletter</h2>
-              <p className="text-body-m text-[var(--fg-secondary)]">
+              <p className="text-body-m text-[var(--fg-secondary)] max-w-[44ch]">
                 {t.home.waitlist.subtext}
               </p>
-              <div className="pt-2">
-                <Link to={localePath('/company/contact/')} className="vs-btn-secondary">
-                  <span>{t.common.getInTouch}</span>
-                </Link>
-              </div>
             </div>
             <div className="lg:col-span-7">
               <WaitlistForm />
             </div>
+          </div>
+
+          <div className="mt-14 pt-8 border-t border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-body-m text-[var(--fg-secondary)]">
+              {isDe
+                ? 'Haben Sie eine technische Frage oder benötigen eine individuelle Konfiguration?'
+                : 'Have a technical question or need a custom server configuration?'}
+            </p>
+            <Link
+              to={localePath('/company/contact/')}
+              className="vs-link text-sm font-medium shrink-0"
+            >
+              {t.common.getInTouch}
+            </Link>
           </div>
         </div>
       </section>

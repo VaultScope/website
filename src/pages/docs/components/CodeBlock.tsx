@@ -128,12 +128,12 @@ export const CodeBlock = ({
   const showHeader = Boolean(title) || hasVariants;
 
   return (
-    <div className="group relative my-5 rounded-md border border-[var(--line)] bg-[var(--bg-secondary)] overflow-hidden not-prose">
+    <div className="group relative my-5 rounded-[var(--radius-md)] border border-[var(--line)] bg-[var(--bg-input)] overflow-hidden not-prose">
       {showHeader ? (
         <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--line)] bg-[var(--bg)] text-xs text-[var(--fg-faint)]">
           <div className="flex items-center gap-3 min-w-0">
             {title && (
-              <span className="font-mono text-[11.5px] text-[var(--fg-secondary)] truncate">
+              <span className="font-mono text-xs text-[var(--fg-secondary)] truncate">
                 {title}
               </span>
             )}
@@ -148,10 +148,10 @@ export const CodeBlock = ({
                       role="tab"
                       aria-selected={isSelected}
                       onClick={() => setActiveIdx(i)}
-                      className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+                      className={`px-2 py-0.5 rounded text-xs font-medium transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-[var(--fg)] text-[var(--bg)]'
-                          : 'text-[var(--fg-faint)] hover:text-[var(--fg)]'
+                          : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                       }`}
                     >
                       {v.label}
@@ -165,7 +165,7 @@ export const CodeBlock = ({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors cursor-pointer shrink-0"
             title="Copy to clipboard"
             aria-label="Copy code"
           >
@@ -188,7 +188,7 @@ export const CodeBlock = ({
           onClick={handleCopy}
           aria-label={`Copy ${activeLang} code`}
           title="Copy to clipboard"
-          className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--line)] bg-[var(--bg)] text-[11px] text-[var(--fg-faint)] hover:text-[var(--fg)] opacity-85 group-hover:opacity-100 transition-all cursor-pointer"
+          className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--line-control)] bg-[var(--bg)] text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)] opacity-90 group-hover:opacity-100 transition-all cursor-pointer"
         >
           {copied ? <Check className="w-3 h-3 text-[var(--fg)]" /> : <Copy className="w-3 h-3" />}
           <span>{copied ? 'Copied' : 'Copy'}</span>

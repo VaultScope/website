@@ -93,7 +93,7 @@ const VS_PROJECTS = [
     role: 'Web Storefront',
     title: 'VaultScope Storefront',
     desc: 'The customer-facing web application and self-service dashboard. Provides the Docker App Store for One-Click Deploy (OCD), subdomain & custom domain routing management, Pelican Panel launch controls, SFTP storage management, and bilingual (EN/DE) routing.',
-    stack: 'AGPL-3.0-only · React 19 · TypeScript · Vite · Tailwind CSS 4',
+    stack: 'AGPL-3.0-only, React 19, TypeScript, Vite, Tailwind CSS 4',
     repoUrl: 'https://github.com/VaultScope/website',
     docsPath: '/docs/systems/storefront',
   },
@@ -101,7 +101,7 @@ const VS_PROJECTS = [
     role: 'API Gateway',
     title: 'VAMOS',
     desc: 'VaultScope API Management & Operations System. The Rust API layer that handles authentication, product catalog & provisioning jobs, Pelican Panel v1.0 & Wings daemon integration, Cloudflare DNS v4 auto-subdomain creation, custom domain DNS verification, and SFTPGo orchestration.',
-    stack: 'AGPL-3.0-only · Rust · Axum · SQLx · PostgreSQL',
+    stack: 'AGPL-3.0-only, Rust, Axum, SQLx, PostgreSQL',
     repoUrl: 'https://github.com/VaultScope/vamos',
     docsPath: '/docs/systems/vamos',
   },
@@ -109,7 +109,7 @@ const VS_PROJECTS = [
     role: 'Control Plane',
     title: 'CAMOS',
     desc: 'Client Administration & Management Operations System. The operator control plane for product creation, Pelican & Cloudflare API settings, customer credential synchronization, GoBD billing, ticketing, and staff RBAC.',
-    stack: 'AGPL-3.0-only · React 19 · TypeScript · Vite',
+    stack: 'AGPL-3.0-only, React 19, TypeScript, Vite',
     repoUrl: 'https://github.com/VaultScope/camos',
     docsPath: '/docs/systems/camos',
   },
@@ -117,7 +117,7 @@ const VS_PROJECTS = [
     role: 'Discord Platform',
     title: 'Pegasus',
     desc: 'A full-featured Discord community management platform. Moderation, economy, XP leveling, ticket system, giveaways, and a complete web dashboard. Source-available under the PolyForm Noncommercial license.',
-    stack: 'PolyForm Noncommercial · TypeScript · discord.js v14',
+    stack: 'PolyForm Noncommercial, TypeScript, discord.js v14',
     repoUrl: 'https://github.com/semi-constructor/pegasus',
     docsPath: null,
   },
@@ -125,7 +125,7 @@ const VS_PROJECTS = [
     role: 'Web Dashboard',
     title: 'Pegasus Dashboard',
     desc: 'The web management interface for Pegasus. Guild management, module configuration, real-time analytics, and public leaderboards. Built with Next.js.',
-    stack: 'PolyForm Noncommercial · TypeScript · Next.js',
+    stack: 'PolyForm Noncommercial, TypeScript, Next.js',
     repoUrl: 'https://github.com/semi-constructor/pegasus-dashboard',
     docsPath: null,
   },
@@ -153,15 +153,14 @@ export const OpenSource = () => {
       />
 
       {/* Technologies VaultScope Uses */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="mb-10 max-w-2xl">
-            <p className="vs-eyebrow mb-2">Operational Foundation</p>
-            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
+          <div className="mb-10 max-w-2xl space-y-2.5">
+            <h2 className="text-display-m text-[var(--fg)]">
               Technologies VaultScope uses.
             </h2>
-            <p className="text-body-m text-[var(--fg-muted)]">
-              The following tools and platforms make up the operational foundation behind VaultScope's hosting environment.
+            <p className="text-body-m text-[var(--fg-secondary)]">
+              The following tools and platforms make up the operational foundation behind VaultScope&apos;s hosting environment.
             </p>
           </div>
 
@@ -232,13 +231,12 @@ export const OpenSource = () => {
         </div>
       </section>
 
-      {/* Why Open Source */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      {/* Why Open Source — Unnumbered Flush Hairline Split */}
+      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="mb-12 max-w-2xl">
-            <p className="vs-eyebrow mb-2">Philosophy</p>
             <h2 className="text-display-m text-[var(--fg)]">
-              Why open source matters to us.
+              Why open&#8209;source matters to us.
             </h2>
           </div>
 
@@ -246,15 +244,15 @@ export const OpenSource = () => {
             {[
               {
                 title: 'Transparency',
-                desc: "Open-source infrastructure is auditable infrastructure. Understanding what runs your systems shouldn't require guesswork.",
+                desc: "Open\u2011source infrastructure is auditable infrastructure. Understanding what runs your systems shouldn't require guesswork.",
               },
               {
                 title: 'Control',
-                desc: 'Self-hosted tooling keeps operational control within the infrastructure team. No vendor lock-in, no hidden dependencies.',
+                desc: 'Self\u2011hosted tooling keeps operational control within the infrastructure team. No vendor lock\u2011in, no hidden dependencies.',
               },
               {
                 title: 'Community',
-                desc: 'The tools we use are built and maintained by active open-source communities. We benefit from that work and contribute our own software.',
+                desc: 'The tools we use are built and maintained by active open\u2011source communities. We benefit from that work and contribute our own software.',
               },
             ].map((item, idx) => (
               <div
@@ -263,11 +261,8 @@ export const OpenSource = () => {
                   idx === 0 ? 'md:pr-8' : idx === 2 ? 'md:pl-8' : 'md:px-8'
                 }`}
               >
-                <span className="block font-mono text-xs text-[var(--fg-faint)] mb-2">
-                  0{idx + 1}
-                </span>
-                <h3 className="text-lg font-semibold tracking-tight text-[var(--fg)] mb-2">{item.title}</h3>
-                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{item.desc}</p>
+                <h3 className="text-h3 text-[var(--fg)] mb-2.5">{item.title}</h3>
+                <p className="text-body-m text-[var(--fg-secondary)]">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -275,23 +270,22 @@ export const OpenSource = () => {
       </section>
 
       {/* Software VaultScope Develops */}
-      <section className="py-16 lg:py-24">
+      <section className="py-20 lg:py-28">
         <div className="vs-container">
-          <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-2xl">
-              <p className="vs-eyebrow mb-2">First-Party Repositories</p>
-              <h2 className="text-display-m text-[var(--fg)] mb-2.5">
+          <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-2.5">
+              <h2 className="text-display-m text-[var(--fg)]">
                 Software VaultScope develops.
               </h2>
-              <p className="text-body-m text-[var(--fg-muted)]">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 Distinct from the third-party stack above, these projects are engineered and maintained directly by the VaultScope team. Full technical documentation for Storefront, VAMOS, and CAMOS is available in the Systems Documentation portal.
               </p>
             </div>
             <div className="shrink-0">
               <LocaleLink to="/docs/systems">
-                <Button variant="primary" size="sm" className="inline-flex items-center gap-2">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>Systems Documentation (/docs/systems)</span>
+                <Button variant="primary" size="md" className="inline-flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  <span>Systems Documentation</span>
                 </Button>
               </LocaleLink>
             </div>
@@ -301,35 +295,34 @@ export const OpenSource = () => {
             {VS_PROJECTS.map((project) => (
               <div
                 key={project.title}
-                className="py-7 flex flex-col md:flex-row md:items-center justify-between gap-6"
+                className="py-8 flex flex-col md:flex-row md:items-start justify-between gap-6"
               >
-                <div className="max-w-3xl">
-                  <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                    <GitBranch className="w-4 h-4 text-[var(--fg-secondary)] shrink-0" />
-                    <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight">
+                <div className="max-w-3xl space-y-2">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <GitBranch className="w-4 h-4 text-[var(--fg-secondary)] shrink-0 self-center" aria-hidden="true" />
+                    <h3 className="text-h3 text-[var(--fg)]">
                       {project.title}
                     </h3>
-                    <span className="vs-tag">
+                    <span className="text-[13px] font-medium text-[var(--fg-secondary)]">
                       {project.role}
                     </span>
-                    <span className="font-mono text-xs text-[var(--fg-faint)]">
-                      {project.stack}
-                    </span>
                   </div>
-                  <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{project.desc}</p>
+                  <p className="text-body-m text-[var(--fg-secondary)]">{project.desc}</p>
+                  <p className="text-[13px] text-[var(--fg-muted)]">{project.stack}</p>
                 </div>
-                <div className="shrink-0 flex flex-wrap items-center gap-2.5">
+                <div className="shrink-0 flex flex-wrap items-center gap-x-5 gap-y-2 md:pt-1">
                   {project.docsPath && (
-                    <LocaleLink to={project.docsPath}>
-                      <Button variant="primary" size="sm">
-                        System Docs
-                      </Button>
+                    <LocaleLink to={project.docsPath} className="vs-link text-sm font-medium">
+                      System Docs
                     </LocaleLink>
                   )}
-                  <a href={project.repoUrl} target="_blank" rel="noreferrer">
-                    <Button variant="outline" size="sm">
-                      View Repository
-                    </Button>
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="vs-link text-sm font-medium"
+                  >
+                    View Repository
                   </a>
                 </div>
               </div>

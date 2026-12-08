@@ -65,7 +65,7 @@ export const Contact = () => {
   ];
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg-primary)] text-[var(--text)]">
+    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
       <SeoHead
         title="Contact & Enterprise Support"
         description="Get in touch with the VaultScope engineering team for enterprise deployments, custom setups, or technical support."
@@ -83,7 +83,7 @@ export const Contact = () => {
       />
 
       {/* Contact Channels */}
-      <section className="py-12 lg:py-16">
+      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
             {contactLinks.map((item) => {
@@ -91,21 +91,21 @@ export const Contact = () => {
               return (
                 <div
                   key={item.email}
-                  className="py-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center"
+                  className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-baseline"
                 >
                   <div className="md:col-span-4 flex items-center gap-3">
-                    <Icon className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                    <p className="text-sm font-semibold text-[var(--text)] tracking-tight">
+                    <Icon className="w-4 h-4 text-[var(--fg-secondary)] shrink-0" aria-hidden="true" />
+                    <p className="text-base font-semibold text-[var(--fg)] tracking-tight">
                       {item.label}
                     </p>
                   </div>
-                  <p className="md:col-span-5 text-xs text-[var(--text-muted)] leading-relaxed">
+                  <p className="md:col-span-5 text-sm text-[var(--fg-secondary)] leading-relaxed">
                     {item.desc}
                   </p>
                   <div className="md:col-span-3 md:text-right">
                     <a
                       href={`mailto:${item.email}`}
-                      className="font-mono text-xs font-medium text-[var(--accent-bright)] hover:text-[var(--text)] transition-colors break-all"
+                      className="vs-link text-sm font-medium break-all"
                     >
                       {item.email}
                     </a>
@@ -116,7 +116,7 @@ export const Contact = () => {
           </div>
 
           {/* Secondary Resources */}
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+          <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
             {[
               {
                 icon: MessageSquare,
@@ -155,15 +155,15 @@ export const Contact = () => {
               },
             ].map((item) => {
               const Icon = item.icon;
-              const cls = 'group flex flex-col gap-2.5 transition-colors';
+              const cls = 'group flex flex-col gap-2 transition-colors';
               const content = (
                 <>
-                  <Icon className="w-4 h-4 text-[var(--accent-bright)]" />
+                  <Icon className="w-4 h-4 text-[var(--fg-secondary)]" aria-hidden="true" />
                   <div>
-                    <p className="text-sm font-semibold text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors tracking-tight">
+                    <p className="text-sm font-semibold text-[var(--fg)] group-hover:text-[var(--link)] transition-colors tracking-tight">
                       {item.label}
                     </p>
-                    <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
+                    <p className="text-[13px] text-[var(--fg-secondary)] mt-1 leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
@@ -190,15 +190,14 @@ export const Contact = () => {
       </section>
 
       {/* Waitlist */}
-      <section className="py-12 lg:py-16">
+      <section className="py-20 lg:py-28">
         <div className="vs-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-5">
-              <p className="text-eyebrow mb-2">Availability & Updates</p>
-              <h2 className="text-2xl md:text-3xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-3">
+            <div className="lg:col-span-5 space-y-3">
+              <h2 className="text-display-m text-[var(--fg)]">
                 {t.contactPage.waitlist.title}
               </h2>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 {t.contactPage.waitlist.description}
               </p>
             </div>

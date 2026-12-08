@@ -175,12 +175,11 @@ export const Pegasus = () => {
       {/* Platform Modules — Flush 4x2 Structural Hairline Grid */}
       <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="mb-12 max-w-2xl">
-            <p className="vs-eyebrow mb-2">Subsystem Architecture</p>
-            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
+          <div className="mb-12 max-w-2xl space-y-2.5">
+            <h2 className="text-display-m text-[var(--fg)]">
               Eight modular subsystems.
             </h2>
-            <p className="text-body-m text-[var(--fg-muted)]">
+            <p className="text-body-m text-[var(--fg-secondary)]">
               Enable only the modules your community requires. Every subsystem is configurable at the guild level via slash commands or the web control plane.
             </p>
           </div>
@@ -214,7 +213,6 @@ export const Pegasus = () => {
         <div className="vs-container">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-6 min-w-0">
-              <p className="vs-eyebrow mb-2">Web Interface</p>
               <h2 className="text-display-m text-[var(--fg)] mb-2.5">
                 Next.js management dashboard.
               </h2>

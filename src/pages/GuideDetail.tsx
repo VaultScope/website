@@ -185,7 +185,7 @@ export function GuideDetail() {
                           to={`/guides/${r.slug}`}
                           className="rounded-lg border border-[var(--line)] p-4 hover:border-[var(--accent-bright)] transition-colors block space-y-1.5"
                         >
-                          <span className="text-[11px] font-mono text-[var(--accent-bright)]">
+                          <span className="text-xs font-medium text-[var(--link)]">
                             {rc.category}
                           </span>
                           <div className="text-sm font-semibold text-[var(--text)]">{rc.title}</div>

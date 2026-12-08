@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Search, Menu, X, Sun, Moon, ChevronRight } from 'lucide-react';
+import { Search, Menu, X, ChevronRight } from 'lucide-react';
 import { DocsSearchModal } from './components/DocsSearchModal';
 import { OPEN_DOCS_SEARCH_EVENT, openDocsSearch } from './search/searchEvents';
-import { useTheme } from '../../hooks/useTheme';
 
 interface NavItem {
   path: string;
@@ -132,7 +131,6 @@ export const DocsLayout = () => {
   const [tocItems, setTocItems] = useState<DerivedTocItem[]>([]);
   const [activeHeadingId, setActiveHeadingId] = useState<string>('');
   const contentRef = useRef<HTMLDivElement>(null);
-  const { isDark, toggleTheme } = useTheme();
 
   const getPath = (p: string) => (isGerman ? `/de${p === '/' ? '' : p}` : p);
 
@@ -317,8 +315,8 @@ export const DocsLayout = () => {
                         aria-current={isActive ? 'page' : undefined}
                         className={`block pl-3.5 py-1.5 text-[13px] -ml-px border-l transition-colors ${
                           isActive
-                            ? 'border-[var(--fg)] text-[var(--fg)] font-medium'
-                            : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'
+                            ? 'border-[var(--link)] text-[var(--link)] font-medium'
+                            : 'border-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                         }`}
                       >
                         {label}
@@ -338,65 +336,48 @@ export const DocsLayout = () => {
     <div className="w-full min-h-screen bg-[var(--bg)] text-[var(--fg)] pt-8 lg:pt-12 pb-24">
       <DocsSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
-      {/* Mobile Documentation Sub-Bar (< lg) */}
-      <div className="lg:hidden sticky top-14 z-20 px-4 sm:px-7 py-2.5 bg-[var(--bg)]/95 backdrop-blur-md border-b border-[var(--line)] flex items-center justify-between mb-8 -mt-8">
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          className="inline-flex items-center gap-2 text-xs font-medium text-[var(--fg)] cursor-pointer min-w-0 pr-3"
-          aria-label="Open documentation navigation"
-          aria-expanded={mobileOpen}
-        >
-          <Menu className="w-4 h-4 text-[var(--fg-faint)] shrink-0" />
-          <span className="truncate">{activeItem.label}</span>
-        </button>
+      {/* Mobile Documentation Sub-Bar (< lg) — Solid Page Bg, No Duplicate Theme Toggle */}
+      <div className="lg:hidden sticky top-[68px] sm:top-[72px] z-20 bg-[var(--bg)] border-b border-[var(--line)] mb-8 -mt-8">
+        <div className="vs-container py-2.5 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="inline-flex items-center gap-2 min-h-[36px] text-xs font-medium text-[var(--fg)] cursor-pointer min-w-0 pr-3"
+            aria-label="Open documentation navigation"
+            aria-expanded={mobileOpen}
+          >
+            <Menu className="w-4 h-4 text-[var(--fg-secondary)] shrink-0" />
+            <span className="truncate">{activeItem.label}</span>
+          </button>
 
-        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={openDocsSearch}
-            className="p-1.5 rounded text-[var(--fg-faint)] hover:text-[var(--fg)] cursor-pointer"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-[var(--radius-sm)] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] cursor-pointer shrink-0"
             aria-label="Search documentation"
           >
             <Search className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="p-1.5 rounded text-[var(--fg-faint)] hover:text-[var(--fg)] cursor-pointer"
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
         </div>
       </div>
 
-      {/* Full-Viewport 3-Column Documentation Workspace */}
-      <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 flex items-start gap-8 lg:gap-10 xl:gap-14">
+      {/* 3-Column Documentation Workspace — Shares 1360px Container Edges with Header & Footer */}
+      <div className="vs-container flex items-start gap-8 lg:gap-12 xl:gap-14">
         {/* 1. LEFT SIDEBAR */}
         <aside className="hidden lg:block w-56 xl:w-60 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
-          {/* Search Trigger */}
-          <div className="flex items-center gap-1.5 mb-6">
+          {/* Search Trigger (3:1 control border, 12px floor, single Navbar theme toggle only) */}
+          <div className="mb-6">
             <button
               type="button"
               onClick={openDocsSearch}
-              className="flex-1 flex items-center justify-between h-8.5 px-2.5 rounded-md border border-[var(--line)] bg-[var(--bg-secondary)] hover:border-[var(--line-strong)] text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors text-xs cursor-pointer"
+              className="w-full flex items-center justify-between h-9 px-3 rounded-[var(--radius-sm)] border border-[var(--line-control)] bg-[var(--bg-input)] hover:border-[var(--fg)] text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors text-xs cursor-pointer"
               aria-label="Search documentation"
             >
               <span className="flex items-center gap-2">
                 <Search className="w-3.5 h-3.5" />
                 <span>Search...</span>
               </span>
-              <kbd className="text-[10px] font-mono text-[var(--fg-faint)]">Ctrl K</kbd>
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="w-8.5 h-8.5 inline-flex items-center justify-center rounded-md border border-[var(--line)] bg-[var(--bg-secondary)] hover:border-[var(--line-strong)] text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors cursor-pointer shrink-0"
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              <kbd className="text-xs font-mono text-[var(--fg-muted)]">Ctrl K</kbd>
             </button>
           </div>
 
@@ -406,8 +387,8 @@ export const DocsLayout = () => {
               to={getPath('/docs')}
               className={`pb-2.5 -mb-px border-b transition-colors ${
                 !isSystemsDocs
-                  ? 'border-[var(--fg)] text-[var(--fg)] font-medium'
-                  : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'
+                  ? 'border-[var(--link)] text-[var(--link)] font-medium'
+                  : 'border-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)]'
               }`}
             >
               Guides
@@ -416,8 +397,8 @@ export const DocsLayout = () => {
               to={getPath('/docs/systems')}
               className={`pb-2.5 -mb-px border-b transition-colors ${
                 isSystemsDocs
-                  ? 'border-[var(--fg)] text-[var(--fg)] font-medium'
-                  : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'
+                  ? 'border-[var(--link)] text-[var(--link)] font-medium'
+                  : 'border-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)]'
               }`}
             >
               Systems &amp; API
@@ -456,8 +437,8 @@ export const DocsLayout = () => {
                           section.level === 3 ? 'pl-5' : 'pl-3'
                         } ${
                           isActive
-                            ? 'border-[var(--fg)] text-[var(--fg)] font-medium'
-                            : 'border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]'
+                            ? 'border-[var(--link)] text-[var(--link)] font-medium'
+                            : 'border-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                         }`}
                       >
                         {section.label}

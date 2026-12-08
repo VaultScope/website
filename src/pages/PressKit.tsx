@@ -475,7 +475,6 @@ export const PressKit = () => {
           { label: t.nav.company, href: '/company/about/' },
           { label: t.nav.pressKit },
         ]}
-        eyebrow={isDe ? 'Markenidentität & Presse' : 'Brand Identity & Media'}
         title={
           isDe
             ? 'Offizielle Logos, Farben & Medien-Assets.'
@@ -488,20 +487,20 @@ export const PressKit = () => {
         }
         align="left"
       >
-        {/* Quick Press Summary Card */}
-        <div className="border border-[var(--line)] bg-[var(--bg-surface)] rounded-md p-6 space-y-4">
+        {/* Quick Press Summary Panel — Pure Page Surface inside Purple Band */}
+        <div className="vs-surface-page rounded-[var(--radius-md)] vs-squircle border border-[var(--line)] p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
-            <span className="font-mono text-xs text-[var(--fg-faint)]">
-              {isDe ? 'PRESSE-PAKET' : 'PRESS BUNDLE'}
+            <span className="text-[13px] font-semibold text-[var(--fg)]">
+              {isDe ? 'Presse-Paket' : 'Press Bundle'}
             </span>
-            <span className="vs-tag">PNG · JSON · CSS</span>
+            <span className="text-xs text-[var(--fg-secondary)]">PNG, JSON, CSS</span>
           </div>
           <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
             {isDe
               ? 'Enthält alle drei hochauflösenden PNG-Logos, offizielle Farb-Tokens und Nutzungsrichtlinien in einem Archiv.'
               : 'Includes all three high-resolution transparent PNG logo files, color tokens, and brand guidelines in a single archive.'}
           </p>
-          <div className="flex flex-wrap gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-4 pt-1">
             <Button
               variant="primary"
               size="md"
@@ -519,8 +518,8 @@ export const PressKit = () => {
                     : 'Download All (.zip)'}
               </span>
             </Button>
-            <a href="#colors" className="vs-btn-secondary inline-flex items-center gap-2">
-              <Palette className="w-4 h-4" />
+            <a href="#colors" className="vs-link text-sm font-medium inline-flex items-center gap-1.5">
+              <Palette className="w-4 h-4" aria-hidden="true" />
               <span>{isDe ? 'Markenfarben' : 'Brand Colors'}</span>
             </a>
           </div>
@@ -528,17 +527,14 @@ export const PressKit = () => {
       </PageHero>
 
       {/* ─── SECTION 1: DOWNLOADABLE LOGO ASSETS ─── */}
-      <section id="assets" className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section id="assets" className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl">
-              <p className="vs-eyebrow mb-2">
-                {isDe ? '01 · Logo-Dateien' : '01 · Logo Suite'}
-              </p>
-              <h2 className="text-display-m text-[var(--fg)] mb-3">
+            <div className="max-w-2xl space-y-2.5">
+              <h2 className="text-display-m text-[var(--fg)]">
                 {isDe ? 'Offizielle VaultScope-Logos' : 'Official VaultScope Logos'}
               </h2>
-              <p className="text-body-m text-[var(--fg-muted)]">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 {isDe
                   ? 'Hochauflösende PNG-Dateien mit transparentem Hintergrund für dunkle und helle Umgebungen.'
                   : 'High-resolution PNG files with transparent backgrounds, engineered for crisp rendering on dark and light canvases.'}
@@ -594,7 +590,7 @@ export const PressKit = () => {
                         <div
                           role="group"
                           aria-label={isDe ? 'Vorschau-Hintergrund' : 'Preview surface'}
-                          className="inline-flex items-center rounded border border-white/15 bg-black/70 backdrop-blur-sm p-0.5 text-[11px] font-mono text-white"
+                          className="inline-flex items-center rounded border border-white/25 bg-black p-0.5 text-xs text-white"
                         >
                           {(['dark', 'light', 'grid'] as const).map((mode) => (
                             <button
@@ -613,10 +609,10 @@ export const PressKit = () => {
                         </div>
                       ) : (
                         <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-mono border ${
+                          className={`px-2 py-0.5 rounded text-xs border ${
                             backdrop === 'light'
-                              ? 'bg-black/5 border-black/10 text-[#141418]'
-                              : 'bg-white/10 border-white/15 text-white/80'
+                              ? 'bg-white border-black/20 text-[#09090B]'
+                              : 'bg-black border-white/25 text-white'
                           }`}
                         >
                           {backdrop === 'light'
@@ -686,17 +682,14 @@ export const PressKit = () => {
       </section>
 
       {/* ─── SECTION 2: BRAND COLORS ─── */}
-      <section id="colors" className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section id="colors" className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl">
-              <p className="vs-eyebrow mb-2">
-                {isDe ? '02 · Farbpalette' : '02 · Color System'}
-              </p>
-              <h2 className="text-display-m text-[var(--fg)] mb-3">
+            <div className="max-w-2xl space-y-2.5">
+              <h2 className="text-display-m text-[var(--fg)]">
                 {isDe ? 'Offizielle Markenfarben' : 'Official Brand Colors'}
               </h2>
-              <p className="text-body-m text-[var(--fg-muted)]">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 {isDe
                   ? 'VaultScope kombiniert eine tiefviolette Markenidentität (#3A01A9 & #8152F5) mit einer kompromisslosen Schwarz-Weiß-Architektur. Klicken Sie auf einen Wert zum Kopieren.'
                   : 'VaultScope pairs a signature violet identity (#3A01A9 & #8152F5) with a restrained true-black and white architectural palette. Click any value to copy.'}
@@ -761,13 +754,10 @@ export const PressKit = () => {
       </section>
 
       {/* ─── SECTION 3: TYPOGRAPHY & BOILERPLATE ─── */}
-      <section id="typography" className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section id="typography" className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="mb-12 max-w-2xl">
-            <p className="vs-eyebrow mb-2">
-              {isDe ? '03 · Typografie & Pressetexte' : '03 · Typography & Boilerplate'}
-            </p>
-            <h2 className="text-display-m text-[var(--fg)] mb-3">
+            <h2 className="text-display-m text-[var(--fg)]">
               {isDe ? 'Schriften, Slogan & Kurzbeschreibungen' : 'Typeface, Slogan & Copy'}
             </h2>
           </div>
@@ -891,16 +881,13 @@ export const PressKit = () => {
       </section>
 
       {/* ─── SECTION 4: USAGE GUIDELINES ─── */}
-      <section id="guidelines" className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section id="guidelines" className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="mb-12 max-w-2xl">
-            <p className="vs-eyebrow mb-2">
-              {isDe ? '04 · Markenrichtlinien' : '04 · Brand Usage'}
-            </p>
-            <h2 className="text-display-m text-[var(--fg)] mb-3">
+          <div className="mb-12 max-w-2xl space-y-2.5">
+            <h2 className="text-display-m text-[var(--fg)]">
               {isDe ? 'Richtlinien zur Verwendung' : 'Usage Guidelines'}
             </h2>
-            <p className="text-body-m text-[var(--fg-muted)]">
+            <p className="text-body-m text-[var(--fg-secondary)]">
               {isDe
                 ? 'Bitte beachten Sie diese Grundregeln bei der Einbindung unserer Marken-Assets in Artikeln, Vorträgen oder Partner-Integrationen.'
                 : 'Follow these core rules when placing VaultScope brand assets in editorial coverage, presentations, or partner integrations.'}
@@ -998,10 +985,10 @@ function ColorSwatchCard({
           style={{ backgroundColor: color.hex }}
         >
           <span
-            className={`font-mono text-[11px] px-1.5 py-0.5 rounded ${
+            className={`font-mono text-xs px-1.5 py-0.5 rounded ${
               color.lightText
-                ? 'bg-black/35 text-white'
-                : 'bg-white/75 text-[#09090B]'
+                ? 'bg-black/70 text-white'
+                : 'bg-white/90 text-[#09090B]'
             }`}
           >
             {color.token}
@@ -1035,7 +1022,7 @@ function ColorSwatchCard({
         <button
           type="button"
           onClick={() => onCopy(rgbKey, `rgb(${color.rgb})`)}
-          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded border border-[var(--line)] bg-[var(--bg-surface)] hover:border-[var(--line-strong)] transition-colors text-[11px] font-mono text-[var(--fg-secondary)] cursor-pointer"
+          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded border border-[var(--line-control)] bg-[var(--bg-input)] hover:border-[var(--fg)] transition-colors text-xs font-mono text-[var(--fg-secondary)] cursor-pointer"
         >
           <span>rgb({color.rgb})</span>
           {copiedId === rgbKey ? (

@@ -55,7 +55,7 @@ describe('Odp', () => {
     expect(scoped.getByText('byo-vps-ssh')).toBeInTheDocument();
 
     fireEvent.click(scoped.getByRole('button', { name: /8 vCPU/i }));
-    expect(scoped.getByText(/8 vCPU · 16 GB RAM · 160 GB Storage/i)).toBeInTheDocument();
+    expect(scoped.getByText(/8 vCPU, 16 GB RAM, 160 GB Storage/i)).toBeInTheDocument();
 
     // Tab 2: Manage — clean OCD Control Plane preview
     fireEvent.click(scoped.getByRole('tab', { name: /Manage/i }));

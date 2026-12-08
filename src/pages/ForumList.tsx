@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LocaleLink } from '../i18n';
 import { SeoHead } from '../components/SeoHead';
+import { PageHero } from '../components/Shared';
 import {
   Search,
   X,
@@ -100,17 +101,18 @@ export function ForumList() {
         path="/resources/forum"
       />
 
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-        <div className="vs-container">
-          {/* Header */}
-          <header className="pb-10 mb-10 space-y-3">
-            <h1 className="text-3xl lg:text-5xl font-semibold tracking-tight text-[var(--text)]">
-              Technical Forum &amp; Architecture
-            </h1>
-            <p className="text-base text-[var(--text-muted)] max-w-2xl leading-relaxed">
-              Open discussions, infrastructure topology sharing, operational best practices, and direct feedback channels with the VaultScope core team.
-            </p>
-          </header>
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pb-24">
+        <PageHero
+          breadcrumbs={[
+            { label: 'Resources', href: '/docs' },
+            { label: 'Forum' },
+          ]}
+          title="Technical Forum & Architecture"
+          description="Open discussions, infrastructure topology sharing, operational best practices, and direct feedback channels with the VaultScope core team."
+          align="left"
+        />
+
+        <div className="vs-container pt-14 lg:pt-16">
 
           {/* Ecosystem Quick Links */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 mb-10">
@@ -181,7 +183,7 @@ export function ForumList() {
                 placeholder="Search categories & topics..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-9 py-2 bg-[var(--bg-surface)] border border-[var(--line)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+                className="w-full pl-9 pr-9 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
               />
               {searchQuery && (
                 <button
@@ -229,7 +231,7 @@ export function ForumList() {
                             <h2 className="text-base font-semibold text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors">
                               {category.name}
                             </h2>
-                            <span className="text-[11px] font-mono text-[var(--text-faint)]">
+                            <span className="text-xs font-mono text-[var(--text-faint)]">
                               /resources/forum/{category.slug}
                             </span>
                           </div>
@@ -242,7 +244,7 @@ export function ForumList() {
                     </div>
 
                     <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--text-faint)]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--text-faint)]">
                         {category.topics.slice(0, 3).join(' · ')}
                       </div>
 

@@ -77,7 +77,7 @@ export const Principles = () => {
   ];
 
   return (
-    <div className="flex flex-col w-full bg-transparent text-[var(--fg)]">
+    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
       <PageHero
         breadcrumbs={[
           { label: isDe ? 'Unternehmen' : 'Company', href: '/company/about/' },
@@ -95,55 +95,46 @@ export const Principles = () => {
         }
       />
 
-      <section className="py-12 lg:py-16">
+      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
-            {principles.map((item) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--line)]">
+            {principles.map((item, idx) => (
               <div
-                key={item.index}
-                className="flex flex-col justify-between"
+                key={item.title}
+                className={`py-10 border-b border-[var(--line)] space-y-2.5 ${
+                  idx % 2 === 0 ? 'md:pr-12 md:border-r' : 'md:pl-12'
+                }`}
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-xs font-semibold text-[var(--accent-bright)]">
-                      {item.index}
-                    </span>
-                    <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--fg-subtle)]">
-                      {item.subtitle}
-                    </span>
-                  </div>
-                  <h2 className="text-xl font-semibold tracking-tight text-[var(--fg)] pt-1">
-                    {item.title}
-                  </h2>
-                  <p className="text-sm text-[var(--fg-muted)] leading-relaxed pt-1">
-                    {item.description}
-                  </p>
-                </div>
+                <h2 className="text-h3 text-[var(--fg)]">{item.title}</h2>
+                <p className="text-sm font-medium text-[var(--link)]">{item.subtitle}</p>
+                <p className="text-body-m text-[var(--fg-secondary)] max-w-[54ch] pt-1">
+                  {item.description}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-12 lg:py-16">
+      <section className="py-20 lg:py-28">
         <div className="vs-container">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <div>
-              <h2 className="text-base font-semibold text-[var(--fg)] mb-1">
+            <div className="space-y-2">
+              <h2 className="text-display-m text-[var(--fg)]">
                 {isDe ? 'Architektur & Quellcode prüfen' : 'Inspect our architecture & source code'}
               </h2>
-              <p className="text-sm text-[var(--fg-muted)]">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 {isDe
-                  ? 'Entdecken Sie unser Open-Source-Ökosystem und unsere Infrastruktur in Deutschland.'
-                  : 'Explore our open-source software ecosystem and German infrastructure.'}
+                  ? 'Entdecken Sie unser Open-Source-Ökosystem und unsere europäische Infrastruktur.'
+                  : 'Explore our open\u2011source software ecosystem and European infrastructure.'}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <LocaleLink to="/company/about/" className="vs-btn-secondary">
-                {isDe ? 'Über VaultScope' : 'About VaultScope'}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 shrink-0">
+              <LocaleLink to="/company/open-source/" className="vs-btn-primary px-6">
+                {isDe ? 'Open-Source-Philosophie' : 'Open\u2011Source Philosophy'}
               </LocaleLink>
-              <LocaleLink to="/company/open-source/" className="vs-btn-primary">
-                {isDe ? 'Open-Source-Philosophie' : 'Open-Source Philosophy'}
+              <LocaleLink to="/company/about/" className="vs-link text-[15px] font-medium py-1">
+                {isDe ? 'Über VaultScope' : 'About VaultScope'}
               </LocaleLink>
             </div>
           </div>

@@ -600,20 +600,20 @@ export function Odp() {
                   value={appSearch}
                   onChange={(e) => setAppSearch(e.target.value)}
                   placeholder={t.deploy.appDirectory.searchPlaceholder}
-                  className="w-full h-10 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-surface)] border border-[var(--line)] pl-10 pr-3.5 text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+                  className="vs-input pl-10"
                 />
               </div>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 aria-label={t.deploy.appDirectory.categoryAriaLabel}
-                className="h-10 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-surface)] border border-[var(--line)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+                className="min-h-[44px] h-11 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-input)] border border-[var(--line-control)] px-3.5 text-sm text-[var(--fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] transition-colors"
               >
                 {appCategories.map((cat) => (
                   <option
                     key={cat}
                     value={cat}
-                    className="bg-[var(--bg-surface)] text-[var(--fg)]"
+                    className="bg-[var(--bg-input)] text-[var(--fg)]"
                   >
                     {cat === 'all' ? t.deploy.appDirectory.allCategories : cat}
                   </option>
@@ -623,18 +623,18 @@ export function Odp() {
                 value={selectedMinTier}
                 onChange={(e) => setSelectedMinTier(e.target.value as 'all' | OcdTierKey)}
                 aria-label={t.deploy.appDirectory.tierFilterAriaLabel}
-                className="h-10 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-surface)] border border-[var(--line)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+                className="min-h-[44px] h-11 rounded-[var(--radius-sm)] vs-squircle bg-[var(--bg-input)] border border-[var(--line-control)] px-3.5 text-sm text-[var(--fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] transition-colors"
               >
-                <option value="all" className="bg-[var(--bg-surface)] text-[var(--fg)]">
+                <option value="all" className="bg-[var(--bg-input)] text-[var(--fg)]">
                   {t.deploy.appDirectory.allTiers}
                 </option>
-                <option value="starter" className="bg-[var(--bg-surface)] text-[var(--fg)]">
+                <option value="starter" className="bg-[var(--bg-input)] text-[var(--fg)]">
                   {t.deploy.appDirectory.tierStarter}
                 </option>
-                <option value="standard" className="bg-[var(--bg-surface)] text-[var(--fg)]">
+                <option value="standard" className="bg-[var(--bg-input)] text-[var(--fg)]">
                   {t.deploy.appDirectory.tierStandard}
                 </option>
-                <option value="pro" className="bg-[var(--bg-surface)] text-[var(--fg)]">
+                <option value="pro" className="bg-[var(--bg-input)] text-[var(--fg)]">
                   {t.deploy.appDirectory.tierPro}
                 </option>
               </select>
@@ -669,27 +669,27 @@ export function Odp() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {app.licenseTier === 'licensed_commercial' && (
-                        <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent)]/30">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent-border)]">
                           {t.deploy.appDirectory.commercialLicenseBadge}
                         </span>
                       )}
                       {isStarterCompat ? (
                         <span
                           title={tierCompat.summary || undefined}
-                          className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                          className="text-xs font-medium px-2 py-0.5 rounded-[var(--radius-xs)] border border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok)]"
                         >
                           {isDe ? 'Verifiziert: Starter+' : 'Verified: Starter+'}
                         </span>
                       ) : (
                         <span
                           title={tierCompat.tierWarnings.starter || tierCompat.summary || undefined}
-                          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                          className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-[var(--radius-xs)] border border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn)]"
                         >
-                          <AlertTriangle className="w-3 h-3" />
+                          <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                           {isDe ? 'Min:' : 'Min:'} {reqTier.label.replace('OCD Container ', '')} ({Math.round(reqTier.ramMb / 1024)} GB / {reqTier.diskGb} GB)
                         </span>
                       )}
-                      <span className="font-mono text-[11px] text-[var(--fg-faint)]">
+                      <span className="font-mono text-xs text-[var(--fg-secondary)]">
                         {app.spdxLicense || t.deploy.appDirectory.openSourceFallback}
                       </span>
                     </div>
@@ -867,7 +867,7 @@ export function Odp() {
                 <div className="space-y-6">
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[var(--fg-faint)]">
+                      <span className="text-xs font-medium text-[var(--fg-secondary)]">
                         {tier.copy.badge}
                       </span>
                     </div>

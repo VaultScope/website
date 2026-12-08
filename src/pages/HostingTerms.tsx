@@ -28,6 +28,7 @@ export const HostingTerms = () => {
       />
 
       <PageHero
+        surface="page"
         title={isDe ? 'Hosting-Geschäftsbedingungen' : 'Hosting Terms'}
         description={
           isDe

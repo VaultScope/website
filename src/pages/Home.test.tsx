@@ -11,31 +11,51 @@ vi.mock('../lib/api', () => ({
   },
 }));
 
+function mockHomeApi(catalogRows: any[] | Error, ocdApps: any[] = []) {
+  vi.mocked(api.get).mockImplementation(async (endpoint: string) => {
+    if (endpoint === '/storefront/catalog') {
+      if (catalogRows instanceof Error) throw catalogRows;
+      return catalogRows;
+    }
+    if (endpoint === '/storefront/ocd/apps') {
+      return ocdApps;
+    }
+    if (endpoint === '/storefront/config') {
+      return {
+        small_business_exempt: true,
+        tax_rate_percent: '0',
+        tax_notice: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.',
+      };
+    }
+    return [];
+  });
+}
+
 describe('Home', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('renders without crashing and shows empty catalog notice when API returns no plans', async () => {
-    vi.mocked(api.get).mockResolvedValueOnce([]);
+    mockHomeApi([]);
     const { Home } = await import('./Home');
     render(
       <MemoryRouter>
         <LanguageProvider>
           <Home />
         </LanguageProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await waitFor(() => {
       expect(
-        screen.getByText(/No public self-service plans currently published in live catalog/i)
+        screen.getByText(/No public self-service plans currently published in live catalog/i),
       ).toBeDefined();
     });
   });
 
   it('formats location and bandwidth cleanly without trailing dash when bandwidth is missing', async () => {
-    vi.mocked(api.get).mockResolvedValueOnce([
+    mockHomeApi([
       {
         id: 'vps-no-bw',
         name: 'VS-Cloud-NoBW',
@@ -72,21 +92,22 @@ describe('Home', () => {
         <LanguageProvider>
           <Home />
         </LanguageProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await waitFor(() => {
-      expect(screen.getByText('VS-Cloud-NoBW')).toBeDefined();
+      expect(screen.getAllByText('VS-Cloud-NoBW').length).toBeGreaterThan(0);
     });
 
     const text = container.textContent ?? '';
     expect(text).toContain('Germany (EU-Central)');
     expect(text).not.toContain('Germany (EU-Central) · —');
-    expect(text).toContain('Falkenstein, DE · 20 TB');
+    expect(text).toContain('Falkenstein, DE');
+    expect(text).toContain('20 TB');
   });
 
   it('filters out N/A and dash bandwidth placeholders and falls back location when empty', async () => {
-    vi.mocked(api.get).mockResolvedValueOnce([
+    mockHomeApi([
       {
         id: 'vps-na-bw',
         name: 'VS-Cloud-NA',
@@ -126,11 +147,11 @@ describe('Home', () => {
         <LanguageProvider>
           <Home />
         </LanguageProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await waitFor(() => {
-      expect(screen.getByText('VS-Cloud-NA')).toBeDefined();
+      expect(screen.getAllByText('VS-Cloud-NA').length).toBeGreaterThan(0);
     });
 
     const text = container.textContent ?? '';
@@ -142,7 +163,7 @@ describe('Home', () => {
   });
 
   it('shows category empty notice when a selected filter has zero matching plans and allows resetting', async () => {
-    vi.mocked(api.get).mockResolvedValueOnce([
+    mockHomeApi([
       {
         id: 'vps-1',
         name: 'VS-Cloud-Starter',
@@ -160,11 +181,11 @@ describe('Home', () => {
         <LanguageProvider>
           <Home />
         </LanguageProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await waitFor(() => {
-      expect(screen.getByText('VS-Cloud-Starter')).toBeDefined();
+      expect(screen.getAllByText('VS-Cloud-Starter').length).toBeGreaterThan(0);
     });
 
     const user = userEvent.setup();
@@ -176,17 +197,17 @@ describe('Home', () => {
     await user.click(dedicatedTab!);
 
     expect(
-      screen.getByText(/No public self-service plans currently published in this category/i)
+      screen.getByText(/No public self-service plans currently published in this category/i),
     ).toBeDefined();
 
     const showAllBtn = screen.getByRole('button', { name: /Show All Plans/i });
     await user.click(showAllBtn);
 
-    expect(screen.getByText('VS-Cloud-Starter')).toBeDefined();
+    expect(screen.getAllByText('VS-Cloud-Starter').length).toBeGreaterThan(0);
   });
 
   it('renders German (/de/) empty-state notice and category filter reset button accurately', async () => {
-    vi.mocked(api.get).mockResolvedValueOnce([]);
+    mockHomeApi([]);
 
     const { Home } = await import('./Home');
     render(
@@ -194,14 +215,14 @@ describe('Home', () => {
         <LanguageProvider>
           <Home />
         </LanguageProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await waitFor(() => {
       expect(
         screen.getByText(
-          /Keine öffentlichen Selbstbedienungs-Tarife im Live-Katalog freigeschaltet/i
-        )
+          /Keine öffentlichen Selbstbedienungs-Tarife im Live-Katalog freigeschaltet/i,
+        ),
       ).toBeDefined();
     });
 
@@ -214,7 +235,7 @@ describe('Home', () => {
     await user.click(storageTab!);
 
     expect(
-      screen.getByText(/Keine Tarife in dieser Kategorie freigeschaltet/i)
+      screen.getByText(/Keine Tarife in dieser Kategorie freigeschaltet/i),
     ).toBeDefined();
 
     const resetBtn = screen.getByRole('button', { name: /Alle Tarife anzeigen/i });
@@ -222,29 +243,51 @@ describe('Home', () => {
 
     expect(
       screen.getByText(
-        /Keine öffentlichen Selbstbedienungs-Tarife im Live-Katalog freigeschaltet/i
-      )
+        /Keine öffentlichen Selbstbedienungs-Tarife im Live-Katalog freigeschaltet/i,
+      ),
     ).toBeDefined();
   });
 
-  it('fetches from /storefront/catalog and treats stock: -1 as Available', async () => {
-    vi.mocked(api.get).mockResolvedValueOnce([
-      {
-        id: '01a13705-90f5-7a90-bde7-02686af823d1',
-        name: 'SFTP - Basic',
-        category: 'Storage',
-        provider: 'sftpgo',
-        price: '8.40',
-        stock: -1,
-        hidden: false,
-        specs: {
-          location: 'Helsinki, FI',
-          protocols: 'SFTP, SCP, FTPS, WebDAV',
-          storage: '150 GB SFTP Storage',
-          traffic: 'Unmetered / Fair Use',
+  it('fetches from /storefront/catalog, shows disk & GPU, derives hero prices, and treats stock: -1 as Available', async () => {
+    mockHomeApi(
+      [
+        {
+          id: '01a13705-90f5-7a90-bde7-02686af823d1',
+          name: 'SFTP - Basic',
+          category: 'Storage',
+          provider: 'sftpgo',
+          price: '8.40',
+          stock: -1,
+          hidden: false,
+          specs: {
+            location: 'Helsinki, FI',
+            protocols: 'SFTP, SCP, FTPS, WebDAV',
+            storage: '150 GB SFTP Storage',
+            traffic: 'Unmetered / Fair Use',
+          },
         },
-      },
-    ]);
+        {
+          id: 'ds-gpu-1',
+          name: 'RDS-4545P GPU (NL)',
+          category: 'dedicated',
+          provider: 'vaultscope_dedicated',
+          price: '1057.39',
+          stock: 1,
+          hidden: false,
+          specs: {
+            cpu: 'AMD Epyc 4545P',
+            ram: '128 GB DDR5 RAM',
+            disk: '1TB NVMe',
+            gpu: 'NVIDIA RTX PRO 4500 Blackwell GPU',
+            location: 'Amsterdam, NL',
+          },
+        },
+      ],
+      [
+        { slug: 'nextcloud', allow_managed_commercial: true, allow_byo_vps: true },
+        { slug: 'n8n', allow_managed_commercial: false, allow_byo_vps: true },
+      ],
+    );
 
     const { Home } = await import('./Home');
     const { container } = render(
@@ -252,22 +295,50 @@ describe('Home', () => {
         <LanguageProvider>
           <Home />
         </LanguageProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     await waitFor(() => {
-      expect(screen.getByText('SFTP - Basic')).toBeDefined();
+      expect(screen.getAllByText('SFTP - Basic').length).toBeGreaterThan(0);
     });
 
     expect(api.get).toHaveBeenCalledWith('/storefront/catalog');
     const text = container.textContent ?? '';
     expect(text).toContain('Available');
-    expect(text).toContain('150 GB SFTP Storage · SFTP, SCP, FTPS, WebDAV');
-    expect(text).toContain('Helsinki, FI · Unmetered / Fair Use');
+    expect(text).toContain('150 GB SFTP Storage');
+    expect(text).toContain('SFTP, SCP, FTPS, WebDAV');
+    expect(text).toContain('Helsinki, FI');
+    expect(text).toContain('1TB NVMe');
+    expect(text).toContain('NVIDIA RTX PRO 4500 Blackwell GPU');
+    expect(text).toMatch(/from\s+€8\.40/);
+    expect(text).toMatch(/from\s+€1057\.39/);
+    expect(text).toContain('2 catalog apps (1 managed hosting, all BYO VPS)');
     expect(text).not.toContain('150 GB SFTP Storage GB NVMe');
     expect(text).toContain('Dedicated Servers');
     expect(text).not.toContain('Dedicated (soon)');
     expect(text).toContain('up to 7 business days');
   });
-});
 
+  it('hides data-derived prices, locations, and availability when catalog request fails', async () => {
+    mockHomeApi(new Error('Catalog API offline'));
+    const { Home } = await import('./Home');
+    const { container } = render(
+      <MemoryRouter>
+        <LanguageProvider>
+          <Home />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Retry|Try again/i })).toBeDefined();
+    });
+
+    const hero = container.querySelector('section');
+    const heroText = hero?.textContent ?? '';
+    expect(heroText).toContain('SFTP Storage');
+    expect(heroText).toContain('Dedicated Servers');
+    expect(heroText).not.toMatch(/€\d/);
+    expect(heroText).not.toMatch(/Frankfurt|Helsinki|Amsterdam/);
+  });
+});

@@ -3,77 +3,95 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ==========================================================================
-   VAULTSCOPE V2 — TRUE-BLACK MINIMAL, EDITORIAL & INTERACTIVE DESIGN SYSTEM
-   Pure black canvas, crisp white typography, restrained #8152F5 brand accent.
+   VAULTSCOPE DESIGN SYSTEM — BOLD PURPLE ON PURE BLACK & PURE WHITE
+   Official brand mark purple (#3A01A9) on pure #000000 and #FFFFFF surfaces.
+   No grey section bands, grey card fills, or grey inset panels.
+   Neutral fills strictly for inputs, menus, and hover feedback.
    ========================================================================== */
 
 :root,
 .dark {
-  /* Perceptual OKLCH Dark Surface Hierarchy (built from #000000 canvas + faint brand hue 285) */
+  /* Pure Black Canvas (no grey section bands or grey card fills) */
   --bg: #000000;
   --bg-primary: #000000;
   --bg-canvas: #000000;
-  --bg-secondary: oklch(0.135 0.004 285);
-  --bg-surface: oklch(0.135 0.004 285);
-  --bg-elevated: oklch(0.175 0.005 285);
-  --bg-card: oklch(0.175 0.005 285);
-  --bg-inset: oklch(0.11 0.003 285);
-  --bg-subtle: oklch(0.175 0.005 285);
-  --bg-hover: oklch(0.22 0.006 285);
-  --bg-overlay: rgba(0, 0, 0, 0.84);
+  --bg-secondary: #000000;
+  --bg-surface: #000000;
+  --bg-elevated: #000000;
+  --bg-card: #000000;
+  --bg-inset: #000000;
+  --bg-subtle: #000000;
 
-  /* Crisp 1px Structural Borders */
-  --line: oklch(0.265 0.007 285);
-  --line-strong: oklch(0.36 0.009 285);
-  --line-bright: oklch(0.45 0.01 285);
-  --line-subtle: oklch(0.20 0.005 285);
-  --line-accent: rgba(129, 82, 245, 0.48);
+  /* Neutral Fills — Strictly for Inputs, Menus, and Hover */
+  --bg-input: #0A0A0C;
+  --bg-menu: #0B0B0D;
+  --bg-hover: #141418;
+  --bg-overlay: rgba(0, 0, 0, 0.82);
 
-  /* WCAG 2.2 AA Compliant Monochromatic Text Hierarchy */
-  --fg: oklch(0.985 0.002 285);
-  --fg-secondary: oklch(0.81 0.01 285);
-  --fg-muted: oklch(0.81 0.01 285);
-  --fg-subtle: oklch(0.715 0.012 285);
-  --fg-faint: oklch(0.715 0.012 285);
+  /* Brand Fill — Official VaultScope Mark Violet (#3A01A9) */
+  --brand: #3A01A9;
+  --brand-hover: #2E0187;
+  --brand-fg: #FAFAFA;
+  --brand-fg-secondary: #D9CCFF;
+  --brand-line: rgba(255, 255, 255, 0.24);
+  --brand-line-strong: rgba(255, 255, 255, 0.48);
+
+  /* Decorative Hairlines & Essential 3:1 Control Borders */
+  --line: #222222;
+  --line-subtle: #1A1A1A;
+  --line-strong: #3A3A40;
+  --line-bright: #52525B;
+  --line-control: #66666E;       /* 3.72:1 on #000000 */
+  --line-control-hover: #8E8E98; /* 6.4:1 on #000000 */
+  --line-accent: rgba(157, 123, 255, 0.48);
+
+  /* WCAG 2.2 AA Text Hierarchy on #000000 & #141418 Hover */
+  --fg: #FAFAFA;            /* 20.1:1 on #000000 */
+  --fg-secondary: #A1A1AA;  /* 8.3:1 on #000000 */
+  --fg-muted: #A1A1AA;
+  --fg-subtle: #8E8E98;     /* 6.4:1 on #000000, 5.7:1 on #141418 */
+  --fg-faint: #8E8E98;
 
   /* Legacy Aliases */
-  --text: oklch(0.985 0.002 285);
-  --text-secondary: oklch(0.81 0.01 285);
-  --text-muted: oklch(0.81 0.01 285);
-  --text-faint: oklch(0.715 0.012 285);
+  --text: var(--fg);
+  --text-secondary: var(--fg-secondary);
+  --text-muted: var(--fg-muted);
+  --text-faint: var(--fg-faint);
 
-  /* High-Contrast Primary CTA Tokens */
+  /* Primary CTA on Black: Solid White with Black Text */
   --cta-bg: #FAFAFA;
   --cta-fg: #000000;
   --cta-hover: #E4E4E7;
 
-  /* Restrained VaultScope Brand Purple Accent */
-  --accent: #8152F5;
-  --accent-hover: #956FFF;
-  --accent-pressed: #693BD0;
-  --accent-bright: #A98CFF;
-  --accent-subtle: rgba(129, 82, 245, 0.12);
-  --accent-border: rgba(129, 82, 245, 0.42);
-  --accent-glow: rgba(129, 82, 245, 0.12);
+  /* Links, Focus & Active State on Black (#9D7BFF = 6.71:1 on #000000) */
+  --link: #9D7BFF;
+  --link-hover: #C4B0FF;
+  --accent: #3A01A9;
+  --accent-hover: #B49AFF;
+  --accent-pressed: #7C52F4;
+  --accent-bright: #9D7BFF;
+  --accent-subtle: rgba(157, 123, 255, 0.14);
+  --accent-border: rgba(157, 123, 255, 0.45);
+  --accent-glow: transparent;
 
-  /* Unified Radius & Container Tokens */
-  --container-max: 85rem; /* 1360px shared edge rail */
-  --radius-xs: 0.375rem;  /* 6px: tags, inline badges, inputs */
-  --radius-sm: 0.5rem;    /* 8px: buttons, nav links, select triggers */
-  --radius-md: 0.75rem;   /* 12px: inset wells, dropdown panels */
-  --radius-lg: 1rem;      /* 16px: primary cards & modals */
-  --radius-xl: 1.25rem;   /* 20px: concentric outer shells */
+  /* Unified Concentric Radius Scale & Container Rail */
+  --container-max: 1360px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
-  /* Operational Statuses (Strictly for real states) */
-  --ok: #22C55E;
-  --ok-bg: rgba(34, 197, 94, 0.08);
-  --ok-border: rgba(34, 197, 94, 0.24);
-  --warn: #F59E0B;
-  --warn-bg: rgba(245, 158, 11, 0.08);
-  --warn-border: rgba(245, 158, 11, 0.24);
-  --err: #EF4444;
-  --err-bg: rgba(239, 68, 68, 0.08);
-  --err-border: rgba(239, 68, 68, 0.24);
+  /* Operational Statuses (WCAG AA on #000000) */
+  --ok: #4ADE80;
+  --ok-bg: rgba(74, 222, 128, 0.10);
+  --ok-border: rgba(74, 222, 128, 0.34);
+  --warn: #FBBF24;
+  --warn-bg: rgba(251, 191, 36, 0.10);
+  --warn-border: rgba(251, 191, 36, 0.34);
+  --err: #F87171;
+  --err-bg: rgba(248, 113, 113, 0.10);
+  --err-border: rgba(248, 113, 113, 0.34);
 
   /* Typography Families */
   --font-sans: 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -81,120 +99,321 @@
   --font-display: 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Elevation (Surface lightness + crisp borders; minimal translucent shadows) */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.55);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.7);
-  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.85);
+  /* Elevation — Strictly for Floating Menus & Modals */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.65);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.10);
 
   /* Tailwind Semantic Bridges */
   --radius: var(--radius-sm);
   --background: var(--bg);
   --foreground: var(--fg);
-  --card: var(--bg-card);
+  --card: var(--bg);
   --card-foreground: var(--fg);
-  --popover: var(--bg-elevated);
+  --popover: var(--bg-menu);
   --popover-foreground: var(--fg);
-  --primary: var(--fg);
-  --primary-foreground: var(--bg);
-  --secondary: var(--bg-elevated);
+  --primary: var(--cta-bg);
+  --primary-foreground: var(--cta-fg);
+  --secondary: var(--bg);
   --secondary-foreground: var(--fg);
-  --muted: var(--bg-elevated);
-  --muted-foreground: var(--fg-muted);
+  --muted: var(--bg);
+  --muted-foreground: var(--fg-secondary);
   --accent-tw: var(--bg-hover);
   --accent-foreground: var(--fg);
   --destructive: var(--err);
   --border: var(--line);
-  --input: var(--line);
-  --ring: var(--accent);
+  --input: var(--line-control);
+  --ring: var(--link);
 
   color-scheme: dark;
 }
 
 html.light,
 html[data-theme='light'] {
-  /* Perceptual OKLCH Light Surface Hierarchy */
+  /* Pure White Canvas */
   --bg: #FFFFFF;
   --bg-primary: #FFFFFF;
   --bg-canvas: #FFFFFF;
-  --bg-secondary: oklch(0.975 0.002 285);
-  --bg-surface: oklch(0.975 0.002 285);
+  --bg-secondary: #FFFFFF;
+  --bg-surface: #FFFFFF;
   --bg-elevated: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-inset: oklch(0.955 0.003 285);
-  --bg-subtle: oklch(0.955 0.003 285);
-  --bg-hover: oklch(0.93 0.004 285);
+  --bg-inset: #FFFFFF;
+  --bg-subtle: #FFFFFF;
+
+  /* Neutral Fills — Strictly for Inputs, Menus, and Hover */
+  --bg-input: #FFFFFF;
+  --bg-menu: #FFFFFF;
+  --bg-hover: #F4F4F6;
   --bg-overlay: rgba(9, 9, 11, 0.45);
 
-  /* Structural Borders */
-  --line: oklch(0.895 0.005 285);
-  --line-strong: oklch(0.79 0.008 285);
-  --line-bright: oklch(0.70 0.01 285);
-  --line-subtle: oklch(0.945 0.003 285);
-  --line-accent: rgba(105, 59, 208, 0.40);
+  /* Decorative Hairlines (existing light border token #E4E4E7) & 3:1 Control Borders */
+  --line: #E4E4E7;
+  --line-subtle: #EFEFF2;
+  --line-strong: #C8C8D0;
+  --line-bright: #A1A1AA;
+  --line-control: #76767E;       /* 4.57:1 on #FFFFFF */
+  --line-control-hover: #52525B; /* 7.6:1 on #FFFFFF */
+  --line-accent: rgba(58, 1, 169, 0.36);
 
-  /* WCAG 2.2 AA Compliant Neutral Text Hierarchy */
-  --fg: oklch(0.145 0.005 285);
-  --fg-secondary: oklch(0.40 0.01 285);
-  --fg-muted: oklch(0.40 0.01 285);
-  --fg-subtle: oklch(0.48 0.012 285);
-  --fg-faint: oklch(0.48 0.012 285);
+  /* WCAG 2.2 AA Text Hierarchy on #FFFFFF & #F4F4F6 Hover */
+  --fg: #09090B;            /* 19.9:1 on #FFFFFF */
+  --fg-secondary: #52525B;  /* 7.6:1 on #FFFFFF */
+  --fg-muted: #52525B;
+  --fg-subtle: #595962;     /* 6.9:1 on #FFFFFF, 6.2:1 on #F4F4F6 */
+  --fg-faint: #595962;
 
-  --text: oklch(0.145 0.005 285);
-  --text-secondary: oklch(0.40 0.01 285);
-  --text-muted: oklch(0.40 0.01 285);
-  --text-faint: oklch(0.48 0.012 285);
+  --text: var(--fg);
+  --text-secondary: var(--fg-secondary);
+  --text-muted: var(--fg-muted);
+  --text-faint: var(--fg-faint);
 
-  /* High-Contrast Primary CTA Tokens */
-  --cta-bg: #09090B;
-  --cta-fg: #FAFAFA;
-  --cta-hover: #27272A;
+  /* Primary CTA on White: Solid Brand Purple with White Text (11.95:1) */
+  --cta-bg: #3A01A9;
+  --cta-fg: #FFFFFF;
+  --cta-hover: #2E0187;
 
-  /* Restrained VaultScope Brand Purple Accent */
-  --accent: #8152F5;
-  --accent-hover: #693BD0;
-  --accent-pressed: #572BB8;
-  --accent-bright: #5E34BF;
-  --accent-subtle: rgba(129, 82, 245, 0.08);
-  --accent-border: rgba(105, 59, 208, 0.32);
-  --accent-glow: rgba(129, 82, 245, 0.08);
+  /* Links, Focus & Active State on White (#3A01A9 = 11.95:1 on #FFFFFF) */
+  --link: #3A01A9;
+  --link-hover: #2E0187;
+  --accent: #3A01A9;
+  --accent-hover: #2E0187;
+  --accent-pressed: #230166;
+  --accent-bright: #3A01A9;
+  --accent-subtle: rgba(58, 1, 169, 0.08);
+  --accent-border: rgba(58, 1, 169, 0.34);
+  --accent-glow: transparent;
 
-  /* Operational Statuses */
+  /* Operational Statuses (WCAG AA on #FFFFFF) */
   --ok: #15803D;
   --ok-bg: rgba(21, 128, 61, 0.08);
-  --ok-border: rgba(21, 128, 61, 0.24);
-  --warn: #B45309;
-  --warn-bg: rgba(180, 83, 9, 0.08);
-  --warn-border: rgba(180, 83, 9, 0.24);
-  --err: #DC2626;
-  --err-bg: rgba(220, 38, 38, 0.08);
-  --err-border: rgba(220, 38, 38, 0.24);
+  --ok-border: rgba(21, 128, 61, 0.28);
+  --warn: #92400E;
+  --warn-bg: rgba(146, 64, 14, 0.08);
+  --warn-border: rgba(146, 64, 14, 0.28);
+  --err: #B91C1C;
+  --err-bg: rgba(185, 28, 28, 0.08);
+  --err-border: rgba(185, 28, 28, 0.28);
 
-  --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
-  --shadow-sm: 0 4px 12px rgba(9, 9, 11, 0.06);
-  --shadow-md: 0 14px 32px rgba(9, 9, 11, 0.09);
-  --shadow-lg: 0 24px 52px rgba(9, 9, 11, 0.13);
+  --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.05);
+  --shadow-sm: 0 4px 12px rgba(9, 9, 11, 0.07);
+  --shadow-md: 0 14px 32px rgba(9, 9, 11, 0.11), 0 0 0 1px rgba(9, 9, 11, 0.06);
+  --shadow-lg: 0 24px 56px rgba(9, 9, 11, 0.16), 0 0 0 1px rgba(9, 9, 11, 0.08);
 
   --background: var(--bg);
   --foreground: var(--fg);
-  --card: var(--bg-card);
+  --card: var(--bg);
   --card-foreground: var(--fg);
-  --popover: var(--bg-card);
+  --popover: var(--bg-menu);
   --popover-foreground: var(--fg);
-  --primary: var(--fg);
-  --primary-foreground: var(--bg);
-  --secondary: var(--bg-elevated);
+  --primary: var(--cta-bg);
+  --primary-foreground: var(--cta-fg);
+  --secondary: var(--bg);
   --secondary-foreground: var(--fg);
-  --muted: var(--bg-elevated);
-  --muted-foreground: var(--fg-muted);
+  --muted: var(--bg);
+  --muted-foreground: var(--fg-secondary);
   --accent-tw: var(--bg-hover);
   --accent-foreground: var(--fg);
   --destructive: var(--err);
   --border: var(--line);
-  --input: var(--line);
-  --ring: var(--accent);
+  --input: var(--line-control);
+  --ring: var(--link);
 
   color-scheme: light;
+}
+
+/* ==========================================================================
+   FULL-WIDTH FLAT BRAND PURPLE BANDS (.vs-band-brand)
+   Solid #3A01A9 with #FAFAFA primary text, #D9CCFF secondary text,
+   solid white primary button with black text, and white focus rings.
+   No gradients, glow, or textures.
+   ========================================================================== */
+
+.vs-band-brand {
+  background-color: var(--brand);
+  color: var(--brand-fg);
+  --fg: #FAFAFA;
+  --fg-secondary: #D9CCFF;
+  --fg-muted: #D9CCFF;
+  --fg-subtle: #D9CCFF;
+  --fg-faint: #D9CCFF;
+  --text: #FAFAFA;
+  --text-secondary: #D9CCFF;
+  --text-muted: #D9CCFF;
+  --text-faint: #D9CCFF;
+  --line: rgba(255, 255, 255, 0.24);
+  --line-subtle: rgba(255, 255, 255, 0.16);
+  --line-strong: rgba(255, 255, 255, 0.48);
+  --line-control: #D9CCFF;
+  --line-control-hover: #FFFFFF;
+  --cta-bg: #FFFFFF;
+  --cta-fg: #000000;
+  --cta-hover: #EAE6FF;
+  --link: #FFFFFF;
+  --link-hover: #FFFFFF;
+  --ring: #FFFFFF;
+  --bg-hover: rgba(255, 255, 255, 0.12);
+}
+
+.vs-band-brand :focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+.vs-band-brand ::selection {
+  background-color: #FFFFFF;
+  color: #3A01A9;
+}
+
+.vs-band-brand .vs-btn-secondary,
+.vs-band-brand .btn-secondary {
+  background-color: transparent;
+  color: #FAFAFA;
+  border-color: #D9CCFF;
+}
+
+.vs-band-brand .vs-btn-secondary:hover:not(:disabled),
+.vs-band-brand .btn-secondary:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: #FFFFFF;
+}
+
+.vs-band-brand .vs-tag-beta {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #FAFAFA;
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+/* Embedded Page-Surface Panel inside a Brand Purple Band (e.g. Home Hero Price List) */
+.vs-surface-page {
+  background-color: #000000;
+  color: #FAFAFA;
+  --bg: #000000;
+  --fg: #FAFAFA;
+  --fg-secondary: #A1A1AA;
+  --fg-muted: #A1A1AA;
+  --fg-subtle: #8E8E98;
+  --fg-faint: #8E8E98;
+  --text: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #A1A1AA;
+  --text-faint: #8E8E98;
+  --line: #222222;
+  --line-subtle: #1A1A1A;
+  --line-strong: #3A3A40;
+  --line-control: #66666E;
+  --line-control-hover: #8E8E98;
+  --cta-bg: #FAFAFA;
+  --cta-fg: #000000;
+  --cta-hover: #E4E4E7;
+  --link: #9D7BFF;
+  --link-hover: #C4B0FF;
+  --ring: #9D7BFF;
+  --bg-hover: #141418;
+  --accent-bright: #9D7BFF;
+  --accent-subtle: rgba(157, 123, 255, 0.14);
+  --accent-border: rgba(157, 123, 255, 0.45);
+}
+
+html.light .vs-surface-page,
+html[data-theme='light'] .vs-surface-page {
+  background-color: #FFFFFF;
+  color: #09090B;
+  --bg: #FFFFFF;
+  --fg: #09090B;
+  --fg-secondary: #52525B;
+  --fg-muted: #52525B;
+  --fg-subtle: #595962;
+  --fg-faint: #595962;
+  --text: #09090B;
+  --text-secondary: #52525B;
+  --text-muted: #52525B;
+  --text-faint: #595962;
+  --line: #E4E4E7;
+  --line-subtle: #EFEFF2;
+  --line-strong: #C8C8D0;
+  --line-control: #76767E;
+  --line-control-hover: #52525B;
+  --cta-bg: #3A01A9;
+  --cta-fg: #FFFFFF;
+  --cta-hover: #2E0187;
+  --link: #3A01A9;
+  --link-hover: #2E0187;
+  --ring: #3A01A9;
+  --bg-hover: #F4F4F6;
+  --accent-bright: #3A01A9;
+  --accent-subtle: rgba(58, 1, 169, 0.08);
+  --accent-border: rgba(58, 1, 169, 0.34);
+}
+
+.vs-band-brand .vs-surface-page :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.vs-band-brand .vs-surface-page .vs-tag-beta {
+  background-color: var(--accent-subtle);
+  color: var(--accent-bright);
+  border-color: var(--accent-border);
+}
+
+.vs-band-brand .vs-surface-page {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+html.light .vs-band-brand .vs-surface-page,
+html[data-theme='light'] .vs-band-brand .vs-surface-page {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 48px rgba(24, 0, 74, 0.32);
+}
+
+@supports (corner-shape: squircle) {
+  .vs-squircle,
+  .vs-showcase,
+  .vs-card,
+  .vs-surface,
+  .vs-surface-page,
+  .vs-dropdown-panel,
+  .vs-modal-panel,
+  .vs-btn-primary,
+  .btn-primary,
+  .vs-btn-accent,
+  .vs-btn-secondary,
+  .btn-secondary,
+  .vs-btn-ghost,
+  .vs-tag,
+  .vs-tag-beta,
+  .vs-tag-spdx,
+  .vs-input {
+    corner-shape: squircle;
+  }
+}
+
+@keyframes vs-spiral-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vs-spiral-counter-rotate {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.vs-spiral-orbit {
+  animation: vs-spiral-rotate 110s linear infinite;
+}
+
+.vs-spiral-item {
+  animation: vs-spiral-counter-rotate 110s linear infinite;
 }
 
 @theme inline {
@@ -242,6 +461,7 @@ html[data-theme='light'] {
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -250,7 +470,7 @@ html[data-theme='light'] {
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.6;
-    overflow-x: hidden;
+    overflow-x: clip;
     min-height: 100vh;
   }
 
@@ -259,8 +479,8 @@ html[data-theme='light'] {
   h3,
   h4 {
     font-family: var(--font-heading);
-    letter-spacing: -0.035em;
     color: var(--fg);
+    text-wrap: balance;
   }
 
   code,
@@ -270,25 +490,32 @@ html[data-theme='light'] {
     font-family: var(--font-mono);
   }
 
+  select {
+    background-color: var(--bg-input);
+    color: var(--fg);
+  }
+
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
   ::selection {
-    background-color: var(--accent);
+    background-color: var(--brand);
     color: #FFFFFF;
   }
 }
 
 /* ==========================================================================
-   EDITORIAL TYPOGRAPHY SCALE
+   TYPOGRAPHY SCALE
+   Hero: 72-88px desktop fluid · Sections: 40-48px · Card titles: 20-24px
+   Body: 16-18px regular · Metadata: 13px · Floor: 12px (never below 12px)
    ========================================================================== */
 
 .font-display,
 .font-heading {
   font-family: var(--font-heading);
-  letter-spacing: -0.038em;
+  letter-spacing: -0.036em;
 }
 
 .font-mono {
@@ -301,63 +528,85 @@ html[data-theme='light'] {
 
 .text-display-xl {
   font-family: var(--font-heading);
-  font-size: clamp(2.15rem, 4.3vw, 3.85rem);
+  font-size: clamp(2.5rem, 5.2vw, 5.25rem); /* 40px mobile -> 74.9px @1440 -> 84px max */
   font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.04em;
+  line-height: 1.03;
+  letter-spacing: -0.042em;
   text-wrap: balance;
 }
 
 .text-display-l {
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-size: clamp(2.125rem, 4.2vw, 3.75rem); /* 34px mobile -> 60px desktop */
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.07;
   letter-spacing: -0.036em;
   text-wrap: balance;
 }
 
 .text-display-m {
   font-family: var(--font-heading);
-  font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.875rem, 3vw, 2.75rem); /* 30px mobile -> 43.2px @1440 -> 44px max */
   font-weight: 600;
-  line-height: 1.14;
+  line-height: 1.1;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 .text-h3 {
   font-family: var(--font-heading);
-  font-size: clamp(1.125rem, 1.4vw, 1.3125rem);
+  font-size: clamp(1.25rem, 1.5vw, 1.5rem); /* 20px - 24px */
   font-weight: 600;
-  line-height: 1.28;
+  line-height: 1.24;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .text-body-l {
-  font-size: clamp(1.0625rem, 1.15vw, 1.1875rem);
-  line-height: 1.6;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.0625rem, 1.15vw, 1.125rem); /* 17px - 18px regular */
+  font-weight: 400;
+  line-height: 1.58;
+  letter-spacing: -0.008em;
 }
 
 .text-body-m {
-  font-size: 0.96875rem;
+  font-size: 1rem; /* 16px regular */
+  font-weight: 400;
   line-height: 1.62;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.004em;
 }
 
+.text-meta,
 .vs-eyebrow,
 .vs-eyebrow-accent,
 .text-eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; /* 13px */
   font-weight: 500;
-  letter-spacing: -0.005em;
-  color: var(--fg-subtle);
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--fg-secondary);
+}
+
+/* Unified Link Style */
+.vs-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+.vs-link:hover,
+.vs-link:focus-visible {
+  color: var(--link-hover);
+  text-decoration-color: currentColor;
 }
 
 /* ==========================================================================
-   PROPORTIONS & CONTAINERS (Unified Shared Rail Width)
+   SINGLE SHARED CONTAINER (max 1360px, fluid gutters)
+   Header, content, dividers, docs, and footer share exact edges.
    ========================================================================== */
 
 .vs-container,
@@ -366,24 +615,7 @@ html[data-theme='light'] {
   width: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 2.5rem;
-  padding-right: 2.5rem;
-}
-
-@media (max-width: 1024px) {
-  .vs-container,
-  .vs-container-wide {
-    padding-left: 1.75rem;
-    padding-right: 1.75rem;
-  }
-}
-
-@media (max-width: 640px) {
-  .vs-container,
-  .vs-container-wide {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-  }
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .vs-container-prose {
@@ -391,48 +623,17 @@ html[data-theme='light'] {
   width: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 2rem;
-  padding-right: 2rem;
-}
-
-@media (max-width: 640px) {
-  .vs-container-prose {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-  }
-}
-
-/* ==========================================================================
-   UNIFIED PRODUCT SHOWCASE CARD & CONCENTRIC SURFACES
-   ========================================================================== */
-
-.vs-showcase {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.vs-showcase:hover,
-.vs-showcase:focus-within {
-  border-color: var(--line-strong);
-}
-
-.vs-showcase-inset {
-  background-color: var(--bg-inset);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 /* ==========================================================================
    GENUINE OPEN-SOURCE PARTNER LOGO TREATMENTS (TRANSPARENT, MONOCHROMATIC)
    ========================================================================== */
 
-/* Nodvard lockup has light text on transparent PNG: monochrome on dark, inverted monochrome on light */
 .vs-partner-nodvard {
   filter: grayscale(1) contrast(1.2);
-  opacity: 0.9;
-  transition: opacity 180ms ease, filter 180ms ease;
+  opacity: 0.92;
+  transition: opacity 160ms ease, filter 160ms ease;
 }
 
 .group:hover .vs-partner-nodvard,
@@ -444,7 +645,7 @@ html[data-theme='light'] {
 html.light .vs-partner-nodvard,
 html[data-theme='light'] .vs-partner-nodvard {
   filter: invert(1) grayscale(1) contrast(1.35);
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 html.light .group:hover .vs-partner-nodvard,
@@ -453,11 +654,10 @@ html[data-theme='light'] .group:hover .vs-partner-nodvard {
   opacity: 1;
 }
 
-/* FTHR Clips mark has black pixel outline + white interior: subtle edge definition on pure black */
 .vs-partner-fthr {
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55));
-  opacity: 0.92;
-  transition: opacity 180ms ease;
+  opacity: 0.94;
+  transition: opacity 160ms ease;
 }
 
 .group:hover .vs-partner-fthr,
@@ -468,40 +668,50 @@ html[data-theme='light'] .group:hover .vs-partner-nodvard {
 html.light .vs-partner-fthr,
 html[data-theme='light'] .vs-partner-fthr {
   filter: none;
-  opacity: 0.86;
+  opacity: 0.9;
 }
 
 /* ==========================================================================
    DOCUMENTATION TYPOGRAPHY & MINIMAL TABLES (.vs-docs-article)
+   Strict 75ch measure on prose. No text below 12px.
    ========================================================================== */
 
 .vs-docs-article {
-  font-size: 0.9375rem;
-  line-height: 1.72;
+  font-size: 1rem;
+  line-height: 1.68;
   color: var(--fg-secondary);
+}
+
+.vs-docs-article h1,
+.vs-docs-article h2,
+.vs-docs-article h3,
+.vs-docs-article h4 {
+  color: var(--fg);
+  scroll-margin-top: 6rem;
 }
 
 .vs-docs-article h2 {
-  font-size: 1.3125rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.028em;
-  color: var(--fg);
-  scroll-margin-top: 6.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
 }
 
 .vs-docs-article h3 {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.02em;
-  color: var(--fg);
-  scroll-margin-top: 6.5rem;
+  line-height: 1.35;
+  letter-spacing: -0.018em;
 }
 
+@layer components {
 .vs-docs-article p,
-.vs-docs-article li {
+.vs-docs-article li,
+.vs-docs-article blockquote,
+.vs-docs-article dd {
   color: var(--fg-secondary);
+  max-width: 32rem;
+}
 }
 
 .vs-docs-article strong {
@@ -511,47 +721,56 @@ html[data-theme='light'] .vs-partner-fthr {
 
 .vs-docs-article :not(pre) > code {
   font-family: var(--font-mono);
-  font-size: 0.8125em;
+  font-size: 0.875em;
+  min-height: 1em;
   color: var(--fg);
-  background-color: var(--bg-elevated);
+  background-color: var(--bg-hover);
   border: 1px solid var(--line);
-  border-radius: 0.25rem;
-  padding: 0.1rem 0.375rem;
+  border-radius: 4px;
+  padding: 0.08rem 0.35rem;
 }
 
 .vs-docs-article table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .vs-docs-article thead th {
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 0.75rem;
-  color: var(--fg-faint);
+  font-size: 0.8125rem;
+  color: var(--fg-secondary);
   text-align: left;
-  padding: 0.625rem 0.75rem 0.625rem 0;
+  padding: 0.75rem 0.75rem 0.75rem 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
 }
 
 .vs-docs-article tbody td {
-  padding: 0.75rem 0.75rem 0.75rem 0;
-  border-bottom: 1px solid var(--line-subtle);
+  padding: 0.875rem 0.75rem 0.875rem 0;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 
+.vs-docs-article td code,
+.vs-docs-article th code {
+  font-size: 0.8125rem; /* 13px floor inside docs tables */
+}
+
 /* ==========================================================================
-   SURFACES, MODALS & OPERATIONAL PANELS
+   SURFACES, MENUS & MODALS
+   No grey cards or grey inset panels. Neutral fills only for menus/modals/inputs/hover.
    ========================================================================== */
 
+@layer components {
 .vs-surface,
-.vs-card {
-  background-color: var(--bg-elevated);
+.vs-card,
+.vs-showcase {
+  background-color: var(--bg);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  transition: border-color 140ms ease, background-color 140ms ease;
+  border-radius: var(--radius-md);
+  transition: border-color 140ms ease;
 }
 
 .vs-card-interactive:hover {
@@ -559,17 +778,23 @@ html[data-theme='light'] .vs-partner-fthr {
   background-color: var(--bg-hover);
 }
 
+.vs-showcase-inset {
+  background-color: transparent;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
 .vs-glass,
 .vs-optical-glass,
 .vs-optical-glass-clear,
 .vs-optical-glass-tinted {
-  background-color: var(--bg-secondary);
+  background-color: var(--bg);
   border: 1px solid var(--line);
 }
 
 .vs-dropdown-panel {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--line);
+  background-color: var(--bg-menu);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
 }
@@ -583,7 +808,6 @@ html[data-theme='light'] .vs-partner-fthr {
   justify-content: center;
   padding: 1rem;
   background-color: var(--bg-overlay);
-  backdrop-filter: blur(4px);
 }
 
 .vs-modal-panel {
@@ -591,14 +815,16 @@ html[data-theme='light'] .vs-partner-fthr {
   width: 100%;
   max-height: 90dvh;
   overflow-y: auto;
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--line-strong);
+  overscroll-behavior: contain;
+  background-color: var(--bg-menu);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
 }
 
 /* ==========================================================================
    BUTTONS & UNIFIED SHAPE SYSTEM (Squircle Progressive Enhancement)
+   Primary: solid white w/ black text on black & purple; solid purple w/ white text on white.
    ========================================================================== */
 
 .vs-btn-primary,
@@ -607,11 +833,14 @@ html[data-theme='light'] .vs-partner-fthr {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
+  min-height: 44px;
+  padding: 0.625rem 1.375rem;
   border-radius: var(--radius-sm);
-  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.2;
+  letter-spacing: -0.01em;
   background-color: var(--cta-bg);
   color: var(--cta-fg);
   border: 1px solid var(--cta-bg);
@@ -637,21 +866,24 @@ html[data-theme='light'] .vs-partner-fthr {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
+  min-height: 44px;
+  padding: 0.625rem 1.375rem;
   border-radius: var(--radius-sm);
-  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.2;
-  background-color: var(--accent);
+  background-color: var(--brand);
   color: #FFFFFF;
-  border: 1px solid transparent;
+  border: 1px solid var(--brand);
   touch-action: manipulation;
-  transition: background-color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
   cursor: pointer;
 }
 
 .vs-btn-accent:hover:not(:disabled) {
-  background-color: var(--accent-hover);
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
 }
 
 .vs-btn-secondary,
@@ -660,14 +892,17 @@ html[data-theme='light'] .vs-partner-fthr {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 44px;
   padding: 0.625rem 1.25rem;
   border-radius: var(--radius-sm);
-  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.2;
-  background-color: var(--bg);
+  letter-spacing: -0.01em;
+  background-color: transparent;
   color: var(--fg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   touch-action: manipulation;
   transition: background-color 140ms ease, border-color 140ms ease;
   cursor: pointer;
@@ -676,7 +911,7 @@ html[data-theme='light'] .vs-partner-fthr {
 .vs-btn-secondary:hover:not(:disabled),
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--bg-hover);
-  border-color: var(--line-strong);
+  border-color: var(--line-control-hover);
 }
 
 .vs-btn-secondary:disabled,
@@ -690,8 +925,10 @@ html[data-theme='light'] .vs-partner-fthr {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 36px;
   padding: 0.5rem 0.875rem;
   border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--fg-secondary);
@@ -708,7 +945,7 @@ html[data-theme='light'] .vs-partner-fthr {
 }
 
 /* ==========================================================================
-   TAGS & BADGES (Unified Rounded-Square Geometry)
+   TAGS & BADGES (Minimum 12px, WCAG AA contrast in all themes)
    ========================================================================== */
 
 .vs-tag {
@@ -718,21 +955,21 @@ html[data-theme='light'] .vs-partner-fthr {
   padding: 0.1875rem 0.5rem;
   border-radius: var(--radius-xs);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.75rem; /* 12px floor */
   font-weight: 500;
-  line-height: 1.3;
-  background-color: var(--bg-elevated);
+  line-height: 1.35;
+  background-color: transparent;
   color: var(--fg-secondary);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
 }
 
 .vs-tag-beta {
   display: inline-flex;
   align-items: center;
-  padding: 0.125rem 0.45rem;
+  padding: 0.125rem 0.5rem;
   border-radius: var(--radius-xs);
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: 0.75rem; /* 12px floor — never 11px */
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: 0.01em;
@@ -743,110 +980,85 @@ html[data-theme='light'] .vs-partner-fthr {
 
 .vs-tag-beta-lg {
   padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-}
-
-@supports (corner-shape: squircle) {
-  .vs-squircle,
-  .vs-showcase,
-  .vs-showcase-inset,
-  .vs-card,
-  .vs-dropdown-panel,
-  .vs-modal-panel,
-  .vs-btn-primary,
-  .btn-primary,
-  .vs-btn-accent,
-  .vs-btn-secondary,
-  .btn-secondary,
-  .vs-btn-ghost,
-  .vs-tag,
-  .vs-tag-beta,
-  .vs-input {
-    corner-shape: squircle;
-  }
-}
-
-@keyframes vs-spiral-rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes vs-spiral-counter-rotate {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
-}
-
-.vs-spiral-orbit {
-  animation: vs-spiral-rotate 110s linear infinite;
-}
-
-.vs-spiral-item {
-  animation: vs-spiral-counter-rotate 110s linear infinite;
+  font-size: 0.8125rem;
 }
 
 .vs-tag-spdx {
   display: inline-flex;
   align-items: center;
-  padding: 0.125rem 0.45rem;
-  border-radius: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem; /* 12px floor */
   font-weight: 400;
   background-color: transparent;
-  color: var(--fg-faint);
-  border: 1px solid var(--line);
+  color: var(--fg-secondary);
+  border: 1px solid var(--line-strong);
 }
-
-/* ==========================================================================
-   FORMS & TABLES
-   ========================================================================== */
 
 .vs-input {
   width: 100%;
+  min-height: 44px;
   border-radius: var(--radius-sm);
-  background-color: var(--bg);
-  border: 1px solid var(--line);
+  background-color: var(--bg-input);
+  border: 1px solid var(--line-control);
   padding: 0.625rem 0.875rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--fg);
-  transition: border-color 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+@media (min-width: 640px) {
+  .vs-input {
+    font-size: 0.9375rem;
+  }
 }
 
 .vs-input::placeholder {
-  color: var(--fg-faint);
+  color: var(--fg-subtle);
 }
 
-.vs-input:focus {
-  outline: none;
+.vs-input:hover:not(:disabled) {
+  border-color: var(--line-control-hover);
+}
+
+.vs-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
   border-color: var(--fg);
+}
 }
 
 .vs-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
 .vs-table th {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.8125rem; /* 13px metadata */
   font-weight: 500;
-  color: var(--fg-faint);
+  color: var(--fg-secondary);
   text-align: left;
   padding: 0.875rem 0.75rem;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
-.vs-table th.text-right {
+.vs-table th:first-child,
+.vs-table td:first-child {
+  padding-left: 0;
+}
+
+.vs-table th:last-child,
+.vs-table td:last-child {
+  padding-right: 0;
+}
+
+.vs-table th.text-right,
+.vs-table td.text-right {
   text-align: right;
 }
 
@@ -879,14 +1091,14 @@ html[data-theme='light'] .vs-partner-fthr {
 .markdown-preview { overflow-wrap: anywhere; }
 .markdown-preview > :first-child { margin-top: 0; }
 .markdown-preview > :last-child { margin-bottom: 0; }
-.markdown-preview p { margin: 0 0 1.25em; line-height: 1.8; max-width: 70ch; }
+.markdown-preview p { margin: 0 0 1.25em; line-height: 1.75; max-width: 60ch; }
 .markdown-preview h1,
 .markdown-preview h2,
 .markdown-preview h3,
 .markdown-preview h4 {
-  color: var(--text);
+  color: var(--fg);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   line-height: 1.25;
   scroll-margin-top: 7rem;
 }
@@ -900,55 +1112,55 @@ html[data-theme='light'] .vs-partner-fthr {
 .markdown-preview h2 { font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem); margin: 2.25em 0 0.75em; }
 .markdown-preview h3 { font-size: 1.15rem; margin: 1.9em 0 0.6em; }
 .markdown-preview h4 {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   margin: 1.6em 0 0.5em;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
+  color: var(--fg-secondary);
 }
-.markdown-preview strong { color: var(--text); font-weight: 600; }
+.markdown-preview strong { color: var(--fg); font-weight: 600; }
 .markdown-preview em { font-style: italic; }
 .markdown-preview a {
-  color: var(--accent-bright);
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 1.5px;
 }
-.markdown-preview a:hover { text-decoration-thickness: 2px; }
+.markdown-preview a:hover { color: var(--link-hover); text-decoration-thickness: 2px; }
 .markdown-preview ul,
-.markdown-preview ol { margin: 0 0 1.4em; padding-left: 1.4em; max-width: 70ch; }
+.markdown-preview ol { margin: 0 0 1.4em; padding-left: 1.4em; max-width: 60ch; }
 .markdown-preview ul { list-style: disc; }
 .markdown-preview ol { list-style: decimal; }
 .markdown-preview li { margin: 0.45em 0; line-height: 1.7; padding-left: 0.25em; }
-.markdown-preview li::marker { color: var(--accent-bright); }
+.markdown-preview li::marker { color: var(--link); }
 .markdown-preview li > ul,
 .markdown-preview li > ol { margin: 0.4em 0 0.4em; }
 .markdown-preview blockquote {
   margin: 1.8em 0;
-  padding: 1em 1.25em;
-  border-left: 3px solid var(--accent-bright);
-  background: var(--bg-elevated);
-  color: var(--text);
-  max-width: 70ch;
+  padding: 0.75em 1.25em;
+  border-left: 3px solid var(--link);
+  background: transparent;
+  color: var(--fg);
+  max-width: 60ch;
 }
 .markdown-preview blockquote p { margin: 0; max-width: none; }
 .markdown-preview blockquote p + p { margin-top: 0.8em; }
 .markdown-preview hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
 .markdown-preview code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.875em;
-  padding: 0.15em 0.4em;
-  background: var(--bg-elevated);
+  padding: 0.12em 0.35em;
+  background: var(--bg-hover);
   border: 1px solid var(--line);
-  color: var(--text);
+  border-radius: 4px;
+  color: var(--fg);
 }
 .markdown-preview pre {
   margin: 1.6em 0;
   padding: 1em 1.1em;
   overflow-x: auto;
-  background: var(--bg-elevated);
+  background: var(--bg-input);
   border: 1px solid var(--line);
-  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
   line-height: 1.65;
 }
 .markdown-preview pre code { padding: 0; border: 0; background: transparent; font-size: inherit; }
@@ -965,8 +1177,8 @@ html[data-theme='light'] .vs-partner-fthr {
   overflow-x: auto;
   margin: 1.6em 0;
   border-collapse: collapse;
-  font-size: 0.9em;
+  font-size: 0.9375rem;
 }
 .markdown-preview th,
-.markdown-preview td { padding: 0.55em 0.85em; border: 1px solid var(--line); text-align: left; }
-.markdown-preview th { color: var(--text); background: var(--bg-elevated); font-weight: 600; }
+.markdown-preview td { padding: 0.625em 0.85em; border-bottom: 1px solid var(--line); text-align: left; }
+.markdown-preview th { color: var(--fg); background: transparent; font-weight: 600; }

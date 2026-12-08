@@ -57,7 +57,7 @@ export function ReportOther() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div>
@@ -70,7 +70,7 @@ export function ReportOther() {
             required
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div>
@@ -83,7 +83,7 @@ export function ReportOther() {
             rows={5}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-md border border-[var(--line)] bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
+            className="w-full rounded-md border border-[var(--line-control)] bg-[var(--bg-input)] px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
           />
         </div>
         <div className="flex flex-wrap items-center gap-4 pt-2">

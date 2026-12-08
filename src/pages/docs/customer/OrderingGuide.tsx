@@ -48,7 +48,7 @@ export const OrderingGuide = () => {
             <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">
               <div className="text-xs font-semibold text-[var(--fg)]">SFTP Storage</div>
               <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                Encrypted ZFS storage vaults in Germany accessible via port <code className="font-mono">2022</code> and <code className="font-mono">/web/client</code>.
+                Encrypted ZFS storage vaults in Frankfurt (Germany) and Helsinki (Finland) accessible via port <code className="font-mono">2022</code> and <code className="font-mono">/web/client</code>.
               </p>
             </div>
             <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-secondary)] space-y-1.5">

@@ -201,13 +201,13 @@ export function ForumThread() {
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs font-mono text-[var(--accent-bright)]">{categoryName}</span>
               {thread.status === 'solved' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--ok)] uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--ok)] uppercase tracking-wider">
                   <CheckCircle2 className="w-3 h-3" />
                   Solved
                 </span>
               )}
               {thread.status === 'locked' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--text-faint)] uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-faint)] uppercase tracking-wider">
                   <Lock className="w-3 h-3" />
                   Locked
                 </span>
@@ -235,17 +235,17 @@ export function ForumThread() {
                         <div className="flex items-center gap-2.5">
                           <span className="font-semibold text-[var(--text)]">{post.author}</span>
                           {post.isOriginalPost && (
-                            <span className="text-[10px] text-[var(--accent-bright)] uppercase tracking-wider">
+                            <span className="text-xs text-[var(--accent-bright)] uppercase tracking-wider">
                               Author
                             </span>
                           )}
                           {post.isSolution && (
-                            <span className="text-[10px] text-[var(--ok)] uppercase tracking-wider">
+                            <span className="text-xs text-[var(--ok)] uppercase tracking-wider">
                               Solution
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-[var(--text-faint)] flex items-center gap-1">
+                        <span className="text-xs text-[var(--text-faint)] flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {new Date(post.timestamp).toLocaleDateString('en-US', {
                             year: 'numeric',
@@ -284,7 +284,7 @@ export function ForumThread() {
                         placeholder="e.g. dev_sarah"
                         value={replyAuthor}
                         onChange={(e) => setReplyAuthor(e.target.value)}
-                        className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--line)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
+                        className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
                       />
                     </div>
 
@@ -296,7 +296,7 @@ export function ForumThread() {
                         placeholder="Contribute your insights or answer..."
                         value={replyContent}
                         onChange={(e) => setReplyContent(e.target.value)}
-                        className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--line)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
+                        className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
                       />
                     </div>
 
@@ -321,10 +321,10 @@ export function ForumThread() {
             <aside className="lg:col-span-4 lg:sticky lg:top-28 lg:border-l lg:border-[var(--line)] lg:pl-8 space-y-8">
               <div className="space-y-4">
                 <div className="border-b border-[var(--line)] pb-3 flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-bright)]">
+                  <span className="text-xs font-mono uppercase tracking-wider text-[var(--accent-bright)]">
                     Thread Metadata
                   </span>
-                  <span className="text-[11px] font-mono text-[var(--text-faint)]">
+                  <span className="text-xs font-mono text-[var(--text-faint)]">
                     #{thread.id.slice(0, 10)}
                   </span>
                 </div>

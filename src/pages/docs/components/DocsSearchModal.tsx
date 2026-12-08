@@ -84,7 +84,7 @@ export const DocsSearchModal = ({ isOpen, onClose }: DocsSearchModalProps) => {
         aria-modal="true"
         aria-label="Search documentation"
         onKeyDown={handleKeyDown}
-        className="relative w-full max-w-xl rounded-lg bg-[var(--bg-secondary)] border border-[var(--line-strong)] shadow-2xl overflow-hidden flex flex-col max-h-[78vh] z-10"
+        className="relative w-full max-w-xl rounded-[var(--radius-lg)] vs-squircle bg-[var(--bg-menu)] border border-[var(--line-control)] shadow-2xl overflow-hidden flex flex-col max-h-[78vh] z-10"
       >
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--line)] bg-[var(--bg)]">
           <Search className="w-4 h-4 text-[var(--fg-faint)] shrink-0" />
@@ -113,7 +113,7 @@ export const DocsSearchModal = ({ isOpen, onClose }: DocsSearchModalProps) => {
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono text-[var(--fg-faint)] bg-[var(--bg-elevated)] border border-[var(--line)]">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-mono text-[var(--fg-secondary)] bg-[var(--bg-input)] border border-[var(--line)]">
               ESC
             </kbd>
           )}
@@ -175,7 +175,7 @@ export const DocsSearchModal = ({ isOpen, onClose }: DocsSearchModalProps) => {
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-[var(--fg-faint)] shrink-0">
+                    <span className="text-xs text-[var(--fg-secondary)] shrink-0">
                       {match.article.category}
                     </span>
                   </div>
@@ -189,7 +189,7 @@ export const DocsSearchModal = ({ isOpen, onClose }: DocsSearchModalProps) => {
           )}
         </div>
 
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--line)] bg-[var(--bg)] text-[11px] text-[var(--fg-faint)]">
+        <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--line)] bg-[var(--bg)] text-xs text-[var(--fg-secondary)]">
           <div className="flex items-center gap-3">
             <span>↑ ↓ navigate</span>
             <span>↵ open</span>

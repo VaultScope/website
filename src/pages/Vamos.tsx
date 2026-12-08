@@ -84,9 +84,6 @@ export const Vamos = () => {
         <div className="vs-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-6">
-              <p className="vs-eyebrow mb-2">
-                {isDe ? 'Architektur & Laufzeit' : 'Architecture & Runtime'}
-              </p>
               <h2 className="text-display-m text-[var(--fg)] mb-3.5">
                 {isDe
                   ? 'Speichersichere API-Orchestrierung in Rust.'
@@ -150,9 +147,6 @@ export const Vamos = () => {
       <section className="py-16 lg:py-24 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="mb-12">
-            <p className="vs-eyebrow mb-2">
-              {isDe ? 'Systemgrenzen' : 'System Boundaries'}
-            </p>
             <h2 className="text-display-m text-[var(--fg)]">
               {isDe ? 'Drei integrierte API-Schichten.' : 'Three integrated API boundaries.'}
             </h2>

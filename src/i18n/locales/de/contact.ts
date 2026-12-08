@@ -38,6 +38,6 @@ export const contactPage = {
   },
   waitlist: {
     title: 'Interesse am Hosting?',
-    description: 'Dedizierte Server (Bereitstellung bis zu 7 Werktage nach Zahlung) und SFTP-Speicher sind verfügbar; Cloud VPS befindet sich in Vorbereitung. Hinterlassen Sie Ihre E-Mail für Neuigkeiten.',
+    description: 'Dedizierte Server (Standard bis zu 7 Werktage, Vorbestellungen bis zu 2 Wochen) und SFTP-Speicher sind verfügbar; Cloud VPS befindet sich in Vorbereitung. Hinterlassen Sie Ihre E-Mail für Neuigkeiten.',
   },
 };

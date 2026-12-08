@@ -19,36 +19,29 @@ export const About = () => {
           { label: t.aboutPage.breadcrumbs.company },
           { label: t.aboutPage.breadcrumbs.about },
         ]}
-        eyebrow={t.aboutPage.principlesEyebrow}
         title={t.aboutPage.heroTitle}
         description={t.aboutPage.heroDescription}
         align="left"
       />
 
       {/* Editorial Narrative — Flush 3-Column Hairline Split */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="grid lg:grid-cols-3 border-t border-b border-[var(--line)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
             <div className="py-8 lg:pr-10">
-              <p className="font-mono text-xs text-[var(--fg-faint)] mb-2.5">
-                01
-              </p>
-              <h2 className="text-xl font-semibold tracking-tight text-[var(--fg)] mb-3">
+              <h2 className="text-h3 text-[var(--fg)] mb-3">
                 {t.aboutPage.whatIsTitle}
               </h2>
-              <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 {t.aboutPage.whatIsDescription}
               </p>
             </div>
 
             <div className="py-8 lg:px-10">
-              <p className="font-mono text-xs text-[var(--fg-faint)] mb-2.5">
-                02
-              </p>
-              <h2 className="text-xl font-semibold tracking-tight text-[var(--fg)] mb-3">
+              <h2 className="text-h3 text-[var(--fg)] mb-3">
                 {t.aboutPage.whatWeBuildTitle}
               </h2>
-              <div className="space-y-3 text-sm text-[var(--fg-muted)] leading-relaxed">
+              <div className="space-y-3 text-body-m text-[var(--fg-secondary)]">
                 <p>
                   <strong className="text-[var(--fg)] font-medium">
                     {t.about.whatWeBuild.infrastructure.title}
@@ -71,13 +64,10 @@ export const About = () => {
             </div>
 
             <div className="py-8 lg:pl-10">
-              <p className="font-mono text-xs text-[var(--fg-faint)] mb-2.5">
-                03
-              </p>
-              <h2 className="text-xl font-semibold tracking-tight text-[var(--fg)] mb-3">
+              <h2 className="text-h3 text-[var(--fg)] mb-3">
                 {t.aboutPage.whyWeExistTitle}
               </h2>
-              <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
+              <p className="text-body-m text-[var(--fg-secondary)]">
                 {t.aboutPage.whyWeExistDescription}
               </p>
             </div>
@@ -85,26 +75,27 @@ export const About = () => {
         </div>
       </section>
 
-      {/* Operating Principles — Flush 2x2 Structural Grid */}
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
+      {/* Operating Principles — Flush 2x2 Shared Hairline Grid (No Numbering) */}
+      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
         <div className="vs-container">
           <div className="mb-12 max-w-2xl">
-            <p className="vs-eyebrow mb-2">{t.aboutPage.principlesEyebrow}</p>
             <h2 className="text-display-m text-[var(--fg)]">
               {t.aboutPage.principlesTitle}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[var(--line)]">
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--line)]">
             {t.aboutPage.principles.map((item, i) => (
-              <div key={i} className="p-8 lg:p-10 border-r border-b border-[var(--line)]">
-                <span className="block font-mono text-xs text-[var(--fg-faint)] mb-2.5">
-                  0{i + 1}
-                </span>
-                <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight mb-2">
+              <div
+                key={item.title}
+                className={`py-9 border-b border-[var(--line)] ${
+                  i % 2 === 0 ? 'md:pr-12 md:border-r' : 'md:pl-12'
+                }`}
+              >
+                <h3 className="text-h3 text-[var(--fg)] mb-2.5">
                   {item.title}
                 </h3>
-                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">{item.desc}</p>
+                <p className="text-body-m text-[var(--fg-secondary)] max-w-[52ch]">{item.desc}</p>
               </div>
             ))}
           </div>

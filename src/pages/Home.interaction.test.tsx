@@ -28,13 +28,13 @@ describe('Home page & Ecosystem Navigation interactions', () => {
 
   it('renders primary hero actions and supporting description in English and German', () => {
     const { unmount } = renderHome('/');
-    const exploreLink = screen.getByRole('link', { name: /Explore Services/i });
-    const aboutLink = screen.getByRole('link', { name: /About VaultScope/i });
+    const exploreLink = screen.getByRole('link', { name: /^Explore Services$/i });
+    const aboutLink = screen.getByRole('link', { name: /^About VaultScope$/i });
     expect(exploreLink.getAttribute('href')).toContain('/infrastructure');
     expect(aboutLink.getAttribute('href')).toContain('/company/about');
     expect(
       screen.getByText(
-        /We operate high-performance cloud servers and reliable SFTP storage solutions, built on open-source technologies as well as dedicated infrastructure in European data centers\./i,
+        /We operate high-performance cloud servers, reliable SFTP storage, and dedicated European infrastructure built on open.?source technology—with transparent pricing and responsible data handling\./i,
       ),
     ).toBeDefined();
     unmount();
@@ -42,20 +42,20 @@ describe('Home page & Ecosystem Navigation interactions', () => {
     renderHome('/de/');
     expect(
       screen.getByText(
-        'Wir betreiben leistungsstarke Cloud-Server, zuverlässige SFTP-Speicherlösungen und setzen auf Open-Source-Technologien sowie dedizierte Infrastruktur in europäischen Rechenzentren. Dabei stehen transparente Preise, zuverlässige Dienste und ein verantwortungsvoller Umgang mit Daten im Mittelpunkt.',
+        /Wir betreiben leistungsstarke Cloud-Server, zuverlässigen SFTP-Speicher und dedizierte europäische Infrastruktur auf Open.?Source-Basis – mit transparenten Preisen und verantwortungsvollem Umgang mit Daten\./i,
       ),
     ).toBeDefined();
   });
 
   it('presents the complete VaultScope ecosystem across OCD, Infrastructure, Software, and Documentation', () => {
     renderHome();
-    // Platform & Infrastructure
+    // Platform & Infrastructure (names appear in hero price list and product grid)
     expect(screen.getAllByText('VaultScope OCD').length).toBeGreaterThan(0);
-    expect(screen.getByText('Dedicated Servers')).toBeInTheDocument();
-    expect(screen.getByText('SFTP Storage')).toBeInTheDocument();
+    expect(screen.getAllByText('Dedicated Servers').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('SFTP Storage').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Cloud VPS').length).toBeGreaterThan(0);
-    expect(screen.getByText('Managed Infrastructure')).toBeInTheDocument();
-    expect(screen.getByText('Documentation & Guides')).toBeInTheDocument();
+    expect(screen.getAllByText('Managed Infrastructure').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Documentation & Guides').length).toBeGreaterThan(0);
 
     // First-party open-source software
     expect(screen.getByText('VAMOS')).toBeInTheDocument();
@@ -67,13 +67,13 @@ describe('Home page & Ecosystem Navigation interactions', () => {
     expect(screen.queryByText('Hosted in Germany')).not.toBeInTheDocument();
 
     // Principles
-    expect(screen.getByText('Our Principles')).toBeInTheDocument();
+    expect(screen.getByText('Why choose VaultScope')).toBeInTheDocument();
     expect(screen.getByText('Transparency')).toBeInTheDocument();
     expect(screen.getByText('Community')).toBeInTheDocument();
     expect(screen.getByText('Trust')).toBeInTheDocument();
 
     // Open-Source Partners Ecosystem
-    expect(screen.getByText('Built alongside the open-source ecosystem.')).toBeInTheDocument();
+    expect(screen.getByText('Built alongside the open\u2011source ecosystem.')).toBeInTheDocument();
     expect(screen.getByAltText('FTHR Clips')).toHaveAttribute(
       'src',
       '/assets/partners/fthrclips-logo.png',
@@ -84,19 +84,11 @@ describe('Home page & Ecosystem Navigation interactions', () => {
     );
   });
 
-  it('supports touch tap-to-reveal toggle on interactive product showcases', async () => {
+  it('displays product specifications directly without a Specs toggle button', () => {
     renderHome();
-    const user = userEvent.setup();
-
-    const inspectButtons = screen.getAllByRole('button', { name: /Specs/i });
-    expect(inspectButtons.length).toBeGreaterThan(0);
-
-    const firstInspect = inspectButtons[0];
-    expect(firstInspect.getAttribute('aria-expanded')).toBe('false');
-
-    await user.click(firstInspect);
-    expect(firstInspect.getAttribute('aria-expanded')).toBe('true');
-    expect(firstInspect.closest('article')?.getAttribute('data-revealed')).toBe('true');
+    expect(screen.queryByRole('button', { name: /Specs/i })).toBeNull();
+    expect(screen.getByText('sftp.vaultscope.de:2022')).toBeInTheDocument();
+    expect(screen.getByText(/Portable OCI & Compose export to any VPS/i)).toBeInTheDocument();
   });
 
   it('allows switching live catalog category filter buttons', async () => {

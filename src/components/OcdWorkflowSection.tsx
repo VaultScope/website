@@ -46,22 +46,21 @@ export const OcdWorkflowSection: React.FC = () => {
       <div className="vs-container">
         {/* Section Header + Segmented Stage Tabs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <span className="vs-eyebrow block mb-2">{wf.eyebrow}</span>
-            <h2 className="text-display-m text-[var(--fg)] mb-2.5">{wf.title}</h2>
-            <p className="text-body-m text-[var(--fg-muted)]">{wf.subtitle}</p>
+          <div className="max-w-2xl space-y-2.5">
+            <h2 className="text-display-m text-[var(--fg)]">{wf.title}</h2>
+            <p className="text-body-m text-[var(--fg-secondary)]">{wf.subtitle}</p>
           </div>
 
           <div
             role="tablist"
             aria-label={wf.tabListLabel}
-            className="inline-flex flex-wrap sm:flex-nowrap max-w-full overflow-x-auto items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[var(--bg-surface)] border border-[var(--line)] self-start lg:self-auto"
+            className="inline-flex flex-wrap sm:flex-nowrap max-w-full overflow-x-auto items-center gap-1 p-1 rounded-[var(--radius-md)] bg-[var(--bg-input)] border border-[var(--line-control)] self-start lg:self-auto"
           >
             {(
               [
-                { id: 'deploy', num: '01', label: wf.tabs.deploy },
-                { id: 'manage', num: '02', label: wf.tabs.manage },
-                { id: 'migrate', num: '03', label: wf.tabs.migrate },
+                { id: 'deploy', num: '1', label: wf.tabs.deploy },
+                { id: 'manage', num: '2', label: wf.tabs.manage },
+                { id: 'migrate', num: '3', label: wf.tabs.migrate },
               ] as const
             ).map((tab) => {
               const active = phase === tab.id;
@@ -72,15 +71,15 @@ export const OcdWorkflowSection: React.FC = () => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setPhase(tab.id)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
                     active
                       ? 'bg-[var(--fg)] text-[var(--bg)]'
-                      : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                      : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                   }`}
                 >
                   <span
-                    className={`font-mono text-[10px] ${
-                      active ? 'opacity-70' : 'text-[var(--fg-faint)]'
+                    className={`text-xs tabular-nums ${
+                      active ? 'opacity-75' : 'text-[var(--fg-muted)]'
                     }`}
                   >
                     {tab.num}
@@ -134,7 +133,7 @@ export const OcdWorkflowSection: React.FC = () => {
                   <Terminal className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
                   <span>{wf.deploy.configTitle}</span>
                 </div>
-                <span className="font-mono text-[11px] text-[var(--fg-faint)]">
+                <span className="font-mono text-xs text-[var(--fg-secondary)]">
                   docker-compose.yml
                 </span>
               </div>
@@ -158,10 +157,10 @@ export const OcdWorkflowSection: React.FC = () => {
                         key={opt.id}
                         type="button"
                         onClick={() => setTarget(opt.id)}
-                        className={`px-3.5 py-2.5 rounded-md border text-left text-xs font-medium transition-colors cursor-pointer ${
+                        className={`px-3.5 py-2.5 rounded-[var(--radius-sm)] border text-left text-xs font-medium transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[var(--bg-elevated)] border-[var(--fg)] text-[var(--fg)]'
-                            : 'bg-[var(--bg-surface)] border-[var(--line)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--line-strong)]'
+                            ? 'bg-[var(--bg-hover)] border-[var(--fg)] text-[var(--fg)]'
+                            : 'bg-[var(--bg)] border-[var(--line-control)] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:border-[var(--fg)]'
                         }`}
                       >
                         {opt.label}
@@ -184,17 +183,17 @@ export const OcdWorkflowSection: React.FC = () => {
                         key={prof.vcpu}
                         type="button"
                         onClick={() => setComputeIdx(idx)}
-                        className={`px-3.5 py-2.5 rounded-md border text-left font-mono text-xs transition-colors cursor-pointer ${
+                        className={`px-3.5 py-2.5 rounded-[var(--radius-sm)] border text-left text-xs tabular-nums transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[var(--bg-elevated)] border-[var(--fg)] text-[var(--fg)]'
-                            : 'bg-[var(--bg-surface)] border-[var(--line)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--line-strong)]'
+                            ? 'bg-[var(--bg-hover)] border-[var(--fg)] text-[var(--fg)]'
+                            : 'bg-[var(--bg)] border-[var(--line-control)] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:border-[var(--fg)]'
                         }`}
                       >
                         <div className="font-semibold">
                           {prof.vcpu} {wf.deploy.vcpuUnit}
                         </div>
-                        <div className="text-[11px] text-[var(--fg-muted)]">
-                          {prof.ram} {wf.deploy.ramUnit} · {prof.nvme} {wf.deploy.nvmeUnit}
+                        <div className="text-xs text-[var(--fg-secondary)]">
+                          {prof.ram} {wf.deploy.ramUnit}, {prof.nvme} {wf.deploy.nvmeUnit}
                         </div>
                       </button>
                     );
@@ -208,13 +207,13 @@ export const OcdWorkflowSection: React.FC = () => {
                   type="button"
                   onClick={() => setRootless((v) => !v)}
                   aria-pressed={rootless}
-                  className="p-3.5 rounded-md bg-[var(--bg-surface)] border border-[var(--line)] hover:border-[var(--line-strong)] flex items-center justify-between gap-3 text-left cursor-pointer"
+                  className="p-3.5 rounded-[var(--radius-sm)] bg-[var(--bg)] border border-[var(--line-control)] hover:border-[var(--fg)] flex items-center justify-between gap-3 text-left cursor-pointer"
                 >
                   <div>
                     <div className="text-xs font-medium text-[var(--fg)]">
                       {wf.deploy.isolationLabel}
                     </div>
-                    <div className="text-[11px] text-[var(--fg-muted)]">
+                    <div className="text-xs text-[var(--fg-secondary)]">
                       {wf.deploy.isolationDesc}
                     </div>
                   </div>
@@ -225,13 +224,13 @@ export const OcdWorkflowSection: React.FC = () => {
                   type="button"
                   onClick={() => setAutoTls((v) => !v)}
                   aria-pressed={autoTls}
-                  className="p-3.5 rounded-md bg-[var(--bg-surface)] border border-[var(--line)] hover:border-[var(--line-strong)] flex items-center justify-between gap-3 text-left cursor-pointer"
+                  className="p-3.5 rounded-[var(--radius-sm)] bg-[var(--bg)] border border-[var(--line-control)] hover:border-[var(--fg)] flex items-center justify-between gap-3 text-left cursor-pointer"
                 >
                   <div>
                     <div className="text-xs font-medium text-[var(--fg)]">
                       {wf.deploy.autoTlsLabel}
                     </div>
-                    <div className="text-[11px] text-[var(--fg-muted)]">
+                    <div className="text-xs text-[var(--fg-secondary)]">
                       {wf.deploy.autoTlsDesc}
                     </div>
                   </div>
@@ -240,18 +239,18 @@ export const OcdWorkflowSection: React.FC = () => {
               </div>
 
               {/* Live Manifest Summary */}
-              <div className="rounded-md bg-[var(--bg-surface)] border border-[var(--line)] p-4 font-mono text-xs space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-[var(--fg-faint)]">
+              <div className="pt-4 border-t border-[var(--line)] text-xs space-y-2">
+                <div className="flex items-center justify-between text-xs text-[var(--fg-secondary)]">
                   <span>{wf.deploy.manifestLabel}</span>
-                  <span>{targetSlug}</span>
+                  <span className="font-mono">{targetSlug}</span>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--fg)] pt-2 border-t border-[var(--line)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--fg)] tabular-nums">
                   <span>
-                    {selectedCompute.vcpu} {wf.deploy.vcpuUnit} · {selectedCompute.ram}{' '}
-                    {wf.deploy.ramUnit} · {selectedCompute.nvme} {wf.deploy.nvmeUnit}
+                    {selectedCompute.vcpu} {wf.deploy.vcpuUnit}, {selectedCompute.ram}{' '}
+                    {wf.deploy.ramUnit}, {selectedCompute.nvme} {wf.deploy.nvmeUnit}
                   </span>
                   <span className="text-[var(--fg-secondary)]">
-                    {rootless ? wf.deploy.isolationActive : wf.deploy.isolationStandard} ·{' '}
+                    {rootless ? wf.deploy.isolationActive : wf.deploy.isolationStandard},{' '}
                     {autoTls ? wf.deploy.tlsAutomatic : wf.deploy.tlsInternal}
                   </span>
                 </div>
@@ -330,7 +329,7 @@ export const OcdWorkflowSection: React.FC = () => {
                           <span className="w-1.5 h-1.5 rounded-full bg-[var(--ok)] shrink-0" />
                           <span className="text-[var(--fg)] font-medium truncate">{c.name}</span>
                         </div>
-                        <div className="flex items-center gap-4 text-[11px] text-[var(--fg-muted)] shrink-0">
+                        <div className="flex items-center gap-4 text-xs text-[var(--fg-secondary)] shrink-0">
                           <span className="hidden sm:inline">{c.net}</span>
                           <span>{c.host}</span>
                         </div>
@@ -356,7 +355,7 @@ export const OcdWorkflowSection: React.FC = () => {
                       <div className="text-xs font-semibold text-[var(--fg)]">
                         {wf.manage.sharedSecrets}
                       </div>
-                      <p className="text-[11px] text-[var(--fg-muted)]">
+                      <p className="text-xs text-[var(--fg-secondary)]">
                         {wf.manage.sharedSecretsDesc}
                       </p>
                     </div>
@@ -365,7 +364,7 @@ export const OcdWorkflowSection: React.FC = () => {
                       <div className="text-xs font-semibold text-[var(--fg)]">
                         {wf.manage.automatedTls}
                       </div>
-                      <p className="text-[11px] text-[var(--fg-muted)]">
+                      <p className="text-xs text-[var(--fg-secondary)]">
                         {wf.manage.automatedTlsDesc}
                       </p>
                     </div>
@@ -374,7 +373,7 @@ export const OcdWorkflowSection: React.FC = () => {
                       <div className="text-xs font-semibold text-[var(--fg)]">
                         {wf.manage.persistentVolumes}
                       </div>
-                      <p className="text-[11px] text-[var(--fg-muted)]">
+                      <p className="text-xs text-[var(--fg-secondary)]">
                         {wf.manage.persistentVolumesDesc}
                       </p>
                     </div>
@@ -449,7 +448,7 @@ export const OcdWorkflowSection: React.FC = () => {
                       <Layers className="w-3 h-3 text-[var(--fg-secondary)] shrink-0" />
                       <span>{artifact.file}</span>
                     </div>
-                    <div className="text-[11px] text-[var(--fg-muted)] font-sans mt-1">
+                    <div className="text-xs text-[var(--fg-secondary)] font-sans mt-1">
                       {artifact.desc}
                     </div>
                   </div>

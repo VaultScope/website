@@ -27,6 +27,7 @@ export const Cancellation = () => {
       />
 
       <PageHero
+        surface="page"
         title={isDe ? 'Widerrufsbelehrung' : 'Cancellation Policy'}
         description={
           isDe

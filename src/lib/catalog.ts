@@ -28,8 +28,11 @@ export interface NormalizedSpecs {
   cpu: string;
   ram: string;
   storage: string;
+  gpu: string;
   bandwidth: string;
   location: string;
+  protocols: string;
+  preorder: boolean;
   raw: Record<string, unknown>;
 }
 
@@ -69,8 +72,11 @@ export interface CatalogProduct {
   cpu: string;
   ram: string;
   storage: string;
+  gpu: string;
   bandwidth: string;
   location: string;
+  protocols: string;
+  preorder: boolean;
   description?: string;
   target?: string;
   features: string[];
@@ -218,6 +224,13 @@ export function normalizeCatalogProduct(
     specsObj.quota_gb ??
     raw.storage ??
     raw.disk;
+  const gpuRaw = specsObj.gpu;
+  const protocolsRaw = specsObj.protocols;
+  const preorderRaw = specsObj.preorder;
+  const isPreorder =
+    preorderRaw === true ||
+    String(preorderRaw ?? '').toLowerCase() === 'true' ||
+    /^pre-?order/i.test(raw.name || '');
   const bandwidthRaw =
     specsObj.bandwidth ??
     specsObj.network ??
@@ -245,6 +258,8 @@ export function normalizeCatalogProduct(
   const cpu = formatSpecValue(cpuRaw, 'vCPU');
   const ram = formatSpecValue(ramRaw, 'GB');
   const storage = formatSpecValue(storageRaw, 'GB Storage');
+  const gpu = formatSpecValue(gpuRaw);
+  const protocols = formatSpecValue(protocolsRaw);
   const bandwidth = formatSpecValue(bandwidthRaw);
   const formattedLocation = formatSpecValue(locationRaw);
   const location =
@@ -304,8 +319,11 @@ export function normalizeCatalogProduct(
     cpu,
     ram,
     storage,
+    gpu,
     bandwidth,
     location,
+    protocols,
+    preorder: isPreorder,
     description,
     target,
     features,
@@ -313,8 +331,11 @@ export function normalizeCatalogProduct(
       cpu,
       ram,
       storage,
+      gpu,
       bandwidth,
       location,
+      protocols,
+      preorder: isPreorder,
       raw: specsObj,
     },
     raw,
@@ -337,11 +358,76 @@ export function matchesProductCategory(
     case 'storage':
       return cat === 'sftp' || cat === 'storage' || prov === 'sftpgo';
     case 'odp':
-      return cat === 'odp' || cat === 'ocd';
+      return cat === 'odp' || cat === 'ocd' || prov === 'pelican' || prov === 'ocd_engine';
     case 'managed':
       return cat === 'managed';
     default:
       return false;
+  }
+}
+
+export interface CategoryCatalogSummary {
+  planCount: number;
+  inStockCount: number;
+  lowestMonthlyGross: number | null;
+  locations: string[];
+  hasPreorder: boolean;
+}
+
+function cleanLocationCity(rawLoc: unknown): string | null {
+  if (typeof rawLoc !== 'string') return null;
+  const trimmed = rawLoc.trim();
+  if (!trimmed || isPlaceholderSpec(trimmed)) return null;
+  const city = trimmed.split(',')[0].trim();
+  return city || trimmed;
+}
+
+export function summarizeCategoryCatalog(
+  rawProducts: RawCatalogProduct[],
+  target: ProductCategoryFilter,
+  taxRatePercent: number = DEFAULT_TAX_RATE_PERCENT
+): CategoryCatalogSummary {
+  const normalized = rawProducts
+    .filter((p) => !p.hidden)
+    .map((p) => normalizeCatalogProduct(p, taxRatePercent))
+    .filter((p) => matchesProductCategory(p, target));
+
+  const inStockPlans = normalized.filter((p) => p.inStock && p.grossMonthly > 0);
+  const lowestMonthlyGross =
+    inStockPlans.length > 0
+      ? Math.min(...inStockPlans.map((p) => p.grossMonthly))
+      : null;
+
+  const locSet = new Set<string>();
+  for (const p of normalized) {
+    const rawLoc = p.specs.raw?.location ?? p.specs.raw?.region;
+    const city = cleanLocationCity(rawLoc);
+    if (city) locSet.add(city);
+  }
+  const locations = Array.from(locSet).sort((a, b) => a.localeCompare(b));
+
+  return {
+    planCount: normalized.length,
+    inStockCount: inStockPlans.length,
+    lowestMonthlyGross,
+    locations,
+    hasPreorder: normalized.some((p) => p.preorder),
+  };
+}
+
+export interface OcdAppCounts {
+  total: number;
+  managed: number;
+}
+
+export async function fetchOcdAppCounts(): Promise<OcdAppCounts | null> {
+  try {
+    const apps = await api.get<Array<{ allow_managed_commercial?: boolean }>>('/storefront/ocd/apps');
+    if (!Array.isArray(apps) || apps.length === 0) return null;
+    const managed = apps.filter((a) => a && a.allow_managed_commercial === true).length;
+    return { total: apps.length, managed };
+  } catch {
+    return null;
   }
 }
 

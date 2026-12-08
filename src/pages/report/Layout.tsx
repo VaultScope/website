@@ -5,16 +5,12 @@ export function ReportLayout() {
   const lp = useLocalePath();
 
   return (
-    <div className="vs-container pt-28 lg:pt-32 pb-24">
-      <div className="mb-10 border-b border-[var(--line)] pb-6">
-        <span className="inline-flex items-center gap-2 text-xs font-mono text-[var(--accent-bright)] mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-bright)]" />
-          Abuse &amp; Legal Compliance
-        </span>
-        <h1 className="text-display-m font-semibold tracking-tight text-foreground mb-2">Report an Issue</h1>
-        <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+    <div className="vs-container pt-14 lg:pt-20 pb-24">
+      <div className="mb-10 border-b border-[var(--line)] pb-6 space-y-2.5">
+        <h1 className="text-display-m font-semibold tracking-tight text-[var(--fg)]">Report an Issue</h1>
+        <p className="text-body-m text-[var(--fg-secondary)] max-w-2xl">
           Please select the appropriate category below to submit a structured report for our abuse and compliance team at{' '}
-          <a href="mailto:info@vaultscope.de" className="text-[var(--accent-bright)] underline underline-offset-4">
+          <a href="mailto:info@vaultscope.de" className="vs-link font-medium">
             info@vaultscope.de
           </a>.
         </p>
@@ -28,10 +24,10 @@ export function ReportLayout() {
             <NavLink
               to={lp('/report/abuse')}
               className={({ isActive }) =>
-                `py-3 text-xs font-mono transition-colors ${
+                `py-3 text-sm transition-colors ${
                   isActive
-                    ? 'text-[var(--accent-bright)] font-semibold pl-3 border-l-2 border-[var(--accent-bright)]'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'text-[var(--link)] font-semibold pl-3 border-l-2 border-[var(--link)]'
+                    : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                 }`
               }
             >
@@ -40,10 +36,10 @@ export function ReportLayout() {
             <NavLink
               to={lp('/report/dmca')}
               className={({ isActive }) =>
-                `py-3 text-xs font-mono transition-colors ${
+                `py-3 text-sm transition-colors ${
                   isActive
-                    ? 'text-[var(--accent-bright)] font-semibold pl-3 border-l-2 border-[var(--accent-bright)]'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'text-[var(--link)] font-semibold pl-3 border-l-2 border-[var(--link)]'
+                    : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                 }`
               }
             >
@@ -52,10 +48,10 @@ export function ReportLayout() {
             <NavLink
               to={lp('/report/other')}
               className={({ isActive }) =>
-                `py-3 text-xs font-mono transition-colors ${
+                `py-3 text-sm transition-colors ${
                   isActive
-                    ? 'text-[var(--accent-bright)] font-semibold pl-3 border-l-2 border-[var(--accent-bright)]'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'text-[var(--link)] font-semibold pl-3 border-l-2 border-[var(--link)]'
+                    : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                 }`
               }
             >
@@ -64,21 +60,21 @@ export function ReportLayout() {
           </nav>
 
           <div className="space-y-3">
-            <div className="text-xs font-mono uppercase tracking-[0.06em] text-[var(--accent-bright)]">
+            <div className="text-[13px] font-semibold text-[var(--fg)]">
               Compliance &amp; Response Protocol
             </div>
-            <dl className="space-y-2.5 text-xs">
+            <dl className="space-y-2.5 text-[13px]">
               <div className="flex justify-between gap-4 border-b border-[var(--line)] pb-2">
-                <dt className="text-[var(--fg-muted)]">Abuse Desk</dt>
-                <dd className="font-mono text-[var(--fg)]">info@vaultscope.de</dd>
+                <dt className="text-[var(--fg-secondary)]">Abuse Desk</dt>
+                <dd className="text-[var(--fg)]">info@vaultscope.de</dd>
               </div>
               <div className="flex justify-between gap-4 border-b border-[var(--line)] pb-2">
-                <dt className="text-[var(--fg-muted)]">Jurisdiction</dt>
-                <dd className="font-mono text-[var(--fg)]">Germany (EU / GDPR)</dd>
+                <dt className="text-[var(--fg-secondary)]">Jurisdiction</dt>
+                <dd className="text-[var(--fg)]">Germany (EU / GDPR)</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-[var(--fg-muted)]">Required Evidence</dt>
-                <dd className="font-mono text-[var(--fg)]">UTC Timestamps + IP/URL</dd>
+                <dt className="text-[var(--fg-secondary)]">Required Evidence</dt>
+                <dd className="text-[var(--fg)]">UTC Timestamps + IP/URL</dd>
               </div>
             </dl>
           </div>

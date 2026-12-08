@@ -204,7 +204,7 @@ export const SEO_GUIDES: SeoGuide[] = [
           bullets: [
             '100% dedicated physical resources with zero hypervisor contention',
             'Configurable hardware add-ons and custom partitioning notes during checkout',
-            'Transparent provisioning lead time of up to 7 business days for custom builds',
+            'Transparent provisioning lead time of up to 7 business days for standard builds (up to 2 weeks for pre-order servers)',
           ],
         },
         {
@@ -235,7 +235,7 @@ export const SEO_GUIDES: SeoGuide[] = [
           bullets: [
             '100 % exklusive Hardware-Ressourcen ohne Hypervisor-Overhead',
             'Individuelle Hardware-Optionen und Partitionierungshinweise bei Bestellung',
-            'Klare Bereitstellungszeit von regulär bis zu 7 Werktagen nach Zahlungseingang',
+            'Klare Bereitstellungszeit von regulär bis zu 7 Werktagen für Standardkonfigurationen (bis zu 2 Wochen bei Vorbestellungen)',
           ],
         },
         {
@@ -332,7 +332,7 @@ export const SEO_GUIDES: SeoGuide[] = [
           heading: 'When Dedicated Bare-Metal Servers Win',
           paragraphs: [
             'If you run your own hypervisor (such as Proxmox VE), heavy relational databases, or sustained high-I/O workloads, unshared physical CPU cores and dedicated RAID/HDD arrays eliminate virtualization overhead.',
-            'Configurable dedicated servers at VaultScope support custom hardware add-ons, multi-month billing cycles (monthly through triennially), and transparent provisioning within up to 7 business days.',
+            'Configurable dedicated servers at VaultScope support custom hardware add-ons, multi-month billing cycles (monthly through triennially), and transparent provisioning within up to 7 business days for standard builds (up to 2 weeks for pre-order servers).',
           ],
         },
       ],
@@ -363,7 +363,7 @@ export const SEO_GUIDES: SeoGuide[] = [
           heading: 'Wann sich ein Dedizierter Bare-Metal-Server lohnt',
           paragraphs: [
             'Für eigene Hypervisoren (z. B. Proxmox VE), große Datenbank-Cluster oder dauerhaft hohe I/O-Last bietet physische Hardware ohne Hypervisor-Layer maximale Planbarkeit.',
-            'Konfigurierbare Dedicated Server bei VaultScope bieten individuelle Hardware-Upgrades, wählbare Laufzeiten (monatlich bis dreijährlich) und eine reguläre Bereitstellungszeit von bis zu 7 Werktagen.',
+            'Konfigurierbare Dedicated Server bei VaultScope bieten individuelle Hardware-Upgrades, wählbare Laufzeiten (monatlich bis dreijährlich) und eine reguläre Bereitstellungszeit von bis zu 7 Werktagen für Standardkonfigurationen (bis zu 2 Wochen bei Vorbestellungen).',
           ],
         },
       ],
