@@ -528,10 +528,10 @@ html[data-theme='light'] .vs-band-brand .vs-surface-page {
 
 .text-display-xl {
   font-family: var(--font-heading);
-  font-size: clamp(2.5rem, 5.2vw, 5.25rem); /* 40px mobile -> 74.9px @1440 -> 84px max */
+  font-size: clamp(2.5rem, 1.35rem + 4vw, 5.25rem); /* 40px @390 -> 79.2px @1440 -> 84px @2560 */
   font-weight: 600;
-  line-height: 1.03;
-  letter-spacing: -0.042em;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
@@ -845,7 +845,7 @@ html[data-theme='light'] .vs-partner-fthr {
   color: var(--cta-fg);
   border: 1px solid var(--cta-bg);
   touch-action: manipulation;
-  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+  transition: background-color 130ms cubic-bezier(0.2, 0, 0, 1), border-color 130ms cubic-bezier(0.2, 0, 0, 1), color 130ms cubic-bezier(0.2, 0, 0, 1), transform 110ms cubic-bezier(0.2, 0, 0, 1);
   cursor: pointer;
 }
 
@@ -853,6 +853,11 @@ html[data-theme='light'] .vs-partner-fthr {
 .btn-primary:hover:not(:disabled) {
   background-color: var(--cta-hover);
   border-color: var(--cta-hover);
+}
+
+.vs-btn-primary:active:not(:disabled),
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .vs-btn-primary:disabled,
@@ -877,13 +882,17 @@ html[data-theme='light'] .vs-partner-fthr {
   color: #FFFFFF;
   border: 1px solid var(--brand);
   touch-action: manipulation;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 130ms cubic-bezier(0.2, 0, 0, 1), border-color 130ms cubic-bezier(0.2, 0, 0, 1), color 130ms cubic-bezier(0.2, 0, 0, 1), transform 110ms cubic-bezier(0.2, 0, 0, 1);
   cursor: pointer;
 }
 
 .vs-btn-accent:hover:not(:disabled) {
   background-color: var(--brand-hover);
   border-color: var(--brand-hover);
+}
+
+.vs-btn-accent:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .vs-btn-secondary,
@@ -904,8 +913,13 @@ html[data-theme='light'] .vs-partner-fthr {
   color: var(--fg);
   border: 1px solid var(--line-control);
   touch-action: manipulation;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 130ms cubic-bezier(0.2, 0, 0, 1), border-color 130ms cubic-bezier(0.2, 0, 0, 1), color 130ms cubic-bezier(0.2, 0, 0, 1), transform 110ms cubic-bezier(0.2, 0, 0, 1);
   cursor: pointer;
+}
+
+.vs-btn-secondary:active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .vs-btn-secondary:hover:not(:disabled),
@@ -1074,6 +1088,36 @@ html[data-theme='light'] .vs-partner-fthr {
   height: 1px;
   width: 100%;
   background-color: var(--line);
+}
+
+/* Trigger-anchored interruptible menu & popover transition (180ms ease-out) */
+@keyframes vs-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vs-menu-motion {
+  transform-origin: top center;
+  animation: vs-menu-enter 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.vs-menu-motion-right {
+  transform-origin: top right;
+  animation: vs-menu-enter 170ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-menu-motion,
+  .vs-menu-motion-right {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -33,7 +33,7 @@ import {
   Milestone,
   Palette,
 } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
@@ -187,10 +187,12 @@ const LanguageSwitcher = ({
   open,
   onToggle,
   onClose,
+  triggerRef,
 }: {
   open: boolean;
   onToggle: () => void;
   onClose: () => void;
+  triggerRef?: React.RefObject<HTMLButtonElement | null>;
 }) => {
   const { locale, switchLocale, t } = useLanguage();
 
@@ -202,6 +204,7 @@ const LanguageSwitcher = ({
   return (
     <div className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={onToggle}
         aria-label={t.common.selectLanguage}
@@ -229,7 +232,7 @@ const LanguageSwitcher = ({
           aria-label={t.common.language}
           className="absolute right-0 top-full pt-2 z-50 w-44"
         >
-          <div className="vs-dropdown-panel p-1.5">
+          <div className="vs-dropdown-panel vs-menu-motion-right p-1.5">
             <div className="flex flex-col gap-0.5">
               {languages.map((lang) => {
                 const active = locale === lang.code;
@@ -464,7 +467,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
       {open && (
         <ul
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-64 overflow-y-auto vs-dropdown-panel p-1.5 space-y-0.5"
+          className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-64 overflow-y-auto vs-dropdown-panel vs-menu-motion p-1.5 space-y-0.5"
         >
           {options.map((opt, idx) => {
             const isSelected = opt.value === value;
@@ -552,15 +555,19 @@ interface MegaMenuSection {
 
 export const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState<string | null>('nav-products');
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>('nav-infrastructure');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const location = useLocation();
+  const navigationType = useNavigationType();
   const navRef = useRef<HTMLElement>(null);
   const megaPanelRef = useRef<HTMLDivElement>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const langTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const userTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
   const pointerHistoryRef = useRef<Array<{ x: number; y: number; t: number }>>([]);
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -905,10 +912,14 @@ export const Navbar = () => {
     setOpenMenuId(null);
     setLangMenuOpen(false);
     setUserMenuOpen(false);
-    if (!location.hash) {
-      window.scrollTo(0, 0);
+    if (!location.hash && navigationType !== 'POP') {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      } catch {
+        window.scrollTo(0, 0);
+      }
     }
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, navigationType]);
 
   useEffect(() => {
     if (mobileOpen) {
@@ -936,9 +947,18 @@ export const Navbar = () => {
           setOpenMenuId(null);
           activeTrigger?.focus();
         }
-        setLangMenuOpen(false);
-        setUserMenuOpen(false);
-        setMobileOpen(false);
+        if (langMenuOpen) {
+          setLangMenuOpen(false);
+          langTriggerRef.current?.focus();
+        }
+        if (userMenuOpen) {
+          setUserMenuOpen(false);
+          userTriggerRef.current?.focus();
+        }
+        if (mobileOpen) {
+          setMobileOpen(false);
+          mobileTriggerRef.current?.focus();
+        }
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -947,7 +967,7 @@ export const Navbar = () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [openMenuId]);
+  }, [openMenuId, langMenuOpen, userMenuOpen, mobileOpen]);
 
   const activeMegaSection = MEGA_MENUS.find((m) => m.id === openMenuId) || null;
 
@@ -1034,6 +1054,7 @@ export const Navbar = () => {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <LanguageSwitcher
             open={langMenuOpen}
+            triggerRef={langTriggerRef}
             onToggle={() => {
               setOpenMenuId(null);
               setUserMenuOpen(false);
@@ -1058,6 +1079,7 @@ export const Navbar = () => {
                 </Link>
 
                 <button
+                  ref={userTriggerRef}
                   type="button"
                   onClick={() => {
                     setOpenMenuId(null);
@@ -1076,7 +1098,7 @@ export const Navbar = () => {
 
                 {userMenuOpen && (
                   <div role="menu" className="absolute right-0 top-full pt-2 z-50 w-56">
-                    <div className="vs-dropdown-panel p-1.5 space-y-1">
+                    <div className="vs-dropdown-panel vs-menu-motion-right p-1.5 space-y-1">
                       <div className="px-3 py-2 border-b border-[var(--line)]">
                         <p className="text-[13px] font-medium text-[var(--fg)] truncate">{user.name}</p>
                         <p className="text-xs text-[var(--fg-secondary)] truncate">{user.email}</p>
@@ -1154,6 +1176,7 @@ export const Navbar = () => {
           </div>
 
           <button
+            ref={mobileTriggerRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
@@ -1177,7 +1200,7 @@ export const Navbar = () => {
           className="hidden lg:block absolute inset-x-0 top-full pt-2 z-50"
         >
           <div className="vs-container">
-            <div className="rounded-[var(--radius-md)] vs-squircle bg-[var(--bg-menu)] border border-[var(--line-control)] shadow-[var(--shadow-lg)] p-6 xl:p-7">
+            <div className="rounded-[var(--radius-md)] vs-squircle vs-menu-motion bg-[var(--bg-menu)] border border-[var(--line-control)] shadow-[var(--shadow-lg)] p-6 xl:p-7">
               <div className="grid grid-cols-12 divide-x divide-[var(--line)]">
                 {activeMegaSection.groups.map((group, gIdx) => (
                   <div

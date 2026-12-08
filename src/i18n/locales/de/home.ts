@@ -6,11 +6,11 @@ export const home = {
   },
   hero: {
     tag: 'EUROPÄISCHE INFRASTRUKTUR & SOFTWARE',
-    headline: 'Infrastruktur und Software – gemeinsam entwickelt in Deutschland.',
+    headline: 'Apps deployen. Server betreiben. Backups sichern.',
     subtext:
-      'Wir betreiben leistungsstarke Cloud-Server, zuverlässigen SFTP-Speicher und dedizierte europäische Infrastruktur auf Open\u2011Source-Basis – mit transparenten Preisen und verantwortungsvollem Umgang mit Daten.',
+      'Starten Sie Docker-Apps auf verwalteten EU-Nodes oder Ihrem eigenen Linux-Server, mieten Sie dedizierte Bare\u2011Metal-Hardware oder sichern Sie Backups auf verschlüsseltem SFTP-Speicher – entwickelt in Deutschland.',
     ctaPrimary: 'Services entdecken',
-    ctaSecondary: 'Konto erstellen',
+    ctaSecondary: 'Tarife & Preise ansehen',
     stats: [
       { value: 'DE', label: 'Gehostet in Deutschland' },
       { value: 'DE / EU', label: 'Datenhaltung (DSGVO)' },
@@ -20,9 +20,9 @@ export const home = {
   },
   infrastructure: {
     tag: 'UNSERE SERVICES',
-    headline: 'Was wir bereitstellen',
+    headline: 'Das passende Modell für Ihren Workload.',
     subtext:
-      'Verlässliche Server- und Speicherlösungen für Entwickler und Teams – ganz ohne unnötige Cloud-Komplexität.',
+      'Starten Sie mit Container-Apps, exklusiver Bare\u2011Metal-Hardware oder verschlüsseltem Backup-Speicher – direkter Zugriff, transparente Spezifikationen und ohne Lock\u2011in.',
     pricingNotice: 'Klare, verlässliche Monatspreise.',
     cards: [
       {

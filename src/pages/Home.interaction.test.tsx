@@ -17,32 +17,34 @@ function renderHome(initialEntry = '/') {
 }
 
 describe('Home page & Ecosystem Navigation interactions', () => {
-  it('renders editorial company hero with brand slogan and non-pixel geometric display typography', () => {
+  it('renders action-oriented hero headline without empty eyebrow and with non-pixel geometric display typography', () => {
     renderHome();
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1).toBeDefined();
     expect(h1.className).not.toContain('font-pixel');
-    expect(h1.textContent).toContain('Infrastructure and software, engineered together in Germany.');
-    expect(screen.getByText(/Beyond Today\. Built For What's Next\./i)).toBeInTheDocument();
+    expect(h1.textContent).toContain('Deploy apps. Run servers. Store backups.');
+    expect(screen.queryByText(/Beyond Today\. Built For What's Next\./i)).toBeNull();
   });
 
   it('renders primary hero actions and supporting description in English and German', () => {
     const { unmount } = renderHome('/');
-    const exploreLink = screen.getByRole('link', { name: /^Explore Services$/i });
-    const aboutLink = screen.getByRole('link', { name: /^About VaultScope$/i });
+    const exploreLink = screen.getByRole('link', { name: /^Explore services$/i });
+    const plansLink = screen.getByRole('link', { name: /^View plans and pricing$/i });
     expect(exploreLink.getAttribute('href')).toContain('/infrastructure');
-    expect(aboutLink.getAttribute('href')).toContain('/company/about');
+    expect(plansLink.getAttribute('href')).toBe('#catalog');
     expect(
       screen.getByText(
-        /We operate high-performance cloud servers, reliable SFTP storage, and dedicated European infrastructure built on open.?source technology—with transparent pricing and responsible data handling\./i,
+        /Deploy Docker apps on managed European nodes or your own Linux server, rent dedicated bare.?metal hardware, or store backups on encrypted SFTP storage — engineered in Germany\./i,
       ),
     ).toBeDefined();
     unmount();
 
     renderHome('/de/');
+    const deH1 = screen.getByRole('heading', { level: 1 });
+    expect(deH1.textContent).toContain('Apps deployen. Server betreiben. Backups sichern.');
     expect(
       screen.getByText(
-        /Wir betreiben leistungsstarke Cloud-Server, zuverlässigen SFTP-Speicher und dedizierte europäische Infrastruktur auf Open.?Source-Basis – mit transparenten Preisen und verantwortungsvollem Umgang mit Daten\./i,
+        /Starten Sie Docker-Apps auf verwalteten EU-Nodes oder Ihrem eigenen Linux-Server, mieten Sie dedizierte Bare.?Metal-Hardware oder sichern Sie Backups auf verschlüsseltem SFTP-Speicher – entwickelt in Deutschland\./i,
       ),
     ).toBeDefined();
   });

@@ -380,7 +380,7 @@ export const Home = () => {
       ],
       summary: catalogSummaries.vps,
       href: '/infrastructure/cloud/',
-      cta: isDe ? 'Mehr erfahren' : 'Learn More',
+      cta: isDe ? 'Auf die Warteliste' : 'Join waitlist',
     },
     {
       id: 'managed',
@@ -412,7 +412,7 @@ export const Home = () => {
       ],
       summary: catalogSummaries.managed,
       href: '/infrastructure/managed/',
-      cta: isDe ? 'Mehr erfahren' : 'Learn More',
+      cta: isDe ? 'Architektur anfragen' : 'Request architecture',
     },
     {
       id: 'docs',
@@ -559,23 +559,19 @@ export const Home = () => {
       />
 
       {/* ─── SECTION 1: FULL-WIDTH FLAT BRAND PURPLE HERO + LIVE PRICE LIST ─── */}
-      <section className="vs-band-brand py-16 md:py-20 lg:py-24">
+      <section className="vs-band-brand py-14 md:py-16 lg:py-20">
         <div className="vs-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <p className="text-[13px] font-medium text-[#D9CCFF]">
-                Beyond Today. Built For What&apos;s Next.
-              </p>
-
-              <h1 className="text-display-xl text-[#FAFAFA] max-w-[16ch]">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(440px,0.95fr)] gap-10 lg:gap-12 xl:gap-16 items-end">
+            <div className="space-y-6">
+              <h1 className="text-display-xl text-[#FAFAFA] max-w-[17.5ch]">
                 {t.home.hero.headline}
               </h1>
 
-              <p className="text-body-l text-[#D9CCFF] max-w-[52ch]">
+              <p className="text-body-l text-[#D9CCFF] max-w-[54ch]">
                 {t.home.hero.subtext}
               </p>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">
+              <div className="flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-3 sm:gap-y-4 pt-3">
                 <Link
                   to={localePath('/infrastructure/')}
                   className="vs-btn-primary px-6"
@@ -583,30 +579,22 @@ export const Home = () => {
                   {t.home.hero.ctaPrimary}
                 </Link>
 
-                <Link
-                  to={localePath('/deploy/')}
-                  className="inline-flex items-center gap-2 py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/40 underline-offset-4 hover:decoration-white transition-colors"
+                <a
+                  href="#catalog"
+                  className="inline-flex items-center py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/45 underline-offset-4 hover:decoration-white transition-[color,text-decoration-color] duration-130"
                 >
-                  <span>VaultScope OCD</span>
-                  <span className="vs-tag-beta">Beta</span>
-                </Link>
-
-                <Link
-                  to={localePath('/company/about/')}
-                  className="inline-flex items-center py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/40 underline-offset-4 hover:decoration-white transition-colors"
-                >
-                  {isDe ? 'Über VaultScope' : 'About VaultScope'}
-                </Link>
+                  {t.home.hero.ctaSecondary}
+                </a>
               </div>
             </div>
 
             {/* Right: Live Price List on Page Background Color (#000000 dark / #FFFFFF light) */}
-            <div className="lg:col-span-5">
+            <div>
               <div
                 aria-label={isDe ? 'Produkte und Live-Preise' : 'Products and live pricing'}
                 className="vs-surface-page rounded-[var(--radius-lg)] vs-squircle overflow-hidden"
               >
-                <div className="px-5 sm:px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+                <div className="px-5 sm:px-6 py-3.5 border-b border-[var(--line)] flex items-center justify-between gap-3">
                   <h2 className="text-[13px] font-medium text-[var(--fg-secondary)]">
                     {isDe ? 'Services & Live-Preise' : 'Services & Live Pricing'}
                   </h2>
@@ -633,16 +621,19 @@ export const Home = () => {
                           ? 'Ausverkauft'
                           : 'Out of Stock'
                       : item.fallbackStatus;
+                    const reservesPricedHeight = item.id === 'storage' || item.id === 'dedicated';
 
                     return (
                       <li key={item.id}>
                         <Link
                           to={localePath(item.href)}
-                          className="group flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-4 min-h-[68px] hover:bg-[var(--bg-hover)] transition-colors"
+                          className={`group flex flex-col justify-center sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4 px-4 sm:px-6 py-3 ${
+                            reservesPricedHeight ? 'min-h-[84px]' : 'min-h-[68px]'
+                          } sm:min-h-[68px] hover:bg-[var(--bg-hover)] transition-[background-color,color] duration-130`}
                         >
-                          <div className="min-w-0 space-y-1">
+                          <div className="min-w-0 space-y-0.5">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-[15px] sm:text-base font-semibold text-[var(--fg)] group-hover:text-[var(--link)] transition-colors leading-snug">
+                              <span className="text-[15px] sm:text-base font-semibold text-[var(--fg)] group-hover:text-[var(--link)] transition-[color] duration-130 leading-snug">
                                 {item.name}
                               </span>
                               {item.beta && <span className="vs-tag-beta">Beta</span>}
@@ -651,7 +642,7 @@ export const Home = () => {
                             {loadingCatalog ? (
                               <div
                                 aria-hidden="true"
-                                className="h-4 w-32 rounded bg-[var(--bg-hover)] animate-pulse"
+                                className="h-4 w-32 rounded bg-[var(--bg-hover)]"
                               />
                             ) : catalogError ? null : lowest !== null ? (
                               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px] text-[var(--fg-secondary)]">
@@ -675,11 +666,11 @@ export const Home = () => {
                             ) : null}
                           </div>
 
-                          <div className="shrink-0 text-right">
+                          <div className="shrink-0 sm:text-right">
                             {loadingCatalog ? (
                               <div
                                 aria-hidden="true"
-                                className="h-5 w-24 rounded bg-[var(--bg-hover)] animate-pulse ml-auto"
+                                className="h-5 w-24 rounded bg-[var(--bg-hover)] sm:ml-auto"
                               />
                             ) : catalogError ? (
                               <span className="text-[13px] font-medium text-[var(--link)]">
@@ -707,26 +698,36 @@ export const Home = () => {
                   })}
                 </ul>
 
-                {anyHeroPriceVisible && (
-                  <div className="px-5 sm:px-6 py-3 border-t border-[var(--line)] text-xs text-[var(--fg-secondary)]">
-                    {taxNoteShort}
-                  </div>
-                )}
+                {/* Reserved footer row prevents layout shift when live catalog prices resolve */}
+                <div className="px-5 sm:px-6 py-3 min-h-[42px] border-t border-[var(--line)] flex items-center text-xs text-[var(--fg-secondary)]">
+                  {loadingCatalog ? (
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-3.5 w-36 rounded bg-[var(--bg-hover)]"
+                    />
+                  ) : anyHeroPriceVisible ? (
+                    <span>{taxNoteShort}</span>
+                  ) : (
+                    <span>
+                      {isDe
+                        ? 'Direkte Links zu allen Produktseiten.'
+                        : 'Direct links to every product page.'}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── SECTION 2: HOME PRODUCTS (ONE SHARED 1PX LINE GRID, FLUSH WITH CONTAINER RAIL) ─── */}
-      <section id="ecosystem" className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
+      {/* ─── SECTION 2: WORKLOAD DECISION GUIDE ("WHICH ONE FITS WHAT I'M TRYING TO DO?") ─── */}
+      <section id="ecosystem" className="scroll-mt-20 py-20 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container space-y-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl space-y-3">
               <h2 className="text-display-m text-[var(--fg)]">
-                {isDe
-                  ? 'Eine Plattform für Bereitstellung, Server und Speicher.'
-                  : 'One ecosystem across deployment, compute, and storage.'}
+                {t.home.infrastructure.headline}
               </h2>
               <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">
                 {t.home.infrastructure.subtext}
@@ -740,8 +741,9 @@ export const Home = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-[var(--line)]">
-            {productGridItems.map((item, idx) => {
+          {/* Primary Available Self-Service Workflows — Wide Horizontal Decision Rows */}
+          <div className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
+            {productGridItems.slice(0, 3).map((item) => {
               const hasPlans = Boolean(item.summary && item.summary.planCount > 0);
               const lowest = item.summary?.lowestMonthlyGross ?? null;
               const locations = item.summary?.locations.join(', ') ?? '';
@@ -760,28 +762,33 @@ export const Home = () => {
                         : 'Out of Stock'
                     : item.statusLabel;
 
-              // Flush edge padding on desktop 3-col and tablet 2-col grids
-              const col3 = idx % 3;
-              const col2 = idx % 2;
-              const edgePadClass = [
-                'py-8 border-b border-[var(--line)]',
-                col2 === 0 ? 'md:pr-8 md:border-r' : 'md:pl-8',
-                col3 === 0
-                  ? 'lg:pl-0 lg:pr-9 lg:border-r'
-                  : col3 === 1
-                    ? 'lg:px-9 lg:border-r'
-                    : 'lg:pl-9 lg:pr-0 lg:border-r-0',
-              ].join(' ');
+              const outcomeLabel =
+                item.id === 'odp'
+                  ? isDe
+                    ? 'Docker-Apps deployen'
+                    : 'Deploy Docker apps'
+                  : item.id === 'dedicated'
+                    ? isDe
+                      ? 'Dedizierte Hardware betreiben'
+                      : 'Run dedicated hardware'
+                    : isDe
+                      ? 'Verschlüsselte Backups sichern'
+                      : 'Store encrypted backups';
 
               return (
                 <article
                   key={item.id}
-                  className={`${edgePadClass} bg-[var(--bg)] flex flex-col justify-between gap-6`}
+                  className="py-9 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start"
                 >
-                  <div className="space-y-4">
+                  {/* Left: Outcome headline + Real Product Name + Status & Price */}
+                  <div className="lg:col-span-4 space-y-2.5">
                     <div className="flex items-center gap-2.5 flex-wrap min-h-[24px]">
+                      <span className="text-sm font-semibold text-[var(--link)]">
+                        {item.title}
+                      </span>
+                      {item.beta && <span className="vs-tag-beta">Beta</span>}
                       {resolvedStatus && (
-                        <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--fg-secondary)]">
+                        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--fg-secondary)]">
                           <span
                             aria-hidden="true"
                             className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -791,22 +798,42 @@ export const Home = () => {
                           <span>{resolvedStatus}</span>
                         </span>
                       )}
-                      {item.beta && <span className="vs-tag-beta">Beta</span>}
                     </div>
 
-                    <div className="space-y-2">
-                      <h3 className="text-h3 text-[var(--fg)]">
-                        <Link
-                          to={localePath(item.href)}
-                          className="hover:text-[var(--link)] transition-colors"
-                        >
-                          {item.title}
-                        </Link>
-                      </h3>
-                      <p className="text-body-m text-[var(--fg-secondary)]">{item.description}</p>
-                    </div>
+                    <h3 className="text-h3 text-[var(--fg)]">
+                      <Link
+                        to={localePath(item.href)}
+                        className="hover:text-[var(--link)] transition-[color] duration-130"
+                      >
+                        {outcomeLabel}
+                      </Link>
+                    </h3>
 
-                    <ul className="space-y-2 pt-3 border-t border-[var(--line)] text-sm text-[var(--fg-secondary)]">
+                    <div className="min-h-[38px] pt-0.5">
+                      {loadingCatalog && item.isDataDerivedStatus ? (
+                        <div
+                          aria-hidden="true"
+                          className="h-5 w-32 rounded bg-[var(--bg-hover)]"
+                        />
+                      ) : showDataDriven && lowest !== null ? (
+                        <div className="space-y-0.5">
+                          <p className="text-[15px] font-semibold text-[var(--fg)] tabular-nums whitespace-nowrap">
+                            {formatMonthlyFromPrice(lowest, isDe)}
+                          </p>
+                          <p className="text-xs text-[var(--fg-secondary)]">
+                            {locations ? `${locations} — ${taxNoteShort}` : taxNoteShort}
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {/* Center: Plain explanation + Exact Developer Decision Specs */}
+                  <div className="lg:col-span-6 space-y-4">
+                    <p className="text-body-m text-[var(--fg-secondary)] max-w-[58ch]">
+                      {item.description}
+                    </p>
+                    <ul className="space-y-1.5 text-sm text-[var(--fg-secondary)]">
                       {item.specs.map((spec, sIdx) => (
                         <li key={sIdx} className="leading-snug">
                           {'prefix' in spec && spec.prefix}
@@ -822,41 +849,85 @@ export const Home = () => {
                     </ul>
                   </div>
 
-                  <div className="pt-4 border-t border-[var(--line)] space-y-2.5">
-                    {loadingCatalog && item.isDataDerivedStatus ? (
-                      <div
-                        aria-hidden="true"
-                        className="h-5 w-32 rounded bg-[var(--bg-hover)] animate-pulse"
-                      />
-                    ) : showDataDriven && lowest !== null ? (
-                      <div className="space-y-0.5">
-                        <p className="text-base font-semibold text-[var(--fg)] tabular-nums whitespace-nowrap">
-                          {formatMonthlyFromPrice(lowest, isDe)}
-                        </p>
-                        <p className="text-xs text-[var(--fg-secondary)]">
-                          {locations ? `${locations} — ${taxNoteShort}` : taxNoteShort}
-                        </p>
-                      </div>
-                    ) : null}
-
-                    <div>
-                      <Link
-                        to={localePath(item.href)}
-                        className="vs-link inline-block text-sm font-medium py-0.5"
-                      >
-                        {item.cta}
-                      </Link>
-                    </div>
+                  {/* Right: Single Direct Action */}
+                  <div className="lg:col-span-2 lg:text-right lg:pt-1">
+                    <Link
+                      to={localePath(item.href)}
+                      className="vs-link inline-block text-sm font-medium py-1"
+                    >
+                      {item.cta}
+                    </Link>
                   </div>
                 </article>
               );
             })}
           </div>
+
+          {/* Non-Purchasable / Waitlist, Request-Only & Docs — Distinct Secondary Horizontal Strip */}
+          <div className="grid grid-cols-1 md:grid-cols-3 border-b border-[var(--line)] divide-y md:divide-y-0 md:divide-x divide-[var(--line)]">
+            {productGridItems.slice(3).map((item, idx) => (
+              <article
+                key={item.id}
+                className={`py-8 flex flex-col justify-between gap-5 ${
+                  idx === 0
+                    ? 'md:pr-8 lg:pr-10'
+                    : idx === 2
+                      ? 'md:pl-8 lg:pl-10'
+                      : 'md:px-8 lg:px-10'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-semibold text-[var(--fg)] tracking-tight">
+                      <Link
+                        to={localePath(item.href)}
+                        className="hover:text-[var(--link)] transition-[color] duration-130"
+                      >
+                        {item.title}
+                      </Link>
+                    </h3>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--fg-secondary)] shrink-0">
+                      {item.id !== 'docs' && (
+                        <span
+                          aria-hidden="true"
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            item.statusOk ? 'bg-[var(--ok)]' : 'bg-[var(--fg-subtle)]'
+                          }`}
+                        />
+                      )}
+                      <span>{item.statusLabel}</span>
+                    </span>
+                  </div>
+
+                  <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
+                    {item.description}
+                  </p>
+
+                  <ul className="space-y-1 text-[13px] text-[var(--fg-muted)]">
+                    {item.specs.map((spec, sIdx) => (
+                      <li key={sIdx} className="leading-snug">
+                        {'text' in spec && spec.text}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <Link
+                    to={localePath(item.href)}
+                    className="vs-link inline-block text-sm font-medium py-0.5"
+                  >
+                    {item.cta}
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ─── SECTION 3: LIVE SELF-SERVICE CATALOG (NO PURPLE ON DATA TABLES) ─── */}
-      <section id="catalog" className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
+      <section id="catalog" className="scroll-mt-20 py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="vs-container">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
             <div className="max-w-2xl space-y-3">
@@ -1255,61 +1326,56 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* ─── SECTION 4: FIRST-PARTY OPEN-SOURCE SOFTWARE & RUNTIME STACK ─── */}
-      <section className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
-        <div className="vs-container space-y-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-3xl space-y-3">
+      {/* ─── SECTION 4: FIRST-PARTY OPEN-SOURCE SOFTWARE & RUNTIME STACK (ASYMMETRIC HORIZONTAL LEDGER) ─── */}
+      <section className="py-20 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">
+        <div className="vs-container space-y-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <div className="lg:col-span-4 space-y-4">
               <h2 className="text-display-m text-[var(--fg)]">
                 {t.home.software.headline}
               </h2>
-              <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">
+              <p className="text-body-m text-[var(--fg-secondary)] max-w-[40ch]">
                 {t.home.software.subtext}
               </p>
+              <div className="pt-1">
+                <Link
+                  to={localePath('/company/open-source/')}
+                  className="vs-link inline-block text-sm font-medium"
+                >
+                  {isDe ? 'Open\u2011Source-Übersicht' : 'Open\u2011Source Directory'}
+                </Link>
+              </div>
             </div>
-            <Link
-              to={localePath('/company/open-source/')}
-              className="vs-link text-sm font-medium shrink-0 self-start lg:self-auto"
-            >
-              {isDe ? 'Open\u2011Source-Übersicht' : 'Open\u2011Source Directory'}
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-[var(--line)] divide-y md:divide-y-0 md:divide-x divide-[var(--line)]">
-            {softwareSystems.map((sw, idx) => (
-              <div
-                key={sw.name}
-                className={`py-8 lg:py-10 flex flex-col justify-between gap-6 ${
-                  idx === 0
-                    ? 'md:pr-8 lg:pr-10'
-                    : idx === softwareSystems.length - 1
-                      ? 'md:pl-8 lg:pl-10'
-                      : 'md:px-8 lg:px-10'
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="space-y-1">
+            <div className="lg:col-span-8 divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
+              {softwareSystems.map((sw) => (
+                <div
+                  key={sw.name}
+                  className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-start"
+                >
+                  <div className="sm:col-span-4 space-y-1">
                     <h3 className="text-h3 text-[var(--fg)]">{sw.name}</h3>
                     <p className="text-[13px] text-[var(--fg-secondary)]">{sw.role}</p>
+                    <p className="text-xs text-[var(--fg-muted)] pt-1">{sw.stack}</p>
                   </div>
-                  <p className="text-body-m text-[var(--fg-secondary)]">{sw.desc}</p>
+                  <p className="sm:col-span-6 text-sm text-[var(--fg-secondary)] leading-relaxed">
+                    {sw.desc}
+                  </p>
+                  <div className="sm:col-span-2 sm:text-right">
+                    <Link
+                      to={localePath(sw.href)}
+                      className="vs-link inline-block text-sm font-medium py-0.5"
+                    >
+                      {isDe ? 'Ansehen' : 'Explore'}
+                    </Link>
+                  </div>
                 </div>
-
-                <div className="space-y-3 pt-4 border-t border-[var(--line)]">
-                  <p className="text-[13px] text-[var(--fg-secondary)]">{sw.stack}</p>
-                  <Link
-                    to={localePath(sw.href)}
-                    className="vs-link inline-block text-sm font-medium"
-                  >
-                    {isDe ? `${sw.name} ansehen` : `Explore ${sw.name}`}
-                  </Link>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          {/* Runtime & isolation layers (carried over from the previous stack architecture summary) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-2">
+          {/* Runtime & isolation layers */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-[var(--line)]">
             {runtimeFoundation.map((item) => (
               <div key={item.layer} className="space-y-1.5">
                 <h3 className="text-base font-semibold text-[var(--fg)]">{item.layer}</h3>
@@ -1364,7 +1430,7 @@ export const Home = () => {
       </section>
 
       {/* ─── SECTION 7: NEWSLETTER & SEPARATE SECONDARY CONTACT ─── */}
-      <section className="py-20 lg:py-28 bg-[var(--bg)]" id="waitlist">
+      <section className="scroll-mt-20 py-20 lg:py-28 bg-[var(--bg)]" id="waitlist">
         <div className="vs-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             <div className="lg:col-span-5 space-y-3">

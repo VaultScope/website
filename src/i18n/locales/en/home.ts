@@ -6,11 +6,11 @@ export const home = {
   },
   hero: {
     tag: 'EUROPEAN INFRASTRUCTURE & SOFTWARE',
-    headline: 'Infrastructure and software, engineered together in Germany.',
+    headline: 'Deploy apps. Run servers. Store backups.',
     subtext:
-      'We operate high-performance cloud servers, reliable SFTP storage, and dedicated European infrastructure built on open\u2011source technology—with transparent pricing and responsible data handling.',
-    ctaPrimary: 'Explore Services',
-    ctaSecondary: 'Create Account',
+      'Deploy Docker apps on managed European nodes or your own Linux server, rent dedicated bare\u2011metal hardware, or store backups on encrypted SFTP storage — engineered in Germany.',
+    ctaPrimary: 'Explore services',
+    ctaSecondary: 'View plans and pricing',
     stats: [
       { value: 'DE', label: 'Hosted in Germany' },
       { value: 'DE / EU', label: 'Data Residency (GDPR)' },
@@ -20,9 +20,9 @@ export const home = {
   },
   infrastructure: {
     tag: 'OUR SERVICES',
-    headline: 'What we provide',
+    headline: 'Choose what fits your workload.',
     subtext:
-      'Dependable compute and encrypted storage engineered for developers and teams—without bloated cloud complexity.',
+      'Start with containerized apps, single\u2011tenant bare metal, or encrypted backup storage — direct access, transparent specs, and no vendor lock\u2011in.',
     pricingNotice: 'Clear, predictable monthly pricing.',
     cards: [
       {
