@@ -173,7 +173,7 @@ export const DocsSearchModal = ({ isOpen, onClose }: DocsSearchModalProps) => {
                   type="button"
                   className="vs-link cursor-pointer"
                   onClick={() => {
-                    navigate(getPath('/docs/customer/support'));
+                    navigate(getPath('/docs/support'));
                     onClose();
                   }}
                 >

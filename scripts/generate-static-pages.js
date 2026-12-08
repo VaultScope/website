@@ -164,7 +164,7 @@ const BASE_ROUTES = [
   {
     path: '/docs',
     title: 'Documentation — VaultScope Infrastructure & Software',
-    description: 'Technical guides, architecture references, customer onboarding, and API documentation for VaultScope.',
+    description: 'Guides for ordering and running VaultScope services, plus the REST API and the MCP server for AI assistants.',
     priority: '0.8',
     changefreq: 'weekly',
   },
@@ -267,158 +267,6 @@ const BASE_ROUTES = [
     description: 'What German and EU businesses need for compliant cloud hosting: Art. 28 GDPR Data Processing Agreement, EU sub-processors, and DIN 5008 PDF invoices.',
     type: 'article',
     priority: '0.8',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/mcp',
-    title: 'VaultScope MCP Server Guide — Connect AI Assistants',
-    description: 'Connect AI assistants and IDE agents to VaultScope over Streamable HTTP or local stdio under GNU AGPL-3.0-only.',
-    type: 'article',
-    priority: '0.8',
-    changefreq: 'weekly',
-  },
-  {
-    path: '/docs/systems/mcp',
-    title: 'VaultScope MCP Server Architecture',
-    description: 'Architecture reference for @vaultscope/mcp: stateless Streamable HTTP & stdio transports, VAMOS integration, and Caddy TLS proxying.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'weekly',
-  },
-  {
-    path: '/docs/customer/getting-started',
-    title: 'Getting Started — Customer Documentation',
-    description: 'Set up your VaultScope account, configure security settings, and deploy your first cloud or container service.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/ordering',
-    title: 'Ordering, Trials & Partner Campaigns — Customer Documentation',
-    description: 'Deploy new services, choose Dedicated terms, apply promo codes, claim partner campaigns (/ps/:slug), and track provisioning.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/ocd',
-    title: 'One-Click Deploy (OCD) Guide — Customer Documentation',
-    description: 'Deploy Docker apps on Pelican Panel, configure free *.vaultscope.dev subdomains or custom domains, manage databases, and export stacks.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/vps',
-    title: 'Cloud VPS Guide — Customer Documentation',
-    description: 'Provisioning, SSH key access, snapshots, networking, and management for VaultScope Cloud VPS.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/sftp',
-    title: 'Encrypted SFTP Storage Guide — Customer Documentation',
-    description: 'Connect BorgBackup, Restic, SFTP clients, and FTHR integrations to redundant ZFS storage nodes.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/dedicated',
-    title: 'Dedicated Servers Guide — Customer Documentation',
-    description: 'Hardware customization, out-of-band IPMI/KVM access, RAID layouts, and network management for bare-metal servers.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/billing',
-    title: 'Billing & Invoicing Guide — Customer Documentation',
-    description: 'Understanding renewal cycles, Stripe checkout methods, VAT/VIES validation, and DIN 5008 PDF invoices.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/support',
-    title: 'Support & SLA Guide — Customer Documentation',
-    description: 'Opening engineering support tickets, SLA escalation paths, and reporting security issues to VaultScope.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/customer/troubleshooting',
-    title: 'Troubleshooting & Reports — Customer Documentation',
-    description: 'Self-service diagnostics for 2FA recovery codes, DNS TXT/CNAME verification, port 2022 SFTP debugging, and Abuse/DMCA intake.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/architecture',
-    title: 'Platform Architecture — System Documentation',
-    description: 'End-to-end architecture overview spanning Storefront, CAMOS Admin, VAMOS Rust API, SFTPGo, and Pelican runtime nodes.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/authentik',
-    title: 'Authentik SSO & Identity Integration Guide',
-    description: 'Single Sign-On, TOTP two-factor authentication, session lifecycle, and OIDC identity configuration.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/api',
-    title: 'VAMOS API Reference — Developer Documentation',
-    description: 'HTTP endpoints, CSRF protection, JWT authentication, catalog discovery, and provisioning API contracts.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/runbooks',
-    title: 'Operations & Incident Runbooks',
-    description: 'Operational procedures for database migrations, TLS ingress recovery, container updates, and backups.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/systems',
-    title: 'Open-Source Systems Overview — VaultScope',
-    description: 'Technical documentation for Storefront, VAMOS API, CAMOS Admin, and VaultScope MCP.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/systems/storefront',
-    title: 'Storefront System Architecture & Docs',
-    description: 'React 19 + Tailwind customer storefront Architecture, SSR SEO generation, and Docker runtime guide.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/systems/vamos',
-    title: 'VAMOS Core System Architecture & Docs',
-    description: 'Rust/Axum backend architecture powering multi-provider provisioning, billing, and encrypted storage orchestration.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/docs/systems/camos',
-    title: 'CAMOS Control Plane Architecture & Docs',
-    description: 'Operations control plane documentation covering fleet inventory, partner campaigns, and billing administration.',
-    type: 'article',
-    priority: '0.6',
     changefreq: 'monthly',
   },
   {
@@ -728,158 +576,6 @@ const BASE_ROUTES = [
     changefreq: 'monthly',
   },
   {
-    path: '/de/docs/customer/mcp',
-    title: 'VaultScope MCP Server Anleitung — KI-Assistenten verbinden',
-    description: 'Verbinde KI-Assistenten und IDEs via Streamable HTTP oder lokalem stdio unter GNU AGPL-3.0-only mit VaultScope.',
-    type: 'article',
-    priority: '0.8',
-    changefreq: 'weekly',
-  },
-  {
-    path: '/de/docs/systems/mcp',
-    title: 'VaultScope MCP Server Architektur',
-    description: 'Architektur-Referenz für @vaultscope/mcp: zustandsloses Streamable HTTP & stdio, VAMOS-Integration und Caddy TLS-Proxy.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'weekly',
-  },
-  {
-    path: '/de/docs/customer/getting-started',
-    title: 'Erste Schritte — Kundendokumentation',
-    description: 'Konto einrichten, Sicherheitsfunktionen aktivieren und den ersten Cloud- oder Container-Dienst bereitstellen.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/customer/ordering',
-    title: 'Bestellung & Partner-Kampagnen — Kundendokumentation',
-    description: 'Neue Dienste bestellen, Laufzeiten und Promo-Codes nutzen, Partner-Kampagnen (/ps/:slug) einlösen und Bestellungen verfolgen.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/customer/ocd',
-    title: 'One-Click Deploy (OCD) Anleitung — Kundendokumentation',
-    description: 'Docker-Apps auf Pelican Panel bereitstellen, *.vaultscope.dev Subdomains oder eigene Domains einrichten und Stacks exportieren.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/customer/vps',
-    title: 'Cloud VPS Anleitung — Kundendokumentation',
-    description: 'Bereitstellung, SSH-Keys, Snapshots, Netzwerk und Verwaltung für VaultScope Cloud VPS.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/customer/sftp',
-    title: 'Verschlüsselter SFTP-Speicher — Anleitung',
-    description: 'BorgBackup, Restic, SFTP-Clients und FTHR-Integrationen mit redundanten ZFS-Speicherknoten verbinden.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/customer/dedicated',
-    title: 'Dedizierte Server — Kundenanleitung',
-    description: 'Hardware-Konfiguration, IPMI/KVM-Zugriff, RAID-Layouts und Netzwerkverwaltung für Bare-Metal-Server.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/customer/billing',
-    title: 'Abrechnung & Rechnungen — Anleitung',
-    description: 'Verlängerungszyklen, Stripe-Zahlungsarten, USt-IdNr.-Prüfung und GoBD-konforme PDF-Rechnungen.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/customer/support',
-    title: 'Support & SLA — Kundenanleitung',
-    description: 'Support-Tickets erstellen, SLA-Eskalationsstufen nutzen und Sicherheitsvorfälle direkt melden.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/customer/troubleshooting',
-    title: 'Fehlerbehebung & Meldungen — Kundendokumentation',
-    description: 'Diagnose bei 2FA-Wiederherstellung, DNS-TXT/CNAME-Prüfung, SFTP Port 2022, Konsolen-Zugriff und Abuse-/DMCA-Meldungen.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/architecture',
-    title: 'Plattform-Architektur — Systemdokumentation',
-    description: 'End-to-End-Architektur aus Storefront, CAMOS Admin, VAMOS Rust API, SFTPGo und Pelican-Container-Nodes.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/authentik',
-    title: 'Authentik SSO & Identity Anleitung',
-    description: 'Single Sign-On, TOTP-Zwei-Faktor-Authentifizierung, Session-Lebenszyklus und OIDC-Konfiguration.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/api',
-    title: 'VAMOS API-Referenz — Entwicklerdokumentation',
-    description: 'HTTP-Endpunkte, CSRF-Schutz, JWT-Authentifizierung, Katalog-Abfragen und Provisionierungs-Verträge.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/runbooks',
-    title: 'Betriebs- & Incident-Runbooks',
-    description: 'Betriebsprozesse für Datenbank-Migrationen, TLS-Ingress-Wiederherstellung, Updates und Backups.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/systems',
-    title: 'Open-Source-Systeme — Übersicht',
-    description: 'Technische Systemdokumentation für Storefront, VAMOS API, CAMOS Admin und VaultScope MCP.',
-    type: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/systems/storefront',
-    title: 'Storefront Systemarchitektur & Doku',
-    description: 'React 19 Storefront-Architektur, dynamische OpenGraph-Generierung und Docker-Laufzeitumgebung.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/systems/vamos',
-    title: 'VAMOS Systemarchitektur & Doku',
-    description: 'Rust/Axum-Backend für Multi-Provider-Provisionierung, Abrechnung und verschlüsselten Speicherbetrieb.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/docs/systems/camos',
-    title: 'CAMOS Control-Plane Architektur & Doku',
-    description: 'Dokumentation der Administrationsplattform für Flottenverwaltung, Partnerkampagnen und Abrechnung.',
-    type: 'article',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
     path: '/de/report/abuse',
     title: 'Missbrauch oder Störung melden',
     description: 'Reichen Sie Notice-and-Action-Beschwerden gemäß Art. 16 DSA direkt beim VaultScope Trust-&-Safety-Team ein.',
@@ -950,6 +646,248 @@ const BASE_ROUTES = [
     changefreq: 'monthly',
   },
 ];
+
+/** Documentation pages (mirrors src/pages/docs/docsNav.ts; keep in sync). */
+const DOCS_PAGES = [
+  {
+    "path": "/docs/getting-started",
+    "en": "Getting started",
+    "de": "Loslegen",
+    "sumEn": "The four steps from no account to a running service, and where each one is explained.",
+    "sumDe": "Die vier Schritte vom fehlenden Konto zum laufenden Dienst und wo jeder erklärt ist."
+  },
+  {
+    "path": "/docs/getting-started/account",
+    "en": "Create your account",
+    "de": "Konto anlegen",
+    "sumEn": "Register, verify your email, sign in, and fill in billing details.",
+    "sumDe": "Registrieren, E-Mail bestätigen, anmelden und Rechnungsdaten eintragen."
+  },
+  {
+    "path": "/docs/getting-started/security",
+    "en": "Secure your account",
+    "de": "Konto absichern",
+    "sumEn": "Turn on two-factor authentication, keep recovery codes, and review activity.",
+    "sumDe": "Zwei-Faktor-Authentifizierung einschalten, Wiederherstellungscodes sichern, Aktivität prüfen."
+  },
+  {
+    "path": "/docs/getting-started/choose-service",
+    "en": "Choose a service",
+    "de": "Dienst wählen",
+    "sumEn": "What each service is for and which ones you can order right now.",
+    "sumDe": "Wofür jeder Dienst gedacht ist und welche Sie gerade bestellen können."
+  },
+  {
+    "path": "/docs/getting-started/first-order",
+    "en": "Place your first order",
+    "de": "Erste Bestellung",
+    "sumEn": "Checkout, billing terms, promo codes, partner links, and order statuses.",
+    "sumDe": "Bestellvorgang, Laufzeiten, Gutscheincodes, Partner-Links und Bestellstatus."
+  },
+  {
+    "path": "/docs/ocd",
+    "en": "How OCD works",
+    "de": "So funktioniert OCD",
+    "sumEn": "Containers on managed nodes or your own server, tiers, and what you can change.",
+    "sumDe": "Container auf verwalteten Nodes oder eigenem Server, Tarife und was Sie ändern können."
+  },
+  {
+    "path": "/docs/ocd/deploy",
+    "en": "Deploy an app",
+    "de": "App bereitstellen",
+    "sumEn": "From the catalog or your own Docker Compose file, with a check that it runs.",
+    "sumDe": "Aus dem Katalog oder mit eigener Docker-Compose-Datei, mit Prüfung, dass sie läuft."
+  },
+  {
+    "path": "/docs/ocd/manage",
+    "en": "Configure and run",
+    "de": "Konfigurieren und betreiben",
+    "sumEn": "Power actions, environment variables, logs, and reserved variable names.",
+    "sumDe": "Power-Aktionen, Umgebungsvariablen, Logs und reservierte Variablennamen."
+  },
+  {
+    "path": "/docs/ocd/domains",
+    "en": "Domains and HTTPS",
+    "de": "Domains und HTTPS",
+    "sumEn": "Free *.vaultscope.dev subdomains, your own domains, DNS records, and the add-on.",
+    "sumDe": "Kostenlose *.vaultscope.dev-Subdomains, eigene Domains, DNS-Einträge und das Add-on."
+  },
+  {
+    "path": "/docs/ocd/databases",
+    "en": "Databases",
+    "de": "Datenbanken",
+    "sumEn": "Create a database for an app, connect to it, and rotate its password.",
+    "sumDe": "Datenbank für eine App anlegen, verbinden und Passwort rotieren."
+  },
+  {
+    "path": "/docs/ocd/own-server",
+    "en": "Groups, own servers, export",
+    "de": "Gruppen, eigene Server, Export",
+    "sumEn": "Group related apps, run OCD on your own Linux server, migrate, or export everything.",
+    "sumDe": "Zusammengehörige Apps gruppieren, OCD auf eigenem Linux-Server, migrieren oder alles exportieren."
+  },
+  {
+    "path": "/docs/storage",
+    "en": "SFTP storage",
+    "de": "SFTP-Speicher",
+    "sumEn": "Connect on port 2022 with sftp, rclone, SSHFS, a desktop client, or the browser.",
+    "sumDe": "Über Port 2022 mit sftp, rclone, SSHFS, Desktop-Client oder Browser verbinden."
+  },
+  {
+    "path": "/docs/storage/backups",
+    "en": "Automated backups",
+    "de": "Automatische Backups",
+    "sumEn": "Nightly rclone backups with systemd or cron, verification, and restores.",
+    "sumDe": "Nächtliche rclone-Backups mit systemd oder cron, Prüfung und Wiederherstellung."
+  },
+  {
+    "path": "/docs/dedicated",
+    "en": "Dedicated servers",
+    "de": "Dedizierte Server",
+    "sumEn": "Delivery, first login, and the IPMI/KVM console for out-of-band access.",
+    "sumDe": "Bereitstellung, erste Anmeldung und IPMI/KVM-Konsole für den Zugriff ohne Betriebssystem."
+  },
+  {
+    "path": "/docs/dedicated/maintenance",
+    "en": "Reinstall and diagnostics",
+    "de": "Neuinstallation und Diagnose",
+    "sumEn": "Power, reinstall, hardware diagnostics, extra IPs, and reverse DNS.",
+    "sumDe": "Power, Neuinstallation, Hardware-Diagnose, zusätzliche IPs und Reverse DNS."
+  },
+  {
+    "path": "/docs/vps",
+    "en": "Cloud VPS",
+    "de": "Cloud VPS",
+    "sumEn": "SSH keys, power actions, the browser console, reinstalling, and reverse DNS.",
+    "sumDe": "SSH-Schlüssel, Power-Aktionen, Browser-Konsole, Neuinstallation und Reverse DNS."
+  },
+  {
+    "path": "/docs/billing",
+    "en": "Billing and invoices",
+    "de": "Abrechnung und Rechnungen",
+    "sumEn": "Pay invoices, renewals and suspension, cancelling, VAT IDs, and invoice recipients.",
+    "sumDe": "Rechnungen bezahlen, Verlängerung und Sperre, Kündigung, USt-IdNr. und Rechnungsempfänger."
+  },
+  {
+    "path": "/docs/support",
+    "en": "Support tickets",
+    "de": "Support-Tickets",
+    "sumEn": "Write a ticket we can act on, priorities, statuses, attachments, and outages.",
+    "sumDe": "Ein bearbeitbares Ticket schreiben, Prioritäten, Status, Anhänge und Störungen."
+  },
+  {
+    "path": "/docs/troubleshooting",
+    "en": "Troubleshooting",
+    "de": "Fehlerbehebung",
+    "sumEn": "Fixes for sign-in, OCD apps and domains, SFTP, server access, and API keys.",
+    "sumDe": "Lösungen für Anmeldung, OCD-Apps und Domains, SFTP, Serverzugang und API-Schlüssel."
+  },
+  {
+    "path": "/docs/api",
+    "en": "API quickstart",
+    "de": "API-Schnellstart",
+    "sumEn": "Base URL, your first authenticated request, and how requests and responses look.",
+    "sumDe": "Basis-URL, erste authentifizierte Anfrage und Aufbau von Anfragen und Antworten."
+  },
+  {
+    "path": "/docs/api/keys",
+    "en": "API keys",
+    "de": "API-Schlüssel",
+    "sumEn": "Create, store, rotate, and revoke keys; what keys can never do.",
+    "sumDe": "Schlüssel erstellen, aufbewahren, rotieren und widerrufen; was Schlüssel nie dürfen."
+  },
+  {
+    "path": "/docs/api/permissions",
+    "en": "Permissions and channels",
+    "de": "Berechtigungen und Kanäle",
+    "sumEn": "The 12 permissions, presets, API-only and MCP-only keys, and legacy scopes.",
+    "sumDe": "Die 12 Berechtigungen, Vorlagen, Nur-API- und Nur-MCP-Schlüssel sowie alte Scopes."
+  },
+  {
+    "path": "/docs/api/orders",
+    "en": "Orders and checkout links",
+    "de": "Bestellungen und Checkout-Links",
+    "sumEn": "Order OCD apps and other products with a key; how paid orders become checkout links.",
+    "sumDe": "OCD-Apps und andere Produkte per Schlüssel bestellen; wie bezahlte Bestellungen zu Checkout-Links werden."
+  },
+  {
+    "path": "/docs/api/reference",
+    "en": "Endpoint reference",
+    "de": "Endpunkt-Referenz",
+    "sumEn": "Every endpoint a key can call, with the permission it needs.",
+    "sumDe": "Jeder Endpunkt, den ein Schlüssel aufrufen kann, mit der nötigen Berechtigung."
+  },
+  {
+    "path": "/docs/api/errors",
+    "en": "Errors and limits",
+    "de": "Fehler und Limits",
+    "sumEn": "Status codes, error bodies, retries, and request limits.",
+    "sumDe": "Statuscodes, Fehlerantworten, Wiederholungen und Anfragelimits."
+  },
+  {
+    "path": "/docs/mcp",
+    "en": "MCP overview",
+    "de": "MCP-Überblick",
+    "sumEn": "What AI assistants can do with VaultScope through MCP, with and without a key.",
+    "sumDe": "Was KI-Assistenten über MCP mit VaultScope tun können, mit und ohne Schlüssel."
+  },
+  {
+    "path": "/docs/mcp/connect",
+    "en": "Connect a client",
+    "de": "Client verbinden",
+    "sumEn": "Claude, Claude Code, Cursor, VS Code, and any Streamable HTTP or stdio client.",
+    "sumDe": "Claude, Claude Code, Cursor, VS Code und jeder Streamable-HTTP- oder stdio-Client."
+  },
+  {
+    "path": "/docs/mcp/tools",
+    "en": "Tool reference",
+    "de": "Tool-Referenz",
+    "sumEn": "All 28 tools with inputs, the permission each needs, and confirmation rules.",
+    "sumDe": "Alle 28 Tools mit Eingaben, nötiger Berechtigung und Bestätigungsregeln."
+  },
+  {
+    "path": "/docs/mcp/resources-prompts",
+    "en": "Resources and prompts",
+    "de": "Ressourcen und Prompts",
+    "sumEn": "Read-only resources and the guided prompts for deploying, troubleshooting, and cost reviews.",
+    "sumDe": "Schreibgeschützte Ressourcen und geführte Prompts für Bereitstellung, Fehlersuche und Kostenprüfung."
+  },
+  {
+    "path": "/docs/mcp/security",
+    "en": "Security and permissions",
+    "de": "Sicherheit und Berechtigungen",
+    "sumEn": "Choosing a key for an assistant, MCP-only keys, confirmations, and what is never exposed.",
+    "sumDe": "Schlüssel für einen Assistenten wählen, Nur-MCP-Schlüssel, Bestätigungen und was nie preisgegeben wird."
+  },
+  {
+    "path": "/docs/mcp/examples",
+    "en": "Example workflows",
+    "de": "Beispiel-Abläufe",
+    "sumEn": "Deploy an app, fix a broken service, add a domain, and review costs with an assistant.",
+    "sumDe": "App bereitstellen, defekten Dienst reparieren, Domain hinzufügen und Kosten prüfen mit einem Assistenten."
+  }
+];
+
+for (const page of DOCS_PAGES) {
+  BASE_ROUTES.push(
+    {
+      path: page.path,
+      title: `${page.en} — VaultScope Docs`,
+      description: page.sumEn || page.en,
+      type: 'article',
+      priority: '0.7',
+      changefreq: 'monthly',
+    },
+    {
+      path: `/de${page.path}`,
+      title: `${page.de} — VaultScope-Dokumentation`,
+      description: page.sumDe || page.de,
+      type: 'article',
+      priority: '0.7',
+      changefreq: 'monthly',
+    },
+  );
+}
 
 function escapeHtml(str) {
   return String(str)

@@ -722,14 +722,133 @@ html[data-theme='light'] .vs-partner-fthr {
 .vs-docs-article blockquote,
 .vs-docs-article dd {
   color: var(--fg-secondary);
-  max-width: 36rem;
+  max-width: 48rem;
   text-wrap: pretty;
 }
 
 .vs-docs-article ol,
 .vs-docs-article ul {
-  max-width: 38rem;
+  max-width: 50rem;
 }
+
+/* Inside split columns and cards, text follows its column. */
+.vs-docs-article .vs-doc-split p,
+.vs-docs-article .vs-doc-split li,
+.vs-docs-article .vs-doc-split ol,
+.vs-docs-article .vs-doc-split ul,
+.vs-docs-article .vs-doc-cards li {
+  max-width: none;
+}
+}
+
+/* Full-width documentation shell: no centered max width, fluid gutters. */
+.vs-docs-shell {
+  width: 100%;
+  padding-inline: clamp(1.25rem, 3vw, 3rem);
+}
+
+/* Numbered task steps with a counter in the gutter. */
+.vs-docs-article .vs-doc-steps {
+  counter-reset: vs-step;
+  list-style: none;
+  padding-left: 0;
+  margin-top: 1rem;
+}
+
+.vs-docs-article .vs-doc-steps > li {
+  counter-increment: vs-step;
+  position: relative;
+  padding-left: 2.5rem;
+  margin-top: 0.875rem;
+}
+
+.vs-docs-article .vs-doc-steps > li::before {
+  content: counter(vs-step);
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--fg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vs-docs-article .vs-doc-verify {
+  margin-top: 1.25rem;
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--ok, var(--link));
+}
+
+/* Prose left, code/reference right on wide screens. */
+.vs-docs-article .vs-doc-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  margin-top: 1.25rem;
+}
+
+.vs-docs-article .vs-doc-split > * {
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  .vs-docs-article .vs-doc-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .vs-docs-article .vs-doc-split-aside {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+.vs-docs-article .vs-doc-split-main > :first-child,
+.vs-docs-article .vs-doc-split-aside > :first-child {
+  margin-top: 0;
+}
+
+/* Link cards: as many columns as fit, so wide screens are used. */
+.vs-docs-article .vs-doc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.vs-docs-article .vs-doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 6px);
+  transition: border-color 150ms ease;
+}
+
+.vs-docs-article .vs-doc-card:hover,
+.vs-docs-article .vs-doc-card:focus-visible {
+  border-color: var(--link);
+}
+
+.vs-docs-article .vs-doc-card-title {
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.vs-docs-article .vs-doc-card-text {
+  color: var(--fg-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .vs-docs-article strong {

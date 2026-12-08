@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import { searchDocs } from './search/docsIndex';
+import { searchDocs, DOCS_INDEX } from './search/docsIndex';
 import { HighlightText } from './components/HighlightText';
+import { ALL_NAV_ITEMS } from './docsNav';
 
 describe('searchDocs', () => {
   it('returns empty array when query is empty or whitespace', () => {
@@ -9,30 +10,38 @@ describe('searchDocs', () => {
     expect(searchDocs('   ')).toEqual([]);
   });
 
-  it('finds SFTP articles matching title or keywords', () => {
-    const results = searchDocs('sftp');
-    expect(results.length).toBeGreaterThan(0);
-    const paths = results.map(r => r.article.path);
-    expect(paths.some(p => p.includes('/docs/customer/sftp'))).toBe(true);
+  it('indexes every documentation page exactly once', () => {
+    expect(DOCS_INDEX.map((a) => a.path).sort()).toEqual(ALL_NAV_ITEMS.map((i) => i.path).sort());
   });
 
-  it('finds User Login guide', () => {
-    const results = searchDocs('login');
-    expect(results.length).toBeGreaterThan(0);
-    expect(results.some(r => r.article.path === '/docs/customer/getting-started')).toBe(true);
+  it('finds SFTP storage by port and tool names', () => {
+    expect(searchDocs('2022')[0].article.path).toBe('/docs/storage');
+    expect(searchDocs('fthr').some((r) => r.matchedSection?.id === 'fthr-integration')).toBe(true);
   });
 
-  it('finds specific technical terms in section content like 2022 or FTHR', () => {
-    const results = searchDocs('2022');
-    expect(results.length).toBeGreaterThan(0);
-    expect(results.some(r => r.article.path === '/docs/customer/sftp')).toBe(true);
+  it('finds API permissions by RBAC terms', () => {
+    expect(searchDocs('rbac')[0].article.path).toBe('/docs/api/permissions');
+    expect(searchDocs('mcp only').some((r) => r.article.path === '/docs/api/permissions')).toBe(true);
   });
 
-  it('finds One-Click Deploy (OCD) and billing guides via searchDocs', () => {
-    expect(searchDocs('vaultscope.dev').some(r => r.article.path === '/docs/customer/ocd')).toBe(true);
-    expect(searchDocs('vies').some(r => r.article.path === '/docs/customer/billing')).toBe(true);
-    expect(searchDocs('promo').some(r => r.article.path === '/docs/customer/ordering')).toBe(true);
-    expect(searchDocs('dmca').some(r => r.article.path === '/docs/customer/troubleshooting')).toBe(true);
+  it('finds MCP pages and tools', () => {
+    expect(searchDocs('model context protocol')[0].article.path).toBe('/docs/mcp');
+    expect(searchDocs('order_ocd_app').some((r) => r.article.path === '/docs/mcp/tools')).toBe(true);
+  });
+
+  it('finds the checkout link flow by status code', () => {
+    expect(searchDocs('402').some((r) => r.article.path === '/docs/api/orders')).toBe(true);
+  });
+
+  it('returns German titles for German queries', () => {
+    const res = searchDocs('Zwei-Faktor', 'de');
+    expect(res[0].article.path).toBe('/docs/getting-started/security');
+    expect(res[0].article.title).toBe('Konto absichern');
+  });
+
+  it('no longer indexes internal systems pages', () => {
+    expect(searchDocs('runbooks')).toEqual([]);
+    expect(DOCS_INDEX.some((a) => /systems|architecture|vamos|camos/.test(a.path))).toBe(false);
   });
 });
 
@@ -45,8 +54,7 @@ describe('HighlightText', () => {
 
   it('wraps matching words in <mark> tags', () => {
     render(<HighlightText text="VaultScope Storefront documentation" query="storefront" />);
-    const mark = screen.getByText('Storefront');
-    expect(mark.tagName.toLowerCase()).toBe('mark');
+    expect(screen.getByText('Storefront').tagName.toLowerCase()).toBe('mark');
   });
 
   it('matches case-insensitively and handles multi-word queries', () => {

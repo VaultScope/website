@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { DocsOverview } from './Overview';
@@ -7,50 +7,36 @@ function renderAt(path = '/docs') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <DocsOverview />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
 describe('DocsOverview', () => {
-  it('renders the main heading', () => {
+  it('renders the main heading and sets the document title', () => {
     renderAt();
-    expect(screen.getByRole('heading', { level: 1, name: 'VaultScope Documentation' })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1, name: 'VaultScope documentation' })).toBeInTheDocument();
+    expect(document.title).toContain('VaultScope Docs');
   });
 
-  it('renders the description', () => {
+  it('links common tasks, including API keys and MCP', () => {
     renderAt();
-    expect(screen.getByText(/Guides for ordering and running VaultScope services/)).toBeDefined();
+    const tasks = screen.getByRole('list', { name: 'Common tasks' });
+    expect(within(tasks).getByRole('link', { name: /Create an API key/ }).getAttribute('href')).toBe('/docs/api/keys');
+    expect(within(tasks).getByRole('link', { name: /Connect an AI assistant/ }).getAttribute('href')).toBe('/docs/mcp/connect');
   });
 
-  it('points new users to Get started', () => {
+  it('lists connection details for SFTP, the API and MCP', () => {
     renderAt();
-    const links = screen.getAllByRole('link', { name: 'Get started' });
-    expect(links.some((a) => a.getAttribute('href') === '/docs/customer/getting-started')).toBe(true);
-  });
-
-  it('keeps legacy anchors for old deep links', () => {
-    const { container } = renderAt();
-    for (const id of ['welcome', 'user-login', 'ocd-overview', 'sftp-overview', 'mcp-integration', 'connection-details']) {
-      expect(container.querySelector(`#${id}`), id).not.toBeNull();
-    }
-  });
-
-  it('lists SFTP connection details', () => {
-    renderAt();
-    expect(screen.getAllByText('2022').length).toBeGreaterThan(0);
-    expect(screen.getByText('sftp.vaultscope.de')).toBeDefined();
-  });
-
-  it('sets document title', () => {
-    renderAt();
-    expect(document.title).toBe('Documentation Overview — VaultScope');
+    expect(document.getElementById('connection-details')).not.toBeNull();
+    expect(screen.getAllByText('sftp.vaultscope.de').length).toBeGreaterThan(0);
+    expect(screen.getByText('https://api.vaultscope.de/api')).toBeInTheDocument();
+    expect(screen.getByText('https://mcp.vaultscope.dev/mcp')).toBeInTheDocument();
   });
 
   it('renders German copy and German links under /de', () => {
     renderAt('/de/docs');
-    expect(screen.getByRole('heading', { level: 1, name: 'VaultScope-Dokumentation' })).toBeDefined();
-    expect(document.title).toBe('Dokumentation — VaultScope');
-    const links = screen.getAllByRole('link', { name: 'Loslegen' });
-    expect(links.some((a) => a.getAttribute('href') === '/de/docs/customer/getting-started')).toBe(true);
+    expect(screen.getByRole('heading', { level: 1, name: 'VaultScope-Dokumentation' })).toBeInTheDocument();
+    const tasks = screen.getByRole('list', { name: 'Häufige Aufgaben' });
+    expect(within(tasks).getByRole('link', { name: /API-Schlüssel erstellen/ }).getAttribute('href')).toBe('/de/docs/api/keys');
   });
 });

@@ -14,7 +14,7 @@ import { sanitizeSafeUrl } from '../../lib/auth';
 import { checkAppOnPlan, getAppTierCompatibility, OCD_TIER_SPECS } from '../../lib/ocdTiers';
 import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
 
-function CheckoutForm({
+export function CheckoutForm({
   onSuccess,
   totalGross,
 }: {

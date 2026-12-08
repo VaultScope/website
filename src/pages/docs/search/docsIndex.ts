@@ -1,9 +1,10 @@
 /**
  * Client-side search index for every documentation route.
- * Section ids must match the `id` attributes rendered by each page so a result
- * can deep-link to the exact section. Customer guides carry German strings;
- * Systems & API pages are English-only reference.
+ * Article titles, sections and summaries come from the shared navigation;
+ * section ids must match the `id` attributes rendered by each page so a result
+ * can deep-link to the exact section. Every entry is bilingual.
  */
+import { DOCS_NAV } from '../docsNav';
 
 type Bi = { en: string; de?: string };
 
@@ -39,330 +40,296 @@ export interface DocArticle {
   sections: DocSection[];
 }
 
-const GUIDES: Bi = { en: 'Guides', de: 'Anleitungen' };
-const SYSTEMS: Bi = { en: 'Systems & API' };
+const s = (id: string, en: string, de: string, contentEn: string, contentDe: string): IndexSection => ({
+  id,
+  title: { en, de },
+  content: { en: contentEn, de: contentDe },
+});
 
-const INDEX: IndexArticle[] = [
-  {
-    id: 'overview',
-    title: { en: 'VaultScope Documentation', de: 'VaultScope-Dokumentation' },
-    category: GUIDES,
-    path: '/docs',
-    description: {
-      en: 'Map of the customer guides and the hostnames, ports, and dashboard locations you need most.',
-      de: 'Übersicht der Kundenanleitungen sowie Hostnamen, Ports und Dashboard-Bereiche, die Sie am häufigsten brauchen.',
-    },
-    keywords: ['overview', 'überblick', 'documentation', 'dokumentation', 'hostname', 'port', 'endpoint', 'sftp.vaultscope.de', 'ocd.vaultscope.de', 'mcp.vaultscope.dev'],
+/** Per-page keywords and sections. Pages without an entry are still indexed by title and summary. */
+const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> = {
+  '/docs': {
+    keywords: ['overview', 'überblick', 'hostname', 'port', 'sftp.vaultscope.de', 'ocd.vaultscope.de', 'mcp.vaultscope.dev', 'api.vaultscope.de', 'status'],
     sections: [
-      {
-        id: 'connection-details',
-        title: { en: 'Connection details', de: 'Verbindungsdaten' },
-        content: {
-          en: 'SFTP on sftp.vaultscope.de port 2022, OCD panel at ocd.vaultscope.de, SSH port 22 for servers, MCP at https://mcp.vaultscope.dev/mcp.',
-          de: 'SFTP auf sftp.vaultscope.de Port 2022, OCD-Panel unter ocd.vaultscope.de, SSH Port 22 für Server, MCP unter https://mcp.vaultscope.dev/mcp.',
-        },
-      },
+      s('common-tasks', 'Common tasks', 'Häufige Aufgaben', 'Create an account, deploy an app, connect SFTP, create an API key, connect an assistant.', 'Konto anlegen, App bereitstellen, SFTP verbinden, API-Schlüssel erstellen, Assistenten verbinden.'),
+      s('connection-details', 'Connection details', 'Verbindungsdaten', 'SFTP sftp.vaultscope.de:2022, OCD panel, *.vaultscope.dev, SSH 22, REST API, MCP server, status page.', 'SFTP sftp.vaultscope.de:2022, OCD-Panel, *.vaultscope.dev, SSH 22, REST-API, MCP-Server, Statusseite.'),
     ],
   },
-  {
-    id: 'customer-getting-started',
-    title: { en: 'Get started', de: 'Loslegen' },
-    category: GUIDES,
-    path: '/docs/customer/getting-started',
-    description: {
-      en: 'Choose a service you can order today, create an EU customer account, verify your email, sign in, and enable 2FA.',
-      de: 'Einen aktuell bestellbaren Dienst wählen, ein EU-Kundenkonto anlegen, E-Mail bestätigen, anmelden und 2FA aktivieren.',
-    },
-    keywords: ['login', 'sign in', 'anmelden', 'register', 'registrieren', 'account', 'konto', 'eu', 'vat id', 'ust-idnr', '2fa', 'mfa', 'totp', 'recovery codes', 'wiederherstellungscodes', 'close account', 'konto schließen', 'availability', 'verfügbar'],
+  '/docs/getting-started': {
+    keywords: ['start', 'begin', 'first steps', 'erste schritte', 'loslegen'],
+    sections: [s('steps', 'The four steps', 'Die vier Schritte', 'Create an account, secure it, choose a service, order it.', 'Konto anlegen, absichern, Dienst wählen, bestellen.')],
+  },
+  '/docs/getting-started/account': {
+    keywords: ['register', 'registrieren', 'sign up', 'login', 'anmelden', 'email', 'verify', 'vat', 'ust-idnr', 'profile', 'close account', 'konto'],
     sections: [
-      { id: 'choose-service', title: { en: 'Choose a service', de: 'Dienst wählen' }, content: { en: 'Which services have plans you can order right now, live from the catalog.', de: 'Welche Dienste aktuell bestellbare Tarife haben, live aus dem Katalog.' } },
-      { id: 'create-account', title: { en: 'Create an account', de: 'Konto anlegen' }, content: { en: 'Register at /register from any of the 27 EU member states; password at least 8 characters; optional company and EU VAT ID.', de: 'Registrierung unter /register aus allen 27 EU-Mitgliedstaaten; Passwort mindestens 8 Zeichen; optional Firma und USt-IdNr.' } },
-      { id: 'verify-email', title: { en: 'Verify your email', de: 'E-Mail bestätigen' }, content: { en: 'Open the time-limited link or request a new one under Dashboard → Account.', de: 'Den befristeten Link öffnen oder unter Dashboard → Konto einen neuen anfordern.' } },
-      { id: 'sign-in', title: { en: 'Sign in', de: 'Anmelden' }, content: { en: 'Sign in at /login with email, password, and a 6-digit code or recovery code if 2FA is on.', de: 'Anmeldung unter /login mit E-Mail, Passwort und 6-stelligem Code oder Wiederherstellungscode bei aktivierter 2FA.' } },
-      { id: 'two-factor-auth', title: { en: 'Turn on two-factor authentication', de: 'Zwei-Faktor-Authentifizierung aktivieren' }, content: { en: 'Set up 2FA under /dashboard/profile/mfa and store the recovery codes offline.', de: '2FA unter /dashboard/profile/mfa einrichten und Wiederherstellungscodes offline aufbewahren.' } },
-      { id: 'account-settings', title: { en: 'Account settings', de: 'Kontoeinstellungen' }, content: { en: 'Profile, Security, Billing, and Activity tabs; invoice recipients; Quick Navigation; closing your account.', de: 'Reiter Konto, Sicherheit, Abrechnung und Aktivität; Rechnungsempfänger; Schnellnavigation; Konto schließen.' } },
+      s('create-account', 'Register', 'Registrieren', 'Open /register; EU customers; password at least 8 characters; optional company and VAT ID.', '/register öffnen; EU-Kunden; Passwort mindestens 8 Zeichen; optional Firma und USt-IdNr.'),
+      s('verify-email', 'Confirm your email', 'E-Mail bestätigen', 'Time-limited link; request a new one under Dashboard → Account.', 'Befristeter Link; neuen unter Dashboard → Account anfordern.'),
+      s('sign-in', 'Sign in', 'Anmelden', 'Sign in at /login with email, password and 2FA code.', 'Anmeldung unter /login mit E-Mail, Passwort und 2FA-Code.'),
+      s('account-settings', 'Account settings', 'Kontoeinstellungen', 'Profile tabs Account, Security, Billing, Activity. Close Account.', 'Profil-Reiter Account, Security, Billing, Activity. Close Account.'),
     ],
   },
-  {
-    id: 'customer-ordering',
-    title: { en: 'Order a service', de: 'Dienst bestellen' },
-    category: GUIDES,
-    path: '/docs/customer/ordering',
-    description: {
-      en: 'Order from Dashboard → Deploy New Service, choose a billing term, apply a promo code, claim a partner link, and track the order.',
-      de: 'Über Dashboard → Neuen Dienst bereitstellen bestellen, Laufzeit wählen, Gutscheincode einlösen, Partner-Link nutzen, Bestellung verfolgen.',
-    },
-    keywords: ['order', 'bestellen', 'checkout', 'promo code', 'gutschein', 'trial', 'testzeitraum', 'partner', '/ps/', 'quarterly', 'annually', 'jährlich', 'stripe', 'orders', 'setup fee'],
+  '/docs/getting-started/security': {
+    keywords: ['2fa', 'mfa', 'totp', 'two-factor', 'zwei-faktor', 'recovery code', 'wiederherstellungscode', 'authenticator', 'activity'],
     sections: [
-      { id: 'deploy-flow', title: { en: 'Start an order', de: 'Bestellung starten' }, content: { en: 'Open /dashboard/new and pick a category with a listed plan.', de: '/dashboard/new öffnen und eine Kategorie mit gelistetem Tarif wählen.' } },
-      { id: 'billing-cycles-promo', title: { en: 'Billing terms and promo codes', de: 'Laufzeiten und Gutscheincodes' }, content: { en: 'Monthly, quarterly, semiannual, annual, or triennial terms for dedicated servers; setup fees; server-side promo validation.', de: 'Monatlich, vierteljährlich, halbjährlich, jährlich oder dreijährlich bei dedizierten Servern; Einrichtungsgebühren; Gutscheinprüfung.' } },
-      { id: 'partner-campaigns', title: { en: 'Partner links', de: 'Partner-Links' }, content: { en: 'Partner pages at /ps/:slug can set trial length, lock an app, limit one claim per account, and include a Domain Add-On grant.', de: 'Partnerseiten unter /ps/:slug können Testdauer setzen, eine App festlegen, eine Einlösung pro Konto erlauben und das Domain-Add-on enthalten.' } },
-      { id: 'checkout-and-tracking', title: { en: 'Pay and track the order', de: 'Bezahlen und Bestellung verfolgen' }, content: { en: 'Confirm the legal checkboxes, pay with Stripe, and follow provisioning under /dashboard/orders.', de: 'Rechtliche Bestätigungen setzen, mit Stripe bezahlen, Bereitstellung unter /dashboard/orders verfolgen.' } },
+      s('two-factor-auth', 'Turn on two-factor authentication', 'Zwei-Faktor-Authentifizierung einschalten', 'Dashboard → Account → Security, scan the QR code, save recovery codes.', 'Dashboard → Account → Security, QR-Code scannen, Wiederherstellungscodes speichern.'),
+      s('recovery', 'Lost your phone', 'Telefon verloren', 'Sign in with a recovery code, turn 2FA off and on again.', 'Mit Wiederherstellungscode anmelden, 2FA aus- und wieder einschalten.'),
+      s('api-keys', 'API keys and assistants', 'API-Schlüssel und Assistenten', 'Keys bypass 2FA; give them only the permissions they need.', 'Schlüssel umgehen 2FA; nur nötige Berechtigungen vergeben.'),
+      s('activity', 'Review activity', 'Aktivität prüfen', 'Sign-ins, billing, service and API key changes.', 'Anmeldungen, Abrechnung, Dienst- und Schlüsseländerungen.'),
     ],
   },
-  {
-    id: 'customer-ocd',
-    title: { en: 'Deploy apps (OCD)', de: 'Apps bereitstellen (OCD)' },
-    category: GUIDES,
-    path: '/docs/customer/ocd',
-    description: {
-      en: 'Run catalog apps or your own Docker Compose on One-Click Deploy, manage env vars and databases, add *.vaultscope.dev or custom domains, and export your stack.',
-      de: 'Katalog-Apps oder eigenes Docker Compose mit One-Click Deploy betreiben, Variablen und Datenbanken verwalten, Domains verbinden, Stack exportieren.',
-    },
-    keywords: ['ocd', 'odp', 'one-click deploy', 'pelican', 'docker', 'compose', 'subdomain', 'vaultscope.dev', 'custom domain', 'eigene domain', 'domain add-on', '1.99', 'database', 'datenbank', 'env', 'umgebungsvariablen', 'byo', 'node', 'migration', 'export', 'restore.sh', 'cname', 'txt'],
+  '/docs/getting-started/choose-service': {
+    keywords: ['compare', 'vergleich', 'which service', 'availability', 'verfügbarkeit', 'ocd', 'sftp', 'dedicated', 'vps'],
     sections: [
-      { id: 'what-is-ocd', title: { en: 'How OCD works', de: 'So funktioniert OCD' }, content: { en: 'Containers on the Pelican panel at ocd.vaultscope.de or on your own Linux server, managed from /dashboard/odp.', de: 'Container auf dem Pelican-Panel unter ocd.vaultscope.de oder auf Ihrem eigenen Linux-Server, verwaltet unter /dashboard/odp.' } },
-      { id: 'apps-compose-partners', title: { en: 'Deploy an app', de: 'App bereitstellen' }, content: { en: 'Catalog templates with tier minimums and SPDX license checks, custom Docker Compose, partner presets.', de: 'Katalogvorlagen mit Mindesttarif und SPDX-Lizenzprüfung, eigenes Docker Compose, Partner-Vorgaben.' } },
-      { id: 'instance-management', title: { en: 'Manage a running app', de: 'Laufende App verwalten' }, content: { en: 'Start, Restart, Stop, Kill, Reinstall; .env variables; Pelican databases; container logs.', de: 'Start, Neustart, Stopp, Kill, Neuinstallation; .env-Variablen; Pelican-Datenbanken; Container-Logs.' } },
-      { id: 'domains-addon', title: { en: 'Add a domain', de: 'Domain hinzufügen' }, content: { en: 'One free *.vaultscope.dev subdomain per OCD instance; the €1.99/mo account Domain Add-On adds 5 subdomains and unlimited custom domains.', de: 'Eine kostenlose *.vaultscope.dev-Subdomain pro OCD-Instanz; das Domain-Add-on für 1,99 €/Monat pro Konto bringt 5 Subdomains und unbegrenzt eigene Domains.' } },
-      { id: 'dns-and-security-guardrails', title: { en: 'Custom domain DNS and blocked variables', de: 'DNS für eigene Domains und gesperrte Variablen' }, content: { en: 'TXT _vaultscope-challenge.<domain> plus CNAME to fsn1.vaultscope.dev; reserved env keys such as PATH, HOME, LD_PRELOAD, DOCKER_HOST, PELICAN_*, SERVER_*.', de: 'TXT _vaultscope-challenge.<domain> plus CNAME auf fsn1.vaultscope.dev; reservierte Variablen wie PATH, HOME, LD_PRELOAD, DOCKER_HOST, PELICAN_*, SERVER_*.' } },
-      { id: 'groups-nodes-migration', title: { en: 'Groups, your own server, and export', de: 'Gruppen, eigener Server und Export' }, content: { en: 'OCD groups share a private network; register a server under My Nodes; export docker-compose.yml, .env.example, restore.sh.', de: 'OCD-Gruppen teilen ein privates Netzwerk; Server unter My Nodes registrieren; docker-compose.yml, .env.example, restore.sh exportieren.' } },
+      s('choose-service', 'Services', 'Dienste', 'OCD, SFTP storage, dedicated servers, Cloud VPS with live availability.', 'OCD, SFTP-Speicher, dedizierte Server, Cloud VPS mit Live-Verfügbarkeit.'),
+      s('compare', 'Who manages what', 'Wer verwaltet was', 'Responsibilities for OS, configuration, backups and certificates.', 'Zuständigkeiten für Betriebssystem, Konfiguration, Backups und Zertifikate.'),
     ],
   },
-  {
-    id: 'customer-sftp',
-    title: { en: 'Store backups (SFTP)', de: 'Backups speichern (SFTP)' },
-    category: GUIDES,
-    path: '/docs/customer/sftp',
-    description: {
-      en: 'Connect to sftp.vaultscope.de on port 2022 with sftp, rclone, SSHFS, a desktop client, the browser web client, or the FTHR preset.',
-      de: 'Verbindung zu sftp.vaultscope.de auf Port 2022 mit sftp, rclone, SSHFS, Desktop-Client, Web-Client im Browser oder FTHR-Vorlage.',
-    },
-    keywords: ['sftp', 'storage', 'speicher', 'backup', 'port 2022', 'sftp.vaultscope.de', 'web client', '/web/client', 'fthr', 'sshfs', 'rclone', 'rsync', 'filezilla', 'winscp', 'cyberduck', 'zfs'],
+  '/docs/getting-started/first-order': {
+    keywords: ['order', 'bestellen', 'checkout', 'promo', 'gutschein', 'trial', 'test', 'partner', 'billing cycle', 'laufzeit', 'status', 'provisioning'],
     sections: [
-      { id: 'connection-details', title: { en: 'Connection details', de: 'Verbindungsdaten' }, content: { en: 'Host sftp.vaultscope.de, port 2022, username and password from /dashboard/sftp.', de: 'Host sftp.vaultscope.de, Port 2022, Benutzername und Passwort aus /dashboard/sftp.' } },
-      { id: 'sftp-clients', title: { en: 'Connect from a terminal or desktop client', de: 'Per Terminal oder Desktop-Client verbinden' }, content: { en: 'sftp -P 2022, rsync -e "ssh -p 2022", sshfs -p 2022, rclone, FileZilla, WinSCP, Cyberduck.', de: 'sftp -P 2022, rsync -e "ssh -p 2022", sshfs -p 2022, rclone, FileZilla, WinSCP, Cyberduck.' } },
-      { id: 'web-file-manager', title: { en: 'Use the browser', de: 'Im Browser arbeiten' }, content: { en: 'Web client at https://sftp.vaultscope.de/web/client.', de: 'Web-Client unter https://sftp.vaultscope.de/web/client.' } },
-      { id: 'fthr-integration', title: { en: 'FTHR preset', de: 'FTHR-Vorlage' }, content: { en: 'CONFIGURATIONS → FTHR copies a JSON config with your credentials.', de: 'CONFIGURATIONS → FTHR kopiert eine JSON-Konfiguration mit Ihren Zugangsdaten.' } },
+      s('deploy-flow', 'Start an order', 'Bestellung beginnen', 'Deploy Infrastructure at /dashboard/new.', 'Deploy Infrastructure unter /dashboard/new.'),
+      s('billing-cycles-promo', 'Billing terms and promo codes', 'Laufzeiten und Gutscheincodes', 'Monthly to triennial terms; promo codes are checked before payment.', 'Monatlich bis dreijährlich; Gutscheincodes werden vor der Zahlung geprüft.'),
+      s('partner-campaigns', 'Partner links', 'Partner-Links', 'Partner pages /ps/:slug apply trials and bundled add-ons.', 'Partnerseiten /ps/:slug wenden Testzeiträume und Add-ons an.'),
+      s('checkout-and-tracking', 'Pay and track the order', 'Bezahlen und Bestellung verfolgen', 'Stripe payment, order statuses from Payment Received to Active.', 'Stripe-Zahlung, Bestellstatus von Payment Received bis Active.'),
     ],
   },
-  {
-    id: 'customer-vps',
-    title: { en: 'Cloud VPS', de: 'Cloud VPS' },
-    category: GUIDES,
-    path: '/docs/customer/vps',
-    description: {
-      en: 'Ed25519 SSH keys, power actions, the browser console, reinstalling the OS, cancelling, and reverse DNS for a Cloud VPS.',
-      de: 'Ed25519-SSH-Schlüssel, Power-Aktionen, Browser-Konsole, Neuinstallation, Kündigung und Reverse DNS für einen Cloud VPS.',
-    },
-    keywords: ['vps', 'cloud', 'ssh', 'ed25519', 'console', 'konsole', 'reinstall', 'neuinstallation', 'power', 'ptr', 'rdns', 'reverse dns', 'cancel', 'kündigen', 'waitlist', 'warteliste'],
+  '/docs/ocd': {
+    keywords: ['ocd', 'one-click deploy', 'pelican', 'container', 'tier', 'tarif', 'starter', 'standard', 'pro'],
     sections: [
-      { id: 'connecting-ssh', title: { en: 'Connect with SSH', de: 'Per SSH verbinden' }, content: { en: 'Generate an Ed25519 key with ssh-keygen and connect to the IP shown in /dashboard/vps.', de: 'Ed25519-Schlüssel mit ssh-keygen erzeugen und mit der IP aus /dashboard/vps verbinden.' } },
-      { id: 'power-management', title: { en: 'Power, console, reinstall, cancel', de: 'Power, Konsole, Neuinstallation, Kündigung' }, content: { en: 'Start, Restart, Stop, Console in a new tab, Reinstall Operating System, Cancel at Period End or Immediate.', de: 'Start, Neustart, Stopp, Konsole im neuen Tab, Betriebssystem neu installieren, Kündigung zum Laufzeitende oder sofort.' } },
-      { id: 'networking-rdns', title: { en: 'OCD node and reverse DNS', de: 'OCD-Node und Reverse DNS' }, content: { en: 'Register the VPS under OCD → My Nodes; request PTR records by support ticket.', de: 'VPS unter OCD → My Nodes registrieren; PTR-Einträge per Support-Ticket anfragen.' } },
+      s('what-is-ocd', 'The model', 'Das Modell', 'Containers on managed nodes or your own server, exportable as Docker Compose.', 'Container auf verwalteten Nodes oder eigenem Server, als Docker Compose exportierbar.'),
+      s('tiers', 'Tiers', 'Tarife', 'Starter, Standard and Pro with CPU, RAM and disk.', 'Starter, Standard und Pro mit CPU, RAM und Speicher.'),
     ],
   },
-  {
-    id: 'customer-dedicated',
-    title: { en: 'Dedicated servers', de: 'Dedizierte Server' },
-    category: GUIDES,
-    path: '/docs/customer/dedicated',
-    description: {
-      en: 'Track delivery, open an IPMI/KVM session, power and reinstall, collect SMART and kernel diagnostics, and request reverse DNS.',
-      de: 'Bereitstellung verfolgen, IPMI/KVM-Sitzung öffnen, Power und Neuinstallation, SMART- und Kernel-Diagnose sammeln, Reverse DNS anfragen.',
-    },
-    keywords: ['dedicated', 'dediziert', 'bare-metal', 'ipmi', 'kvm', 'virtual media', 'iso', 'smartctl', 'diagnostics', 'diagnose', 'orders', '/dashboard/ds', 'pre-order', 'vorbestellung'],
+  '/docs/ocd/deploy': {
+    keywords: ['deploy', 'bereitstellen', 'catalog', 'katalog', 'compose', 'docker-compose', 'yaml', 'custom'],
     sections: [
-      { id: 'hardware-specs', title: { en: 'Delivery and where to manage it', de: 'Bereitstellung und Verwaltung' }, content: { en: 'Follow the order under /dashboard/orders; standard builds up to 7 business days, pre-order systems up to 2 weeks.', de: 'Bestellung unter /dashboard/orders verfolgen; Standardkonfigurationen bis zu 7 Werktage, Vorbestellungen bis zu 2 Wochen.' } },
-      { id: 'ipmi-kvm', title: { en: 'Open the IPMI/KVM console', de: 'IPMI/KVM-Konsole öffnen' }, content: { en: 'IPMI / KVM on /dashboard/ds/:id shows a console URL, username, and password.', de: 'IPMI / KVM auf /dashboard/ds/:id zeigt Konsolen-URL, Benutzername und Passwort.' } },
-      { id: 'power-reinstall', title: { en: 'Power and reinstall', de: 'Power und Neuinstallation' }, content: { en: 'Start, Restart, Stop, Reinstall Bare-Metal OS.', de: 'Start, Neustart, Stopp, Bare-Metal-Betriebssystem neu installieren.' } },
-      { id: 'hardware-diagnostics', title: { en: 'Collect diagnostics', de: 'Diagnose sammeln' }, content: { en: 'smartctl, sensors, and dmesg output for a support ticket.', de: 'Ausgaben von smartctl, sensors und dmesg für ein Support-Ticket.' } },
-      { id: 'network-uplinks', title: { en: 'IP addresses and reverse DNS', de: 'IP-Adressen und Reverse DNS' }, content: { en: 'Primary IPv4 in the server panel; PTR and extra IPs by ticket.', de: 'Primäre IPv4 im Server-Bereich; PTR und weitere IPs per Ticket.' } },
+      s('catalog', 'From the catalog', 'Aus dem Katalog', 'Choose an app, a tier and its variables.', 'App, Tarif und Variablen wählen.'),
+      s('compose', 'Your own Docker Compose file', 'Eigene Docker-Compose-Datei', 'Up to 256 KB, only on My Nodes.', 'Bis 256 KB, nur auf My Nodes.'),
+      s('automate', 'With the API or an assistant', 'Per API oder Assistent', 'orders:ocd keys order OCD apps; paid orders return a checkout link.', 'Schlüssel mit orders:ocd bestellen OCD-Apps; bezahlte Bestellungen liefern einen Checkout-Link.'),
     ],
   },
-  {
-    id: 'customer-billing',
-    title: { en: 'Billing & invoices', de: 'Abrechnung & Rechnungen' },
-    category: GUIDES,
-    path: '/docs/customer/billing',
-    description: {
-      en: 'Pay open invoices, download PDFs, understand due dates and suspension, add invoice recipients, verify a VAT ID, and cancel a service.',
-      de: 'Offene Rechnungen bezahlen, PDFs laden, Fälligkeit und Sperrung verstehen, Rechnungsempfänger hinzufügen, USt-IdNr. prüfen, Dienst kündigen.',
-    },
-    keywords: ['billing', 'abrechnung', 'invoice', 'rechnung', 'pdf', 'gobd', 'din 5008', 'sha-256', 'vat', 'vies', 'ust', '19 ustg', 'stripe', 'overdue', 'überfällig', 'suspended', 'gesperrt', 'cancel', 'kündigen', 'recipients', 'empfänger'],
+  '/docs/ocd/manage': {
+    keywords: ['environment', 'umgebungsvariablen', 'env', '.env', 'restart', 'logs', 'reinstall', 'blocked', 'reserved', 'reserviert'],
     sections: [
-      { id: 'pdf-and-payment', title: { en: 'Pay an invoice and download the PDF', de: 'Rechnung bezahlen und PDF laden' }, content: { en: 'Open /dashboard/profile/billing, pay pending or overdue invoices with Stripe, download PDFs.', de: '/dashboard/profile/billing öffnen, offene oder überfällige Rechnungen mit Stripe bezahlen, PDFs laden.' } },
-      { id: 'renewals-and-cancellations', title: { en: 'Due dates, renewals, and cancelling', de: 'Fälligkeit, Verlängerung und Kündigung' }, content: { en: 'Renewal invoices are due 14 days after issue; overdue more than 7 days suspends the service; cancel at period end or immediately.', de: 'Verlängerungsrechnungen sind 14 Tage nach Ausstellung fällig; mehr als 7 Tage überfällig sperrt den Dienst; Kündigung zum Laufzeitende oder sofort.' } },
-      { id: 'invoice-recipients', title: { en: 'Invoice recipients', de: 'Rechnungsempfänger' }, content: { en: 'Add verified extra email addresses for invoices under Dashboard → Account.', de: 'Bestätigte zusätzliche E-Mail-Adressen für Rechnungen unter Dashboard → Konto hinzufügen.' } },
-      { id: 'vat-taxation', title: { en: 'VAT and VAT ID', de: 'Umsatzsteuer und USt-IdNr.' }, content: { en: 'Tax follows the storefront tax setting, including the § 19 UStG notice; verify an EU VAT ID via VIES.', de: 'Steuer folgt der Shop-Einstellung, inklusive Hinweis nach § 19 UStG; EU-USt-IdNr. über VIES prüfen.' } },
-      { id: 'gobd-compliance', title: { en: 'What an invoice contains', de: 'Was eine Rechnung enthält' }, content: { en: 'Sequential INV- numbers, DIN 5008 layout, SHA-256 checksum in the PDF footer.', de: 'Fortlaufende INV-Nummern, Layout nach DIN 5008, SHA-256-Prüfsumme in der PDF-Fußzeile.' } },
+      s('instance-management', 'The app page', 'Die App-Seite', 'Tabs: Overview & Runtime, Domains, Compose, Environment, Databases, Logs.', 'Reiter: Overview & Runtime, Domains, Compose, Environment, Databases, Logs.'),
+      s('environment', 'Change environment variables', 'Umgebungsvariablen ändern', 'Save up to 64 variables, then restart.', 'Bis zu 64 Variablen speichern, dann neu starten.'),
+      s('blocked-variables', 'Reserved variable names', 'Reservierte Variablennamen', 'PATH, HOME, LD_PRELOAD, PELICAN_, SERVER_ and others are rejected.', 'PATH, HOME, LD_PRELOAD, PELICAN_, SERVER_ und weitere werden abgelehnt.'),
+      s('logs', 'When an app does not start', 'Wenn eine App nicht startet', 'Read Container Logs, fix, restart.', 'Container Logs lesen, beheben, neu starten.'),
     ],
   },
-  {
-    id: 'customer-support',
-    title: { en: 'Support tickets', de: 'Support-Tickets' },
-    category: GUIDES,
-    path: '/docs/customer/support',
-    description: {
-      en: 'Open a ticket from the dashboard, add useful context, attach PNG, JPEG, or WebP screenshots up to 10 MB, and check service status.',
-      de: 'Ticket im Dashboard eröffnen, hilfreichen Kontext ergänzen, PNG-, JPEG- oder WebP-Screenshots bis 10 MB anhängen, Dienststatus prüfen.',
-    },
-    keywords: ['support', 'ticket', 'hilfe', 'attachment', 'anhang', 'screenshot', '10 mb', 'png', 'jpeg', 'webp', 'status', 'status.vaultscope.de', 'support@vaultscope.de', 'priority', 'priorität'],
+  '/docs/ocd/domains': {
+    keywords: ['domain', 'dns', 'cname', 'txt', 'https', 'tls', 'certificate', 'zertifikat', 'vaultscope.dev', 'add-on', 'fsn1'],
     sections: [
-      { id: 'submitting-tickets', title: { en: 'Open a ticket', de: 'Ticket eröffnen' }, content: { en: 'Open Ticket under /dashboard/support with subject, description, category, and priority.', de: 'Open Ticket unter /dashboard/support mit Betreff, Beschreibung, Kategorie und Priorität.' } },
-      { id: 'priority-slas', title: { en: 'Category and priority', de: 'Kategorie und Priorität' }, content: { en: 'What the choices mean; no contractual response times.', de: 'Was die Auswahl bedeutet; keine vertraglichen Reaktionszeiten.' } },
-      { id: 'ticket-lifecycle-attachments', title: { en: 'Replies, status, and attachments', de: 'Antworten, Status und Anhänge' }, content: { en: 'Open, In Progress, Waiting Customer, Closed; email on staff reply; PNG, JPEG, WebP up to 10 MB.', de: 'Offen, In Bearbeitung, Warten auf Kunde, Geschlossen; E-Mail bei Antwort; PNG, JPEG, WebP bis 10 MB.' } },
-      { id: 'outage-escalation', title: { en: 'Outages', de: 'Störungen' }, content: { en: 'Check status.vaultscope.de, then ticket or email support@vaultscope.de.', de: 'status.vaultscope.de prüfen, dann Ticket oder E-Mail an support@vaultscope.de.' } },
+      s('domains-addon', 'What is included', 'Was enthalten ist', 'One free *.vaultscope.dev per app; Domain Add-On €1.99/month.', 'Eine kostenlose *.vaultscope.dev pro App; Domain-Add-on 1,99 €/Monat.'),
+      s('add-domain', 'Add a domain', 'Domain hinzufügen', 'Domains & Routing → Add Domain Setup → Verify & Activate Route.', 'Domains & Routing → Add Domain Setup → Verify & Activate Route.'),
+      s('dns-records', 'DNS records for your own domain', 'DNS-Einträge für eigene Domains', '_vaultscope-challenge TXT, CNAME fsn1.vaultscope.dev, apex A 176.9.0.167.', '_vaultscope-challenge TXT, CNAME fsn1.vaultscope.dev, Apex A 176.9.0.167.'),
     ],
   },
-  {
-    id: 'customer-troubleshooting',
-    title: { en: 'Troubleshooting', de: 'Fehlerbehebung' },
-    category: GUIDES,
-    path: '/docs/customer/troubleshooting',
-    description: {
-      en: 'Recover from a lost 2FA device, fix custom domain verification and rejected env keys, solve SFTP connection errors, reach a locked-out server, and report abuse.',
-      de: 'Nach Verlust des 2FA-Geräts wieder anmelden, Domain-Prüfung und abgelehnte Variablen beheben, SFTP-Fehler lösen, ausgesperrten Server erreichen, Missbrauch melden.',
-    },
-    keywords: ['troubleshooting', 'fehlerbehebung', 'recovery code', '2fa lost', 'dns', 'txt', 'cname', 'dig', 'env', 'ld_preload', 'port 2022', 'connection refused', 'console', 'ipmi', 'abuse', 'missbrauch', 'dmca'],
+  '/docs/ocd/databases': {
+    keywords: ['database', 'datenbank', 'mysql', 'mariadb', 'password', 'mysqldump'],
     sections: [
-      { id: 'account-recovery', title: { en: 'Sign-in and 2FA', de: 'Anmeldung und 2FA' }, content: { en: 'Use a recovery code, then re-enroll 2FA; request a new verification link.', de: 'Wiederherstellungscode nutzen, dann 2FA neu einrichten; neuen Bestätigungslink anfordern.' } },
-      { id: 'ocd-domain-troubleshooting', title: { en: 'OCD apps and domains', de: 'OCD-Apps und Domains' }, content: { en: 'Verify TXT and CNAME with dig, check rejected env keys, read container logs.', de: 'TXT und CNAME mit dig prüfen, abgelehnte Variablen prüfen, Container-Logs lesen.' } },
-      { id: 'sftp-vps-ds-troubleshooting', title: { en: 'SFTP and server access', de: 'SFTP und Serverzugriff' }, content: { en: 'Port 2022 for SFTP; use the VPS console or IPMI/KVM when SSH is blocked.', de: 'Port 2022 für SFTP; bei gesperrtem SSH VPS-Konsole oder IPMI/KVM nutzen.' } },
-      { id: 'abuse-dmca-reports', title: { en: 'Report abuse or copyright', de: 'Missbrauch oder Urheberrecht melden' }, content: { en: 'Forms at /report/abuse, /report/dmca, and /report/other.', de: 'Formulare unter /report/abuse, /report/dmca und /report/other.' } },
+      s('create', 'Create a database', 'Datenbank anlegen', 'Pelican Databases tab; copy credentials into variables.', 'Reiter Pelican Databases; Zugangsdaten in Variablen übernehmen.'),
+      s('rotate', 'Rotate or delete', 'Rotieren oder löschen', 'Reset Password needs a browser login.', 'Reset Password braucht eine Browser-Anmeldung.'),
+      s('backup', 'Back up a database', 'Datenbank sichern', 'mysqldump and rclone to SFTP.', 'mysqldump und rclone auf SFTP.'),
     ],
   },
-  {
-    id: 'customer-mcp',
-    title: { en: 'MCP server', de: 'MCP-Server' },
-    category: GUIDES,
-    path: '/docs/customer/mcp',
-    description: {
-      en: 'Connect AI assistants to https://mcp.vaultscope.dev/mcp or run VaultScope/mcp locally over stdio; tools, resources, and authentication.',
-      de: 'KI-Assistenten mit https://mcp.vaultscope.dev/mcp verbinden oder VaultScope/mcp lokal über stdio betreiben; Tools, Ressourcen und Authentifizierung.',
-    },
-    keywords: ['mcp', 'mcp.vaultscope.dev', 'model context protocol', 'streamable http', 'stdio', 'agpl', 'bearer', 'jwt', 'vaultscope_list_products', 'vaultscope_search_ocd_apps', 'vaultscope_manage_ocd_power', 'claude', 'cursor'],
+  '/docs/ocd/own-server': {
+    keywords: ['group', 'gruppe', 'node', 'my nodes', 'migration', 'export', 'restore.sh', 'byo'],
     sections: [
-      { id: 'endpoints', title: { en: 'Endpoints', de: 'Endpunkte' }, content: { en: 'https://mcp.vaultscope.dev/mcp, /.well-known/mcp.json, github.com/VaultScope/mcp.', de: 'https://mcp.vaultscope.dev/mcp, /.well-known/mcp.json, github.com/VaultScope/mcp.' } },
-      { id: 'client-setup', title: { en: 'Configure your client', de: 'Client konfigurieren' }, content: { en: 'mcpServers.vaultscope with an optional Authorization: Bearer header, or node dist/cli.js over stdio.', de: 'mcpServers.vaultscope mit optionalem Authorization-Bearer-Header oder node dist/cli.js über stdio.' } },
-      { id: 'available-tools', title: { en: 'Tools and resources', de: 'Tools und Ressourcen' }, content: { en: 'Four public tools, three tools that need a token, three resources, one prompt.', de: 'Vier öffentliche Tools, drei Tools mit Token, drei Ressourcen, ein Prompt.' } },
+      s('groups', 'Groups', 'Gruppen', 'Apps in a group share a private network.', 'Apps einer Gruppe teilen ein privates Netzwerk.'),
+      s('my-nodes', 'Your own server (My Nodes)', 'Eigener Server (My Nodes)', 'Register a Linux server with the setup script.', 'Linux-Server mit dem Einrichtungsskript registrieren.'),
+      s('groups-nodes-migration', 'Migrate or export', 'Migrieren oder exportieren', 'Export bundle with docker-compose.yml, .env and restore.sh.', 'Export-Paket mit docker-compose.yml, .env und restore.sh.'),
     ],
   },
+  '/docs/storage': {
+    keywords: ['sftp', 'storage', 'speicher', '2022', 'rclone', 'sshfs', 'filezilla', 'winscp', 'fthr', 'web client'],
+    sections: [
+      s('connection-details', 'Connection details', 'Verbindungsdaten', 'sftp.vaultscope.de port 2022.', 'sftp.vaultscope.de Port 2022.'),
+      s('sftp-clients', 'Connect', 'Verbinden', 'sftp, rclone, SSHFS and desktop clients.', 'sftp, rclone, SSHFS und Desktop-Clients.'),
+      s('web-file-manager', 'In the browser', 'Im Browser', 'sftp.vaultscope.de/web/client.', 'sftp.vaultscope.de/web/client.'),
+      s('fthr-integration', 'FTHR preset', 'FTHR-Vorlage', 'Copy the FTHR configuration from the storage card.', 'FTHR-Konfiguration von der Speicherkarte kopieren.'),
+    ],
+  },
+  '/docs/storage/backups': {
+    keywords: ['backup', 'sicherung', 'rclone sync', 'cron', 'systemd', 'restore', 'wiederherstellen'],
+    sections: [
+      s('sync', 'Sync a folder', 'Ordner synchronisieren', 'rclone sync and rclone check.', 'rclone sync und rclone check.'),
+      s('schedule', 'Run it every night', 'Jede Nacht ausführen', 'cron or a systemd timer.', 'cron oder ein systemd-Timer.'),
+      s('restore', 'Restore', 'Wiederherstellen', 'rclone copy back and test restores.', 'Mit rclone copy zurückholen und Wiederherstellung testen.'),
+    ],
+  },
+  '/docs/dedicated': {
+    keywords: ['dedicated', 'dediziert', 'bare metal', 'ipmi', 'kvm', 'root', 'ssh'],
+    sections: [
+      s('hardware-specs', 'Your server page', 'Ihre Serverseite', 'IP, credentials, first SSH login.', 'IP, Zugangsdaten, erste SSH-Anmeldung.'),
+      s('ipmi-kvm', 'IPMI / KVM console', 'IPMI/KVM-Konsole', 'Out-of-band access, BIOS, ISO virtual media.', 'Out-of-Band-Zugriff, BIOS, ISO als virtuelles Medium.'),
+    ],
+  },
+  '/docs/dedicated/maintenance': {
+    keywords: ['reinstall', 'neuinstallation', 'smartctl', 'sensors', 'dmesg', 'rdns', 'reverse dns', 'ptr'],
+    sections: [
+      s('power-reinstall', 'Power and reinstall', 'Power und Neuinstallation', 'Reinstall Bare-Metal OS erases all disks.', 'Reinstall Bare-Metal OS löscht alle Festplatten.'),
+      s('hardware-diagnostics', 'Hardware diagnostics', 'Hardware-Diagnose', 'smartctl, sensors, dmesg.', 'smartctl, sensors, dmesg.'),
+      s('network-uplinks', 'Network and reverse DNS', 'Netzwerk und Reverse DNS', 'PTR records by ticket after the A record.', 'PTR-Einträge per Ticket nach dem A-Eintrag.'),
+    ],
+  },
+  '/docs/vps': {
+    keywords: ['vps', 'cloud', 'ssh', 'ed25519', 'console', 'konsole', 'waitlist', 'warteliste'],
+    sections: [
+      s('connecting-ssh', 'Connect over SSH', 'Per SSH verbinden', 'ssh-keygen -t ed25519 and ~/.ssh/config.', 'ssh-keygen -t ed25519 und ~/.ssh/config.'),
+      s('power-management', 'Power, console and reinstall', 'Power, Konsole und Neuinstallation', 'Start, stop, console, reinstall, cancel.', 'Start, Stopp, Konsole, Neuinstallation, Kündigung.'),
+      s('networking-rdns', 'Reverse DNS', 'Reverse DNS', 'A record first, then a ticket.', 'Zuerst A-Eintrag, dann Ticket.'),
+    ],
+  },
+  '/docs/billing': {
+    keywords: ['invoice', 'rechnung', 'pay', 'bezahlen', 'pdf', 'overdue', 'suspended', 'gesperrt', 'cancel', 'kündigen', 'vat', 'vies', 'gobd'],
+    sections: [
+      s('pdf-and-payment', 'Pay and download', 'Bezahlen und herunterladen', 'Pay Open Invoice, Pay Now, PDF download.', 'Pay Open Invoice, Pay Now, PDF-Download.'),
+      s('renewals-and-cancellations', 'Due dates, suspension and cancelling', 'Fälligkeit, Sperrung und Kündigung', 'Due in 14 days; suspended after 7 days overdue.', 'Fällig in 14 Tagen; Sperrung nach 7 Tagen Verzug.'),
+      s('invoice-recipients', 'Invoice recipients', 'Rechnungsempfänger', 'Extra addresses confirmed by email.', 'Zusätzliche Adressen per E-Mail bestätigt.'),
+      s('vat-taxation', 'VAT', 'Umsatzsteuer', 'VAT ID checked via VIES.', 'USt-IdNr. per VIES geprüft.'),
+      s('gobd-compliance', 'Invoice records', 'Rechnungsaufbewahrung', 'INV- numbering, SHA-256 checksum.', 'INV-Nummerierung, SHA-256-Prüfsumme.'),
+    ],
+  },
+  '/docs/support': {
+    keywords: ['ticket', 'support', 'priority', 'priorität', 'attachment', 'anhang', 'status page', 'outage', 'ausfall'],
+    sections: [
+      s('submitting-tickets', 'Open a ticket', 'Ticket eröffnen', 'Dashboard → Support → Open Ticket.', 'Dashboard → Support → Open Ticket.'),
+      s('priority-slas', 'Priority', 'Priorität', 'Low, Normal, High.', 'Low, Normal, High.'),
+      s('ticket-lifecycle-attachments', 'Ticket status', 'Ticketstatus', 'Open, In Progress, Waiting Customer, Closed.', 'Open, In Progress, Waiting Customer, Closed.'),
+      s('outage-escalation', 'Outages', 'Ausfälle', 'Check status.vaultscope.de, then open a High ticket.', 'status.vaultscope.de prüfen, dann High-Ticket eröffnen.'),
+    ],
+  },
+  '/docs/troubleshooting': {
+    keywords: ['problem', 'fehler', 'error', 'not working', 'funktioniert nicht', '401', '403', '402', 'abuse', 'dmca'],
+    sections: [
+      s('account-recovery', 'Sign-in and 2FA', 'Anmeldung und 2FA', 'Lost phone, no recovery codes, expired link.', 'Telefon verloren, keine Codes, abgelaufener Link.'),
+      s('ocd-domain-troubleshooting', 'OCD apps and domains', 'OCD-Apps und Domains', 'Domain will not verify, rejected variables, app stops.', 'Domain lässt sich nicht bestätigen, abgelehnte Variablen, App stoppt.'),
+      s('sftp-vps-ds-troubleshooting', 'SFTP and server access', 'SFTP und Serverzugriff', 'Port 2022, firewall lockout, server does not boot.', 'Port 2022, Firewall-Sperre, Server startet nicht.'),
+      s('api-mcp-troubleshooting', 'API keys and assistants', 'API-Schlüssel und Assistenten', '401, 403 permission or channel, 402 checkout.', '401, 403 Berechtigung oder Kanal, 402 Checkout.'),
+      s('abuse-dmca-reports', 'Report abuse or copyright', 'Missbrauch oder Urheberrecht melden', 'Public forms for abuse, DMCA and other reports.', 'Öffentliche Formulare für Missbrauch, DMCA und Sonstiges.'),
+    ],
+  },
+  '/docs/api': {
+    keywords: ['api', 'rest', 'http', 'json', 'curl', 'bearer', 'vs_live', 'quickstart', 'schnellstart', 'rate limit'],
+    sections: [
+      s('first-request', 'Your first request', 'Ihre erste Anfrage', 'GET /api-keys/self with Authorization: Bearer.', 'GET /api-keys/self mit Authorization: Bearer.'),
+      s('conventions', 'Conventions', 'Konventionen', 'Base URL api.vaultscope.de/api/storefront, JSON, 120 requests per minute.', 'Basis-URL api.vaultscope.de/api/storefront, JSON, 120 Anfragen pro Minute.'),
+    ],
+  },
+  '/docs/api/keys': {
+    keywords: ['api key', 'api-schlüssel', 'token', 'rotate', 'rotieren', 'revoke', 'widerrufen', 'expiry', 'ablauf'],
+    sections: [
+      s('create-key', 'Create a key', 'Schlüssel erstellen', 'Dashboard → API; up to 25 active keys; shown once.', 'Dashboard → API; bis zu 25 aktive Schlüssel; nur einmal angezeigt.'),
+      s('store-key', 'Store it safely', 'Sicher aufbewahren', 'Environment variables or a secret manager.', 'Umgebungsvariablen oder Secret-Manager.'),
+      s('rotate-revoke', 'Rotate and revoke', 'Rotieren und widerrufen', 'Create new, deploy, revoke old.', 'Neu erstellen, einsetzen, alten widerrufen.'),
+    ],
+  },
+  '/docs/api/permissions': {
+    keywords: ['rbac', 'permission', 'berechtigung', 'scope', 'role', 'rolle', 'channel', 'kanal', 'mcp only', 'api only', 'preset', 'vorlage', 'orders:ocd', 'full access'],
+    sections: [
+      s('permissions', 'Permissions', 'Berechtigungen', 'account, services, ocd, orders, billing and tickets permissions.', 'Berechtigungen für Konto, Dienste, OCD, Bestellungen, Abrechnung und Tickets.'),
+      s('presets', 'Presets', 'Vorlagen', 'Read only, Order OCD apps, Operate, Support, MCP only, API only, Full access.', 'Nur lesen, OCD bestellen, Betreiben, Support, Nur MCP, Nur API, Vollzugriff.'),
+      s('channels', 'Channels: REST API, MCP, or both', 'Kanäle: REST-API, MCP oder beides', 'MCP-only keys are refused for direct calls.', 'Nur-MCP-Schlüssel werden bei direkten Aufrufen abgelehnt.'),
+      s('examples', 'Examples', 'Beispiele', 'Example keys for assistants, pipelines and dashboards.', 'Beispielschlüssel für Assistenten, Pipelines und Dashboards.'),
+      s('legacy-scopes', 'Older keys', 'Ältere Schlüssel', 'read, services, support and full bundles.', 'Bündel read, services, support und full.'),
+    ],
+  },
+  '/docs/api/orders': {
+    keywords: ['order', 'bestellung', 'checkout', '402', 'payment required', 'checkout_url', 'orders:create'],
+    sections: [
+      s('flow', 'How it works', 'Ablauf', 'Free orders start immediately; paid orders return a checkout link.', 'Kostenlose Bestellungen starten sofort; bezahlte liefern einen Checkout-Link.'),
+      s('request', 'Request', 'Anfrage', 'POST /orders with product_id, billing_cycle, config.', 'POST /orders mit product_id, billing_cycle, config.'),
+      s('payment-required', 'The 402 response', 'Die 402-Antwort', 'checkout_url valid 24 hours.', 'checkout_url 24 Stunden gültig.'),
+      s('narrowing', 'orders:ocd vs orders:create', 'orders:ocd vs. orders:create', 'orders:ocd is limited to OCD products.', 'orders:ocd ist auf OCD-Produkte beschränkt.'),
+    ],
+  },
+  '/docs/api/reference': {
+    keywords: ['endpoint', 'endpunkt', 'reference', 'referenz', 'get', 'post', 'put', 'delete', '/services', '/ocd', '/tickets', '/invoices'],
+    sections: [
+      s('key', 'Key and account', 'Schlüssel und Konto', '/api-keys/self, /profile, /activity.', '/api-keys/self, /profile, /activity.'),
+      s('catalog', 'Catalog (any key)', 'Katalog (jeder Schlüssel)', '/catalog, /ocd/apps.', '/catalog, /ocd/apps.'),
+      s('services', 'Services', 'Dienste', '/services and power actions.', '/services und Power-Aktionen.'),
+      s('ocd', 'OCD', 'OCD', 'Logs, env, databases, groups, nodes, domains, export.', 'Logs, Env, Datenbanken, Gruppen, Nodes, Domains, Export.'),
+      s('orders', 'Orders', 'Bestellungen', 'POST /orders, dedicated quotes.', 'POST /orders, dedizierte Angebote.'),
+      s('billing', 'Billing', 'Abrechnung', '/billing, /invoices.', '/billing, /invoices.'),
+      s('tickets', 'Support tickets', 'Support-Tickets', '/tickets and messages.', '/tickets und Nachrichten.'),
+      s('browser-only', 'Browser login only', 'Nur per Browser-Anmeldung', 'Endpoints that refuse API keys.', 'Endpunkte, die API-Schlüssel ablehnen.'),
+    ],
+  },
+  '/docs/api/errors': {
+    keywords: ['error', 'fehler', '400', '401', '402', '403', '404', '429', 'retry', 'backoff'],
+    sections: [
+      s('format', 'Error format', 'Fehlerformat', '{"error": "..."}', '{"error": "..."}'),
+      s('status-codes', 'Status codes', 'Statuscodes', '400, 401, 402, 403, 404, 429, 5xx.', '400, 401, 402, 403, 404, 429, 5xx.'),
+      s('forbidden-messages', '403 messages', '403-Meldungen', 'Permission, channel and order restriction messages.', 'Meldungen zu Berechtigung, Kanal und Bestellbeschränkung.'),
+      s('retries', 'Retries', 'Wiederholungen', 'Exponential backoff; orders are not idempotent.', 'Exponentieller Backoff; Bestellungen sind nicht idempotent.'),
+    ],
+  },
+  '/docs/mcp': {
+    keywords: ['mcp', 'model context protocol', 'ai', 'ki', 'assistant', 'assistent', 'claude', 'cursor', 'agent', 'llm'],
+    sections: [
+      s('how-it-works', 'How it works', 'So funktioniert es', 'mcp.vaultscope.dev/mcp over Streamable HTTP; key optional.', 'mcp.vaultscope.dev/mcp über Streamable HTTP; Schlüssel optional.'),
+      s('start', 'Start here', 'Hier beginnen', 'Create an MCP-only key, connect, ask who am I.', 'Nur-MCP-Schlüssel erstellen, verbinden, „Wer bin ich“ fragen.'),
+    ],
+  },
+  '/docs/mcp/connect': {
+    keywords: ['claude code', 'claude desktop', 'cursor', 'vs code', 'mcp.json', 'mcp-remote', 'stdio', 'self-host'],
+    sections: [
+      s('client-setup', 'Client configuration', 'Client-Konfiguration', 'Claude Code, Claude Desktop, Cursor, VS Code.', 'Claude Code, Claude Desktop, Cursor, VS Code.'),
+      s('endpoints', 'Self-hosting (stdio)', 'Selbst betreiben (stdio)', 'VAULTSCOPE_TOKEN needs the api channel.', 'VAULTSCOPE_TOKEN braucht den Kanal api.'),
+    ],
+  },
+  '/docs/mcp/tools': {
+    keywords: ['tool', 'vaultscope_', 'whoami', 'order_ocd_app', 'service_power', 'get_ocd_logs', 'create_ticket', 'confirm'],
+    sections: [
+      s('public', 'Catalog and platform', 'Katalog und Plattform', 'list_products, search_ocd_apps, check_tier_compatibility.', 'list_products, search_ocd_apps, check_tier_compatibility.'),
+      s('services', 'Services', 'Dienste', 'list_services, get_service, service_power, cancel_service.', 'list_services, get_service, service_power, cancel_service.'),
+      s('ocd', 'OCD apps and domains', 'OCD-Apps und Domains', 'Logs, env, groups, nodes, domains.', 'Logs, Env, Gruppen, Nodes, Domains.'),
+      s('orders', 'Orders', 'Bestellungen', 'order_ocd_app and order_product return checkout links.', 'order_ocd_app und order_product liefern Checkout-Links.'),
+      s('support', 'Support', 'Support', 'list_tickets, create_ticket, reply_ticket.', 'list_tickets, create_ticket, reply_ticket.'),
+      s('available-tools', 'Confirmation and safety', 'Bestätigung und Sicherheit', 'confirm: true for stop, kill, cancel and env changes.', 'confirm: true für Stopp, Kill, Kündigung und Env-Änderungen.'),
+    ],
+  },
+  '/docs/mcp/resources-prompts': {
+    keywords: ['resource', 'ressource', 'prompt', 'vaultscope://', 'recommend-ocd-stack', 'troubleshoot-service', 'monthly-cost-review'],
+    sections: [
+      s('resources', 'Resources', 'Ressourcen', 'Catalog, templates, overview, account services.', 'Katalog, Vorlagen, Überblick, Kontodienste.'),
+      s('prompts', 'Prompts', 'Prompts', 'recommend-ocd-stack, troubleshoot-service, monthly-cost-review.', 'recommend-ocd-stack, troubleshoot-service, monthly-cost-review.'),
+    ],
+  },
+  '/docs/mcp/security': {
+    keywords: ['security', 'sicherheit', 'prompt injection', 'least privilege', 'redaction'],
+    sections: [
+      s('layers', 'Layers of protection', 'Schutzebenen', 'Permissions, channels, confirmation, checkout links, redaction.', 'Berechtigungen, Kanäle, Bestätigung, Checkout-Links, Schwärzung.'),
+      s('prompt-injection', 'Untrusted content', 'Nicht vertrauenswürdige Inhalte', 'Keep keys narrow.', 'Schlüssel eng halten.'),
+      s('checklist', 'Checklist', 'Checkliste', 'One key per assistant, MCP only, expiry.', 'Ein Schlüssel pro Assistent, nur MCP, Ablaufdatum.'),
+    ],
+  },
+  '/docs/mcp/examples': {
+    keywords: ['example', 'beispiel', 'prompt', 'deploy', 'troubleshoot', 'costs', 'kosten'],
+    sections: [
+      s('deploy', 'Deploy an app', 'App bereitstellen', 'Uptime Kuma on the smallest tier.', 'Uptime Kuma im kleinsten Tarif.'),
+      s('troubleshoot', 'Find out why an app is down', 'Herausfinden, warum eine App ausgefallen ist', 'Logs and state.', 'Logs und Status.'),
+      s('env', 'Change a setting and restart', 'Einstellung ändern und neu starten', 'update_ocd_env then restart.', 'update_ocd_env, dann Neustart.'),
+      s('domain', 'Connect a domain', 'Domain verbinden', 'add_ocd_domain and verify_ocd_domain.', 'add_ocd_domain und verify_ocd_domain.'),
+      s('costs', 'Review costs', 'Kosten prüfen', 'billing_overview and list_invoices.', 'billing_overview und list_invoices.'),
+      s('ticket', 'File a ticket with evidence', 'Ticket mit Belegen anlegen', 'get_ocd_logs and create_ticket.', 'get_ocd_logs und create_ticket.'),
+    ],
+  },
+};
 
-  // ─── Systems & API (English reference) ──────────────────────────────────
-  {
-    id: 'systems-overview',
-    title: { en: 'Systems overview' },
-    category: SYSTEMS,
-    path: '/docs/systems',
-    description: { en: 'The four VaultScope systems, how they talk to each other, and their build and test commands.' },
-    keywords: ['systems', 'storefront', 'vamos', 'camos', 'mcp', 'repository', 'npm run dev', 'cargo run', 'data flow'],
-    sections: [
-      { id: 'systems-list', title: { en: 'The systems' }, content: { en: 'Storefront, VAMOS, CAMOS, MCP: role, stack, ports, repositories.' } },
-      { id: 'architecture-flow', title: { en: 'Data flow' }, content: { en: 'All clients go through VAMOS with separate storefront and admin JWT audiences.' } },
-      { id: 'lifecycle-summary', title: { en: 'Build and test commands' }, content: { en: 'npm run dev, npm run build, npx vitest run, cargo run -p vaultscope-api, cargo test --workspace.' } },
-    ],
-  },
-  {
-    id: 'architecture',
-    title: { en: 'Architecture' },
-    category: SYSTEMS,
-    path: '/docs/architecture',
-    description: { en: 'Components, ports, the order-to-provisioning flow, job queue, and security boundaries.' },
-    keywords: ['architecture', 'postgres', 'redis', 'jobrunner', 'billingrunner', 'job queue', 'skip locked', 'aes-256-gcm', 'provisioning'],
-    sections: [
-      { id: 'components', title: { en: 'Components' }, content: { en: 'Storefront, CAMOS, VAMOS API and workers, PostgreSQL 16, optional Redis.' } },
-      { id: 'data-flow', title: { en: 'From order to running service' }, content: { en: 'PaymentIntent, order, service row, job row, JobRunner, connector.' } },
-      { id: 'security-boundaries', title: { en: 'Security boundaries' }, content: { en: 'JWT audiences, auth_version revocation, CSRF, encrypted secrets.' } },
-    ],
-  },
-  {
-    id: 'api-reference',
-    title: { en: 'REST API reference' },
-    category: SYSTEMS,
-    path: '/docs/api',
-    description: { en: 'Base URL, authentication with JWTs and vs_live_ API keys, CSRF, rate limits, errors, and storefront endpoints.' },
-    keywords: ['api', 'rest', 'endpoint', 'curl', 'bearer', 'api key', 'vs_live_', 'scope', 'csrf', 'x-csrf-token', 'rate limit', '429', 'error', '/api/storefront', '/api/admin', 'openapi', 'health', '/api/health', 'health check'],
-    sections: [
-      { id: 'overview', title: { en: 'Conventions' }, content: { en: 'https://api.vaultscope.de/api, JSON, decimal-string money. Health check: GET /api/health returns {"status":"ok"}.' } },
-      { id: 'auth-headers', title: { en: 'Authentication' }, content: { en: 'Authorization: Bearer with a session JWT or a vs_live_ API key; scopes read, services, support, full.' } },
-      { id: 'rate-limits', title: { en: 'Rate limits' }, content: { en: '120 requests per 60 s on storefront routes, 20 per minute on login and register; 429 with JSON error.' } },
-      { id: 'storefront-api', title: { en: 'Storefront endpoints' }, content: { en: 'catalog, config, services, orders, invoices, tickets, profile, api-keys, ocd.' } },
-      { id: 'admin-api', title: { en: 'Admin endpoints' }, content: { en: '/api/admin/* for CAMOS with RBAC permissions.' } },
-      { id: 'errors', title: { en: 'Errors' }, content: { en: 'JSON body {"error": "message"} with the HTTP status.' } },
-    ],
-  },
-  {
-    id: 'authentication',
-    title: { en: 'Authentication' },
-    category: SYSTEMS,
-    path: '/docs/authentik',
-    description: { en: 'Native email and password login with JWT audiences, TOTP, session revocation, and the status of the legacy Authentik settings.' },
-    keywords: ['authentication', 'login', 'jwt', 'audience', 'totp', 'mfa', 'auth_version', 'authentik', 'oidc', 'sso', 'csrf', 'sse ticket'],
-    sections: [
-      { id: 'overview', title: { en: 'How sign-in works' }, content: { en: 'POST /api/auth/login with audience storefront or admin returns a JWT.' } },
-      { id: 'backend-config', title: { en: 'Legacy Authentik settings' }, content: { en: 'AUTHENTIK_* variables are read but not used for login.' } },
-      { id: 'troubleshooting', title: { en: 'Troubleshooting' }, content: { en: '403 on audience mismatch, 401 after logout or password change.' } },
-    ],
-  },
-  {
-    id: 'runbooks',
-    title: { en: 'Operations runbooks' },
-    category: SYSTEMS,
-    path: '/docs/runbooks',
-    description: { en: 'Database backups, failed job triage, TLS checks, container logs, and an outage checklist.' },
-    keywords: ['runbook', 'backup', 'pg_dump', 'jobs', 'failed', 'retry', 'tls', 'caddy', 'logs', 'docker logs', 'incident', 'outage'],
-    sections: [
-      { id: 'cron-backups', title: { en: 'Database backups' }, content: { en: 'pg_dump -Fc script and nightly cron.' } },
-      { id: 'job-triage', title: { en: 'Failed jobs' }, content: { en: 'Retry in CAMOS Job Queue or POST /api/admin/jobs/{id}/retry; SQL to inspect jobs.' } },
-      { id: 'log-inspection', title: { en: 'Logs' }, content: { en: 'docker logs vaultscope-api, RUST_LOG.' } },
-      { id: 'incident-checklist', title: { en: 'Outage checklist' }, content: { en: 'Health endpoint, containers, database connections, disk.' } },
-    ],
-  },
-  ...(['storefront', 'vamos', 'camos'] as const).flatMap((key): IndexArticle[] => {
-    const name = key === 'storefront' ? 'Storefront' : key === 'vamos' ? 'VAMOS' : 'CAMOS';
-    return [
-      {
-        id: `systems-${key}`,
-        title: { en: `${name} overview` },
-        category: SYSTEMS,
-        path: `/docs/systems/${key}`,
-        description: { en: `What ${name} does, its main capabilities, and its stack.` },
-        keywords: [key, name.toLowerCase(), 'overview'],
-        sections: [],
-      },
-      {
-        id: `systems-${key}-install`,
-        title: { en: `Install ${name}` },
-        category: SYSTEMS,
-        path: `/docs/systems/${key}/install`,
-        description: { en: `Install ${name} with the full-stack installer, Docker, or from source, and verify it.` },
-        keywords: [key, 'install', 'installer.sh', 'docker', 'docker compose', 'health'],
-        sections: [],
-      },
-      {
-        id: `systems-${key}-config`,
-        title: { en: `Configure ${name}` },
-        category: SYSTEMS,
-        path: `/docs/systems/${key}/config`,
-        description: { en: `Environment variables and settings for ${name}.` },
-        keywords: [key, 'config', 'environment', 'env', '.env', 'variables'],
-        sections: [],
-      },
-      {
-        id: `systems-${key}-lifecycle`,
-        title: { en: `Upgrade and maintain ${name}` },
-        category: SYSTEMS,
-        path: `/docs/systems/${key}/lifecycle`,
-        description: { en: `Upgrades, backups, rollback, and removal for ${name}.` },
-        keywords: [key, 'upgrade', 'backup', 'rollback', 'uninstall', 'migrations'],
-        sections: [],
-      },
-    ];
-  }),
-  {
-    id: 'systems-mcp',
-    title: { en: 'MCP architecture' },
-    category: SYSTEMS,
-    path: '/docs/systems/mcp',
-    description: { en: 'Stateless Streamable HTTP and stdio MCP server, request isolation, and production network path.' },
-    keywords: ['mcp', 'architecture', 'docker', 'caddy', 'streamable http', 'stdio', 'agpl-3.0', 'vaultscope-mcp'],
-    sections: [
-      { id: 'overview', title: { en: 'Design and request isolation' }, content: { en: 'One McpServer per request, Bearer token forwarded, nothing stored.' } },
-      { id: 'network-topology', title: { en: 'Production network path' }, content: { en: 'mcp.vaultscope.dev → Caddy → vaultscope-mcp :3002 → VAMOS.' } },
-    ],
-  },
-];
+const INDEX: IndexArticle[] = DOCS_NAV.flatMap((group) =>
+  group.items.map((item) => ({
+    id: item.path.replace(/^\/docs\/?/, '').replace(/\//g, '-') || 'overview',
+    title: item.label,
+    category: group.label,
+    path: item.path,
+    description: item.summary ?? item.label,
+    keywords: DETAILS[item.path]?.keywords ?? [],
+    sections: DETAILS[item.path]?.sections ?? [],
+  })),
+);
 
 export const DOCS_INDEX: IndexArticle[] = INDEX;
 
@@ -408,6 +375,7 @@ export function searchDocs(query: string, lang: 'en' | 'de' = 'en'): SearchMatch
     if (score > 0) matchedField = 'title';
 
     const kw = raw.keywords.filter((k) => terms.some((t) => k.includes(t)));
+    if (raw.keywords.some((k) => k === q || (terms.length > 1 && k.includes(q)))) score += 80;
     if (kw.length) {
       score += 30 * kw.length;
       if (matchedField !== 'title') matchedField = 'keyword';

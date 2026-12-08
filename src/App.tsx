@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, type ComponentType } from 'react';
+import { LEGACY_PREFIX_REDIRECTS, LEGACY_REDIRECTS } from './pages/docs/docsNav';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { HelmetProvider } from 'react-helmet-async';
@@ -86,6 +87,7 @@ const SftpStorage = lazyWithRetry(() => import('./pages/dashboard/SftpStorage').
 const SupportList = lazyWithRetry(() => import('./pages/dashboard/SupportList').then(m => ({ default: m.SupportList })));
 const SupportDetail = lazyWithRetry(() => import('./pages/dashboard/SupportDetail').then(m => ({ default: m.SupportDetail })));
 const ApiKeys = lazyWithRetry(() => import('./pages/dashboard/ApiKeys').then(m => ({ default: m.ApiKeys })));
+const DashboardCheckout = lazyWithRetry(() => import('./pages/dashboard/Checkout').then(m => ({ default: m.Checkout })));
 
 const ProfileLayout = lazyWithRetry(() => import('./pages/dashboard/profile/Layout').then(m => ({ default: m.ProfileLayout })));
 const ProfileAccount = lazyWithRetry(() => import('./pages/dashboard/profile/Account').then(m => ({ default: m.ProfileAccount })));
@@ -111,38 +113,42 @@ const ReportOther = lazyWithRetry(() => import('./pages/report/Other').then(m =>
 // ─── Docs Routes ──────────────────────────────────────────────────────────
 const DocsLayout = lazyWithRetry(() => import('./pages/docs/Layout').then(m => ({ default: m.DocsLayout })));
 const DocsOverview = lazyWithRetry(() => import('./pages/docs/Overview').then(m => ({ default: m.DocsOverview })));
-const DocsArchitecture = lazyWithRetry(() => import('./pages/docs/Architecture').then(m => ({ default: m.DocsArchitecture })));
-const DocsAuthentikGuide = lazyWithRetry(() => import('./pages/docs/AuthentikGuide').then(m => ({ default: m.DocsAuthentikGuide })));
-const DocsApiReference = lazyWithRetry(() => import('./pages/docs/ApiReference').then(m => ({ default: m.DocsApiReference })));
-const DocsRunbooks = lazyWithRetry(() => import('./pages/docs/Runbooks').then(m => ({ default: m.DocsRunbooks })));
-const DocsProjects = lazyWithRetry(() => import('./pages/docs/Projects').then(m => ({ default: m.DocsProjects })));
-
-const DocsStorefront = lazyWithRetry(() => import('./pages/docs/Storefront').then(m => ({ default: m.DocsStorefront })));
-const StorefrontInstall = lazyWithRetry(() => import('./pages/docs/storefront/StorefrontInstall').then(m => ({ default: m.StorefrontInstall })));
-const StorefrontConfig = lazyWithRetry(() => import('./pages/docs/storefront/StorefrontConfig').then(m => ({ default: m.StorefrontConfig })));
-const StorefrontLifecycle = lazyWithRetry(() => import('./pages/docs/storefront/StorefrontLifecycle').then(m => ({ default: m.StorefrontLifecycle })));
-
-const DocsVamos = lazyWithRetry(() => import('./pages/docs/Vamos').then(m => ({ default: m.DocsVamos })));
-const VamosInstall = lazyWithRetry(() => import('./pages/docs/vamos/VamosInstall').then(m => ({ default: m.VamosInstall })));
-const VamosConfig = lazyWithRetry(() => import('./pages/docs/vamos/VamosConfig').then(m => ({ default: m.VamosConfig })));
-const VamosLifecycle = lazyWithRetry(() => import('./pages/docs/vamos/VamosLifecycle').then(m => ({ default: m.VamosLifecycle })));
-
-const DocsCamos = lazyWithRetry(() => import('./pages/docs/Camos').then(m => ({ default: m.DocsCamos })));
-const CamosInstall = lazyWithRetry(() => import('./pages/docs/camos/CamosInstall').then(m => ({ default: m.CamosInstall })));
-const CamosConfig = lazyWithRetry(() => import('./pages/docs/camos/CamosConfig').then(m => ({ default: m.CamosConfig })));
-const CamosLifecycle = lazyWithRetry(() => import('./pages/docs/camos/CamosLifecycle').then(m => ({ default: m.CamosLifecycle })));
-
-const CustomerGettingStarted = lazyWithRetry(() => import('./pages/docs/customer/GettingStarted').then(m => ({ default: m.GettingStarted })));
-const CustomerOrderingGuide = lazyWithRetry(() => import('./pages/docs/customer/OrderingGuide').then(m => ({ default: m.OrderingGuide })));
-const CustomerOcdGuide = lazyWithRetry(() => import('./pages/docs/customer/OcdGuide').then(m => ({ default: m.OcdGuide })));
-const CustomerVpsGuide = lazyWithRetry(() => import('./pages/docs/customer/VpsGuide').then(m => ({ default: m.VpsGuide })));
-const CustomerSftpGuide = lazyWithRetry(() => import('./pages/docs/customer/SftpGuide').then(m => ({ default: m.SftpGuide })));
-const CustomerDedicatedGuide = lazyWithRetry(() => import('./pages/docs/customer/DedicatedGuide').then(m => ({ default: m.DedicatedGuide })));
-const CustomerBillingGuide = lazyWithRetry(() => import('./pages/docs/customer/BillingGuide').then(m => ({ default: m.BillingGuide })));
-const CustomerSupportGuide = lazyWithRetry(() => import('./pages/docs/customer/SupportGuide').then(m => ({ default: m.SupportGuide })));
-const CustomerMcpGuide = lazyWithRetry(() => import('./pages/docs/customer/McpGuide').then(m => ({ default: m.McpGuide })));
-const CustomerTroubleshootingGuide = lazyWithRetry(() => import('./pages/docs/customer/TroubleshootingGuide').then(m => ({ default: m.TroubleshootingGuide })));
-const DocsMcpSystems = lazyWithRetry(() => import('./pages/docs/McpSystems').then(m => ({ default: m.DocsMcpSystems })));
+const LEGACY_DOCS_PATHS = [
+  ...Object.keys(LEGACY_REDIRECTS).map((p) => p.replace(/^\/docs\//, '')),
+  ...LEGACY_PREFIX_REDIRECTS.map((p) => `${p.prefix.replace(/^\/docs\//, '').replace(/\/$/, '')}/*`),
+];
+const DocsGettingStartedPage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.GettingStartedPage })));
+const DocsAccountPage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.AccountPage })));
+const DocsSecurityPage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.SecurityPage })));
+const DocsChooseServicePage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.ChooseServicePage })));
+const DocsFirstOrderPage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.FirstOrderPage })));
+const DocsOcdOverviewPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdOverviewPage })));
+const DocsOcdDeployPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDeployPage })));
+const DocsOcdManagePage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdManagePage })));
+const DocsOcdDomainsPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDomainsPage })));
+const DocsOcdDatabasesPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDatabasesPage })));
+const DocsOcdOwnServerPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdOwnServerPage })));
+const DocsStoragePage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.StoragePage })));
+const DocsBackupsPage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.BackupsPage })));
+const DocsDedicatedPage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.DedicatedPage })));
+const DocsDedicatedMaintenancePage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.DedicatedMaintenancePage })));
+const DocsVpsPage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.VpsPage })));
+const DocsBillingPage = lazyWithRetry(() => import('./pages/docs/account/AccountPages').then(m => ({ default: m.BillingPage })));
+const DocsSupportPage = lazyWithRetry(() => import('./pages/docs/account/AccountPages').then(m => ({ default: m.SupportPage })));
+const DocsTroubleshootingPage = lazyWithRetry(() => import('./pages/docs/account/AccountPages').then(m => ({ default: m.TroubleshootingPage })));
+const DocsApiOverviewPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiOverviewPage })));
+const DocsApiKeysPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiKeysPage })));
+const DocsApiPermissionsPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiPermissionsPage })));
+const DocsApiOrdersPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiOrdersPage })));
+const DocsApiReferencePage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiReferencePage })));
+const DocsApiErrorsPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiErrorsPage })));
+const DocsMcpOverviewPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpOverviewPage })));
+const DocsMcpConnectPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpConnectPage })));
+const DocsMcpToolsPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpToolsPage })));
+const DocsMcpResourcesPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpResourcesPage })));
+const DocsMcpSecurityPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpSecurityPage })));
+const DocsMcpExamplesPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpExamplesPage })));
+const LegacyDocsRedirect = lazyWithRetry(() => import('./pages/docs/components/DocPage').then(m => ({ default: m.LegacyDocsRedirect })));
 
 // ─── Registration ────────────────────────────────────────────────────────────
 const Register = lazyWithRetry(() => import('./pages/Register').then(m => ({ default: m.Register })));
@@ -187,6 +193,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'support', element: <SupportList /> },
       { path: 'support/:id', element: <SupportDetail /> },
       { path: 'api', element: <ApiKeys /> },
+      { path: 'checkout/:id', element: <DashboardCheckout /> },
       { 
         path: 'profile', 
         element: <ProfileLayout />,
@@ -243,51 +250,39 @@ const PAGE_ROUTES: RouteConfig[] = [
     element: <DocsLayout />,
     children: [
       { path: '', element: <DocsOverview /> },
-      { path: 'customer', element: <Navigate to="/docs/customer/getting-started" replace /> },
-      { path: 'customer/getting-started', element: <CustomerGettingStarted /> },
-      { path: 'customer/ordering', element: <CustomerOrderingGuide /> },
-      { path: 'customer/ocd', element: <CustomerOcdGuide /> },
-      { path: 'customer/vps', element: <CustomerVpsGuide /> },
-      { path: 'customer/sftp', element: <CustomerSftpGuide /> },
-      { path: 'customer/dedicated', element: <CustomerDedicatedGuide /> },
-      { path: 'customer/billing', element: <CustomerBillingGuide /> },
-      { path: 'customer/support', element: <CustomerSupportGuide /> },
-      { path: 'customer/mcp', element: <CustomerMcpGuide /> },
-      { path: 'customer/troubleshooting', element: <CustomerTroubleshootingGuide /> },
-      { path: 'systems/mcp', element: <DocsMcpSystems /> },
-      { path: 'architecture', element: <DocsArchitecture /> },
-      { path: 'authentik', element: <DocsAuthentikGuide /> },
-      { path: 'api', element: <DocsApiReference /> },
-      { path: 'runbooks', element: <DocsRunbooks /> },
-      { path: 'systems', element: <DocsProjects /> },
-      { path: 'systems/storefront', element: <DocsStorefront /> },
-      { path: 'systems/storefront/install', element: <StorefrontInstall /> },
-      { path: 'systems/storefront/config', element: <StorefrontConfig /> },
-      { path: 'systems/storefront/lifecycle', element: <StorefrontLifecycle /> },
-      { path: 'systems/vamos', element: <DocsVamos /> },
-      { path: 'systems/vamos/install', element: <VamosInstall /> },
-      { path: 'systems/vamos/config', element: <VamosConfig /> },
-      { path: 'systems/vamos/lifecycle', element: <VamosLifecycle /> },
-      { path: 'systems/camos', element: <DocsCamos /> },
-      { path: 'systems/camos/install', element: <CamosInstall /> },
-      { path: 'systems/camos/config', element: <CamosConfig /> },
-      { path: 'systems/camos/lifecycle', element: <CamosLifecycle /> },
-      { path: 'projects', element: <DocsProjects /> },
-      { path: 'projects/storefront', element: <DocsStorefront /> },
-      { path: 'projects/storefront/install', element: <StorefrontInstall /> },
-      { path: 'projects/storefront/config', element: <StorefrontConfig /> },
-      { path: 'projects/storefront/lifecycle', element: <StorefrontLifecycle /> },
-      { path: 'projects/vamos', element: <DocsVamos /> },
-      { path: 'projects/vamos/install', element: <VamosInstall /> },
-      { path: 'projects/vamos/config', element: <VamosConfig /> },
-      { path: 'projects/vamos/lifecycle', element: <VamosLifecycle /> },
-      { path: 'projects/camos', element: <DocsCamos /> },
-      { path: 'projects/camos/install', element: <CamosInstall /> },
-      { path: 'projects/camos/config', element: <CamosConfig /> },
-      { path: 'projects/camos/lifecycle', element: <CamosLifecycle /> },
-      { path: 'storefront', element: <Navigate to="/docs/systems/storefront" replace /> },
-      { path: 'vamos', element: <Navigate to="/docs/systems/vamos" replace /> },
-      { path: 'camos', element: <Navigate to="/docs/systems/camos" replace /> },
+      { path: 'getting-started', element: <DocsGettingStartedPage /> },
+      { path: 'getting-started/account', element: <DocsAccountPage /> },
+      { path: 'getting-started/security', element: <DocsSecurityPage /> },
+      { path: 'getting-started/choose-service', element: <DocsChooseServicePage /> },
+      { path: 'getting-started/first-order', element: <DocsFirstOrderPage /> },
+      { path: 'ocd', element: <DocsOcdOverviewPage /> },
+      { path: 'ocd/deploy', element: <DocsOcdDeployPage /> },
+      { path: 'ocd/manage', element: <DocsOcdManagePage /> },
+      { path: 'ocd/domains', element: <DocsOcdDomainsPage /> },
+      { path: 'ocd/databases', element: <DocsOcdDatabasesPage /> },
+      { path: 'ocd/own-server', element: <DocsOcdOwnServerPage /> },
+      { path: 'storage', element: <DocsStoragePage /> },
+      { path: 'storage/backups', element: <DocsBackupsPage /> },
+      { path: 'dedicated', element: <DocsDedicatedPage /> },
+      { path: 'dedicated/maintenance', element: <DocsDedicatedMaintenancePage /> },
+      { path: 'vps', element: <DocsVpsPage /> },
+      { path: 'billing', element: <DocsBillingPage /> },
+      { path: 'support', element: <DocsSupportPage /> },
+      { path: 'troubleshooting', element: <DocsTroubleshootingPage /> },
+      { path: 'api', element: <DocsApiOverviewPage /> },
+      { path: 'api/keys', element: <DocsApiKeysPage /> },
+      { path: 'api/permissions', element: <DocsApiPermissionsPage /> },
+      { path: 'api/orders', element: <DocsApiOrdersPage /> },
+      { path: 'api/reference', element: <DocsApiReferencePage /> },
+      { path: 'api/errors', element: <DocsApiErrorsPage /> },
+      { path: 'mcp', element: <DocsMcpOverviewPage /> },
+      { path: 'mcp/connect', element: <DocsMcpConnectPage /> },
+      { path: 'mcp/tools', element: <DocsMcpToolsPage /> },
+      { path: 'mcp/resources-prompts', element: <DocsMcpResourcesPage /> },
+      { path: 'mcp/security', element: <DocsMcpSecurityPage /> },
+      { path: 'mcp/examples', element: <DocsMcpExamplesPage /> },
+      // Removed or moved pages (old guides, former internal systems docs) redirect to their new home.
+      ...LEGACY_DOCS_PATHS.map((p) => ({ path: p, element: <LegacyDocsRedirect /> })),
     ]
   },
   { path: '/register', element: <Register /> },

@@ -46,7 +46,7 @@ export const OcdHero: React.FC = () => {
               {hero.secondaryCta}
             </Link>
             <Link
-              to={localePath('/docs/customer/ocd')}
+              to={localePath('/docs/ocd')}
               className="py-2 text-[15px] font-medium text-[#D9CCFF] hover:text-[#FAFAFA] underline decoration-transparent hover:decoration-white underline-offset-4 transition-colors"
             >
               {isDe ? 'OCD-Dokumentation' : 'OCD Documentation'}

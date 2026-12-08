@@ -4,7 +4,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Search, Menu, X, ChevronRight } from 'lucide-react';
 import { DocsSearchModal } from './components/DocsSearchModal';
 import { OPEN_DOCS_SEARCH_EVENT, openDocsSearch } from './search/searchEvents';
-import { type DocsNavGroup, findNavItem, isSystemsPath, navFor, normalizeDocsPath } from './docsNav';
+import { DOCS_NAV, type DocsNavGroup, findNavItem, normalizeDocsPath } from './docsNav';
 import { DocsTocContext, type DocsTocEntry, MIN_TOC_ITEMS } from './tocContext';
 import { useDocsLocale } from './useDocsLocale';
 
@@ -15,8 +15,7 @@ export const DocsLayout = () => {
   const location = useLocation();
   const { de, t, path: getPath } = useDocsLocale();
   const normalizedPath = normalizeDocsPath(location.pathname);
-  const isSystemsDocs = isSystemsPath(normalizedPath);
-  const activeGroups = navFor(normalizedPath);
+  const activeGroups = DOCS_NAV;
   const activeItem = findNavItem(normalizedPath) ?? activeGroups[0].items[0];
   const label = (l: { en: string; de: string }) => (de ? l.de : l.en);
 
@@ -168,28 +167,6 @@ export const DocsLayout = () => {
 
   const showOutline = tocItems.length >= MIN_TOC_ITEMS;
 
-  const sectionSwitcher = (
-    <div className="flex items-center gap-5 border-b border-[var(--line)] text-[13px]">
-      {[
-        { to: '/docs', text: t('Guides', 'Anleitungen'), active: !isSystemsDocs },
-        { to: '/docs/systems', text: t('Systems & API', 'Systeme & API'), active: isSystemsDocs },
-      ].map((tab) => (
-        <Link
-          key={tab.to}
-          to={getPath(tab.to)}
-          aria-current={tab.active ? 'true' : undefined}
-          className={`pb-2.5 -mb-px border-b-2 transition-colors duration-150 ${
-            tab.active
-              ? 'border-[var(--link)] text-[var(--fg)] font-medium'
-              : 'border-transparent text-[var(--fg-secondary)] hover:text-[var(--fg)]'
-          }`}
-        >
-          {tab.text}
-        </Link>
-      ))}
-    </div>
-  );
-
   const renderGroups = (groups: DocsNavGroup[]) => (
     <nav aria-label={t('Documentation navigation', 'Dokumentationsnavigation')} className="space-y-5">
       {groups.map((group) => {
@@ -244,7 +221,7 @@ export const DocsLayout = () => {
 
       {/* Narrow screens: page title + navigation and search controls. */}
       <div className="lg:hidden sticky top-[68px] sm:top-[72px] z-20 bg-[var(--bg)] border-b border-[var(--line)]">
-        <div className="vs-container h-12 flex items-center justify-between gap-3">
+        <div className="vs-docs-shell h-12 flex items-center justify-between gap-3">
           <button
             ref={drawerTriggerRef}
             type="button"
@@ -269,9 +246,9 @@ export const DocsLayout = () => {
         </div>
       </div>
 
-      <div className="vs-container flex items-start gap-10 xl:gap-12 pt-8 lg:pt-12">
+      <div className="vs-docs-shell flex items-start gap-10 xl:gap-14 2xl:gap-16 pt-8 lg:pt-12">
         {/* Left: search, section switch, navigation */}
-        <aside className="hidden lg:block w-60 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pb-8 pr-1">
+        <aside className="hidden lg:block w-64 2xl:w-72 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pb-8 pr-1">
           <button
             type="button"
             onClick={openDocsSearch}
@@ -284,7 +261,6 @@ export const DocsLayout = () => {
             </span>
             <kbd className="text-xs font-sans text-[var(--fg-muted)]">Ctrl K</kbd>
           </button>
-          <div className="mb-6">{sectionSwitcher}</div>
           {renderGroups(activeGroups)}
         </aside>
 
@@ -299,7 +275,7 @@ export const DocsLayout = () => {
         {showOutline && (
           <aside
             aria-label={t('On this page', 'Auf dieser Seite')}
-            className="hidden xl:block w-52 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto"
+            className="hidden xl:block w-56 2xl:w-64 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto"
           >
             <p className="text-[13px] font-semibold text-[var(--fg)] mb-3">{t('On this page', 'Auf dieser Seite')}</p>
             <ul className="space-y-1 border-l border-[var(--line)] text-[13px]">
@@ -351,7 +327,6 @@ export const DocsLayout = () => {
                   <X aria-hidden="true" className="w-4 h-4" />
                 </button>
               </div>
-              <div className="mb-5">{sectionSwitcher}</div>
               {renderGroups(activeGroups)}
             </div>
           </div>,

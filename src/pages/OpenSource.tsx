@@ -95,7 +95,7 @@ const VS_PROJECTS = [
     desc: 'The customer-facing web application and self-service dashboard. Provides the Docker App Store for One-Click Deploy (OCD), subdomain & custom domain routing management, Pelican Panel launch controls, SFTP storage management, and bilingual (EN/DE) routing.',
     stack: 'AGPL-3.0-only, React 19, TypeScript, Vite, Tailwind CSS 4',
     repoUrl: 'https://github.com/VaultScope/website',
-    docsPath: '/docs/systems/storefront',
+    docsPath: null,
   },
   {
     role: 'API Gateway',
@@ -103,7 +103,7 @@ const VS_PROJECTS = [
     desc: 'VaultScope API Management & Operations System. The Rust API layer that handles authentication, product catalog & provisioning jobs, Pelican Panel v1.0 & Wings daemon integration, Cloudflare DNS v4 auto-subdomain creation, custom domain DNS verification, and SFTPGo orchestration.',
     stack: 'AGPL-3.0-only, Rust, Axum, SQLx, PostgreSQL',
     repoUrl: 'https://github.com/VaultScope/vamos',
-    docsPath: '/docs/systems/vamos',
+    docsPath: '/docs/api',
   },
   {
     role: 'Control Plane',
@@ -111,7 +111,7 @@ const VS_PROJECTS = [
     desc: 'Client Administration & Management Operations System. The operator control plane for product creation, Pelican & Cloudflare API settings, customer credential synchronization, GoBD billing, ticketing, and staff RBAC.',
     stack: 'AGPL-3.0-only, React 19, TypeScript, Vite',
     repoUrl: 'https://github.com/VaultScope/camos',
-    docsPath: '/docs/systems/camos',
+    docsPath: null,
   },
   {
     role: 'Discord Platform',
@@ -278,14 +278,14 @@ export const OpenSource = () => {
                 Software VaultScope develops.
               </h2>
               <p className="text-body-m text-[var(--fg-secondary)]">
-                Distinct from the third-party stack above, these projects are engineered and maintained directly by the VaultScope team. Full technical documentation for Storefront, VAMOS, and CAMOS is available in the Systems Documentation portal.
+                Distinct from the third-party stack above, these projects are engineered and maintained directly by the VaultScope team. The public REST API and the MCP server for AI assistants are documented in the VaultScope docs.
               </p>
             </div>
             <div className="shrink-0">
-              <LocaleLink to="/docs/systems">
+              <LocaleLink to="/docs/api">
                 <Button variant="primary" size="md" className="inline-flex items-center gap-2">
                   <BookOpen className="w-4 h-4" />
-                  <span>Systems Documentation</span>
+                  <span>API &amp; MCP Documentation</span>
                 </Button>
               </LocaleLink>
             </div>
@@ -313,7 +313,7 @@ export const OpenSource = () => {
                 <div className="shrink-0 flex flex-wrap items-center gap-x-5 gap-y-2 md:pt-1">
                   {project.docsPath && (
                     <LocaleLink to={project.docsPath} className="vs-link text-sm font-medium">
-                      System Docs
+                      API Docs
                     </LocaleLink>
                   )}
                   <a

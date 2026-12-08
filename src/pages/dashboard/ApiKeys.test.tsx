@@ -61,7 +61,8 @@ describe('ApiKeys dashboard page', () => {
       expect(postSpy).toHaveBeenCalledWith('/storefront/api-keys', {
         name: 'Claude MCP',
         expires_in_days: 90,
-        scopes: ['read', 'services'],
+        scopes: ['services:read', 'ocd:read', 'billing:read', 'tickets:read', 'account:read'],
+        channels: ['api', 'mcp'],
       });
     });
 
@@ -75,5 +76,71 @@ describe('ApiKeys dashboard page', () => {
     await waitFor(() => {
       expect(deleteSpy).toHaveBeenCalledWith('/storefront/api-keys/key-2');
     });
+  });
+
+  it('builds least-privilege keys from presets and custom permissions with channels', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue([
+      {
+        id: 'k',
+        name: 'Agent',
+        key_prefix: 'vs_live_00000000',
+        scopes: ['orders:ocd', 'ocd:read'],
+        channels: ['mcp'],
+        last_used_at: null,
+        expires_at: null,
+        created_at: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    const postSpy = vi.spyOn(api, 'post').mockResolvedValue({
+      id: 'new',
+      name: 'x',
+      key_prefix: 'vs_live_11111111',
+      token: 'vs_live_tok',
+      scopes: ['full'],
+      channels: ['mcp'],
+      last_used_at: null,
+      expires_at: null,
+      created_at: '2026-12-07T08:00:00Z',
+    });
+
+    render(
+      <MemoryRouter>
+        <ApiKeys />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('MCP only')).toBeDefined();
+    expect(screen.getAllByText('Order OCD apps').length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByLabelText('Key Name'), { target: { value: 'Claude' } });
+    fireEvent.click(screen.getByRole('button', { name: /MCP only \(full\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create API Key' }));
+    await waitFor(() =>
+      expect(postSpy).toHaveBeenLastCalledWith('/storefront/api-keys', {
+        name: 'Claude',
+        expires_in_days: 90,
+        scopes: ['full'],
+        channels: ['mcp'],
+      }),
+    );
+
+    fireEvent.change(screen.getByLabelText('Key Name'), { target: { value: 'Ordering bot' } });
+    fireEvent.click(screen.getByRole('button', { name: /Order OCD apps/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /REST API/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /View billing/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create API Key' }));
+    await waitFor(() =>
+      expect(postSpy).toHaveBeenLastCalledWith('/storefront/api-keys', {
+        name: 'Ordering bot',
+        expires_in_days: 90,
+        scopes: ['services:read', 'ocd:read', 'orders:ocd', 'billing:read'],
+        channels: ['mcp'],
+      }),
+    );
+
+    fireEvent.change(screen.getByLabelText('Key Name'), { target: { value: 'None' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /MCP/, checked: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create API Key' }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Allow at least one channel: REST API or MCP.');
   });
 });

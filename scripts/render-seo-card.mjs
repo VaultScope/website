@@ -400,7 +400,7 @@ const TEST_CASES = [
   },
   {
     file: '03-mcp-no-url.png',
-    eyebrow: '/docs/customer/mcp',
+    eyebrow: '/docs/mcp',
     title: 'VaultScope MCP Server Guide — https://mcp.vaultscope.dev/mcp',
     description:
       'Connect AI assistants and IDE agents to VaultScope over Streamable HTTP (https://mcp.vaultscope.dev/mcp) or local stdio under GNU AGPL-3.0-only.',
