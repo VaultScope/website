@@ -16,8 +16,7 @@ import { classifyService, managePath as managePathFor } from '../../lib/serviceK
 import { LoadError } from '../../components/LoadError';
 import { getQuickNavItems, type QuickNavItem } from '../../lib/quickNav';
 import { getOrderStateDisplay } from '../../lib/orderState';
-
-const VAT_RATE = 0.19;
+import { DEFAULT_TAX_POLICY, grossOf, parseTaxPolicy, type TaxPolicy } from '../../lib/taxPolicy';
 
 interface ServiceItem {
   id: string;
@@ -50,6 +49,7 @@ export function DashboardOverview() {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [catalog, setCatalog] = useState<Record<string, CatalogProduct>>({});
   const [billingInfo, setBillingInfo] = useState<any>(null);
+  const [taxPolicy, setTaxPolicy] = useState<TaxPolicy>(DEFAULT_TAX_POLICY);
   const [loading, setLoading] = useState(true);
   const [quickNavItems, setQuickNavItems] = useState<QuickNavItem[]>(() => getQuickNavItems());
 
@@ -66,7 +66,8 @@ export function DashboardOverview() {
       ),
       api.get('/storefront/catalog').catch(() => []),
       api.get('/storefront/billing').catch(() => null),
-    ]).then(([srvRes, catData, billData]) => {
+      api.get('/storefront/config').catch(() => null),
+    ]).then(([srvRes, catData, billData, cfgData]) => {
       if (!active) return;
       const srvData = srvRes.d;
       setLoadFailed(!srvRes.ok);
@@ -81,6 +82,7 @@ export function DashboardOverview() {
       if (billData && !Array.isArray(billData)) {
         setBillingInfo(billData);
       }
+      setTaxPolicy(parseTaxPolicy(cfgData));
       setLoading(false);
     });
     return () => {
@@ -116,7 +118,7 @@ export function DashboardOverview() {
     return sum + p;
   }, 0);
 
-  const monthlyGross = monthlyNet * (1 + VAT_RATE);
+  const monthlyGross = grossOf(monthlyNet, taxPolicy);
 
   const hasOverdueInvoices = Boolean(billingInfo?.has_overdue_invoices);
   const hasUnpaidInvoices = Boolean(billingInfo?.has_unpaid_invoices);
@@ -216,12 +218,14 @@ export function DashboardOverview() {
             {loading || loadFailed
               ? '—'
               : monthlyGross > 0
-                ? `€${monthlyGross.toFixed(2)} / month incl. VAT`
+                ? `€${monthlyGross.toFixed(2)} / month${taxPolicy.exempt ? '' : ' incl. VAT'}`
                 : 'No active spend'}
           </div>
           <div className="text-xs text-[var(--fg-muted)]">
             {monthlyNet > 0
-              ? `€${monthlyNet.toFixed(2)} net + 19% VAT`
+              ? taxPolicy.exempt
+                ? 'No VAT charged (§ 19 UStG)'
+                : `€${monthlyNet.toFixed(2)} net + ${taxPolicy.ratePercent}% VAT`
               : 'Predictable monthly billing'}
           </div>
         </div>
@@ -361,7 +365,7 @@ export function DashboardOverview() {
                   <div className="flex items-center justify-end gap-3 shrink-0">
                     {service.price && parseFloat(service.price) > 0 && (
                       <span className="text-xs font-mono tabular-nums text-[var(--fg-muted)] hidden md:inline">
-                        €{(parseFloat(service.price) * (1 + VAT_RATE)).toFixed(2)}/mo
+                        €{grossOf(parseFloat(service.price), taxPolicy).toFixed(2)}/mo
                       </span>
                     )}
                     <Link

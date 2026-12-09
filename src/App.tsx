@@ -154,6 +154,7 @@ const LegacyDocsRedirect = lazyWithRetry(() => import('./pages/docs/components/D
 const Register = lazyWithRetry(() => import('./pages/Register').then(m => ({ default: m.Register })));
 const Login = lazyWithRetry(() => import('./pages/Login').then(m => ({ default: m.Login })));
 const VerifyEmail = lazyWithRetry(() => import('./pages/VerifyEmail').then(m => ({ default: m.VerifyEmail })));
+const ResetPassword = lazyWithRetry(() => import('./pages/ResetPassword').then(m => ({ default: m.ResetPassword })));
 const PartnerLanding = lazyWithRetry(() => import('./pages/PartnerLanding').then(m => ({ default: m.PartnerLanding })));
 const LiquidGlassLab = lazyWithRetry(() => import('./pages/LiquidGlassLab').then(m => ({ default: m.LiquidGlassLab })));
 
@@ -288,6 +289,7 @@ const PAGE_ROUTES: RouteConfig[] = [
   { path: '/register', element: <Register /> },
   { path: '/login', element: <Login /> },
   { path: '/verify-email', element: <VerifyEmail /> },
+  { path: '/reset-password', element: <ResetPassword /> },
   { path: '/ps/:partner', element: <PartnerLanding /> },
   { path: '/profile', element: <Navigate to="/dashboard/profile" replace /> },
   { path: '/legal', element: <Navigate to="/legal/privacy" replace /> },
@@ -369,7 +371,7 @@ function AppContent() {
     trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search]);
 
-  const isAuth = /^(\/de)?\/(login|register|verify-email)(\/|$)/.test(location.pathname);
+  const isAuth = /^(\/de)?\/(login|register|verify-email|reset-password)(\/|$)/.test(location.pathname);
 
   return (
     <div className="min-h-screen bg-[var(--bg)] flex flex-col text-[var(--fg)] font-sans relative">

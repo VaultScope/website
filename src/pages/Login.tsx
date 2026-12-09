@@ -252,9 +252,17 @@ export function Login() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="login-password" className={labelCls}>
-                      {isDe ? 'Passwort' : 'Password'}
-                    </label>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <label htmlFor="login-password" className={labelCls}>
+                        {isDe ? 'Passwort' : 'Password'}
+                      </label>
+                      <Link
+                        to={localePath('/reset-password')}
+                        className="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] underline-offset-4 hover:underline"
+                      >
+                        {isDe ? 'Passwort vergessen?' : 'Forgot password?'}
+                      </Link>
+                    </div>
                     <input
                       id="login-password"
                       type="password"

@@ -10,6 +10,7 @@ import {
   useElements,
 } from '@stripe/react-stripe-js';
 import { api } from '../../lib/api';
+import { parseTaxPolicy } from '../../lib/taxPolicy';
 import { sanitizeSafeUrl } from '../../lib/auth';
 import { checkAppOnPlan, getAppTierCompatibility, OCD_TIER_SPECS } from '../../lib/ocdTiers';
 import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
@@ -357,14 +358,9 @@ export function NewService() {
           import.meta.env.VITE_STRIPE_PUBLIC_KEY ||
           '';
         if (key) setStripePromise(loadStripe(key));
-        const rate = Number(cfg?.tax_rate_percent ?? 0);
-        const safeRate = Number.isFinite(rate) && rate >= 0 ? rate : 0;
-        const exempt =
-          typeof cfg?.small_business_exempt === 'boolean'
-            ? cfg.small_business_exempt
-            : cfg?.tax_mode === 'small_business' || safeRate <= 0;
-        setSmallBusinessExempt(exempt);
-        setTaxRatePercent(exempt ? 0 : safeRate);
+        const policy = parseTaxPolicy(cfg);
+        setSmallBusinessExempt(policy.exempt);
+        setTaxRatePercent(policy.ratePercent);
       })
       .catch(() => {
         const fallback = import.meta.env.VITE_STRIPE_PUBLIC_KEY || '';
@@ -1659,7 +1655,7 @@ export function NewService() {
                   <span className="text-[var(--fg-muted)]">
                     {smallBusinessExempt || taxRatePercent <= 0
                       ? 'VAT (Kleinunternehmer § 19 UStG)'
-                      : `${taxRatePercent}% German VAT`}
+                      : `${taxRatePercent}% VAT`}
                   </span>
                   <span className="font-mono text-[var(--fg)]">€{vat.toFixed(2)}</span>
                 </div>
@@ -1921,7 +1917,7 @@ export function NewService() {
               <span>
                 {smallBusinessExempt || taxRatePercent <= 0
                   ? 'VAT (Kleinunternehmer § 19 UStG)'
-                  : `${taxRatePercent}% German VAT`}
+                  : `${taxRatePercent}% VAT`}
               </span>
               <span className="font-mono text-[var(--fg)]">€{vat.toFixed(2)}</span>
             </div>

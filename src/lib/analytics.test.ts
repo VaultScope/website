@@ -24,6 +24,8 @@ describe('analytics consent sensitive route guard', () => {
       '/de/login',
       '/register',
       '/verify-email/abc',
+      '/reset-password',
+      '/de/reset-password',
     ]) {
       window.history.replaceState({}, '', sensitivePath);
       delete window.dataLayer;

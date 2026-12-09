@@ -70,12 +70,28 @@ describe('DashboardOverview', () => {
     });
   });
 
-  it('calculates total monthly billing from active services', async () => {
+  it('calculates total monthly billing without VAT under the small-business rule', async () => {
     mockGet.mockResolvedValue(mockServices);
     renderComponent();
 
     await waitFor(() => {
+      expect(screen.getByText('€79.98 / month')).toBeDefined();
+      expect(screen.getByText('No VAT charged (§ 19 UStG)')).toBeDefined();
+    });
+  });
+
+  it('adds the VAT rate configured in CAMOS', async () => {
+    mockGet.mockImplementation(((path: string) =>
+      Promise.resolve(
+        path === '/storefront/config'
+          ? { tax_mode: 'exclusive', tax_rate_percent: 19, small_business_exempt: false }
+          : mockServices,
+      )) as typeof api.get);
+    renderComponent();
+
+    await waitFor(() => {
       expect(screen.getByText('€95.18 / month incl. VAT')).toBeDefined();
+      expect(screen.getByText('€79.98 net + 19% VAT')).toBeDefined();
     });
   });
 

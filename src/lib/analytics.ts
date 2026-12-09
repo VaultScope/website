@@ -172,7 +172,9 @@ function isSensitiveRoute(rawPath: string): boolean {
     clean === '/login' ||
     clean.startsWith('/login/') ||
     clean === '/register' ||
-    clean.startsWith('/register/')
+    clean.startsWith('/register/') ||
+    clean === '/reset-password' ||
+    clean.startsWith('/reset-password/')
   );
 }
 

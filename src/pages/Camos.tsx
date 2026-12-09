@@ -265,14 +265,14 @@ export const Camos = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 border-b border-[var(--line)] divide-y md:divide-y-0 md:divide-x divide-[var(--line)]">
                   <div className="pb-6 md:pb-8 md:pr-10 space-y-3">
                     <h3 className="text-base font-semibold text-[var(--fg)]">
-                      19% German VAT & EU VIES Verification
+                      Configurable VAT & EU VIES Verification
                     </h3>
                     <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
-                      CAMOS and VAMOS calculate statutory 19% German VAT (`price * 1.19`) on retail orders and expose real-time European Commission VIES VAT number verification via `POST /api/storefront/tax/validate-vat` for B2B reverse-charge eligibility.
+                      VAMOS applies the tax mode configured in CAMOS to every order and invoice: the small-business rule (§ 19 UStG, no VAT) or a standard VAT rate. Customers can verify EU VAT numbers against the European Commission VIES service via `POST /api/storefront/profile/verify-vat`.
                     </p>
                     <div className="pt-2 font-mono text-xs flex flex-wrap justify-between gap-2 text-[var(--fg-muted)]">
                       <span>Tax Endpoint</span>
-                      <span className="text-[var(--fg)] break-all">POST /api/storefront/tax/validate-vat</span>
+                      <span className="text-[var(--fg)] break-all">POST /api/storefront/profile/verify-vat</span>
                     </div>
                   </div>
 
