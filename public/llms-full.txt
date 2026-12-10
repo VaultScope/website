@@ -16,7 +16,7 @@ API Base: https://api.vaultscope.de/api
 - **Verified Runtimes & Eggs:** All 32 Pelican eggs on `ocd.vaultscope.de` are verified across tiers, spanning Docker/Compose generic containers (`busybox-static` HTTP/HTTPS ingress across Debian & Alpine), Databases & Cache (MariaDB `10.3`/`11.4`/`11.5`, PostgreSQL `14`/`16`, Redis `5`/`6`/`7`, MongoDB `4`/`6`/`7`, RethinkDB), Web & Git apps (Nodvard Deck, Uptime Kuma, Forgejo, Gitea, PocketBase, FileBrowser, Caddy, ntfy), and 10 language runtimes (Bun, Dart, Deno, Elixir, Java, Luvit, Node.js, Python, Rust, Go).
 - **SPDX License Compliance:**
   - OSI-permissive and OSI-copyleft templates (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `PostgreSQL`, `PSF-2.0`, `GPL-*`, `AGPL-*`) are eligible for Managed Commercial Cloud with disclosed upstream source repositories.
-  - Templates with higher resource needs are marked with their verified minimum tier (Starter, Standard, or Pro Stack); every template can run on Managed Cloud on a tier that meets its requirements, and `nodvard-deck` (`PolyForm-Noncommercial-1.0.0`) runs commercially under a direct VaultScope maintainer agreement.
+  - Templates with higher resource needs are marked with their verified minimum tier (Starter, Standard, or Pro Stack); every template can run on Managed Cloud on a tier that meets its requirements, and `nodvard-deck` (`PolyForm-Noncommercial-1.0.0`) is licensed under PolyForm-Noncommercial-1.0.0; VaultScope hosts it with written permission from Nodvard, including for business customers.
 - **Zero Lock-In:** Every stack supports 1-click portable `docker-compose.yml` + encrypted volume export to customer-owned Linux VPS hosts.
 
 ## 2. Automated Domains & Edge TLS Routing

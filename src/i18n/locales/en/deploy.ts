@@ -211,9 +211,9 @@ export const deploy = {
     toVpsLockedTitle: 'Direct VPS deployment is currently locked',
     deploy: 'Deploy',
     byoOnly: 'BYO VPS Export Only',
-    commercialLicenseBadge: 'Commercial License Held by VaultScope',
+    commercialLicenseBadge: 'Hosted with permission of Nodvard',
     licenseNotice:
-      'Application names belong to their respective upstream authors. For AGPLv3 software, unmodified upstream source repositories are linked directly above. Nodvard Deck is licensed under PolyForm-Noncommercial-1.0.0; VaultScope holds a special commercial license with the maintainers permitting managed hosting for both business and regular clients.',
+      'Application names belong to their respective upstream authors. For AGPLv3 software, unmodified upstream source repositories are linked directly above. Nodvard Deck: Licensed under PolyForm-Noncommercial-1.0.0; VaultScope hosts it with written permission from Nodvard, including for business customers.',
     suggestApp: 'Suggest an open-source app →',
   },
   plans: {

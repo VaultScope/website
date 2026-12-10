@@ -71,7 +71,7 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     allowManaged: true,
     featured: true,
     description:
-      'Nodvard Deck for Pelican. Runs rootless under /home/container. Licensed under PolyForm-Noncommercial-1.0.0; VaultScope holds a special commercial license with the maintainers permitting managed hosting for business and regular clients.',
+      'Nodvard Deck for Pelican. Runs rootless under /home/container. Licensed under PolyForm-Noncommercial-1.0.0; VaultScope hosts it with written permission from Nodvard, including for business customers.',
     icon: <Box className="w-4 h-4 text-[var(--fg)]" />,
   },
   {
