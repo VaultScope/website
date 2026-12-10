@@ -1198,7 +1198,7 @@ export function NewService() {
                     >
                       <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <span>
-                        Custom multi-container <code>docker-compose.yml</code> stacks require your own BYO VPS target. VaultScope Managed Cloud executes single-container Pelican Eggs only.
+                        Custom multi-container <code>docker-compose.yml</code> stacks require your own BYO VPS target. VaultScope Managed Cloud runs single-container OCD app templates only.
                       </span>
                     </div>
                   )}

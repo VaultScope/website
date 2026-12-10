@@ -92,6 +92,7 @@ const DashboardCheckout = lazyWithRetry(() => import('./pages/dashboard/Checkout
 
 const ProfileLayout = lazyWithRetry(() => import('./pages/dashboard/profile/Layout').then(m => ({ default: m.ProfileLayout })));
 const ProfileAccount = lazyWithRetry(() => import('./pages/dashboard/profile/Account').then(m => ({ default: m.ProfileAccount })));
+const OcdLogin = lazyWithRetry(() => import('./pages/dashboard/OcdLogin').then(m => ({ default: m.OcdLogin })));
 const DiscordCallback = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordCallback })));
 const DiscordLinkStart = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordLinkStart })));
 const DiscordLinkRedirect = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordLinkRedirect })));
@@ -130,6 +131,9 @@ const DocsOcdOverviewPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPage
 const DocsOcdDeployPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDeployPage })));
 const DocsOcdManagePage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdManagePage })));
 const DocsOcdDomainsPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDomainsPage })));
+const DocsOcdPanelPage = lazyWithRetry(() => import('./pages/docs/games/GamePages').then(m => ({ default: m.OcdPanelPage })));
+const DocsGameServersPage = lazyWithRetry(() => import('./pages/docs/games/GamePages').then(m => ({ default: m.GameServersOverviewPage })));
+const DocsGameServersManagePage = lazyWithRetry(() => import('./pages/docs/games/GamePages').then(m => ({ default: m.GameServersManagePage })));
 const DocsOcdDatabasesPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDatabasesPage })));
 const DocsOcdOwnServerPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdOwnServerPage })));
 const DocsStoragePage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.StoragePage })));
@@ -201,6 +205,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'api', element: <ApiKeys /> },
       { path: 'checkout/:id', element: <DashboardCheckout /> },
       { path: 'discord/callback', element: <DiscordCallback /> },
+      { path: 'ocd-login', element: <OcdLogin /> },
       { path: 'discord/link', element: <DiscordLinkStart /> },
       { 
         path: 'profile', 
@@ -268,6 +273,9 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'ocd/manage', element: <DocsOcdManagePage /> },
       { path: 'ocd/domains', element: <DocsOcdDomainsPage /> },
       { path: 'ocd/databases', element: <DocsOcdDatabasesPage /> },
+      { path: 'ocd/panel', element: <DocsOcdPanelPage /> },
+      { path: 'game-servers', element: <DocsGameServersPage /> },
+      { path: 'game-servers/manage', element: <DocsGameServersManagePage /> },
       { path: 'ocd/own-server', element: <DocsOcdOwnServerPage /> },
       { path: 'storage', element: <DocsStoragePage /> },
       { path: 'storage/backups', element: <DocsBackupsPage /> },

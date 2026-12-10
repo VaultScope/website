@@ -27,8 +27,8 @@ export const OcdOverviewPage = () => {
       <Section id="what-is-ocd" title={t('The model', 'Das Modell')}>
         <p className="mt-3">
           {t(
-            'Containers are managed by Pelican, an open-source server panel, at ocd.vaultscope.de in Falkenstein, Germany. You manage your apps from ',
-            'Container werden von Pelican, einem Open-Source-Server-Panel, unter ocd.vaultscope.de in Falkenstein verwaltet. Ihre Apps verwalten Sie unter ',
+            'Containers run on our OCD nodes in Falkenstein, Germany, and are managed in the OCD Panel at ocd.vaultscope.de. You manage your apps from ',
+            'Container laufen auf unseren OCD-Nodes in Falkenstein und werden im OCD Panel unter ocd.vaultscope.de verwaltet. Ihre Apps verwalten Sie unter ',
           )}
           <Link to={path('/dashboard/odp')} className="vs-link">Dashboard → OCD</Link> (<code>/dashboard/odp</code>)
           {t(', through the REST API, or with an AI assistant over MCP.', ', über die REST-API oder mit einem KI-Assistenten über MCP.')}
@@ -237,7 +237,7 @@ export const OcdManagePage = () => {
           <tbody>
             <tr>
               <td>Overview &amp; Runtime</td>
-              <td>{t('Start, Restart, Stop, Kill (force stop), Reinstall; group assignment; Pelican panel login.', 'Start, Restart, Stop, Kill (erzwungener Stopp), Reinstall; Gruppenzuordnung; Pelican-Panel-Login.')}</td>
+              <td>{t('Start, Restart, Stop, Kill (force stop), Reinstall; group assignment; View in OCD (signs you in to the OCD Panel).', 'Start, Restart, Stop, Kill (erzwungener Stopp), Reinstall; Gruppenzuordnung; „View in OCD“ (meldet Sie im OCD Panel an).')}</td>
               <td><code>services:power</code>, <code>services:manage</code></td>
             </tr>
             <tr>
@@ -256,7 +256,7 @@ export const OcdManagePage = () => {
               <td><code>ocd:manage</code></td>
             </tr>
             <tr>
-              <td>Pelican Databases</td>
+              <td>{t('Databases', 'Datenbanken')}</td>
               <td><Link to={path('/docs/ocd/databases')} className="vs-link">{t('Databases for the app', 'Datenbanken der App')}</Link></td>
               <td><code>ocd:read</code>, <code>ocd:manage</code></td>
             </tr>
@@ -423,7 +423,7 @@ export const OcdDatabasesPage = () => {
     >
       <Section id="create" title={t('Create a database', 'Datenbank anlegen')}>
         <Steps>
-          <li>{t('Open the app and the Pelican Databases tab.', 'Öffnen Sie die App und den Reiter „Pelican Databases“.')}</li>
+          <li>{t('Open the app and the Databases tab.', 'Öffnen Sie die App und den Reiter „Databases“.')}</li>
           <li>{t('Enter a database name and create it.', 'Geben Sie einen Datenbanknamen ein und legen Sie sie an.')}</li>
           <li>{t('Copy host, port, database name, username and password into the app’s environment variables, then Restart the app.', 'Übernehmen Sie Host, Port, Datenbankname, Benutzer und Passwort in die Umgebungsvariablen der App und starten Sie sie neu.')}</li>
         </Steps>

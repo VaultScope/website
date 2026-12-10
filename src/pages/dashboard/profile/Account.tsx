@@ -14,6 +14,7 @@ import {
 import { api } from '../../../lib/api';
 import { Modal } from '../../../components/Modal';
 import { DiscordCard } from '../Discord';
+import { DataExportCard } from './DataExportCard';
 import { logout } from '../../../lib/auth';
 import {
   ALL_QUICK_NAV_ITEMS,
@@ -93,7 +94,7 @@ export function ProfileAccount() {
       setPasswordOpen(false);
       setPwMsg({
         type: 'ok',
-        text: res?.message || 'Password updated and synchronized with Pelican OCD Panel.',
+        text: res?.message || 'Password updated and synchronized with the OCD Panel.',
       });
     } catch (e: any) {
       setPwMsg({ type: 'err', text: e.message || 'Failed to update password' });
@@ -485,7 +486,7 @@ export function ProfileAccount() {
         )}
       </div>
 
-      {/* Password & Pelican OCD Credential Sync */}
+      {/* Password & OCD Panel credential sync */}
       <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -762,6 +763,8 @@ export function ProfileAccount() {
       </div>
 
       <DiscordCard />
+
+      <DataExportCard />
 
       {/* Minimal Danger Zone */}
       <div className="rounded-xl bg-rose-500/[0.04] border border-rose-500/20 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

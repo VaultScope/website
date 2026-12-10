@@ -200,7 +200,7 @@ export const Camos = () => {
                         <tr>
                           <td className="py-4 pr-4 font-mono text-[var(--fg)] font-medium">provision_ocd</td>
                           <td className="py-4 px-4 font-mono text-[var(--fg-secondary)]">POST /storefront/orders</td>
-                          <td className="py-4 px-4 text-[var(--fg-muted)]">Pelican Panel v1.0 &amp; Cloudflare DNS</td>
+                          <td className="py-4 px-4 text-[var(--fg-muted)]">OCD Panel &amp; Cloudflare DNS</td>
                           <td className="py-4 pl-4 text-[var(--fg-muted)]">Allocates container on FSN1-Node-01, auto-creates *.vaultscope.dev subdomain</td>
                         </tr>
                         <tr>

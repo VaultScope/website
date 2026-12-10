@@ -8,6 +8,7 @@ import { DocsOverview } from './Overview';
 import * as Start from './start/StartPages';
 import * as Ocd from './ocd/OcdPages';
 import * as Infra from './infra/InfraPages';
+import * as Games from './games/GamePages';
 import * as Account from './account/AccountPages';
 import * as Api from './api/ApiPages';
 import * as Mcp from './mcp/McpPages';
@@ -30,6 +31,9 @@ const PAGES: Record<string, ComponentType> = {
   '/docs/ocd/domains': Ocd.OcdDomainsPage,
   '/docs/ocd/databases': Ocd.OcdDatabasesPage,
   '/docs/ocd/own-server': Ocd.OcdOwnServerPage,
+  '/docs/ocd/panel': Games.OcdPanelPage,
+  '/docs/game-servers': Games.GameServersOverviewPage,
+  '/docs/game-servers/manage': Games.GameServersManagePage,
   '/docs/storage': Infra.StoragePage,
   '/docs/storage/backups': Infra.BackupsPage,
   '/docs/dedicated': Infra.DedicatedPage,

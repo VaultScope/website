@@ -32,7 +32,7 @@ const CRATE_ARCHITECTURE = [
     prefix: 'providers::*',
     desc: 'Typed Rust clients integrating external and self-hosted infrastructure controllers with automatic retry and error normalization.',
     endpoints: [
-      'Pelican Panel v1.0 & Wings API (OCD Containers & Eggs)',
+      'OCD Panel & node API (OCD containers & app templates)',
       'Cloudflare DNS v4 API (Auto-Subdomains & DNS Verification)',
       'SFTPGo REST API (Storage quotas & SSH key rotation)',
       'Stripe & EU VIES SOAP/REST (Payments & VAT validation)',

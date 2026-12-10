@@ -94,7 +94,7 @@ const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> 
     ],
   },
   '/docs/ocd': {
-    keywords: ['ocd', 'one-click deploy', 'pelican', 'container', 'tier', 'tarif', 'starter', 'standard', 'pro'],
+    keywords: ['ocd', 'one-click deploy', 'ocd panel', 'container', 'tier', 'tarif', 'starter', 'standard', 'pro'],
     sections: [
       s('what-is-ocd', 'The model', 'Das Modell', 'Containers on managed nodes or your own server, exportable as Docker Compose.', 'Container auf verwalteten Nodes oder eigenem Server, als Docker Compose exportierbar.'),
       s('tiers', 'Tiers', 'Tarife', 'Starter, Standard and Pro with CPU, RAM and disk.', 'Starter, Standard und Pro mit CPU, RAM und Speicher.'),
@@ -128,9 +128,34 @@ const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> 
   '/docs/ocd/databases': {
     keywords: ['database', 'datenbank', 'mysql', 'mariadb', 'password', 'mysqldump'],
     sections: [
-      s('create', 'Create a database', 'Datenbank anlegen', 'Pelican Databases tab; copy credentials into variables.', 'Reiter Pelican Databases; Zugangsdaten in Variablen übernehmen.'),
+      s('create', 'Create a database', 'Datenbank anlegen', 'Databases tab; copy credentials into variables.', 'Reiter Databases; Zugangsdaten in Variablen übernehmen.'),
       s('rotate', 'Rotate or delete', 'Rotieren oder löschen', 'Reset Password needs a browser login.', 'Reset Password braucht eine Browser-Anmeldung.'),
       s('backup', 'Back up a database', 'Datenbank sichern', 'mysqldump and rclone to SFTP.', 'mysqldump und rclone auf SFTP.'),
+    ],
+  },
+  '/docs/ocd/panel': {
+    keywords: ['ocd panel', 'panel', 'sftp', 'console', 'konsole', 'files', 'dateien', 'schedule', 'zeitplan', 'login', '2fa', 'view in ocd'],
+    sections: [
+      s('sign-in', 'Sign in', 'Anmelden', 'View in OCD signs you in with your VaultScope account and 2FA.', '„View in OCD“ meldet Sie mit Ihrem VaultScope-Konto und 2FA an.'),
+      s('account-sync', 'One account, managed by VaultScope', 'Ein Konto, verwaltet von VaultScope', 'Username, email and password follow your VaultScope account.', 'Benutzername, E-Mail und Passwort folgen Ihrem VaultScope-Konto.'),
+      s('sftp', 'Files over SFTP', 'Dateien per SFTP', 'fsn1.ocd.vaultscope.de port 2022, username.serverid, VaultScope password.', 'fsn1.ocd.vaultscope.de Port 2022, benutzername.serverid, VaultScope-Passwort.'),
+      s('console-files-schedules', 'Console, files and schedules', 'Konsole, Dateien und Zeitpläne', 'Commands, file manager, scheduled restarts, startup settings.', 'Befehle, Dateimanager, geplante Neustarts, Starteinstellungen.'),
+    ],
+  },
+  '/docs/game-servers': {
+    keywords: ['game', 'gameserver', 'minecraft', 'paper', 'fabric', 'forge', 'modpack', 'rust', 'palworld', 'satisfactory', 'fivem', 'port'],
+    sections: [
+      s('games', 'Available games', 'Verfügbare Spiele', 'Minecraft (Paper, Vanilla, mod loaders, modpacks), Rust, Satisfactory, Palworld, FiveM.', 'Minecraft (Paper, Vanilla, Mod-Loader, Modpacks), Rust, Satisfactory, Palworld, FiveM.'),
+      s('order', 'Order a game server', 'Gameserver bestellen', 'Plan, game, settings, EULA, checkout.', 'Tarif, Spiel, Einstellungen, EULA, Bestellung.'),
+      s('connect', 'Connect', 'Verbinden', 'Copy the address and port from the Connect card.', 'Adresse und Port aus der Karte „Connect“ kopieren.'),
+    ],
+  },
+  '/docs/game-servers/manage': {
+    keywords: ['mods', 'plugins', 'world', 'welt', 'reinstall', 'version', 'backup', 'cancel', 'kündigen'],
+    sections: [
+      s('settings', 'Change version and settings', 'Version und Einstellungen ändern', 'Startup tab in the OCD Panel, then Reinstall or restart.', 'Reiter „Startup“ im OCD Panel, dann Reinstall oder Neustart.'),
+      s('mods', 'Plugins, mods and worlds', 'Plugins, Mods und Welten', 'plugins/ and mods/ folders, upload a world.', 'Ordner plugins/ und mods/, Welt hochladen.'),
+      s('cancel', 'Cancel or delete', 'Kündigen oder löschen', 'Files are removed and ports released.', 'Dateien werden entfernt und Ports freigegeben.'),
     ],
   },
   '/docs/ocd/own-server': {

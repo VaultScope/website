@@ -100,12 +100,12 @@ export const InfrastructureOverview = () => {
         : 'Pre\u2011configured open\u2011source applications and custom Docker Compose in isolated OCI containers with automatic TLS and portable VPS migration.',
       specs: isDe
         ? [
-            'Pelican- & OCI-Container-Isolierung',
+            'OCI-Container-Isolierung',
             'Automatisches HTTPS unter *.vaultscope.dev',
             'Portabler Stack-Export zu jedem Linux-VPS',
           ]
         : [
-            'Pelican & OCI container isolation',
+            'OCI container isolation',
             'Automatic HTTPS on *.vaultscope.dev',
             'Portable stack export to any Linux VPS',
           ],
@@ -299,7 +299,7 @@ export const InfrastructureOverview = () => {
         { name: 'Proxmox VE', role: 'KVM-Virtualisierung & Cluster-Steuerung' },
         { name: 'Debian GNU/Linux', role: 'Stabiles Host-Betriebssystem auf allen Knoten' },
         { name: 'OpenZFS', role: 'Prüfsummen-Storage, Snapshots & Replikation' },
-        { name: 'Pelican & OCI', role: 'Container-Isolierung für One-Click Deploy' },
+        { name: 'OCD Panel & OCI', role: 'Container-Isolierung für One-Click Deploy' },
         { name: 'Uptime Kuma & Beszel', role: 'Selbstgehostete Telemetrie & Verfügbarkeitsprüfung' },
         { name: 'VAMOS & CAMOS', role: 'Quelloffenes Rust-API-Gateway & Control Plane' },
       ]
@@ -307,7 +307,7 @@ export const InfrastructureOverview = () => {
         { name: 'Proxmox VE', role: 'KVM virtualization & cluster management' },
         { name: 'Debian GNU/Linux', role: 'Production host operating system across nodes' },
         { name: 'OpenZFS', role: 'End\u2011to\u2011end checksummed storage & replication' },
-        { name: 'Pelican & OCI', role: 'Container isolation for One\u2011Click Deploy' },
+        { name: 'OCD Panel & OCI', role: 'Container isolation for One\u2011Click Deploy' },
         { name: 'Uptime Kuma & Beszel', role: 'Self\u2011hosted telemetry & availability checks' },
         { name: 'VAMOS & CAMOS', role: 'First\u2011party open\u2011source Rust API & control plane' },
       ];

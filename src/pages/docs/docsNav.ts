@@ -97,6 +97,14 @@ export const DOCS_NAV: DocsNavGroup[] = [
         },
       },
       {
+        path: '/docs/ocd/panel',
+        label: { en: 'The OCD Panel', de: 'Das OCD Panel' },
+        summary: {
+          en: 'Sign in with VaultScope, console, files, SFTP and schedules.',
+          de: 'Anmeldung mit VaultScope, Konsole, Dateien, SFTP und Zeitpläne.',
+        },
+      },
+      {
         path: '/docs/ocd/domains',
         label: { en: 'Domains and HTTPS', de: 'Domains und HTTPS' },
         summary: {
@@ -118,6 +126,28 @@ export const DOCS_NAV: DocsNavGroup[] = [
         summary: {
           en: 'Group related apps, run OCD on your own Linux server, migrate, or export everything.',
           de: 'Zusammengehörige Apps gruppieren, OCD auf eigenem Linux-Server, migrieren oder alles exportieren.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'games',
+    label: { en: 'Game servers', de: 'Gameserver' },
+    items: [
+      {
+        path: '/docs/game-servers',
+        label: { en: 'Game servers', de: 'Gameserver' },
+        summary: {
+          en: 'Available games, ordering, and connecting with your server address.',
+          de: 'Verfügbare Spiele, Bestellung und Verbinden mit Ihrer Serveradresse.',
+        },
+      },
+      {
+        path: '/docs/game-servers/manage',
+        label: { en: 'Run and manage', de: 'Betreiben und verwalten' },
+        summary: {
+          en: 'Versions and settings, mods and plugins, worlds, backups, cancelling.',
+          de: 'Versionen und Einstellungen, Mods und Plugins, Welten, Backups, Kündigung.',
         },
       },
     ],

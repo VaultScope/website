@@ -95,7 +95,7 @@ describe('OdpDetail', () => {
     });
   });
 
-  it('renders safe Panel link with noopener,noreferrer and blocks javascript: URLs', async () => {
+  it('renders safe View in OCD link with noopener,noreferrer and blocks javascript: URLs', async () => {
     mockGet.mockImplementation((path: string) => {
       if (path.includes('/storefront/services/')) return Promise.resolve(mockService);
       if (path.includes('/storefront/catalog')) return Promise.resolve(mockCatalog);
@@ -107,12 +107,12 @@ describe('OdpDetail', () => {
 
     renderComponent();
     await waitFor(() => {
-      expect(screen.getByText('Panel')).toBeDefined();
+      expect(screen.getByText('View in OCD')).toBeDefined();
     });
     expect(screen.queryByText('Pelican Panel')).toBeNull();
 
-    const panelLink = screen.getByRole('link', { name: /^Panel$/i });
-    expect(panelLink.getAttribute('href')).toBe('https://ocd.vaultscope.de');
+    const panelLink = screen.getByRole('link', { name: /^View in OCD$/i });
+    expect(panelLink.getAttribute('href')).toBe('https://ocd.vaultscope.de/auth/oauth/redirect/authentik');
     expect(panelLink.getAttribute('rel')).toBe('noopener noreferrer');
   });
 

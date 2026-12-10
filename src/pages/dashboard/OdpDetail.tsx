@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { sanitizeSafeUrl } from '../../lib/auth';
+import { ocdPanelLoginUrl } from '../../lib/ocdPanel';
 import { checkAppOnPlan } from '../../lib/ocdTiers';
 import { useToast } from '../../components/Toast';
 import { DomainAddonCheckoutModal } from '../../components/DomainAddonCheckoutModal';
@@ -647,16 +648,13 @@ export function OdpDetail() {
           )}
 
           <a
-            href={
-              sanitizeSafeUrl(pelicanInfo?.panel_url, false, ['https:', 'http:']) ||
-              'https://ocd.vaultscope.de'
-            }
+            href={ocdPanelLoginUrl(pelicanInfo?.panel_url)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent)]/30 hover:bg-[var(--accent)] hover:text-white transition-all duration-150 active:scale-95"
           >
             <Terminal className="w-3.5 h-3.5" />
-            Panel
+            View in OCD
             <ExternalLink className="w-3 h-3" />
           </a>
 
@@ -747,7 +745,7 @@ export function OdpDetail() {
             { value: 'domains', label: `Domains & Routing (${domains.length})` },
             { value: 'compose', label: 'Portable Docker Compose & Migration' },
             { value: 'env', label: 'Environment Variables (.env)' },
-            { value: 'databases', label: `Pelican Databases (${databases.length})` },
+            { value: 'databases', label: `Databases (${databases.length})` },
             { value: 'logs', label: 'Container Logs' },
           ]}
         />
@@ -822,7 +820,7 @@ export function OdpDetail() {
                 <div className="flex items-center justify-between gap-4 pb-3">
                   <span className="text-xs text-[var(--fg-muted)]">Engine</span>
                   <span className="text-xs font-mono text-[var(--fg)]">
-                    {specs.runtime || 'Pelican Panel (ocd.vaultscope.de)'}
+                    {specs.runtime || 'OCD Panel (ocd.vaultscope.de)'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-3">
@@ -1460,10 +1458,10 @@ export function OdpDetail() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold text-[var(--fg)]">
-                Pelican Managed Container Databases (<code>ocd.vaultscope.de</code>)
+                Managed Databases (<code>ocd.vaultscope.de</code>)
               </h2>
               <p className="text-xs text-[var(--fg-muted)]">
-                Provision and manage MySQL/MariaDB/PostgreSQL databases attached to this Pelican server via <code>/api/application/servers/&#123;server&#125;/databases</code>.
+                Provision and manage MySQL/MariaDB/PostgreSQL databases attached to this server.
               </p>
             </div>
           </div>
@@ -1504,7 +1502,7 @@ export function OdpDetail() {
                     host: dbHosts[0]?.id || 1,
                   });
                   setNewDbName('');
-                  toast('Pelican database provisioned.', 'success');
+                  toast('Database created.', 'success');
                   loadData();
                 } catch (e: any) {
                   toast(e.message || 'Failed to create database', 'error');
@@ -1521,13 +1519,13 @@ export function OdpDetail() {
 
           {pelicanInfo?.pelican_configured && dbHosts.length === 0 && (
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
-              No shared Pelican database host is attached to this node yet. Deploy a dedicated <strong>PostgreSQL</strong> or <strong>MariaDB</strong> container from the OCD App Store and link both apps via an <strong>OCD Group</strong>.
+              No shared database host is attached to this node yet. Deploy a dedicated <strong>PostgreSQL</strong> or <strong>MariaDB</strong> container from the OCD App Store and link both apps via an <strong>OCD Group</strong>.
             </div>
           )}
 
           {databases.length === 0 ? (
             <div className="p-8 text-center text-xs text-[var(--fg-muted)] border border-dashed border-[var(--line)] rounded-xl">
-              No Pelican databases created for this server yet.
+              No databases created for this server yet.
             </div>
           ) : (
             <div className="divide-y divide-[var(--line)] border border-[var(--line)] rounded-xl overflow-hidden">
@@ -1556,7 +1554,7 @@ export function OdpDetail() {
                           await api.post(
                             `/storefront/ocd/instances/${encodedId}/databases/${db.id}/reset-password`
                           );
-                          toast('Database password rotated in Pelican Panel.', 'success');
+                          toast('Database password rotated.', 'success');
                         } catch (e: any) {
                           toast(e.message || 'Failed to rotate password', 'error');
                         }
@@ -1738,7 +1736,7 @@ export function OdpDetail() {
           <div className="vs-modal-panel max-w-md p-6 space-y-4">
             <h3 className="text-base font-semibold text-amber-700 dark:text-amber-300">Reinstall Container</h3>
             <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-              This will re-run the Pelican installation script for{' '}
+              This will re-run the installation script for{' '}
               <span className="text-[var(--fg)] font-mono">
                 {service.name || service.hostname || service.id.slice(0, 8)}
               </span>{' '}

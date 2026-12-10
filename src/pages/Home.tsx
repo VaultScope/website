@@ -449,7 +449,7 @@ export const Home = () => {
     ? [
         {
           layer: 'Container-Orchestrierung',
-          detail: 'Pelican und Docker isolieren OCD-Anwendungen und Custom-Compose-Stacks.',
+          detail: 'Das OCD Panel und Docker isolieren OCD-Anwendungen und Custom-Compose-Stacks.',
         },
         {
           layer: 'KVM-Virtualisierung',
@@ -463,7 +463,7 @@ export const Home = () => {
     : [
         {
           layer: 'Container Isolation',
-          detail: 'Pelican and Docker orchestrate OCD deployments and custom Compose stacks.',
+          detail: 'The OCD Panel and Docker orchestrate OCD deployments and custom Compose stacks.',
         },
         {
           layer: 'KVM Virtualization',
