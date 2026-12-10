@@ -46,7 +46,7 @@ export const HostingTerms = () => {
               {isDe ? 'Stand' : 'Version'}
             </div>
             <p className="text-sm text-foreground/50">
-              {isDe ? 'Zuletzt aktualisiert: November 2026' : 'Last updated: November 2026'}
+              {isDe ? 'Zuletzt aktualisiert: Dezember 2026' : 'Last updated: December 2026'}
             </p>
             <p className="text-sm mt-4">
               {isDe ? (
@@ -439,6 +439,29 @@ export const HostingTerms = () => {
                 </li>
               ))}
             </ul>
+            <h3 id="container-updates" className="text-sm font-medium text-foreground uppercase tracking-tight mb-2 mt-6">
+              {isDe ? 'Container-Updates und Datenintegrität' : 'Container Updates and Data Integrity'}
+            </h3>
+            <div className="flex flex-col gap-3 text-sm">
+              {(isDe
+                ? [
+                    'Container-Updates können Änderungen an Anwendungsversionen, Abhängigkeiten, Konfigurationen, Datenbankschemata und Formaten persistenter Speicher umfassen. Solche Änderungen können zu Dienstunterbrechungen, Anwendungsfehlern, Datenbeschädigung oder Datenverlust führen.',
+                    'Der Kunde ist dafür verantwortlich, vor dem Auslösen eines Updates angemessene und regelmäßig aktualisierte Sicherungen seiner Container-Konfigurationen, persistenten Volumes, Datenbanken und sonstigen relevanten Daten vorzuhalten.',
+                    'VaultScope übernimmt keine Gewähr dafür, dass Container-Updates mit bestehenden Konfigurationen, Anwendungen oder gespeicherten Daten kompatibel sind.',
+                    'Soweit gesetzlich zulässig, haftet VaultScope nicht für Datenverlust, Datenbeschädigung, Dienstunterbrechungen oder sonstige Schäden, die aus vom Kunden ausgelösten Container-Updates entstehen, sofern diese Schäden nicht auf Umständen beruhen, die VaultScope rechtlich zu vertreten hat.',
+                    'Diese Bestimmung schließt eine Haftung nicht aus und beschränkt sie nicht, soweit ein solcher Ausschluss oder eine solche Beschränkung gesetzlich unzulässig ist.',
+                  ]
+                : [
+                    'Container updates may involve changes to application versions, dependencies, configurations, database schemas, and persistent storage formats. Such changes may result in service interruptions, application failures, data corruption, or data loss.',
+                    'The customer is responsible for maintaining appropriate and regularly updated backups of their container configurations, persistent volumes, databases, and other relevant data before initiating an update.',
+                    'VaultScope does not guarantee that container updates will be compatible with existing configurations, applications, or stored data.',
+                    'To the extent permitted by applicable law, VaultScope shall not be liable for data loss, data corruption, service interruptions, or other damages resulting from customer-initiated container updates, provided that such damages are not attributable to circumstances for which VaultScope is legally responsible.',
+                    'Nothing in this provision excludes or limits liability where such exclusion or limitation is prohibited by applicable law.',
+                  ]
+              ).map((item, i) => (
+                <p key={i}>{item}</p>
+              ))}
+            </div>
           </div>
 
           {/* 11. Data Processing */}

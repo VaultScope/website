@@ -1,8 +1,38 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LanguageProvider } from '../i18n';
 import { Navbar } from '../components/Shared';
+import { api } from '../lib/api';
+
+// The store lists only what the API returns (apps that can really be deployed).
+const LIVE_APPS = [
+  {
+    slug: 'nodvard-deck', name: 'Nodvard Deck', category: 'Developer Tools', image_repo: 'ghcr.io/x/deck', default_tag: 'latest',
+    default_port: 8080, spdx_license: 'LicenseRef-VaultScope', license_tier: 'first_party', min_ram_mb: 256, min_disk_gb: 2,
+    latest_version: '0.14.3', deployable: true,
+  },
+  {
+    slug: 'postgres', name: 'PostgreSQL', category: 'Databases & Search', image_repo: 'ghcr.io/x/postgres', default_tag: '16',
+    default_port: 5432, spdx_license: 'PostgreSQL', license_tier: 'osi_permissive', min_ram_mb: 2048, min_disk_gb: 20,
+    latest_version: '16', deployable: true,
+  },
+  {
+    slug: 'gitea', name: 'Gitea', category: 'Developer Tools', image_repo: 'ghcr.io/x/yolks', default_tag: 'debian',
+    default_port: 3000, spdx_license: 'MIT', license_tier: 'osi_permissive', min_ram_mb: 512, min_disk_gb: 5,
+    latest_version: '28.4.0', deployable: true,
+  },
+];
+
+function mockLiveCatalog() {
+  const realGet = api.get.bind(api);
+  return vi.spyOn(api, 'get').mockImplementation(((path: string, ...rest: any[]) =>
+    path === '/storefront/ocd/apps' ? Promise.resolve(LIVE_APPS) : (realGet as any)(path, ...rest)) as any);
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('Odp', () => {
   it('renders the calm editorial hero with typographic primitives and no fake UI or broken artwork', async () => {
@@ -75,7 +105,8 @@ describe('Odp', () => {
     expect(workflow!.querySelector('img')).toBeNull();
   });
 
-  it('renders and filters the open-source application catalog while preserving locked To VPS action', async () => {
+  it('lists only the live, deployable apps with their latest version and keeps To VPS locked', async () => {
+    mockLiveCatalog();
     const { Odp } = await import('./Odp');
     render(
       <MemoryRouter initialEntries={['/deploy']}>
@@ -89,23 +120,37 @@ describe('Odp', () => {
     expect(appStore).not.toBeNull();
     const scoped = within(appStore!);
 
-    expect(appStore).toHaveTextContent('Nextcloud Hub');
-    expect(appStore).toHaveTextContent('Vaultwarden');
+    expect(await scoped.findByRole('heading', { name: 'Gitea' })).toBeInTheDocument();
+    expect(appStore).toHaveTextContent('Latest: v28.4.0');
     expect(appStore).toHaveTextContent('PostgreSQL');
-    expect(appStore).toHaveTextContent('PolyForm-Noncommercial-1.0.0');
-    expect(appStore).toHaveTextContent(/Commercial License Held by VaultScope/i);
-    expect(appStore).toHaveTextContent(/BYO VPS Export Only/i);
+    // Apps the API doesn't list (not deployable) never show up.
+    expect(appStore).not.toHaveTextContent('Nextcloud Hub');
+    expect(appStore).not.toHaveTextContent(/custom docker-compose/i);
 
-    // Verify locked To VPS buttons remain disabled
     const toVpsButtons = scoped.getAllByRole('button', { name: /To VPS/i });
     expect(toVpsButtons.length).toBeGreaterThan(0);
     expect(toVpsButtons[0]).toBeDisabled();
 
-    // Verify search filter works
     const searchInput = scoped.getByPlaceholderText(/Search applications/i);
-    fireEvent.change(searchInput, { target: { value: 'Vaultwarden' } });
-    expect(appStore).toHaveTextContent('Vaultwarden');
-    expect(appStore).not.toHaveTextContent('PaperMC Server');
+    fireEvent.change(searchInput, { target: { value: 'Gitea' } });
+    expect(appStore).toHaveTextContent('Gitea');
+    expect(scoped.queryByRole('heading', { name: 'PostgreSQL' })).not.toBeInTheDocument();
+  });
+
+  it('says so when the app list cannot be loaded instead of showing a stale list', async () => {
+    const realGet = api.get.bind(api);
+    vi.spyOn(api, 'get').mockImplementation(((path: string, ...rest: any[]) =>
+      path === '/storefront/ocd/apps' ? Promise.reject(new Error('down')) : (realGet as any)(path, ...rest)) as any);
+    const { Odp } = await import('./Odp');
+    render(
+      <MemoryRouter initialEntries={['/deploy']}>
+        <LanguageProvider>
+          <Odp />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+    const store = document.getElementById('app-store')!;
+    expect(await within(store).findByText(/app list couldn't be loaded/i)).toBeInTheDocument();
   });
 
   it('supports full German i18n and clean neutral Navbar mega-menu & language switching', async () => {
@@ -202,6 +247,7 @@ describe('Odp', () => {
   });
 
   it('filters app directory by minimum supported tier', async () => {
+    mockLiveCatalog();
     const { Odp } = await import('./Odp');
     render(
       <MemoryRouter initialEntries={['/deploy']}>
@@ -212,6 +258,7 @@ describe('Odp', () => {
     );
 
     const store = document.getElementById('app-store')!;
+    await within(store).findByRole('heading', { name: 'PostgreSQL' });
     const tierSelect = within(store).getByLabelText(/Filter by minimum supported tier/i);
 
     fireEvent.change(tierSelect, { target: { value: 'standard' } });

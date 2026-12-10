@@ -294,9 +294,9 @@ export function NewService() {
   const [ocdApps, setOcdApps] = useState<any[]>([]);
   const [ocdGroups, setOcdGroups] = useState<any[]>([]);
   const [ocdNodes, setOcdNodes] = useState<any[]>([]);
-  const [ocdMode, setOcdMode] = useState<'catalog' | 'custom_compose'>(
-    appParam === 'custom-compose' ? 'custom_compose' : 'catalog'
-  );
+  // Custom multi-container stacks need the customer's own server, which can't be connected yet,
+  // so the order page only offers catalog apps.
+  const [ocdMode] = useState<'catalog' | 'custom_compose'>('catalog');
   const [selectedOcdAppSlug, setSelectedOcdAppSlug] = useState<string>(
     appParam && appParam !== 'custom-compose' ? appParam : 'nodvard-deck'
   );
@@ -988,35 +988,11 @@ export function NewService() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
                     <div>
                       <h2 className="text-base font-semibold text-[var(--fg)]">
-                        OCD Docker Application, Custom Compose & Target Host
+                        App
                       </h2>
                       <p className="text-xs text-[var(--fg-muted)]">
-                        Pick from {ocdApps.length}+ SPDX-verified Docker App Store images or paste your own custom <code>docker-compose.yml</code> with automatic variable detection.
+                        Pick one of {ocdApps.length} apps. New deployments always get the app's latest version.
                       </p>
-                    </div>
-                    <div className="flex rounded-lg bg-[var(--bg-subtle)] p-1 border border-[var(--line)] shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setOcdMode('catalog')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                          ocdMode === 'catalog'
-                            ? 'bg-[var(--accent)] text-white'
-                            : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
-                        }`}
-                      >
-                        Docker App Store ({ocdApps.length}+)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setOcdMode('custom_compose')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                          ocdMode === 'custom_compose'
-                            ? 'bg-[var(--accent)] text-white'
-                            : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
-                        }`}
-                      >
-                        Custom docker-compose.yml
-                      </button>
                     </div>
                   </div>
 
@@ -1024,7 +1000,7 @@ export function NewService() {
                     {ocdMode === 'catalog' ? (
                       <div>
                         <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
-                          Docker App Store Blueprint *
+                          App *
                         </label>
                         <select
                           value={activeOcdTemplate?.slug || selectedOcdAppSlug}
@@ -1039,7 +1015,8 @@ export function NewService() {
                                 : '';
                             return (
                               <option key={app.slug} value={app.slug}>
-                                [{app.category}] {app.name} ({app.image_repo}:{app.default_tag}) — {app.spdx_license}{tierTag}
+                                [{app.category}] {app.name}
+                                {app.latest_version && !/^(latest|stable)$/i.test(app.latest_version) ? ` ${/^\d/.test(app.latest_version) ? 'v' : ''}${app.latest_version}` : ''} — {app.spdx_license}{tierTag}
                               </option>
                             );
                           })}

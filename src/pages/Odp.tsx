@@ -8,7 +8,6 @@ import {
   ExternalLink,
   Search,
   Lock,
-  FileCode,
   Box,
   HardDrive,
   Database,
@@ -54,6 +53,8 @@ export interface SelfHostedCatalogApp {
   minDiskGb?: number;
   composeTemplate?: any;
   description?: string;
+  /** Version a new deployment gets (from the API). */
+  latestVersion?: string | null;
   icon: React.ReactNode;
 }
 
@@ -362,6 +363,7 @@ export function Odp() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedMinTier, setSelectedMinTier] = useState<'all' | OcdTierKey>('all');
   const [apiTemplates, setApiTemplates] = useState<SelfHostedCatalogApp[]>([]);
+  const [appsState, setAppsState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
     api
@@ -385,17 +387,20 @@ export function Odp() {
               minRamMb: item.min_ram_mb,
               minDiskGb: item.min_disk_gb,
               composeTemplate: item.compose_template,
+              latestVersion: item.latest_version ?? null,
               description: isDe && item.description_de ? item.description_de : item.description,
               icon: existing?.icon || <Box className="w-4 h-4 text-[var(--fg-secondary)]" />,
             };
           });
           setApiTemplates(mapped);
         }
+        setAppsState('ready');
       })
-      .catch(() => {});
+      .catch(() => setAppsState('error'));
   }, [isDe]);
 
-  const effectiveCatalog = apiTemplates.length > 0 ? apiTemplates : SELF_HOSTED_APP_CATALOG;
+  // Only what the API lists can be deployed; the built-in list is just for icons and marketing copy.
+  const effectiveCatalog = apiTemplates;
 
   useDocumentMeta({
     title: t.deploy.title,
@@ -588,7 +593,7 @@ export function Odp() {
                 {t.deploy.appDirectory.title}
               </h2>
               <p className="text-body-m text-[var(--fg-secondary)]">
-                {effectiveCatalog.length}+ {t.deploy.appDirectory.subtitleSuffix}
+                {effectiveCatalog.length} {t.deploy.appDirectory.subtitleSuffix}
               </p>
             </div>
 
@@ -638,13 +643,6 @@ export function Odp() {
                   {t.deploy.appDirectory.tierPro}
                 </option>
               </select>
-              <LocaleLink
-                to="/dashboard/new?category=odp&app=custom-compose"
-                className="vs-btn-secondary h-10 px-4 text-xs font-medium shrink-0"
-              >
-                <FileCode className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
-                <span>{t.deploy.appDirectory.customCompose}</span>
-              </LocaleLink>
             </div>
           </div>
 
@@ -709,7 +707,13 @@ export function Odp() {
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 text-xs font-mono text-[var(--fg-faint)]">
-                    <span>{app.imageTag}</span>
+                    {app.latestVersion && (
+                      <span title={isDe ? 'Version bei neuer Bereitstellung' : 'Version you get when you deploy'}>
+                        {/^(latest|stable)$/i.test(app.latestVersion)
+                          ? isDe ? 'Immer aktuell' : 'Always up to date'
+                          : `${isDe ? 'Neueste' : 'Latest'}: ${/^\d/.test(app.latestVersion) ? `v${app.latestVersion}` : app.latestVersion}`}
+                      </span>
+                    )}
                     {(() => {
                       const safeSourceUrl = sanitizeSafeUrl(app.sourceUrl, false);
                       return safeSourceUrl ? (
@@ -756,7 +760,18 @@ export function Odp() {
               </div>
               );
             })}
-            {filteredStoreApps.length === 0 && (
+            {filteredStoreApps.length === 0 && appsState !== 'ready' && (
+              <div className="lg:col-span-2 p-10 border-r border-b border-[var(--line)] bg-[var(--bg-surface)]" role="status">
+                <p className="text-sm text-[var(--fg-secondary)]">
+                  {appsState === 'loading'
+                    ? isDe ? 'Apps werden geladen…' : 'Loading apps…'
+                    : isDe
+                      ? 'Die App-Liste konnte nicht geladen werden. Bitte lade die Seite neu.'
+                      : "The app list couldn't be loaded. Please reload the page."}
+                </p>
+              </div>
+            )}
+            {filteredStoreApps.length === 0 && appsState === 'ready' && (
               <div className="lg:col-span-2 p-10 border-r border-b border-[var(--line)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <p className="text-sm text-[var(--fg-secondary)]">
                   {t.deploy.appDirectory.emptyFiltered}

@@ -27,7 +27,6 @@ import { getAppTierCompatibility, OCD_TIER_SPECS } from '../../lib/ocdTiers';
 import { useToast } from '../../components/Toast';
 import { DomainAddonCheckoutModal } from '../../components/DomainAddonCheckoutModal';
 import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
-import { SELF_HOSTED_APP_CATALOG } from '../Odp';
 
 interface OcdGroupItem {
   id: string;
@@ -52,7 +51,7 @@ interface OcdTargetNode {
   ssh_port: number;
   ssh_user: string;
   status: string;
-  docker_version: string;
+  docker_version: string | null;
 }
 
 interface DiscoverableServer {
@@ -128,7 +127,6 @@ export function OdpList() {
   const [migExternalUser, setMigExternalUser] = useState('root');
   const [migExternalKey, setMigExternalKey] = useState('');
   const [migIncludeVolumes, setMigIncludeVolumes] = useState(true);
-  const [migCutoverIngress, setMigCutoverIngress] = useState(true);
   const [migrating, setMigrating] = useState(false);
   const [migrationResult, setMigrationResult] = useState<{
     logs: string;
@@ -177,7 +175,7 @@ export function OdpList() {
           ? nodesData.discoverable_vaultscope_servers
           : []
       );
-      setAppTemplates(Array.isArray(appsData) && appsData.length > 0 ? appsData : SELF_HOSTED_APP_CATALOG);
+      setAppTemplates(Array.isArray(appsData) ? appsData : []);
       setLoading(false);
     });
   }, []);
@@ -235,8 +233,16 @@ export function OdpList() {
 
   const handleGroupPowerAction = async (groupId: string, action: 'start' | 'stop' | 'restart') => {
     try {
-      await api.post(`/storefront/ocd/groups/${groupId}/action`, { action });
-      toast(`Group ${action} command dispatched to all member containers.`, 'success');
+      const res: any = await api.post(`/storefront/ocd/groups/${groupId}/action`, { action });
+      const done = Number(res?.affected_instances ?? 0);
+      const total = Number(res?.total_instances ?? 0);
+      if (total === 0) {
+        toast('This group has no apps yet.', 'error');
+      } else if (done === total) {
+        toast(`Sent ${action} to all ${total} app${total === 1 ? '' : 's'} in the group.`, 'success');
+      } else {
+        toast(`Sent ${action} to ${done} of ${total} apps. The others were skipped or failed.`, 'error');
+      }
       loadData();
     } catch (e: any) {
       toast(e.message || `Failed to ${action} group`, 'error');
@@ -261,7 +267,6 @@ export function OdpList() {
           host_ip: nodeForm.host_ip.trim(),
           ssh_port: nodeForm.ssh_port,
           ssh_user: nodeForm.ssh_user.trim() || 'root',
-          ssh_private_key: nodeForm.ssh_private_key.trim() || undefined,
         });
       }
       toast('Target VPS connected for OCD deployments & migrations.', 'success');
@@ -299,16 +304,9 @@ export function OdpList() {
       setMigGroupIds(groups.map((g) => g.id));
       setMigServiceIds(services.map((s) => s.id));
     }
-    setMigDestType(destType);
-    if (destType !== 'export_bundle') {
-      if (targetNodes.length > 0) {
-        setMigDestNodeId(targetNodes[0].id);
-      } else if (discoverableServers.length > 0) {
-        setMigLinkedVsServerId(discoverableServers[0].service_id);
-      } else {
-        setMigDestType('external_vps');
-      }
-    }
+    // Only the portable bundle export works today; direct VPS migration is not built yet.
+    void destType;
+    setMigDestType('export_bundle');
     setShowMigrateModal(true);
   };
 
@@ -322,34 +320,16 @@ export function OdpList() {
           scope: migScope,
           service_ids: migServiceIds,
           group_ids: migGroupIds,
-          destination_type: migDestType,
-          destination_node_id: migDestNodeId || undefined,
-          new_target_linked_service_id:
-            migDestType === 'vaultscope_vps' && !migDestNodeId && migLinkedVsServerId
-              ? migLinkedVsServerId
-              : undefined,
-          new_target_host_ip:
-            migDestType === 'external_vps' && !migDestNodeId && migExternalIp.trim()
-              ? migExternalIp.trim()
-              : undefined,
-          new_target_ssh_port: migExternalPort,
-          new_target_ssh_user: migExternalUser,
-          new_target_ssh_key: migExternalKey.trim() || undefined,
+          destination_type: 'export_bundle',
           include_volumes: migIncludeVolumes,
-          cutover_ingress: migCutoverIngress,
         }
       );
       setMigrationResult({
         logs: res.migration.logs,
         bundle: res.portable_bundle,
       });
-      setActiveBundleTab(migDestType === 'export_bundle' ? 'compose' : 'logs');
-      toast(
-        migDestType === 'export_bundle'
-          ? 'Portable Docker Compose v2 stack bundle generated!'
-          : 'OCD migration completed successfully!',
-        'success'
-      );
+      setActiveBundleTab('compose');
+      toast('Portable bundle generated. Download it and run restore.sh on your server.', 'success');
       loadData();
     } catch (e: any) {
       toast(e.message || 'Migration failed', 'error');
@@ -1068,20 +1048,9 @@ export function OdpList() {
                     />
                   </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
-                    SSH Private Key (Encrypted with AES-256-GCM at rest)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={nodeForm.ssh_private_key}
-                    onChange={(e) =>
-                      setNodeForm({ ...nodeForm, ssh_private_key: e.target.value })
-                    }
-                    placeholder="-----BEGIN OPENSSH PRIVATE KEY----- ..."
-                    className="w-full rounded-lg bg-[var(--bg)] border border-[var(--line)] p-2.5 text-xs font-mono text-[var(--fg)] resize-none"
-                  />
-                </div>
+                <p className="text-[11px] text-[var(--fg-muted)]">
+                  VaultScope doesn't connect to your server yet, so no SSH key is needed or stored. Saved servers are used as targets for the portable bundle.
+                </p>
               </div>
             )}
 
@@ -1297,34 +1266,21 @@ export function OdpList() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setMigDestType('vaultscope_vps')}
-                      className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
-                        migDestType === 'vaultscope_vps'
-                          ? 'bg-[var(--accent-subtle)] border-[var(--accent-bright)] text-[var(--fg)]'
-                          : 'bg-[var(--bg)] border-[var(--line)] text-[var(--fg-muted)]'
-                      }`}
+                      disabled
+                      aria-disabled="true"
+                      className="p-3 rounded-xl border text-left bg-[var(--bg)] border-[var(--line)] text-[var(--fg-faint)] opacity-60 cursor-not-allowed"
                     >
                       <div className="text-xs font-semibold">My VaultScope VPS</div>
-                      <div className="text-[11px] text-[var(--fg-muted)] mt-0.5">
-                        Automated live migration to your VaultScope server
-                      </div>
+                      <div className="text-[11px] mt-0.5">Coming soon. Use the portable bundle for now.</div>
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setMigDestType('external_vps');
-                        setMigDestNodeId('');
-                      }}
-                      className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
-                        migDestType === 'external_vps'
-                          ? 'bg-[var(--accent-subtle)] border-[var(--accent-bright)] text-[var(--fg)]'
-                          : 'bg-[var(--bg)] border-[var(--line)] text-[var(--fg-muted)]'
-                      }`}
+                      disabled
+                      aria-disabled="true"
+                      className="p-3 rounded-xl border text-left bg-[var(--bg)] border-[var(--line)] text-[var(--fg-faint)] opacity-60 cursor-not-allowed"
                     >
                       <div className="text-xs font-semibold">Any External VPS (SSH)</div>
-                      <div className="text-[11px] text-[var(--fg-muted)] mt-0.5">
-                        Migrate to any third-party Linux VPS via SSH
-                      </div>
+                      <div className="text-[11px] mt-0.5">Coming soon. Use the portable bundle for now.</div>
                     </button>
                     <button
                       type="button"
@@ -1452,18 +1408,7 @@ export function OdpList() {
                       className="accent-[var(--accent)]"
                     />
                     <span>
-                      Include persistent Docker volume snapshots (<code>.tar.zst</code>) and environment secrets (<code>.env</code>)
-                    </span>
-                  </label>
-                  <label className="flex items-center gap-2.5 text-xs text-[var(--fg)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={migCutoverIngress}
-                      onChange={(e) => setMigCutoverIngress(e.target.checked)}
-                      className="accent-[var(--accent)]"
-                    />
-                    <span>
-                      Zero-downtime ingress cutover: keep <code>*.vaultscope.dev</code> HTTPS reverse proxy pointing to the migrated VPS
+                      Add restore steps for data volumes. VaultScope doesn't copy your data: put each volume archive (<code>.tar.zst</code>) into <code>./volumes</code> before running <code>restore.sh</code>.
                     </span>
                   </label>
                 </div>
@@ -1482,11 +1427,7 @@ export function OdpList() {
                     disabled={migrating}
                     className="vs-btn-primary px-5 py-2 text-xs disabled:opacity-50"
                   >
-                    {migrating
-                      ? 'Migrating Stack...'
-                      : migDestType === 'export_bundle'
-                        ? 'Generate Portable Stack Bundle'
-                        : 'Start Live VPS Migration'}
+                    {migrating ? 'Generating bundle...' : 'Generate portable bundle'}
                   </button>
                 </div>
               </div>
@@ -1678,7 +1619,6 @@ export function OdpList() {
                   const slug = app.slug || app.id;
                   const spdx = app.spdx_license || app.spdxLicense || 'MIT';
                   const tier = app.license_tier || app.licenseTier || 'osi_permissive';
-                  const allowManaged = true;
                   const sourceUrl = app.source_code_url || app.sourceUrl || '';
                   const imageTag =
                     app.image_repo && app.default_tag
@@ -1707,13 +1647,7 @@ export function OdpList() {
                                 Commercial License
                               </span>
                             )}
-                            <span
-                              className={
-                                false
-                                  ? 'text-[10px] font-mono px-2 py-0.5 rounded border border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn)]'
-                                  : 'vs-tag-spdx'
-                              }
-                            >
+                            <span className="vs-tag-spdx">
                               {spdx}
                             </span>
                             {tierCompat.verifiedMinTier !== 'starter' && (
@@ -1757,27 +1691,13 @@ export function OdpList() {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          {allowManaged ? (
-                            <Link
-                              to={`/dashboard/new?category=odp&app=${encodeURIComponent(slug)}`}
-                              onClick={() => setShowAppStoreModal(false)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white hover:opacity-90"
-                            >
-                              Deploy Managed
-                            </Link>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowAppStoreModal(false);
-                                openMigrationWizard('stack', [], 'export_bundle');
-                              }}
-                              className="px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 cursor-pointer"
-                              title="Restricted by upstream license to unmanaged BYO VPS deployment"
-                            >
-                              BYO VPS Export Only
-                            </button>
-                          )}
+                          <Link
+                            to={`/dashboard/new?category=odp&app=${encodeURIComponent(slug)}`}
+                            onClick={() => setShowAppStoreModal(false)}
+                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white hover:opacity-90"
+                          >
+                            Deploy Managed
+                          </Link>
                         </div>
                       </div>
                     </div>

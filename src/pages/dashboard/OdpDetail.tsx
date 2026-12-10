@@ -23,6 +23,7 @@ import { sanitizeSafeUrl } from '../../lib/auth';
 import { checkAppOnPlan } from '../../lib/ocdTiers';
 import { useToast } from '../../components/Toast';
 import { DomainAddonCheckoutModal } from '../../components/DomainAddonCheckoutModal';
+import { AppVersionCard } from '../../components/AppVersionCard';
 import { OcdGlassPanel, OcdGlassPhaseNav } from '../../components/OcdLiquidGlass';
 
 export function OdpDetail() {
@@ -32,7 +33,6 @@ export function OdpDetail() {
   const [product, setProduct] = useState<any>(null);
   const [groups, setGroups] = useState<any[]>([]);
   const [targetNodes, setTargetNodes] = useState<any[]>([]);
-  const [discoverableServers, setDiscoverableServers] = useState<any[]>([]);
   const [templateInfo, setTemplateInfo] = useState<any>(null);
   const [, setPortableBundle] = useState<any>(null);
   const [customComposeText, setCustomComposeText] = useState<string>('');
@@ -57,10 +57,6 @@ export function OdpDetail() {
   const [togglingAddon, setTogglingAddon] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'domains' | 'compose' | 'env' | 'databases' | 'logs'>('overview');
   const [showMigrateModal, setShowMigrateModal] = useState(false);
-  const [migDestType, setMigDestType] = useState<'vaultscope_vps' | 'external_vps' | 'export_bundle'>('vaultscope_vps');
-  const [migDestNodeId, setMigDestNodeId] = useState('');
-  const [migLinkedServerId, setMigLinkedServerId] = useState('');
-  const [migExternalIp, setMigExternalIp] = useState('');
   const [migrating, setMigrating] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -182,13 +178,7 @@ export function OdpDetail() {
       }
       setGroups(Array.isArray(grpList) ? grpList : []);
       const cNodes = Array.isArray(nodesData?.connected_nodes) ? nodesData.connected_nodes : [];
-      const dServers = Array.isArray(nodesData?.discoverable_vaultscope_servers)
-        ? nodesData.discoverable_vaultscope_servers
-        : [];
       setTargetNodes(cNodes);
-      setDiscoverableServers(dServers);
-      if (cNodes.length > 0) setMigDestNodeId(cNodes[0].id);
-      else if (dServers.length > 0) setMigLinkedServerId(dServers[0].service_id);
 
       if (srv && Array.isArray(appsList)) {
         const slug = srv.ocd_template_slug || srv.config?.app_slug || '';
@@ -352,25 +342,15 @@ export function OdpDetail() {
       const res = await api.post<{ portable_bundle: any }>('/storefront/ocd/migrate', {
         scope: 'app',
         service_ids: [service.id],
-        destination_type: migDestType,
-        destination_node_id: migDestNodeId || undefined,
-        new_target_linked_service_id:
-          migDestType === 'vaultscope_vps' && !migDestNodeId && migLinkedServerId
-            ? migLinkedServerId
-            : undefined,
-        new_target_host_ip:
-          migDestType === 'external_vps' && migExternalIp.trim()
-            ? migExternalIp.trim()
-            : undefined,
+        destination_type: 'export_bundle',
         include_volumes: true,
-        cutover_ingress: true,
       });
       if (res?.portable_bundle) {
         setPortableBundle(res.portable_bundle);
       }
       setShowMigrateModal(false);
       setActiveTab('compose');
-      toast('Application migrated & portable Docker Compose stack updated!', 'success');
+      toast('Portable bundle generated. Download it and run restore.sh on your server.', 'success');
       loadData();
     } catch (e: any) {
       toast(e.message || 'Migration failed', 'error');
@@ -466,6 +446,14 @@ export function OdpDetail() {
   const isRunning = runtimeState === 'running' || runtimeState === 'active';
   const currentGroup = groups.find((g) => g.id === service.ocd_group_id);
   const currentTargetNode = targetNodes.find((n) => n.id === service.ocd_target_node_id);
+  const eggVariables: Array<{
+    env_variable: string;
+    name: string;
+    editable: boolean;
+    secret: boolean;
+    value: string | null;
+    value_set: boolean;
+  }> | null = Array.isArray(pelicanInfo?.egg_variables) ? pelicanInfo.egg_variables : null;
   const planCompatibility = templateInfo && product ? checkAppOnPlan(templateInfo, product) : null;
 
   return (
@@ -762,6 +750,9 @@ export function OdpDetail() {
 
       {activeTab === 'overview' && (
         <div className="space-y-6">
+          {pelicanInfo?.pelican_server_id && (
+            <AppVersionCard serviceId={service.id} running={pelicanInfo?.wings_state === 'running'} />
+          )}
           <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
             <div className="p-6 space-y-5">
               <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">
@@ -1360,7 +1351,7 @@ export function OdpDetail() {
             <div>
               <h2 className="text-sm font-semibold text-[var(--fg)]">Container Environment Variables (.env)</h2>
               <p className="text-xs text-[var(--fg-muted)]">
-                Variables are injected into the container and included when migrating to your VPS.
+                Settings are applied to the container when the app reads them, and included in the portable bundle.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -1382,9 +1373,39 @@ export function OdpDetail() {
             </div>
           </div>
 
+          {Array.isArray(eggVariables) && (
+            <div className="p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--line)] space-y-1.5 text-xs">
+              <div className="font-medium text-[var(--fg)]">Settings this app reads</div>
+              {eggVariables.length === 0 ? (
+                <p className="text-[var(--fg-muted)]">
+                  This app doesn't read any custom settings. Variables you add below are saved for the portable bundle but are not passed to the running container.
+                </p>
+              ) : (
+                <ul className="space-y-1">
+                  {eggVariables.map((v) => (
+                    <li key={v.env_variable} className="flex flex-wrap items-baseline gap-x-2">
+                      <code className="font-mono text-[var(--fg)]">{v.env_variable}</code>
+                      <span className="text-[var(--fg-muted)]">{v.name}</span>
+                      {!v.editable && (
+                        <span className="text-[10px] font-mono px-1.5 rounded border border-[var(--line)] text-[var(--fg-faint)]">
+                          read-only
+                        </span>
+                      )}
+                      {v.secret ? (
+                        <span className="text-[var(--fg-faint)]">{v.value_set ? '(set)' : '(not set)'}</span>
+                      ) : (
+                        v.value && <span className="font-mono text-[var(--fg-faint)] break-all">= {v.value}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
           <div className="space-y-2">
             {envRows.map((row, idx) => (
-              <div key={idx} className="flex gap-2">
+              <div key={idx} className="flex gap-2 items-center">
                 <input
                   type="text"
                   value={row.key}
@@ -1403,6 +1424,16 @@ export function OdpDetail() {
                   placeholder="Value"
                   className="flex-1 rounded-lg bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-xs font-mono text-[var(--fg)]"
                 />
+                {Array.isArray(eggVariables) &&
+                  row.key.trim() !== '' &&
+                  !eggVariables.some((v) => v.env_variable === row.key.trim()) && (
+                    <span
+                      className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded border border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn)]"
+                      title="This app doesn't read this setting, so it is not passed to the running container."
+                    >
+                      not applied
+                    </span>
+                  )}
                 <button
                   type="button"
                   onClick={() => setEnvRows(envRows.filter((_, i) => i !== idx))}
@@ -1566,7 +1597,7 @@ export function OdpDetail() {
             </button>
           </div>
           <pre className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] font-mono text-xs text-[var(--fg-muted)] overflow-x-auto">
-            {containerLogs || '[system] Container running normally.'}
+            {containerLogs || 'No output from the container yet. If it was just created or restarted, refresh in a moment.'}
           </pre>
         </div>
       )}
@@ -1586,80 +1617,10 @@ export function OdpDetail() {
                   Migrate {service.name || 'OCD Application'} to VPS
                 </h3>
                 <p className="text-xs text-[var(--fg-muted)]">
-                  Transfer this container, its environment configuration, and persistent volumes to any VaultScope VPS or external Linux VPS.
+                  Generate a portable Docker Compose bundle for this app. Nothing is copied or moved: download the bundle and run its restore.sh on your server. Direct migration to a VPS is coming later.
                 </p>
               </div>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {[
-                { id: 'vaultscope_vps', label: 'VaultScope VPS' },
-                { id: 'external_vps', label: 'External VPS (SSH)' },
-                { id: 'export_bundle', label: 'Export Bundle' },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setMigDestType(opt.id as any)}
-                  className={`px-3 py-2 rounded-lg text-xs font-medium border cursor-pointer ${
-                    migDestType === opt.id
-                      ? 'bg-[var(--accent-subtle)] border-[var(--accent-bright)] text-[var(--fg)]'
-                      : 'bg-[var(--bg)] border-[var(--line)] text-[var(--fg-muted)]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {migDestType === 'vaultscope_vps' && (
-              <div>
-                {targetNodes.length > 0 ? (
-                  <select
-                    value={migDestNodeId}
-                    onChange={(e) => setMigDestNodeId(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-xs text-[var(--fg)]"
-                  >
-                    {targetNodes.map((n) => (
-                      <option key={n.id} value={n.id}>
-                        {n.name} ({n.host_ip})
-                      </option>
-                    ))}
-                  </select>
-                ) : discoverableServers.length > 0 ? (
-                  <select
-                    value={migLinkedServerId}
-                    onChange={(e) => setMigLinkedServerId(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-xs text-[var(--fg)]"
-                  >
-                    {discoverableServers.map((s) => (
-                      <option key={s.service_id} value={s.service_id}>
-                        {s.name} ({s.ip || s.hostname})
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className="text-xs text-[var(--fg-muted)]">
-                    No active VaultScope VPS found. Choose <strong>External VPS (SSH)</strong> or <strong>Export Bundle</strong>.
-                  </div>
-                )}
-              </div>
-            )}
-
-            {migDestType === 'external_vps' && (
-              <div>
-                <label className="block text-xs text-[var(--fg-muted)] mb-1">
-                  Target VPS IPv4 / Hostname
-                </label>
-                <input
-                  type="text"
-                  value={migExternalIp}
-                  onChange={(e) => setMigExternalIp(e.target.value)}
-                  placeholder="203.0.113.55"
-                  className="w-full rounded-lg bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-xs font-mono text-[var(--fg)]"
-                />
-              </div>
-            )}
 
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -1675,7 +1636,7 @@ export function OdpDetail() {
                 disabled={migrating}
                 className="vs-btn-primary px-4 py-2 text-xs disabled:opacity-50"
               >
-                {migrating ? 'Migrating...' : 'Confirm Migration'}
+                {migrating ? 'Generating...' : 'Generate bundle'}
               </button>
             </div>
           </div>

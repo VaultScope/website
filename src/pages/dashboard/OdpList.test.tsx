@@ -98,21 +98,21 @@ describe('OdpList', () => {
     expect(screen.getByText('Deploy OCD')).toBeDefined();
   });
 
-  it('keeps export_bundle destination when opening BYO VPS Export Only with no target VPS nodes', async () => {
+  it('lists the live apps in the app store with a managed deploy link', async () => {
     mockGet.mockImplementation((path: string) => {
       if (path === '/storefront/services') return Promise.resolve([]);
       if (path === '/storefront/catalog') return Promise.resolve(mockCatalog);
       if (path === '/storefront/ocd/apps') {
         return Promise.resolve([
           {
-            slug: 'n8n',
-            name: 'n8n Workflows (BYO VPS Only)',
-            category: 'Workflow Automation',
-            spdx_license: 'Sustainable Use',
-            license_tier: 'byo_only_restricted',
-            allow_managed_commercial: false,
-            image_repo: 'n8nio/n8n',
-            default_tag: '1.72.1',
+            slug: 'gitea',
+            name: 'Gitea',
+            category: 'Developer Tools',
+            spdx_license: 'MIT',
+            license_tier: 'osi_permissive',
+            image_repo: 'ghcr.io/parkervcp/yolks',
+            default_tag: 'debian',
+            latest_version: '28.4.0',
           },
         ]);
       }
@@ -127,15 +127,9 @@ describe('OdpList', () => {
     await waitFor(() => {
       expect(screen.getByText('Browse Docker App Store')).toBeDefined();
     });
-
     fireEvent.click(screen.getByText('Browse Docker App Store'));
-    await waitFor(() => {
-      expect(screen.getByText('BYO VPS Export Only')).toBeDefined();
-    });
-
-    fireEvent.click(screen.getByText('BYO VPS Export Only'));
-    await waitFor(() => {
-      expect(screen.getByText('Generate Portable Stack Bundle')).toBeDefined();
-    });
+    const link = await screen.findByRole('link', { name: 'Deploy Managed' });
+    expect(link.getAttribute('href')).toBe('/dashboard/new?category=odp&app=gitea');
+    expect(screen.queryByText('BYO VPS Export Only')).toBeNull();
   });
 });
