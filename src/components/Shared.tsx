@@ -1,6 +1,7 @@
 import { twMerge } from 'tailwind-merge';
 import React, { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'react';
 import {
+  Gamepad2,
   Menu,
   X,
   GitBranch,
@@ -615,6 +616,13 @@ export const Navbar = () => {
                 desc: t.nav.mega.dedicatedDesc,
                 href: '/infrastructure/dedicated/',
                 icon: HardDrive,
+                beta: true,
+              },
+              {
+                label: t.nav.gameServers,
+                desc: t.nav.mega.gameDesc,
+                href: '/infrastructure/gameservers/',
+                icon: Gamepad2,
                 beta: true,
               },
               {
@@ -1481,6 +1489,7 @@ export const Footer = () => {
         { label: t.nav.overview, href: '/infrastructure/' },
         { label: t.nav.mega.ocdTitle, href: '/deploy/', beta: true },
         { label: t.nav.dedicatedServers, href: '/infrastructure/dedicated/', beta: true },
+        { label: t.nav.gameServers, href: '/infrastructure/gameservers/', beta: true },
         { label: t.nav.sftpStorage, href: '/infrastructure/storage/' },
         { label: t.nav.cloudVps, href: '/infrastructure/cloud/' },
         { label: t.nav.managedInfrastructure, href: '/infrastructure/managed/' },

@@ -28,6 +28,7 @@ API Base: https://api.vaultscope.de/api
 ## 3. Additional VaultScope Infrastructure
 
 - **SFTP Cloud Storage (`https://vaultscope.de/infrastructure/storage`):** Helsinki, FI ZFS storage pools supporting SFTP (port `2022`), SCP, FTPS, WebDAV, SSH keys, and Browser Web File Manager (`https://sftp.vaultscope.de`).
+- **Game Servers (`https://vaultscope.de/infrastructure/gameservers`):** Falkenstein, DE. Minecraft Java (Paper, Purpur, Vanilla, Fabric, Forge, NeoForge, Modrinth and FTB modpacks; CurseForge coming), FiveM (needs the customer's Cfx.re licence key), Rust, Palworld and Satisfactory. Plans differ only by RAM and any plan meeting a game's minimum RAM runs it. Each server gets its own game, query and RCON ports, assigned by VaultScope. Ordering a Minecraft server requires accepting the Minecraft EULA.
 - **Dedicated Root Servers (`https://vaultscope.de/infrastructure/dedicated`):** Amsterdam, NL single-tenant AMD EPYC & Ryzen hardware with 1 Gbps unmetered uplinks and hardware KVM/IPMI.
 - **Open-Source Ecosystem:** CAMOS (admin control plane), VAMOS (Rust API gateway & job runner), Project Pegasus (Discord automation platform).
 

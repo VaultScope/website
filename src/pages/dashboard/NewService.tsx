@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Server, Cpu, HardDrive, FolderLock, Lock, AlertTriangle } from 'lucide-react';
+import { Check, Server, Cpu, HardDrive, FolderLock, Lock, AlertTriangle, Gamepad2 } from 'lucide-react';
+import { GamePicker, GameOrderFields } from '../../components/GameOrder';
+import { checkGameOnPlan, gameOrderProblem, type GameType } from '../../lib/gameServers';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import {
   Elements,
@@ -209,7 +211,7 @@ export function CheckoutForm({
   );
 }
 
-function resolveCategoryTab(rawCat?: string, rawProvider?: string): 'vps' | 'ds' | 'odp' | 'storage' {
+function resolveCategoryTab(rawCat?: string, rawProvider?: string): 'vps' | 'ds' | 'odp' | 'game' | 'storage' {
   const c = (rawCat || '').toLowerCase();
   const p = (rawProvider || '').toLowerCase();
   if (
@@ -222,6 +224,7 @@ function resolveCategoryTab(rawCat?: string, rawProvider?: string): 'vps' | 'ds'
   ) {
     return 'ds';
   }
+  if (c === 'gameserver' || c === 'game' || c === 'games') return 'game';
   if (c === 'odp' || c === 'ocd' || c.includes('one click')) return 'odp';
   if (c === 'storage' || c === 'sftp' || p === 'sftpgo') return 'storage';
   return 'vps';
@@ -285,13 +288,18 @@ export function NewService() {
   const rawCatParam = searchParams.get('category');
   const productParam = searchParams.get('product') || searchParams.get('plan');
   const appParam = searchParams.get('app');
+  const gameParam = searchParams.get('game');
   const initialCat = rawCatParam ? resolveCategoryTab(rawCatParam) : appParam ? 'odp' : 'vps';
 
   const [currentStep, setCurrentStep] = useState(0);
-  const [category, setCategory] = useState<'vps' | 'ds' | 'odp' | 'storage'>(initialCat);
+  const [category, setCategory] = useState<'vps' | 'ds' | 'odp' | 'game' | 'storage'>(initialCat);
   const [catalog, setCatalog] = useState<any[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [ocdApps, setOcdApps] = useState<any[]>([]);
+  const [gameTypes, setGameTypes] = useState<GameType[]>([]);
+  const [selectedGameSlug, setSelectedGameSlug] = useState<string>(gameParam || '');
+  const [gameEnv, setGameEnv] = useState<Record<string, string>>({});
+  const [gameEulaAccepted, setGameEulaAccepted] = useState(false);
   const [ocdGroups, setOcdGroups] = useState<any[]>([]);
   const [ocdNodes, setOcdNodes] = useState<any[]>([]);
   // Custom multi-container stacks need the customer's own server, which can't be connected yet,
@@ -373,7 +381,9 @@ export function NewService() {
       api.get('/storefront/ocd/apps').catch(() => []),
       api.get('/storefront/ocd/groups').catch(() => []),
       api.get('/storefront/ocd/nodes').catch(() => ({ connected_nodes: [] })),
-    ]).then(([catData, optsData, appsData, grpData, nodesData]: [any, any, any, any, any]) => {
+      api.get('/storefront/ocd/games').catch(() => []),
+    ]).then(([catData, optsData, appsData, grpData, nodesData, gamesData]: [any, any, any, any, any, any]) => {
+      setGameTypes(Array.isArray(gamesData) ? gamesData : []);
       const list = (Array.isArray(catData) ? catData : []).filter(
         (p: any) => !p.hidden && (p.stock === null || p.stock === undefined || Number(p.stock) !== 0)
       );
@@ -441,6 +451,20 @@ export function NewService() {
       : [];
 
   const isOcdCategory = category === 'odp';
+  const isGameCategory = category === 'game';
+  const activeGame: GameType | null =
+    gameTypes.find((g) => g.slug === selectedGameSlug) || gameTypes.find((g) => g.deployable) || null;
+  const activeGameFits = isGameCategory && activeGame && selectedProduct ? checkGameOnPlan(activeGame, selectedProduct) : null;
+
+  useEffect(() => {
+    // A new game type starts from its own defaults; the EULA is confirmed per order.
+    const defaults: Record<string, string> = {};
+    for (const f of Array.isArray(activeGame?.env_schema) ? activeGame!.env_schema : []) {
+      if (f?.key && f.default) defaults[f.key] = f.default;
+    }
+    setGameEnv(defaults);
+    setGameEulaAccepted(false);
+  }, [activeGame?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeOcdTemplate = ocdApps.find((a) => a.slug === selectedOcdAppSlug) || ocdApps[0] || null;
   const activeOcdPlanCheck =
     isOcdCategory && ocdMode === 'catalog' && activeOcdTemplate && selectedProduct
@@ -490,7 +514,7 @@ export function NewService() {
     };
   }, [customComposeYaml, isOcdCategory, ocdMode]);
 
-  const hasCustomConfig = Boolean(customFields.length > 0 || isDedicatedConfigurable || isOcdCategory);
+  const hasCustomConfig = Boolean(customFields.length > 0 || isDedicatedConfigurable || isOcdCategory || isGameCategory);
 
   // Load white-label dedicated server groups/options when a configurable server is selected
   useEffect(() => {
@@ -609,6 +633,16 @@ export function NewService() {
   const nextStep = () => {
     setError('');
     if (currentStep === 0) {
+      if (isGameCategory) {
+        if (!activeGame) {
+          setError('Choose a game.');
+          return;
+        }
+        if (activeGameFits && !activeGameFits.ok) {
+          setError(`${activeGame.name} needs a bigger plan (at least ${activeGameFits.missing.join(', ')}).`);
+          return;
+        }
+      }
       setCurrentStep(hasCustomConfig ? 1 : 2);
       return;
     }
@@ -629,6 +663,13 @@ export function NewService() {
             setError(`Please fill in required field: ${field.label || key}`);
             return;
           }
+        }
+      }
+      if (isGameCategory) {
+        const problem = gameOrderProblem(activeGame, gameEnv, gameEulaAccepted);
+        if (problem) {
+          setError(problem);
+          return;
         }
       }
       if (isOcdCategory) {
@@ -766,7 +807,13 @@ export function NewService() {
               order_notes: rsOrderNotes.trim() || undefined,
             }
           : {}),
-        config: isOcdCategory
+        config: isGameCategory
+          ? {
+              app_slug: activeGame?.slug,
+              env: gameEnv,
+              accept_minecraft_eula: activeGame?.game?.eula === 'minecraft' ? gameEulaAccepted : undefined,
+            }
+          : isOcdCategory
           ? {
               ...customConfig,
               app_slug:
@@ -787,6 +834,9 @@ export function NewService() {
       setTimeout(() => {
         if (category === 'storage') {
           navigate('/dashboard/sftp');
+        } else if (category === 'game') {
+          // Game servers are managed like OCD apps (console, logs, power, settings).
+          navigate(`/dashboard/odp/${res?.service_id || res?.id || ''}`);
         } else {
           navigate(`/dashboard/${category}/${res?.service_id || res?.id || ''}`);
         }
@@ -850,6 +900,7 @@ export function NewService() {
                   { id: 'vps', label: 'Cloud VPS', icon: Server, beta: false },
                   { id: 'ds', label: 'Dedicated Server', icon: HardDrive, beta: true },
                   { id: 'odp', label: 'One-Click Deploy', icon: Cpu, beta: true },
+                  { id: 'game', label: 'Game Servers', icon: Gamepad2, beta: true },
                   { id: 'storage', label: 'SFTP Vault', icon: FolderLock, beta: false },
                 ].map((cat) => {
                   const Icon = cat.icon;
@@ -884,6 +935,23 @@ export function NewService() {
                   );
                 })}
               </div>
+
+              {isGameCategory && !loading && (
+                <div className="space-y-3 border-b border-[var(--line)] pb-5">
+                  <div>
+                    <h2 className="text-base font-semibold text-[var(--fg)]">Game</h2>
+                    <p className="text-xs text-[var(--fg-muted)]">
+                      Every plan runs every game; pick one with at least the RAM shown.
+                    </p>
+                  </div>
+                  <GamePicker
+                    types={gameTypes}
+                    value={activeGame?.slug ?? ''}
+                    onChange={setSelectedGameSlug}
+                    plan={selectedProduct}
+                  />
+                </div>
+              )}
 
               {loading ? (
                 <div className="py-8 text-center text-xs font-mono text-[var(--fg-muted)]">
@@ -933,6 +1001,12 @@ export function NewService() {
                               {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                             </span>
                             <span className="text-sm font-semibold text-[var(--fg)]">{plan.name}</span>
+                            {isGameCategory && activeGame && !checkGameOnPlan(activeGame, plan).ok && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                                <AlertTriangle className="w-3 h-3" />
+                                Too small for {activeGame.name}
+                              </span>
+                            )}
                             {tierCheck && !tierCheck.compatible && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300">
                                 <AlertTriangle className="w-3 h-3" />
@@ -983,6 +1057,15 @@ export function NewService() {
 
           {currentStep === 1 && hasCustomConfig && (
             <div className="space-y-6">
+              {isGameCategory && activeGame && (
+                <GameOrderFields
+                  type={activeGame}
+                  env={gameEnv}
+                  onEnv={(k, v) => setGameEnv((prev) => ({ ...prev, [k]: v }))}
+                  eulaAccepted={gameEulaAccepted}
+                  onEula={setGameEulaAccepted}
+                />
+              )}
               {isOcdCategory && (
                 <div className="space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
@@ -1561,6 +1644,12 @@ export function NewService() {
                   <span className="text-[var(--fg-muted)]">Plan</span>
                   <span className="font-mono text-[var(--fg)]">{selectedProduct.name}</span>
                 </div>
+                {isGameCategory && activeGame ? (
+                  <div className="flex justify-between py-3">
+                    <span className="text-[var(--fg-muted)]">Game</span>
+                    <span className="font-mono text-[var(--fg)]">{activeGame.name}</span>
+                  </div>
+                ) : null}
                 {selectedProduct.quota_gb ? (
                   <div className="flex justify-between py-3">
                     <span className="text-[var(--fg-muted)]">Storage Quota</span>

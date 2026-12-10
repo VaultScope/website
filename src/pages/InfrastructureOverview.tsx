@@ -33,12 +33,13 @@ export const InfrastructureOverview = () => {
       dedicated: summarizeCategoryCatalog(raw, 'dedicated', effectiveTaxRate),
       storage: summarizeCategoryCatalog(raw, 'storage', effectiveTaxRate),
       odp: summarizeCategoryCatalog(raw, 'odp', effectiveTaxRate),
+      game: summarizeCategoryCatalog(raw, 'game', effectiveTaxRate),
       vps: summarizeCategoryCatalog(raw, 'vps', effectiveTaxRate),
       managed: summarizeCategoryCatalog(raw, 'managed', effectiveTaxRate),
     };
   }, [allProducts, effectiveTaxRate]);
 
-  // All five VaultScope infrastructure products in one unified pattern
+  // All VaultScope infrastructure products in one unified pattern
   const allPlatforms = [
     {
       id: 'dedicated',
@@ -112,6 +113,31 @@ export const InfrastructureOverview = () => {
       fallbackStatus: isDe ? 'Jetzt verfügbar' : 'Available Now',
       fallbackOk: true,
       dataDerivedStatus: false,
+    },
+    {
+      id: 'game',
+      title: isDe ? 'Gameserver' : 'Game Servers',
+      beta: true,
+      href: '/infrastructure/gameservers/',
+      cta: isDe ? 'Gameserver ansehen' : 'Explore Game Servers',
+      desc: isDe
+        ? 'Minecraft, FiveM, Rust, Palworld und Satisfactory, automatisch installiert und mit eigenen Ports.'
+        : 'Minecraft, FiveM, Rust, Palworld and Satisfactory, installed automatically with their own ports.',
+      specs: isDe
+        ? [
+            'Minecraft Java: Paper, Fabric, Forge, NeoForge & Modpacks',
+            'Eigene Spiel-, Query- und RCON-Ports',
+            'Ein Tarif für jedes Spiel, ab €1,50 pro GB RAM',
+          ]
+        : [
+            'Minecraft Java: Paper, Fabric, Forge, NeoForge & modpacks',
+            'Dedicated game, query and RCON ports',
+            'One plan for every game, from €1.50 per GB of RAM',
+          ],
+      summary: summaries.game,
+      fallbackStatus: isDe ? 'Bald verfügbar' : 'Coming Soon',
+      fallbackOk: false,
+      dataDerivedStatus: true,
     },
     {
       id: 'vps',

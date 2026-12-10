@@ -24,6 +24,7 @@ import { checkAppOnPlan } from '../../lib/ocdTiers';
 import { useToast } from '../../components/Toast';
 import { DomainAddonCheckoutModal } from '../../components/DomainAddonCheckoutModal';
 import { AppVersionCard } from '../../components/AppVersionCard';
+import { GameConnectCard } from '../../components/GameOrder';
 import { OcdGlassPanel, OcdGlassPhaseNav } from '../../components/OcdLiquidGlass';
 
 export function OdpDetail() {
@@ -165,7 +166,11 @@ export function OdpDetail() {
       api.get(`/storefront/ocd/instances/${encodedId}/pelican`).catch(() => null),
       api.get(`/storefront/ocd/instances/${encodedId}/databases`).catch(() => null),
       api.get(`/storefront/ocd/domains?service_id=${encodedId}`).catch(() => null),
-    ]).then(([srv, cat, grpList, nodesData, appsList, bundleData, logsData, peliData, dbsData, domsData]: any) => {
+      api.get('/storefront/ocd/games').catch(() => []),
+    ]).then(([srv, cat, grpList, nodesData, appsListRaw, bundleData, logsData, peliData, dbsData, domsData, gamesList]: any) => {
+      // Game servers aren't in the app store list; match them against the games instead.
+      const isGame = String(srv?.product_category || '').toLowerCase() === 'gameserver';
+      const appsList = isGame ? (Array.isArray(gamesList) ? gamesList : []) : appsListRaw;
       setService(srv);
       setPelicanInfo(peliData);
       setDatabases(Array.isArray(dbsData?.databases) ? dbsData.databases : []);
@@ -185,7 +190,7 @@ export function OdpDetail() {
         const matched =
           appsList.find((a: any) => a.slug === slug || (slug && (srv.name || '').toLowerCase().includes(a.slug))) ||
           appsList.find((a: any) => (srv.name || '').toLowerCase().includes(a.slug)) ||
-          appsList[0] ||
+          (isGame ? null : appsList[0]) ||
           null;
         setTemplateInfo(matched);
       }
@@ -750,6 +755,9 @@ export function OdpDetail() {
 
       {activeTab === 'overview' && (
         <div className="space-y-6">
+          {String(service?.product_category || '').toLowerCase() === 'gameserver' && (
+            <GameConnectCard serviceId={service.id} hostname={service.hostname} />
+          )}
           {pelicanInfo?.pelican_server_id && (
             <AppVersionCard serviceId={service.id} running={pelicanInfo?.wings_state === 'running'} />
           )}

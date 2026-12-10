@@ -52,6 +52,7 @@ const InfrastructureCloud     = lazyWithRetry(() => import('./pages/Infrastructu
 const InfrastructureDedicated = lazyWithRetry(() => import('./pages/InfrastructureDedicated').then(m => ({ default: m.InfrastructureDedicated })));
 const InfrastructureManaged   = lazyWithRetry(() => import('./pages/InfrastructureManaged').then(m => ({ default: m.InfrastructureManaged })));
 const InfrastructureStorage   = lazyWithRetry(() => import('./pages/InfrastructureStorage').then(m => ({ default: m.InfrastructureStorage })));
+const InfrastructureGameServers = lazyWithRetry(() => import('./pages/InfrastructureGameServers').then(m => ({ default: m.InfrastructureGameServers })));
 const OpenSource   = lazyWithRetry(() => import('./pages/OpenSource').then(m => ({ default: m.OpenSource })));
 const About        = lazyWithRetry(() => import('./pages/About').then(m => ({ default: m.About })));
 const Team         = lazyWithRetry(() => import('./pages/Team').then(m => ({ default: m.Team })));
@@ -176,6 +177,7 @@ const PAGE_ROUTES: RouteConfig[] = [
   { path: '/infrastructure/dedicated', element: <InfrastructureDedicated /> },
   { path: '/infrastructure/managed', element: <InfrastructureManaged /> },
   { path: '/infrastructure/storage', element: <InfrastructureStorage /> },
+  { path: '/infrastructure/gameservers', element: <InfrastructureGameServers /> },
   { path: '/deploy', element: <Odp /> },
   { path: '/glass-lab', element: <LiquidGlassLab /> },
   { 
@@ -314,6 +316,10 @@ const REDIRECT_ROUTES: RouteConfig[] = [
   { path: '/storage', element: <Navigate to="/infrastructure/storage" replace /> },
   { path: '/de/storage', element: <Navigate to="/de/infrastructure/storage" replace /> },
   { path: '/sftp', element: <Navigate to="/infrastructure/storage" replace /> },
+  { path: '/gameservers', element: <Navigate to="/infrastructure/gameservers" replace /> },
+  { path: '/de/gameservers', element: <Navigate to="/de/infrastructure/gameservers" replace /> },
+  { path: '/infrastructure/game-servers', element: <Navigate to="/infrastructure/gameservers" replace /> },
+  { path: '/de/infrastructure/game-servers', element: <Navigate to="/de/infrastructure/gameservers" replace /> },
   { path: '/de/sftp', element: <Navigate to="/de/infrastructure/storage" replace /> },
   { path: '/cloud', element: <Navigate to="/infrastructure/cloud" replace /> },
   { path: '/de/cloud', element: <Navigate to="/de/infrastructure/cloud" replace /> },

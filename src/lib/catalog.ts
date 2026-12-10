@@ -43,6 +43,7 @@ export type ProductCategoryFilter =
   | 'dedicated'
   | 'storage'
   | 'odp'
+  | 'game'
   | 'managed';
 
 export interface CatalogProduct {
@@ -358,7 +359,11 @@ export function matchesProductCategory(
     case 'storage':
       return cat === 'sftp' || cat === 'storage' || prov === 'sftpgo';
     case 'odp':
+      // Game server plans run on the same engine but are sold on their own page.
+      if (cat === 'gameserver') return false;
       return cat === 'odp' || cat === 'ocd' || prov === 'pelican' || prov === 'ocd_engine';
+    case 'game':
+      return cat === 'gameserver';
     case 'managed':
       return cat === 'managed';
     default:

@@ -19,6 +19,7 @@
   - OCD Container Pro Stack: €9.99/mo · 4 vCPU (Shared) · 8 GB RAM (Shared) · 100 GB Enterprise HDD Persistent Volume · Unmetered / Fair Use · Built for multi-container Compose stacks.
   - Subdomains & TLS: Every active OCD instance includes 1 free `*.vaultscope.dev` subdomain with Cloudflare Auto-DNS and automated Let's Encrypt HTTPS. Optional €1.99/mo per-account Domain Add-On unlocks unlimited custom domains + 5 additional `*.vaultscope.dev` subdomains.
 - [SFTP Cloud Storage](https://vaultscope.de/infrastructure/storage): Chroot-isolated, ZFS-backed Enterprise HDD offsite backup storage (`sftp.vaultscope.de:2022`) with SFTP, SCP, FTPS, and WebDAV.
+- [Game Servers](https://vaultscope.de/infrastructure/gameservers): Minecraft Java (Paper, Purpur, Vanilla, Fabric, Forge, NeoForge, Modrinth and FTB modpacks), FiveM, Rust, Palworld and Satisfactory in Falkenstein, Germany. One set of RAM-based plans for every game.
 - [Dedicated Root Servers](https://vaultscope.de/infrastructure/dedicated): Unshared AMD EPYC & Ryzen bare-metal hardware in Amsterdam (NL) with 1 Gbps unmetered uplinks and KVM/IPMI access.
 - [Cloud VPS](https://vaultscope.de/infrastructure/cloud): KVM/Proxmox VE virtual Linux servers on European infrastructure.
 - [Documentation](https://vaultscope.de/docs): Customer guides, CAMOS, VAMOS, Project Pegasus, and API references.

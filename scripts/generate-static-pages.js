@@ -57,6 +57,13 @@ const BASE_ROUTES = [
     changefreq: 'weekly',
   },
   {
+    path: '/infrastructure/gameservers',
+    title: 'Game Server Hosting — Minecraft, FiveM, Rust, Palworld',
+    description: 'Game servers in Falkenstein, Germany: Minecraft Java (Paper, Fabric, Forge, modpacks), FiveM, Rust, Palworld and Satisfactory. One plan for every game, from €1.50 per GB of RAM.',
+    priority: '0.8',
+    changefreq: 'weekly',
+  },
+  {
     path: '/infrastructure/cloud',
     title: 'Cloud VPS — Virtual Private Servers',
     description: 'Modern Cloud VPS powered by AMD EPYC processors, Enterprise storage, and 10 Gbps uplinks with automated DDoS protection.',
@@ -359,6 +366,13 @@ const BASE_ROUTES = [
     path: '/de/infrastructure/storage',
     title: 'SFTP & Enterprise-HDD Cloud-Speicher',
     description: 'Hochleistungs-SFTP-Speicher für Backups, Clipping-Tools und automatisierte File-Workflows. DSGVO-konform, unlimitierte Bandbreite, keine Egress-Kosten.',
+    priority: '0.8',
+    changefreq: 'weekly',
+  },
+  {
+    path: '/de/infrastructure/gameservers',
+    title: 'Gameserver mieten — Minecraft, FiveM, Rust, Palworld',
+    description: 'Gameserver in Falkenstein: Minecraft Java (Paper, Fabric, Forge, Modpacks), FiveM, Rust, Palworld und Satisfactory. Ein Tarif für jedes Spiel, ab €1,50 pro GB RAM.',
     priority: '0.8',
     changefreq: 'weekly',
   },
