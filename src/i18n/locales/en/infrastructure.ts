@@ -57,14 +57,11 @@ export const infrastructureCloud = {
   architecture: {
     eyebrow: 'Architecture',
     title: 'Modern virtualization infrastructure.',
-    description: 'Built on Proxmox and Debian — open-source infrastructure you can understand and audit.',
+    description: 'Full control over your server, hosted in the EU and monitored around the clock.',
     items: [
-      { title: 'Proxmox Virtualization', desc: 'Enterprise-grade open-source hypervisor providing clean resource isolation between instances.' },
-      { title: 'Debian Foundation', desc: 'Stable, production-grade Linux. Battle-tested in production for decades.' },
       { title: 'Full Root Access', desc: 'Complete control over your virtual machine. Install, configure, and manage anything.' },
       { title: 'EU Infrastructure', desc: 'Hosted in European partner datacentres with data processing governed by the GDPR.' },
       { title: 'Monitoring', desc: 'Infrastructure health tracked with Uptime Kuma and Beszel. Transparent observability.' },
-      { title: 'No Vendor Lock-in', desc: 'Standard Linux VMs. Migrate in or out with standard tools at any time.' },
     ],
   },
   pricing: 'Specifications and pricing will be published at launch.',

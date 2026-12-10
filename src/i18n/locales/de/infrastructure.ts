@@ -57,14 +57,11 @@ export const infrastructureCloud = {
   architecture: {
     eyebrow: 'Architektur',
     title: 'Moderne Virtualisierung ohne Blackboxen.',
-    description: 'Aufgebaut auf Proxmox und Debian – eine offene Infrastruktur, die Sie jederzeit nachvollziehen und überprüfen können.',
+    description: 'Volle Kontrolle über Ihren Server, betrieben in der EU und rund um die Uhr überwacht.',
     items: [
-      { title: 'Proxmox-Virtualisierung', desc: 'Bewährter Open-Source-Hypervisor mit strikter Ressourcenisolierung zwischen den einzelnen Instanzen.' },
-      { title: 'Debian-Fundament', desc: 'Stabiles, produktionsreifes Linux-Betriebssystem mit jahrzehntelanger Bewährung im Serverbetrieb.' },
       { title: 'Voller Root-Zugriff', desc: 'Uneingeschränkte Kontrolle über Ihre virtuelle Maschine – installieren und konfigurieren Sie Ihren Stack frei.' },
       { title: 'EU-Rechenzentren', desc: 'Betrieb in europäischen Rechenzentren mit konsequenter Umsetzung der DSGVO.' },
       { title: 'Transparentes Monitoring', desc: 'Systemgesundheit und Verfügbarkeit werden durchgehend mit Uptime Kuma und Beszel überwacht.' },
-      { title: 'Kein Vendor-Lock-in', desc: 'Standardisierte Linux-VMs, die sich jederzeit mit gängigen Werkzeugen migrieren lassen.' },
     ],
   },
   pricing: 'Detaillierte Spezifikationen und Preise werden zum Start veröffentlicht.',
