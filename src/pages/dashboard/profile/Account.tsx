@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { Modal } from '../../../components/Modal';
+import { DiscordCard } from '../Discord';
 import { logout } from '../../../lib/auth';
 import {
   ALL_QUICK_NAV_ITEMS,
@@ -759,6 +760,8 @@ export function ProfileAccount() {
           </button>
         </div>
       </div>
+
+      <DiscordCard />
 
       {/* Minimal Danger Zone */}
       <div className="rounded-xl bg-rose-500/[0.04] border border-rose-500/20 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

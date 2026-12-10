@@ -91,6 +91,9 @@ const DashboardCheckout = lazyWithRetry(() => import('./pages/dashboard/Checkout
 
 const ProfileLayout = lazyWithRetry(() => import('./pages/dashboard/profile/Layout').then(m => ({ default: m.ProfileLayout })));
 const ProfileAccount = lazyWithRetry(() => import('./pages/dashboard/profile/Account').then(m => ({ default: m.ProfileAccount })));
+const DiscordCallback = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordCallback })));
+const DiscordLinkStart = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordLinkStart })));
+const DiscordLinkRedirect = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordLinkRedirect })));
 const ProfileMfa = lazyWithRetry(() => import('./pages/dashboard/profile/Mfa').then(m => ({ default: m.ProfileMfa })));
 const ProfileBilling = lazyWithRetry(() => import('./pages/dashboard/profile/Billing').then(m => ({ default: m.ProfileBilling })));
 const ProfileLogs = lazyWithRetry(() => import('./pages/dashboard/profile/Logs').then(m => ({ default: m.ProfileLogs })));
@@ -195,6 +198,8 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'support/:id', element: <SupportDetail /> },
       { path: 'api', element: <ApiKeys /> },
       { path: 'checkout/:id', element: <DashboardCheckout /> },
+      { path: 'discord/callback', element: <DiscordCallback /> },
+      { path: 'discord/link', element: <DiscordLinkStart /> },
       { 
         path: 'profile', 
         element: <ProfileLayout />,
@@ -292,6 +297,7 @@ const PAGE_ROUTES: RouteConfig[] = [
   { path: '/reset-password', element: <ResetPassword /> },
   { path: '/ps/:partner', element: <PartnerLanding /> },
   { path: '/profile', element: <Navigate to="/dashboard/profile" replace /> },
+  { path: '/discord/link', element: <DiscordLinkRedirect /> },
   { path: '/legal', element: <Navigate to="/legal/privacy" replace /> },
   { path: '/legal/privacy', element: <Privacy /> },
   { path: '/legal/terms', element: <Terms /> },
