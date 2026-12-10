@@ -147,4 +147,33 @@ describe('ProfileMfa', () => {
       expect(screen.getByText('Set up 2FA')).toBeDefined();
     });
   });
+
+  it('guides CAMOS staff who arrive to set up 2FA', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({ two_factor_enabled: false });
+    render(
+      <MemoryRouter initialEntries={['/dashboard/profile/mfa?from=camos']}>
+        <ProfileMfa />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText('Setting up 2FA for CAMOS')).toBeDefined();
+    expect(screen.queryByRole('link', { name: /Back to CAMOS/ })).toBeNull();
+  });
+
+  it('sends CAMOS staff back once 2FA is on', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({ two_factor_enabled: true });
+    render(
+      <MemoryRouter initialEntries={['/dashboard/profile/mfa?from=camos']}>
+        <ProfileMfa />
+      </MemoryRouter>
+    );
+    const back = await screen.findByRole('link', { name: /Back to CAMOS/ });
+    expect(back.getAttribute('href')).toBe('https://admin.vaultscope.de/login');
+  });
+
+  it('shows no staff note for customers', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({ two_factor_enabled: false });
+    renderComponent();
+    await waitFor(() => expect(api.get).toHaveBeenCalled());
+    expect(screen.queryByText('Setting up 2FA for CAMOS')).toBeNull();
+  });
 });

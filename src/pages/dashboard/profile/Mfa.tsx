@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Shield, Smartphone, Key, CheckCircle2, Copy, Check } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Shield, Smartphone, Key, CheckCircle2, Copy, Check, ExternalLink } from 'lucide-react';
 import { api } from '../../../lib/api';
 
 interface MfaSetupData {
@@ -9,7 +10,11 @@ interface MfaSetupData {
   url?: string;
 }
 
+const CAMOS_LOGIN_URL = 'https://admin.vaultscope.de/login';
+
 export function ProfileMfa() {
+  const [searchParams] = useSearchParams();
+  const fromCamos = searchParams.get('from') === 'camos';
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [setupData, setSetupData] = useState<MfaSetupData | null>(null);
@@ -117,6 +122,31 @@ export function ProfileMfa() {
 
   return (
     <div className="space-y-6">
+      {fromCamos && !loading && (
+        <div
+          role="note"
+          className={`rounded-xl border p-4 sm:p-5 text-sm space-y-2 ${
+            mfaEnabled ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : 'border-[var(--accent)]/30 bg-[var(--accent)]/[0.06]'
+          }`}
+        >
+          {mfaEnabled ? (
+            <>
+              <p className="font-medium text-[var(--fg)]">2FA is on. You can sign in to CAMOS now.</p>
+              <p className="text-[var(--fg-muted)]">Go back to the CAMOS tab (or open it below) and sign in with your email, password and a code from your authenticator app.</p>
+              <a href={CAMOS_LOGIN_URL} className="vs-btn-primary inline-flex">
+                <ExternalLink className="w-3.5 h-3.5" /> Back to CAMOS
+              </a>
+            </>
+          ) : (
+            <>
+              <p className="font-medium text-[var(--fg)]">Setting up 2FA for CAMOS</p>
+              <p className="text-[var(--fg-muted)]">
+                Click <strong>Set up 2FA</strong>, scan the QR code with your authenticator app and enter the 6-digit code. Then save your recovery codes and go back to CAMOS to sign in.
+              </p>
+            </>
+          )}
+        </div>
+      )}
       <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
