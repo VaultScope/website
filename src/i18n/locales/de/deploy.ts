@@ -193,9 +193,9 @@ export const deploy: Translations['deploy'] = {
   },
   appDirectory: {
     eyebrow: 'Anwendungskatalog',
-    title: 'Open-Source-Katalog oder eigene Compose-Datei.',
+    title: 'App-Katalog oder eigene Compose-Datei.',
     subtitleSuffix:
-      'kuratierte Open-Source-Vorlagen bereit zum Start — oder importiere deine eigene docker-compose.yml.',
+      'kuratierte App-Vorlagen bereit zum Start — oder importiere deine eigene docker-compose.yml.',
     searchPlaceholder: 'Anwendung suchen…',
     categoryAriaLabel: 'Anwendungskategorie filtern',
     allCategories: 'Alle Kategorien',
@@ -213,9 +213,9 @@ export const deploy: Translations['deploy'] = {
     toVpsLockedTitle: 'VPS-Direktmigration ist derzeit gesperrt',
     deploy: 'Starten',
     byoOnly: 'Nur BYO-VPS Export',
-    commercialLicenseBadge: 'Gehostet mit Genehmigung von Nodvard',
+    commercialLicenseBadge: 'PolyForm Noncommercial 1.0.0, gehostet mit Erlaubnis von Nodvard',
     licenseNotice:
-      'Alle Anwendungsnamen gehören ihren jeweiligen Upstream-Autoren. Für AGPLv3-Software ist der unveränderte Upstream-Quellcode direkt verlinkt. Nodvard Deck: Lizenziert unter PolyForm-Noncommercial-1.0.0; VaultScope hostet es mit schriftlicher Genehmigung von Nodvard, auch für Geschäftskunden.',
+      'Alle Anwendungsnamen gehören ihren jeweiligen Upstream-Autoren. Für AGPLv3-Software ist der unveränderte Upstream-Quellcode direkt verlinkt. Nodvard Deck: beruht auf Nodvard Deck, entwickelt von Nico Benks; Betrieb und Kundenbetreuung liegen allein bei VaultScope. Lizenz: PolyForm Noncommercial 1.0.0, gehostet mit Erlaubnis von Nodvard.',
     suggestApp: 'Open-Source-App vorschlagen →',
   },
   plans: {
@@ -295,7 +295,7 @@ export const deploy: Translations['deploy'] = {
   },
   submission: {
     title: 'Eigene App oder Egg für OCD vorschlagen',
-    descPrefix: 'Schreiben Sie uns für neue Open-Source-Images oder Pelican-Eggs an ',
+    descPrefix: 'Schreiben Sie uns für neue Open-Source-Images oder App-Vorlagen an ',
   },
   // Legacy keys preserved for untouched auxiliary routes (/glass-lab, etc.)
   brandLogo: {

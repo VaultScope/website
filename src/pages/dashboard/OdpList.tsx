@@ -1642,9 +1642,9 @@ export function OdpList() {
                             {tier === 'licensed_commercial' && (
                               <span
                                 className="text-[10px] font-mono px-2 py-0.5 rounded border border-[var(--accent)]/35 bg-[var(--accent-subtle)] text-[var(--accent-bright)]"
-                                title="Licensed under PolyForm-Noncommercial-1.0.0; VaultScope hosts it with written permission from Nodvard, including for business customers."
+                                title="Based on Nodvard Deck, developed by Nico Benks; VaultScope alone operates it and provides support."
                               >
-                                Hosted with permission of Nodvard
+                                PolyForm Noncommercial 1.0.0, hosted with permission from Nodvard
                               </span>
                             )}
                             <span className="vs-tag-spdx">

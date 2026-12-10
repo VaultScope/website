@@ -191,9 +191,9 @@ export const deploy = {
   },
   appDirectory: {
     eyebrow: 'Application Catalog',
-    title: 'Open-source catalog, or your own Docker Compose.',
+    title: 'App catalog, or your own Docker Compose.',
     subtitleSuffix:
-      'curated open-source blueprints ready to deploy — or bring any standard docker-compose.yml.',
+      'curated app blueprints ready to deploy — or bring any standard docker-compose.yml.',
     searchPlaceholder: 'Search applications…',
     categoryAriaLabel: 'Filter application category',
     allCategories: 'All Categories',
@@ -211,9 +211,9 @@ export const deploy = {
     toVpsLockedTitle: 'Direct VPS deployment is currently locked',
     deploy: 'Deploy',
     byoOnly: 'BYO VPS Export Only',
-    commercialLicenseBadge: 'Hosted with permission of Nodvard',
+    commercialLicenseBadge: 'PolyForm Noncommercial 1.0.0, hosted with permission from Nodvard',
     licenseNotice:
-      'Application names belong to their respective upstream authors. For AGPLv3 software, unmodified upstream source repositories are linked directly above. Nodvard Deck: Licensed under PolyForm-Noncommercial-1.0.0; VaultScope hosts it with written permission from Nodvard, including for business customers.',
+      'Application names belong to their respective upstream authors. For AGPLv3 software, unmodified upstream source repositories are linked directly above. Nodvard Deck: based on Nodvard Deck, developed by Nico Benks; VaultScope alone operates it and provides support. Licence: PolyForm Noncommercial 1.0.0, hosted with permission from Nodvard.',
     suggestApp: 'Suggest an open-source app →',
   },
   plans: {
@@ -293,7 +293,7 @@ export const deploy = {
   },
   submission: {
     title: 'Want your open-source project on VaultScope OCD?',
-    descPrefix: 'Reach out to propose a new open-source image or Pelican Egg at ',
+    descPrefix: 'Reach out to propose a new open-source image or app template at ',
   },
   // Legacy keys preserved for untouched auxiliary routes (/glass-lab, etc.)
   brandLogo: {

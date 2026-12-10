@@ -26,7 +26,7 @@ const LIVE_APPS = [
   {
     name: 'Nodvard Deck',
     slug: 'nodvard-deck',
-    image: 'ghcr.io/nodvard/deck-pelican:test',
+    image: 'ghcr.io/nodvard/deck-pelican:0.15.2',
     domain: 'deck-7f3a.vaultscope.dev',
     node: 'fsn1-managed-01',
     ram: '412 MB',

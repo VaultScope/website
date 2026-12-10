@@ -63,15 +63,15 @@ export const SELF_HOSTED_APP_CATALOG: SelfHostedCatalogApp[] = [
     id: 'nodvard-deck',
     name: 'Nodvard Deck',
     category: 'Project Management',
-    imageTag: 'ghcr.io/nodvard/deck-pelican:test',
+    imageTag: 'ghcr.io/nodvard/deck-pelican:0.15.2',
     port: ':8000',
     spdxLicense: 'PolyForm-Noncommercial-1.0.0',
     licenseTier: 'licensed_commercial',
-    sourceUrl: 'https://nodvard.de',
+    sourceUrl: 'https://github.com/Nodvard/deck',
     allowManaged: true,
     featured: true,
     description:
-      'Nodvard Deck for Pelican. Runs rootless under /home/container. Licensed under PolyForm-Noncommercial-1.0.0; VaultScope hosts it with written permission from Nodvard, including for business customers.',
+      'Based on Nodvard Deck, developed by Nico Benks. VaultScope alone operates it and provides support. Runs rootless under /home/container. Licence: PolyForm Noncommercial 1.0.0, hosted with permission from Nodvard.',
     icon: <Box className="w-4 h-4 text-[var(--fg)]" />,
   },
   {
@@ -334,7 +334,7 @@ const CAPABILITY_TELEMETRY: Record<
   { cornerCode: string; cornerDetail: string; specs: string[] }
 > = {
   containers: {
-    cornerCode: 'Pelican v1.0',
+    cornerCode: 'OCD Panel',
     cornerDetail: 'Wings :8080 · Rootless OCI',
     specs: ['85 OCI Blueprints', 'Dedicated App Eggs', 'Ports 3000–8000'],
   },
@@ -346,7 +346,7 @@ const CAPABILITY_TELEMETRY: Record<
   volumes: {
     cornerCode: '/home/container',
     cornerDetail: 'Enterprise HDD State',
-    specs: ['Enterprise HDD RAID', '.tar.zst Archives', 'Pelican Managed DBs'],
+    specs: ['Enterprise HDD RAID', '.tar.zst Archives', 'Managed DBs'],
   },
   portability: {
     cornerCode: 'restore.sh',
