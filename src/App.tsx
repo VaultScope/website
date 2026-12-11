@@ -11,6 +11,7 @@ import { ToastProvider } from './components/Toast';
 import { ExplainModeProvider } from './components/HelpTooltip';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { initAnalyticsConsent, trackPageView } from './lib/analytics';
+import { captureVisit } from './lib/attribution';
 import { CHUNK_RELOAD_TRIGGERED_KEY, tryChunkReload } from './lib/chunkReload';
 
 // ─── Eagerly loaded (homepage + primary routes) ───────────────────────────────
@@ -385,6 +386,7 @@ function AppContent() {
 
   useEffect(() => {
     initAnalyticsConsent();
+    captureVisit();
   }, []);
 
   useEffect(() => {

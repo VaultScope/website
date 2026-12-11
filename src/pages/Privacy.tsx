@@ -376,6 +376,7 @@ export const Privacy = () => {
                   <li><code className="font-mono text-xs">vs_consent</code> (localStorage): {isDe ? 'Speicherung Ihrer Datenschutz- und Analyse-Einwilligung.' : 'stores your privacy & analytics consent choice.'}</li>
                   <li><code className="font-mono text-xs">vs_thread_*</code> / <code className="font-mono text-xs">vs_forum_threads_*</code> (localStorage): {isDe ? 'Lokal im Browser gespeicherte Forum-Diskussionen/Antworten.' : 'locally persisted forum threads and replies in your browser.'}</li>
                   <li><code className="font-mono text-xs">vs_redirect</code>, <code className="font-mono text-xs">chunk_reload_triggered</code> &amp; <code className="font-mono text-xs">chunk_reload_boundary</code> (sessionStorage): {isDe ? 'Weiterleitungsziel nach Login und Asset-Reload-Schutz.' : 'post-login redirect target and asset reload guard.'}</li>
+                  <li><code className="font-mono text-xs">vs_attr</code> (sessionStorage): {isDe ? 'Quelle Ihres Besuchs (Kampagne), nur mit Analyse-Einwilligung; siehe Abschnitt 3.' : 'source of your visit (campaign), only with analytics consent; see section 3.'}</li>
                 </ul>
                 <p className="text-sm mt-2">
                   <span className="text-foreground/50 font-medium">{isDe ? 'Rechtsgrundlage: ' : 'Legal basis: '}</span>
@@ -417,6 +418,22 @@ export const Privacy = () => {
               {isDe
                 ? 'Einwilligung gemäß § 25 Abs. 1 TDDDG und Art. 6 Abs. 1 lit. a DSGVO. Übermittlungen in die USA stützen sich auf das EU-US Data Privacy Framework und Standardvertragsklauseln. Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft über „Cookie-Einstellungen“ im Footer widerrufen.'
                 : 'Consent pursuant to § 25(1) TDDDG and Art. 6(1)(a) GDPR. US transfers rely on the EU-US Data Privacy Framework and Standard Contractual Clauses. You may withdraw consent anytime via "Cookie Settings" in the footer.'}
+            </p>
+            <h3 className="text-sm font-medium text-foreground mt-6 mb-2">
+              {isDe ? 'Eigene Besuchszählung (ohne Cookies)' : 'Our own visit counts (no cookies)'}
+            </h3>
+            <p className="text-sm mb-3">
+              {isDe
+                ? 'Beim ersten Seitenaufruf eines Besuchs sendet die Website eine Anfrage an unseren eigenen Server mit den Kampagnen-Parametern der Adresse (utm_source, utm_medium, utm_campaign), dem Namen der verweisenden Website (ohne Pfad) und dem Pfad der Einstiegsseite. Wir speichern daraus nur Tagessummen je Quelle, Medium, Kampagne und Einstiegsseite. IP-Adressen, Browserkennungen oder sonstige Kennungen werden dafür nicht gespeichert, und auf Ihrem Gerät wird nichts gespeichert oder ausgelesen. Ist in Ihrem Browser „Do Not Track“ oder „Global Privacy Control“ aktiv, wird nicht gezählt. Rechtsgrundlage ist unser berechtigtes Interesse an der Auswertung unserer Werbung (Art. 6 Abs. 1 lit. f DSGVO).'
+                : 'On the first page of a visit, the website sends one request to our own server with the campaign parameters of the address (utm_source, utm_medium, utm_campaign), the name of the referring website (without its path) and the path of the landing page. We store only daily totals per source, medium, campaign and landing page. No IP address, browser identifier or other identifier is stored for this, and nothing is stored on or read from your device. If "Do Not Track" or "Global Privacy Control" is on in your browser, the visit is not counted. The legal basis is our legitimate interest in evaluating our advertising (Art. 6(1)(f) GDPR).'}
+            </p>
+            <h3 className="text-sm font-medium text-foreground mt-6 mb-2">
+              {isDe ? 'Kampagnen-Zuordnung (nur mit Einwilligung)' : 'Campaign attribution (only with consent)'}
+            </h3>
+            <p className="text-sm">
+              {isDe
+                ? 'Nur wenn Sie im Consent-Banner der Analyse zustimmen, merken wir uns die Quelle Ihres Besuchs im Sitzungsspeicher Ihres Browsers (sessionStorage, wird beim Schließen des Tabs gelöscht) und übermitteln sie bei Registrierung und Bestellung. Wir speichern dann zu Ihrem Kundenkonto, über welche Quelle, welches Medium und welche Kampagne die Registrierung oder Bestellung kam, um zu sehen, welche Werbung wirkt. Rechtsgrundlage ist Ihre Einwilligung (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO). Die Angaben werden mit Ihrem Konto gelöscht, sind in Ihrem Datenexport enthalten, und Sie können die Einwilligung jederzeit über „Cookie-Einstellungen“ im Footer widerrufen.'
+                : 'Only if you allow analytics in the consent banner, we keep the source of your visit in your browser\'s session storage (sessionStorage, deleted when the tab closes) and send it with sign-up and order. We then store with your customer account which source, medium and campaign the sign-up or order came from, to see which advertising works. The legal basis is your consent (§ 25(1) TDDDG, Art. 6(1)(a) GDPR). This information is deleted with your account, is included in your data export, and you can withdraw consent anytime via "Cookie Settings" in the footer.'}
             </p>
           </div>
 

@@ -8,6 +8,7 @@ import {
   OPEN_CONSENT_EVENT,
   trackPageView,
 } from '../lib/analytics';
+import { rememberAttribution, forgetAttribution } from '../lib/attribution';
 
 export function ConsentBanner() {
   const { locale } = useLanguage();
@@ -30,6 +31,8 @@ export function ConsentBanner() {
   const handleChoice = (status: 'accepted' | 'rejected') => {
     setAnalyticsConsent(status);
     setVisible(false);
+    if (status === 'accepted') rememberAttribution();
+    else forgetAttribution();
     if (status === 'accepted') {
       trackPageView(window.location.pathname + window.location.search, document.title);
     }
@@ -61,7 +64,7 @@ export function ConsentBanner() {
       <p className="text-xs text-[var(--fg-secondary)] leading-relaxed mb-4">
         {isDe ? (
           <>
-            Wir verwenden technisch notwendigen Speicher für Portal-Funktionen. Mit Ihrer Einwilligung laden wir zusätzlich Google Tag Manager / Analytics zur Reichweitenmessung. Details in unserer{' '}
+            Wir verwenden technisch notwendigen Speicher für Portal-Funktionen und zählen Besuche anonym ohne Cookies. Mit Ihrer Einwilligung merken wir uns zusätzlich für diesen Tab, über welche Kampagne Sie kamen, und laden Google Tag Manager / Analytics zur Reichweitenmessung. Details in unserer{' '}
             <LocaleLink
               to="/legal/privacy"
               className="underline underline-offset-4 text-[var(--fg)] hover:text-[var(--fg-secondary)]"
@@ -72,7 +75,7 @@ export function ConsentBanner() {
           </>
         ) : (
           <>
-            We use strictly necessary storage for core portal features. With your consent, we also load Google Tag Manager / Analytics to measure traffic. See our{' '}
+            We use strictly necessary storage for core portal features and count visits anonymously without cookies. With your consent, we also remember for this tab which campaign brought you here, and load Google Tag Manager / Analytics to measure traffic. See our{' '}
             <LocaleLink
               to="/legal/privacy"
               className="underline underline-offset-4 text-[var(--fg)] hover:text-[var(--fg-secondary)]"

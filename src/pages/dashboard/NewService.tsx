@@ -17,6 +17,7 @@ import { sanitizeSafeUrl } from '../../lib/auth';
 import { checkAppOnPlan, getAppTierCompatibility, OCD_TIER_SPECS } from '../../lib/ocdTiers';
 import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
 import { CouponField, type CouponPreview } from '../../components/CouponField';
+import { getAttribution } from '../../lib/attribution';
 
 export function CheckoutForm({
   onSuccess,
@@ -818,6 +819,7 @@ export function NewService() {
         hostname: configuredHostname,
         payment_intent_id: effectivePaymentIntentId || undefined,
         promo_code: coupon?.code || undefined,
+        attribution: getAttribution(),
         billing_cycle: isDedicatedConfigurable
           ? rsBillingCycle
           : selectedProduct.billing_cycle || 'monthly',

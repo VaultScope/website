@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { getAttribution } from '../lib/attribution';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -358,6 +359,7 @@ export function Register() {
           country: form.country.trim(),
           phone: form.phone.trim() || undefined,
           vat_id: form.vat_id.trim().replace(/\s+/g, '').toUpperCase() || undefined,
+          attribution: getAttribution(),
         }),
       });
 
