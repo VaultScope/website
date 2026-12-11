@@ -238,6 +238,39 @@ export const SecurityPage = () => {
         </Verify>
       </Section>
 
+      <Section id="passkeys" title={t('Sign in with a passkey', 'Mit Passkey anmelden')}>
+        <p className="mt-3">
+          {t(
+            'A passkey lets you sign in with your fingerprint, face or device PIN instead of your password and 2FA code. It is stored on your device or in your password manager (for example iCloud Keychain, Google Password Manager, Windows Hello, 1Password or Bitwarden) and cannot be phished. It also works for the OCD Panel, which signs in through VaultScope.',
+            'Mit einem Passkey melden Sie sich per Fingerabdruck, Gesicht oder Geräte-PIN an statt mit Passwort und 2FA-Code. Er liegt auf Ihrem Gerät oder in Ihrem Passwortmanager (etwa iCloud-Schlüsselbund, Google Passwortmanager, Windows Hello, 1Password oder Bitwarden) und kann nicht abgefischt werden. Er funktioniert auch im OCD Panel, das sich über VaultScope anmeldet.',
+          )}
+        </p>
+        <Steps>
+          <li>
+            {t('Open ', 'Öffnen Sie ')}
+            <Link to={path('/dashboard/profile')} className="vs-link">Dashboard → Account</Link>
+            {t(' and find ', ' und dort ')}<strong>Passkeys</strong>.
+          </li>
+          <li>
+            {t('Select ', 'Wählen Sie ')}<strong>Add passkey</strong>
+            {t(', give it a name and confirm with your VaultScope password.', ', vergeben Sie einen Namen und bestätigen Sie mit Ihrem VaultScope-Passwort.')}
+          </li>
+          <li>{t('Confirm on your device with fingerprint, face or PIN.', 'Bestätigen Sie auf dem Gerät per Fingerabdruck, Gesicht oder PIN.')}</li>
+        </Steps>
+        <Verify>
+          {t(
+            'sign out, then select Sign in with a passkey on the sign-in page. No email, password or code is needed.',
+            'Abmelden und auf der Anmeldeseite Mit Passkey anmelden wählen. E-Mail, Passwort und Code sind nicht nötig.',
+          )}
+        </Verify>
+        <p className="mt-3">
+          {t(
+            'Your password and 2FA keep working as a fallback. If you lose a device, remove its passkey under Dashboard → Account → Passkeys.',
+            'Passwort und 2FA funktionieren weiter als Ausweichweg. Geht ein Gerät verloren, entfernen Sie seinen Passkey unter Dashboard → Account → Passkeys.',
+          )}
+        </p>
+      </Section>
+
       <Section id="recovery" title={t('Lost your phone', 'Telefon verloren')}>
         <p className="mt-3">
           {t(

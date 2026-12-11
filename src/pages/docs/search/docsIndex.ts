@@ -69,9 +69,10 @@ const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> 
     ],
   },
   '/docs/getting-started/security': {
-    keywords: ['2fa', 'mfa', 'totp', 'two-factor', 'zwei-faktor', 'recovery code', 'wiederherstellungscode', 'authenticator', 'activity'],
+    keywords: ['2fa', 'mfa', 'totp', 'passkey', 'webauthn', 'fingerprint', 'face id', 'windows hello', 'two-factor', 'zwei-faktor', 'recovery code', 'wiederherstellungscode', 'authenticator', 'activity'],
     sections: [
       s('two-factor-auth', 'Turn on two-factor authentication', 'Zwei-Faktor-Authentifizierung einschalten', 'Dashboard → Account → Security, scan the QR code, save recovery codes.', 'Dashboard → Account → Security, QR-Code scannen, Wiederherstellungscodes speichern.'),
+      s('passkeys', 'Sign in with a passkey', 'Mit Passkey anmelden', 'Dashboard → Account → Passkeys: fingerprint, face or PIN instead of password and 2FA code; works in the OCD Panel too.', 'Dashboard → Account → Passkeys: Fingerabdruck, Gesicht oder PIN statt Passwort und 2FA-Code; auch im OCD Panel.'),
       s('recovery', 'Lost your phone', 'Telefon verloren', 'Sign in with a recovery code, turn 2FA off and on again.', 'Mit Wiederherstellungscode anmelden, 2FA aus- und wieder einschalten.'),
       s('api-keys', 'API keys and assistants', 'API-Schlüssel und Assistenten', 'Keys bypass 2FA; give them only the permissions they need.', 'Schlüssel umgehen 2FA; nur nötige Berechtigungen vergeben.'),
       s('activity', 'Review activity', 'Aktivität prüfen', 'Sign-ins, billing, service and API key changes.', 'Anmeldungen, Abrechnung, Dienst- und Schlüsseländerungen.'),

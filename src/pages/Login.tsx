@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Fingerprint } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Shared';
 import { useLanguage } from '../i18n';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { setStoredUsername } from '../lib/quickNav';
 import { sanitizeRedirectPath } from '../lib/auth';
+import { cancelPasskeyRequest, isPasskeyCancel, passkeysSupported, signInWithPasskey } from '../lib/passkeys';
 
 const API_BASE =
   typeof window !== 'undefined' &&
@@ -40,6 +42,87 @@ export function Login() {
   const update = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     if (error) setError('');
+  };
+
+  // Stores the session from a password or passkey sign-in and continues to the target page.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const completeSignIn = (data: any, identifier: string) => {
+    const { token, claims, name, username, email_verified } = data;
+    localStorage.removeItem('vs_impersonating');
+    localStorage.setItem('vs_token', token);
+    const resolvedUsername =
+      username ||
+      claims?.username ||
+      (!identifier.includes('@') ? identifier : identifier.split('@')[0]);
+    if (resolvedUsername) {
+      setStoredUsername(resolvedUsername);
+    }
+    if (name) {
+      localStorage.setItem('vs_user_name', name);
+    } else if (resolvedUsername) {
+      localStorage.setItem('vs_user_name', resolvedUsername);
+    }
+    if (claims) {
+      localStorage.setItem('vs_claims', JSON.stringify({ ...claims, username: resolvedUsername }));
+    } else {
+      try {
+        const tokenParts = token.split('.');
+        const base64Url = tokenParts[1] || '';
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+        const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+        const decoded = JSON.parse(new TextDecoder().decode(bytes));
+        localStorage.setItem(
+          'vs_claims',
+          JSON.stringify({ ...decoded, username: decoded.username || resolvedUsername }),
+        );
+      } catch {
+        // ignore decode error
+      }
+    }
+
+    const activeRedirect =
+      searchParams.get('redirect') || sessionStorage.getItem('vs_redirect');
+    sessionStorage.removeItem('vs_redirect');
+    const defaultTarget =
+      email_verified === false
+        ? localePath('/dashboard/profile')
+        : localePath('/dashboard');
+    const safeTarget = activeRedirect
+      ? sanitizeRedirectPath(activeRedirect, defaultTarget)
+      : defaultTarget;
+    navigate(safeTarget, { replace: true });
+  };
+  const completeSignInRef = useRef(completeSignIn);
+  completeSignInRef.current = completeSignIn;
+
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const canUsePasskey = passkeysSupported();
+
+  // Offer saved passkeys in the username field's suggestions.
+  useEffect(() => {
+    if (!canUsePasskey) return;
+    signInWithPasskey(true)
+      .then((data) => {
+        if (data) completeSignInRef.current(data, '');
+      })
+      .catch((err) => {
+        if (!isPasskeyCancel(err)) setError(err instanceof Error ? err.message : 'Passkey sign-in failed.');
+      });
+    return () => cancelPasskeyRequest();
+  }, [canUsePasskey]);
+
+  const handlePasskey = async () => {
+    setPasskeyBusy(true);
+    setError('');
+    try {
+      const data = await signInWithPasskey();
+      if (data) completeSignIn(data, '');
+    } catch (err) {
+      if (!isPasskeyCancel(err)) setError(err instanceof Error ? err.message : 'Passkey sign-in failed.');
+    } finally {
+      setPasskeyBusy(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -98,51 +181,7 @@ export function Login() {
         return;
       }
 
-      const { token, claims, name, username, email_verified } = data;
-      localStorage.removeItem('vs_impersonating');
-      localStorage.setItem('vs_token', token);
-      const resolvedUsername =
-        username ||
-        claims?.username ||
-        (!identifier.includes('@') ? identifier : identifier.split('@')[0]);
-      if (resolvedUsername) {
-        setStoredUsername(resolvedUsername);
-      }
-      if (name) {
-        localStorage.setItem('vs_user_name', name);
-      } else if (resolvedUsername) {
-        localStorage.setItem('vs_user_name', resolvedUsername);
-      }
-      if (claims) {
-        localStorage.setItem('vs_claims', JSON.stringify({ ...claims, username: resolvedUsername }));
-      } else {
-        try {
-          const tokenParts = token.split('.');
-          const base64Url = tokenParts[1] || '';
-          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-          const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-          const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
-          const decoded = JSON.parse(new TextDecoder().decode(bytes));
-          localStorage.setItem(
-            'vs_claims',
-            JSON.stringify({ ...decoded, username: decoded.username || resolvedUsername }),
-          );
-        } catch {
-          // ignore decode error
-        }
-      }
-
-      const activeRedirect =
-        searchParams.get('redirect') || sessionStorage.getItem('vs_redirect');
-      sessionStorage.removeItem('vs_redirect');
-      const defaultTarget =
-        email_verified === false
-          ? localePath('/dashboard/profile')
-          : localePath('/dashboard');
-      const safeTarget = activeRedirect
-        ? sanitizeRedirectPath(activeRedirect, defaultTarget)
-        : defaultTarget;
-      navigate(safeTarget, { replace: true });
+      completeSignIn(data, identifier);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.');
     } finally {
@@ -247,7 +286,7 @@ export function Login() {
                       placeholder={
                         isDe ? 'benutzername oder name@company.eu' : 'username or name@company.eu'
                       }
-                      autoComplete="username"
+                      autoComplete="username webauthn"
                       className={inputCls}
                     />
                   </div>
@@ -330,6 +369,19 @@ export function Login() {
                         ? 'Anmelden'
                         : 'Sign In'}
                 </Button>
+                {!mfaRequired && canUsePasskey && (
+                  <button
+                    type="button"
+                    onClick={handlePasskey}
+                    disabled={passkeyBusy || submitting}
+                    className="mt-3 w-full h-11 inline-flex items-center justify-center gap-2 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] text-sm text-[var(--fg)] hover:border-[var(--fg)] transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <Fingerprint className="w-4 h-4" aria-hidden="true" />
+                    {passkeyBusy
+                      ? isDe ? 'Warte auf Ihr Gerät…' : 'Waiting for your device…'
+                      : isDe ? 'Mit Passkey anmelden' : 'Sign in with a passkey'}
+                  </button>
+                )}
               </div>
             </div>
 
