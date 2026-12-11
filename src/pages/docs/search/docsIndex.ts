@@ -138,7 +138,7 @@ const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> 
     sections: [
       s('sign-in', 'Sign in', 'Anmelden', 'View in OCD signs you in with your VaultScope account and 2FA.', '„View in OCD“ meldet Sie mit Ihrem VaultScope-Konto und 2FA an.'),
       s('account-sync', 'One account, managed by VaultScope', 'Ein Konto, verwaltet von VaultScope', 'Username, email and password follow your VaultScope account.', 'Benutzername, E-Mail und Passwort folgen Ihrem VaultScope-Konto.'),
-      s('sftp', 'Files over SFTP', 'Dateien per SFTP', 'fsn1.ocd.vaultscope.de port 2022, username.serverid, VaultScope password.', 'fsn1.ocd.vaultscope.de Port 2022, benutzername.serverid, VaultScope-Passwort.'),
+      s('sftp', 'Files over SFTP', 'Dateien per SFTP', 'fsn1.ocd.vaultscope.de port 2022, username.serverid, SFTP password from Account.', 'fsn1.ocd.vaultscope.de Port 2022, benutzername.serverid, SFTP-Passwort aus dem Konto.'),
       s('console-files-schedules', 'Console, files and schedules', 'Konsole, Dateien und Zeitpläne', 'Commands, file manager, scheduled restarts, startup settings.', 'Befehle, Dateimanager, geplante Neustarts, Starteinstellungen.'),
     ],
   },

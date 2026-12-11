@@ -43,7 +43,7 @@ const ENDPOINTS: Array<{ id: string; title: Bi; rows: Row[] }> = [
     id: 'key',
     title: { en: 'Key and account', de: 'Schlüssel und Konto' },
     rows: [
-      ['GET', '/api-keys/self', 'any key', { en: 'Name, permissions, channels and expiry of the calling key.', de: 'Name, Berechtigungen, Kanäle und Ablauf des aufrufenden Schlüssels.' }],
+      ['GET', '/api-keys/self', 'any key', { en: 'Name, permissions, types (where the key may be used: api, mcp or both), via (how this call arrived) and expiry of the calling key.', de: 'Name, Berechtigungen, Typen (wo der Schlüssel nutzbar ist: api, mcp oder beides), via (wie dieser Aufruf ankam) und Ablauf des aufrufenden Schlüssels.' }],
       ['GET', '/profile', 'account:read', { en: 'Your profile.', de: 'Ihr Profil.' }],
       ['GET', '/activity', 'account:read', { en: 'Activity log.', de: 'Aktivitätsprotokoll.' }],
       ['GET', '/api-keys', 'account:read', { en: 'Your API keys (no secrets).', de: 'Ihre API-Schlüssel (ohne Geheimnisse).' }],

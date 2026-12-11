@@ -15,6 +15,7 @@ import { api } from '../../../lib/api';
 import { Modal } from '../../../components/Modal';
 import { DiscordCard } from '../Discord';
 import { DataExportCard } from './DataExportCard';
+import { SftpPasswordCard } from './SftpPasswordCard';
 import { logout } from '../../../lib/auth';
 import {
   ALL_QUICK_NAV_ITEMS,
@@ -763,6 +764,8 @@ export function ProfileAccount() {
       </div>
 
       <DiscordCard />
+
+      <SftpPasswordCard />
 
       <DataExportCard />
 

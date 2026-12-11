@@ -121,7 +121,7 @@ export const OcdPanelPage = () => {
             <tr><td>{t('Host', 'Host')}</td><td><code>{SFTP_HOST}</code></td></tr>
             <tr><td>{t('Port', 'Port')}</td><td><code>{SFTP_PORT}</code></td></tr>
             <tr><td>{t('Username', 'Benutzername')}</td><td><code>{t('your-username', 'ihr-benutzername')}.{t('server-id', 'server-id')}</code> {t('(for example', '(zum Beispiel')} <code>alex.1a2b3c4d</code>)</td></tr>
-            <tr><td>{t('Password', 'Passwort')}</td><td>{t('your VaultScope password', 'Ihr VaultScope-Passwort')}</td></tr>
+            <tr><td>{t('Password', 'Passwort')}</td><td>{t('your SFTP password: set it in the dashboard under Account → SFTP password', 'Ihr SFTP-Passwort: festlegen im Dashboard unter Konto → SFTP-Passwort')}</td></tr>
           </tbody>
         </DocTable>
         <CodeBlock language="bash" title={t('Command line', 'Kommandozeile')} code={`sftp -P ${SFTP_PORT} alex.1a2b3c4d@${SFTP_HOST}`} />
