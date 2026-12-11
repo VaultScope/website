@@ -89,7 +89,8 @@ describe('documentation pages', () => {
 
   it('documents all MCP tools exposed by the server', () => {
     renderPage('/docs/mcp/tools', Mcp.McpToolsPage);
-    expect(Mcp.MCP_TOOL_COUNT).toBe(28);
+    expect(Mcp.MCP_TOOL_COUNT).toBe(29);
+    expect(screen.getByText('vaultscope_check_coupon')).toBeInTheDocument();
     expect(screen.getByText('vaultscope_order_ocd_app')).toBeInTheDocument();
     expect(screen.getByText('vaultscope_update_ocd_env')).toBeInTheDocument();
   });

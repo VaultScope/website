@@ -16,6 +16,7 @@ import { parseTaxPolicy } from '../../lib/taxPolicy';
 import { sanitizeSafeUrl } from '../../lib/auth';
 import { checkAppOnPlan, getAppTierCompatibility, OCD_TIER_SPECS } from '../../lib/ocdTiers';
 import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
+import { CouponField, type CouponPreview } from '../../components/CouponField';
 
 export function CheckoutForm({
   onSuccess,
@@ -295,6 +296,7 @@ export function NewService() {
   const [category, setCategory] = useState<'vps' | 'ds' | 'odp' | 'game' | 'storage'>(initialCat);
   const [catalog, setCatalog] = useState<any[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
   const [ocdApps, setOcdApps] = useState<any[]>([]);
   const [gameTypes, setGameTypes] = useState<GameType[]>([]);
   const [selectedGameSlug, setSelectedGameSlug] = useState<string>(gameParam || '');
@@ -739,12 +741,22 @@ export function NewService() {
       : 0;
   const setupFeeNet = fallbackDedicatedPricing ? fallbackDedicatedPricing.setupFee : 0;
   const price = fallbackDedicatedPricing ? fallbackDedicatedPricing.subtotal : recurringNet;
-  const vat = fallbackDedicatedPricing ? fallbackDedicatedPricing.vat : price * (taxRatePercent / 100);
-  const total = fallbackDedicatedPricing ? fallbackDedicatedPricing.total : price + vat;
+  const baseVat = fallbackDedicatedPricing ? fallbackDedicatedPricing.vat : price * (taxRatePercent / 100);
+  const baseTotal = fallbackDedicatedPricing ? fallbackDedicatedPricing.total : price + baseVat;
+  // With a code, the API's numbers are shown (it also computes what is charged).
+  const couponDiscount = coupon ? Number(coupon.discount_net) : 0;
+  const vat = coupon ? Number(coupon.tax_amount) : baseVat;
+  const total = coupon ? Number(coupon.total_gross) : baseTotal;
+  const rsConfigKey = JSON.stringify(rsConfigOptions ?? null);
+
+  // A code was checked for one product and configuration; drop it when either changes.
+  useEffect(() => {
+    setCoupon(null);
+  }, [selectedProduct?.id, rsBillingCycle, rsConfigKey]);
 
   const handleProceedToPayment = async () => {
     if (!selectedProduct) return;
-    // When Stripe isn't configured or the plan is free/trial, provision directly
+    // When Stripe isn't configured or the plan is free/trial (or free with a code), provision directly
     if (!stripePromise || total <= 0) {
       await handleCreateOrder();
       return;
@@ -757,6 +769,7 @@ export function NewService() {
         product_id: selectedProduct.id,
         amount: amountCents,
         currency: 'eur',
+        ...(coupon ? { promo_code: coupon.code } : {}),
         ...(isDedicatedConfigurable
           ? {
               billing_cycle: rsBillingCycle,
@@ -764,6 +777,12 @@ export function NewService() {
             }
           : {}),
       });
+      if (res?.free) {
+        // Nothing to pay after the discount.
+        setSubmitting(false);
+        await handleCreateOrder();
+        return;
+      }
       const secret = res?.client_secret || res?.clientSecret || '';
       const piId =
         res?.payment_intent_id ||
@@ -798,6 +817,7 @@ export function NewService() {
         product_id: selectedProduct.id,
         hostname: configuredHostname,
         payment_intent_id: effectivePaymentIntentId || undefined,
+        promo_code: coupon?.code || undefined,
         billing_cycle: isDedicatedConfigurable
           ? rsBillingCycle
           : selectedProduct.billing_cycle || 'monthly',
@@ -1717,6 +1737,12 @@ export function NewService() {
                     <span className="font-mono text-[var(--fg)]">€{setupFeeNet.toFixed(2)}</span>
                   </div>
                 )}
+                {coupon && (
+                  <div className="flex justify-between py-3">
+                    <span className="text-[var(--fg-muted)]">Discount ({coupon.code})</span>
+                    <span className="font-mono text-[var(--fg)]">−€{couponDiscount.toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between py-3">
                   <span className="text-[var(--fg-muted)]">
                     {smallBusinessExempt || taxRatePercent <= 0
@@ -1738,6 +1764,17 @@ export function NewService() {
                   <span className="font-mono text-[var(--accent-bright)]">€{total.toFixed(2)}</span>
                 </div>
               </div>
+              {selectedProduct && baseTotal > 0 && (
+                <div className="mt-4">
+                  <CouponField
+                    productId={selectedProduct.id}
+                    billingCycle={isDedicatedConfigurable ? rsBillingCycle : undefined}
+                    configOptions={isDedicatedConfigurable ? rsConfigOptions : undefined}
+                    applied={coupon}
+                    onChange={setCoupon}
+                  />
+                </div>
+              )}
               {activeOcdPlanCheck && !activeOcdPlanCheck.compatible && activeOcdPlanCheck.warning && (
                 <div
                   role="alert"
@@ -1977,6 +2014,12 @@ export function NewService() {
               <div className="flex justify-between text-[var(--fg-muted)]">
                 <span>Setup Fee (Net)</span>
                 <span className="font-mono text-[var(--fg)]">€{setupFeeNet.toFixed(2)}</span>
+              </div>
+            )}
+            {coupon && (
+              <div className="flex justify-between text-[var(--fg-muted)]">
+                <span>Discount ({coupon.code})</span>
+                <span className="font-mono text-[var(--fg)]">−€{couponDiscount.toFixed(2)}</span>
               </div>
             )}
             <div className="flex justify-between text-[var(--fg-muted)]">

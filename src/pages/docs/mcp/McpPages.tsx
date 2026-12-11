@@ -67,6 +67,7 @@ const TOOL_GROUPS: Array<{ id: string; title: Bi; tools: Tool[] }> = [
     tools: [
       { name: 'vaultscope_order_ocd_app', perm: 'orders:ocd', params: 'app_slug, tier, env?, hostname?, group_id?, target_node_id?, promo_code?', does: { en: 'Order an OCD app. Paid orders return a checkout link.', de: 'OCD-App bestellen. Bezahlte Bestellungen liefern einen Checkout-Link.' } },
       { name: 'vaultscope_order_product', perm: 'orders:create', params: 'product_id, billing_cycle?, config_options?, config?, hostname?, promo_code?, order_notes?', does: { en: 'Order any product. Paid orders return a checkout link.', de: 'Beliebiges Produkt bestellen. Bezahlte Bestellungen liefern einen Checkout-Link.' } },
+      { name: 'vaultscope_check_coupon', perm: 'orders:create | orders:ocd', params: 'product_id, promo_code, billing_cycle?, config_options?', does: { en: 'Check a discount code and see the price with it. Reserves nothing.', de: 'Rabattcode prüfen und den Preis damit sehen. Reserviert nichts.' } },
     ],
   },
   {

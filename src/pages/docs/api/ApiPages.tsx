@@ -106,6 +106,7 @@ const ENDPOINTS: Array<{ id: string; title: Bi; rows: Row[] }> = [
     title: { en: 'Orders', de: 'Bestellungen' },
     rows: [
       ['POST', '/orders', 'orders:create | orders:ocd', { en: 'Place an order. Paid orders from a key return 402 with a checkout link.', de: 'Bestellung aufgeben. Bezahlte Bestellungen per Schlüssel liefern 402 mit Checkout-Link.' }],
+      ['POST', '/orders/coupon-preview', 'orders:create | orders:ocd', { en: 'Check a discount code for a product and see the price with it. Reserves nothing.', de: 'Rabattcode für ein Produkt prüfen und den Preis damit sehen. Reserviert nichts.' }],
       ['POST', '/dedicated/products/{id}/quote', 'orders:create', { en: 'Price a dedicated configuration.', de: 'Preis einer dedizierten Konfiguration.' }],
     ],
   },
@@ -421,7 +422,7 @@ export const ApiOrdersPage = () => {
           <dl className="vs-doc-rows">
             <div><dt><code>product_id</code></dt><dd>{t('UUID from GET /catalog. For OCD, pick the tier product whose target is ocd-starter, ocd-standard or ocd-pro.', 'UUID aus GET /catalog. Für OCD das Tarifprodukt mit target ocd-starter, ocd-standard oder ocd-pro wählen.')}</dd></div>
             <div><dt><code>billing_cycle</code></dt><dd><code>monthly</code>, <code>quarterly</code>, <code>semiannually</code>, <code>annually</code>, <code>triennially</code> {t('(if the product offers it)', '(sofern angeboten)')}</dd></div>
-            <div><dt><code>promo_code</code></dt><dd>{t('Optional. Invalid codes fail with 400.', 'Optional. Ungültige Codes scheitern mit 400.')}</dd></div>
+            <div><dt><code>promo_code</code></dt><dd>{t('Optional discount code. Codes that are not valid for this order fail with 400 and the reason. Check one first with POST /orders/coupon-preview. The checkout link shows the discounted price.', 'Optionaler Rabattcode. Codes, die für diese Bestellung nicht gelten, scheitern mit 400 und dem Grund. Vorher prüfen mit POST /orders/coupon-preview. Der Checkout-Link zeigt den rabattierten Preis.')}</dd></div>
             <div><dt><code>config</code></dt><dd>{t('Product-specific. OCD: app_slug (or custom_compose_yaml on your own node), env, ocd_group_id, ocd_target_node_id.', 'Produktspezifisch. OCD: app_slug (oder custom_compose_yaml auf eigenem Node), env, ocd_group_id, ocd_target_node_id.')}</dd></div>
           </dl>
         </Split>

@@ -83,12 +83,19 @@ export function Checkout() {
     setBusy(true);
     setError('');
     try {
-      const res = await api.post<{ client_secret?: string }>('/storefront/orders/create-payment-intent', {
+      const res = await api.post<{ client_secret?: string | null; free?: boolean }>('/storefront/orders/create-payment-intent', {
         product_id: data.product_id,
         billing_cycle: data.payload.billing_cycle,
         config_options: data.payload.config_options,
         config: data.payload.config,
+        ...(typeof data.payload.promo_code === 'string' ? { promo_code: data.payload.promo_code } : {}),
       });
+      if (res?.free) {
+        // Nothing to pay after the discount.
+        setBusy(false);
+        await placeOrder();
+        return;
+      }
       if (!res?.client_secret) throw new Error('Payment could not be started');
       setClientSecret(res.client_secret);
       setStep('pay');

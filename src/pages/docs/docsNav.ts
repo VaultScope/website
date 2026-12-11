@@ -306,8 +306,8 @@ export const DOCS_NAV: DocsNavGroup[] = [
         path: '/docs/mcp/tools',
         label: { en: 'Tool reference', de: 'Tool-Referenz' },
         summary: {
-          en: 'All 28 tools with inputs, the permission each needs, and confirmation rules.',
-          de: 'Alle 28 Tools mit Eingaben, nötiger Berechtigung und Bestätigungsregeln.',
+          en: 'All 29 tools with inputs, the permission each needs, and confirmation rules.',
+          de: 'Alle 29 Tools mit Eingaben, nötiger Berechtigung und Bestätigungsregeln.',
         },
       },
       {
