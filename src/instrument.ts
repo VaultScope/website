@@ -14,7 +14,7 @@ const environment =
   (import.meta.env.DEV ? 'development' : 'production');
 
 const SENSITIVE_ROUTE_RE =
-  /^(?:\/de)?\/(?:dashboard|login|register|verify-email)(?:\/|$)/i;
+  /^(?:\/de)?\/(?:dashboard|login|register|verify-email|reset-password)(?:\/|$)/i;
 
 function isSensitivePathname(): boolean {
   if (typeof window === 'undefined') return false;
@@ -78,6 +78,10 @@ if (typeof window !== 'undefined' && dsn && !isTest) {
         maskAllText: true,
         blockAllMedia: true,
         maskAllInputs: true,
+        beforeAddRecordingEvent(event) {
+          if (isSensitivePathname()) return null;
+          return event;
+        },
       }),
     );
   }

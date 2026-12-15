@@ -132,7 +132,8 @@ describe('DashboardLayout auth & session hygiene', () => {
         body: JSON.stringify({ code: 'abc1234567890abcdef' }),
       }),
     );
-    expect(localStorage.getItem('vs_token')).toBe('exchanged.jwt.token');
+    expect(localStorage.getItem('vs_token')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('vs_claims') || '{}').sub).toBe('u-imp');
     expect(localStorage.getItem('vs_impersonating')).toBe('true');
   });
 

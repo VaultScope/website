@@ -49,7 +49,7 @@ export function Login() {
   const completeSignIn = (data: any, identifier: string) => {
     const { token, claims, name, username, email_verified } = data;
     localStorage.removeItem('vs_impersonating');
-    localStorage.setItem('vs_token', token);
+    localStorage.removeItem('vs_token');
     const resolvedUsername =
       username ||
       claims?.username ||

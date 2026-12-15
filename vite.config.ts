@@ -36,7 +36,25 @@ export default defineConfig(({ mode }) => {
         '/api/listmonk': {
           target: listmonkUrl,
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api\/listmonk/, '')
+          rewrite: (path) => path.replace(/^\/api\/listmonk/, ''),
+          bypass: (req, res) => {
+            const urlPath = (req.url || '').split('?')[0];
+            if (req.method !== 'POST' || urlPath !== '/api/listmonk/api/public/subscription') {
+              if (res) {
+                res.statusCode = 403;
+                res.end('Forbidden');
+              }
+              return false;
+            }
+            return undefined;
+          },
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => {
+              for (const h of ['cookie', 'authorization', 'x-csrf-token', 'cf-connecting-ip', 'sentry-trace', 'baggage']) {
+                proxyReq.removeHeader(h);
+              }
+            });
+          },
         },
         '/api': {
           target: 'http://localhost:3000',

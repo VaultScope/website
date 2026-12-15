@@ -276,7 +276,7 @@ export function ProfileBilling() {
           window.location.hostname.endsWith('.vaultscope.de'))
           ? '/api'
           : import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-      const res = await fetch(`${API_BASE}/storefront/invoices/${invoiceId}/pdf`, {
+      const res = await fetch(`${API_BASE}/storefront/invoices/${encodeURIComponent(invoiceId)}/pdf`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: 'include',
       });

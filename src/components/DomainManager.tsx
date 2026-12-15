@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, ExternalLink, Globe, Plus, RefreshCw, Star, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
+import { sanitizeSafeUrl } from '../lib/auth';
 import { joinAddress } from '../lib/gameServers';
 import { useToast } from './Toast';
 import { DomainAddonCheckoutModal } from './DomainAddonCheckoutModal';
@@ -268,6 +269,7 @@ export function DomainManager({
               const own = d.domain_type === 'custom_domain';
               const routePort = d.target_port || gamePort || null;
               const address = isGame ? joinAddress(d.domain, routePort, d.srv_service ?? srvService) : `https://${d.domain}`;
+              const safeHref = !isGame && d.dns_verified ? sanitizeSafeUrl(address, false, ['https:']) : null;
               const ip = gameIp || d.routing_target.split(':')[0];
               return (
                 <li key={d.id} className="px-5 py-3.5 space-y-3">
@@ -276,9 +278,9 @@ export function DomainManager({
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
                         <span className="font-mono text-sm font-semibold text-[var(--fg)] truncate">{address}</span>
                         <CopyButton value={isGame ? address : d.domain} label={`Copy ${d.domain}`} />
-                        {!isGame && d.dns_verified && (
+                        {safeHref && (
                           <a
-                            href={address}
+                            href={safeHref}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open ${d.domain}`}

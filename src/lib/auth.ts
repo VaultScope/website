@@ -191,11 +191,14 @@ export async function redirectToLogin(customRedirect?: string) {
 
 export function logout() {
   const token = typeof window !== 'undefined' ? localStorage.getItem('vs_token') : null;
-  if (token && typeof fetch === 'function') {
+  const shouldRevoke = Boolean(token) || isAuthenticated();
+  if (shouldRevoke && typeof fetch === 'function') {
     try {
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
       void fetch(`${resolveAuthApiBase()}/auth/logout`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        headers,
         credentials: 'include',
         keepalive: true,
       }).catch(() => {});

@@ -59,9 +59,25 @@ export function OcdLogin() {
         code_challenge_method: params.get('code_challenge_method') ?? undefined,
       })
       .then(({ redirect }) => {
-        // The API only ever returns its configured panel callback.
-        if (!/^https?:\/\//i.test(redirect)) throw new Error(s.failed);
-        window.location.replace(redirect);
+        // Validate the server-returned callback against the configured panel origin.
+        const panelOrigin = new URL(
+          (import.meta.env.VITE_OCD_PANEL_URL as string | undefined) || 'https://ocd.vaultscope.de',
+        ).origin;
+        let parsed: URL;
+        try {
+          parsed = new URL(redirect);
+        } catch {
+          throw new Error(s.failed);
+        }
+        if (
+          parsed.protocol !== 'https:' ||
+          parsed.origin !== panelOrigin ||
+          parsed.username ||
+          parsed.password
+        ) {
+          throw new Error(s.failed);
+        }
+        window.location.replace(parsed.href);
       })
       .catch((err) => setFailed(errorText(err) || s.failed));
   }, [params, s]);

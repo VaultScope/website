@@ -10,7 +10,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
-import { sanitizeSafeUrl } from '../../lib/auth';
+import { isAuthenticated, sanitizeSafeUrl } from '../../lib/auth';
 import { classifyService, managePath } from '../../lib/serviceKind';
 
 const API_BASE =
@@ -49,8 +49,7 @@ export function SupportDetail() {
 
   useEffect(() => {
     if (!id || typeof EventSource === 'undefined') return;
-    const token = localStorage.getItem('vs_token');
-    if (!token) return;
+    if (!isAuthenticated() && !localStorage.getItem('vs_token')) return;
 
     let cancelled = false;
     let es: EventSource | null = null;

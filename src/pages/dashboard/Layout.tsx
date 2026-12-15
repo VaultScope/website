@@ -88,7 +88,6 @@ export function DashboardLayout() {
     const exchangeCode = async () => {
       try {
         const hasActiveOwnSession =
-          Boolean(localStorage.getItem('vs_token')) &&
           isAuthenticated() &&
           localStorage.getItem('vs_impersonating') !== 'true';
         if (
@@ -102,7 +101,7 @@ export function DashboardLayout() {
         }
 
         const res = await api.post<{
-          token: string;
+          token?: string;
           claims: AuthClaims & { username?: string };
           username?: string;
           name?: string;
@@ -110,13 +109,12 @@ export function DashboardLayout() {
 
         if (cancelled) return;
         if (
-          res?.token &&
           res?.claims &&
           res.claims.audience === 'storefront' &&
           typeof res.claims.exp === 'number' &&
           res.claims.exp * 1000 > Date.now()
         ) {
-          localStorage.setItem('vs_token', res.token);
+          localStorage.removeItem('vs_token');
           localStorage.setItem('vs_impersonating', 'true');
           if (res.name) localStorage.setItem('vs_user_name', res.name);
           if (res.username || res.claims.username) {
@@ -147,7 +145,6 @@ export function DashboardLayout() {
     };
   }, [pendingImpersonateCode]);
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('vs_token') : null;
   const isImpersonating =
     typeof window !== 'undefined' && localStorage.getItem('vs_impersonating') === 'true';
   const rawClaims = typeof window !== 'undefined' ? localStorage.getItem('vs_claims') : null;
@@ -159,7 +156,7 @@ export function DashboardLayout() {
       claims = null;
     }
   }
-  const authenticated = Boolean(token) && isAuthenticated();
+  const authenticated = isAuthenticated();
   const storedUsername = getStoredUsername() || claims?.username;
   // Same name the public navbar shows: full name first, then @username, then email.
   const storedFullName = typeof window !== 'undefined' ? localStorage.getItem('vs_user_name') : null;
