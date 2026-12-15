@@ -150,7 +150,7 @@ describe('ProfileBilling', () => {
     renderComponent();
 
     await waitFor(() => {
-      expect(screen.getByText('No active subscriptions')).toBeDefined();
+      expect(screen.getByText('No active service subscriptions')).toBeDefined();
     });
   });
 

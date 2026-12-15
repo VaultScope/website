@@ -156,6 +156,79 @@ describe('PartnerLanding', () => {
     expect(screen.getAllByText('€5.99 / mo').length).toBeGreaterThanOrEqual(2);
   });
 
+  it('shows the full price including a bundled Domain Add-On', async () => {
+    const payload = {
+      partner: {
+        id: 'p-n',
+        slug: 'nodvard-deck',
+        name: 'Nodvard',
+        trial_days: 31,
+        ocd_template_slug: 'nodvard-deck',
+        addon_grant_type: 'ocd_domain',
+        addon_grant_months: 1,
+      },
+      product: {
+        id: 'prod-n',
+        name: 'OCD Container Starter',
+        slug: 'ocd-starter',
+        category: 'ocd',
+        provider: 'ocd_engine',
+        target: 'starter',
+        specs: {},
+        price: '2.49',
+        billing_cycle: 'monthly',
+      },
+    };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => payload }));
+
+    const { PartnerLanding } = await import('./PartnerLanding');
+    render(
+      <MemoryRouter initialEntries={['/ps/nodvard-deck']}>
+        <LanguageProvider>
+          <Routes>
+            <Route path="/ps/:partner" element={<PartnerLanding />} />
+          </Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    const full = await screen.findByTestId('partner-full-price');
+    expect(full.textContent).toContain('€2.49 / mo');
+    expect(full.textContent).toContain('Domain Add-On (free for 1 month)');
+    expect(full.textContent).toContain('€1.99 / mo');
+    expect(full.textContent).toContain('Full price€4.48 / mo');
+    expect(full.textContent).toContain('never charged automatically');
+    const cta = screen.getByTestId('partner-cta-pricing-summary');
+    expect(cta.textContent).toContain('€0.00 for 1 month');
+    expect(cta.textContent).toContain('€4.48 / mo');
+  });
+
+  it('shows no add-on price when the partner bundles none', async () => {
+    const payload = {
+      partner: { id: 'p-f', slug: 'fthr', name: 'FTHR', trial_days: 31 },
+      product: {
+        id: 'prod-f', name: 'SFTP - Basic', slug: 'sftp', category: 'Storage', provider: 'sftpgo',
+        target: 'sftp-150', specs: {}, price: '2.99', billing_cycle: 'monthly',
+      },
+    };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => payload }));
+
+    const { PartnerLanding } = await import('./PartnerLanding');
+    render(
+      <MemoryRouter initialEntries={['/ps/fthr']}>
+        <LanguageProvider>
+          <Routes>
+            <Route path="/ps/:partner" element={<PartnerLanding />} />
+          </Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('SFTP - Basic')).toBeDefined();
+    expect(screen.queryByTestId('partner-full-price')).toBeNull();
+    expect(screen.queryByText(/^Free$/)).toBeNull();
+  });
+
   it('explicitly renders German after-trial renewal pricing incl. VAT on /de/ps/:partner', async () => {
     const mockPayload = {
       partner: {

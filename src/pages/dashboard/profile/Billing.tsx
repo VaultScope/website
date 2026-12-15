@@ -19,6 +19,7 @@ import {
 import { api } from '../../../lib/api';
 import { LoadError } from '../../../components/LoadError';
 import { useToast } from '../../../components/Toast';
+import { DomainAddonBillingRow } from '../../../components/DomainAddonBillingRow';
 
 interface InvoicePaymentModalProps {
   invoice: any;
@@ -526,7 +527,7 @@ export function ProfileBilling() {
         </div>
         {!billingInfo?.subscriptions || billingInfo.subscriptions.length === 0 ? (
           <div className="py-6 text-center text-xs text-[var(--fg-faint)]">
-            No active subscriptions
+            No active service subscriptions
           </div>
         ) : (
           <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
@@ -560,6 +561,9 @@ export function ProfileBilling() {
             ))}
           </div>
         )}
+        <div className="border-t border-[var(--line)] empty:hidden">
+          <DomainAddonBillingRow />
+        </div>
       </div>
 
       {/* Invoices */}

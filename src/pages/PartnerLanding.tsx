@@ -95,6 +95,9 @@ function formatPostTrialTaxNote(
     : `incl. ${taxRatePercent}% VAT (€${netPrice.toFixed(2)} net)`;
 }
 
+/** Net monthly price of the account-wide Domain Add-On (matches the API's `resolve_addon_pricing`). */
+const DOMAIN_ADDON_NET_EUR = 1.99;
+
 const IGNORED_SPEC_KEYS = new Set([
   'detail',
   'cpu_cores',
@@ -375,6 +378,16 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
   const specs = (product.specs || {}) as Record<string, any>;
   const displaySpecs = buildCleanDisplaySpecs(specs, partner, isDe);
   const formattedPostTrialPrice = `€${monthlyPriceVat} ${billingLabel}`;
+  // A bundled add-on is free only for its granted months; show what the whole package is worth.
+  const grantMonths =
+    partner.addon_grant_type === 'ocd_domain' && partner.addon_grant_months ? partner.addon_grant_months : 0;
+  const hasAddonGrant = grantMonths > 0;
+  const effectiveTaxRate = smallBusinessExempt ? 0 : taxRatePercent;
+  const addonPriceVat = (DOMAIN_ADDON_NET_EUR * (1 + effectiveTaxRate / 100)).toFixed(2);
+  const fullPriceVat = (Number(monthlyPriceVat) + Number(addonPriceVat)).toFixed(2);
+  const grantMonthsLabel = isDe
+    ? `${grantMonths} ${grantMonths === 1 ? 'Monat' : 'Monate'}`
+    : `${grantMonths} ${grantMonths === 1 ? 'month' : 'months'}`;
   const isStorageProduct =
     (product.category || '').toLowerCase().includes('storage') ||
     (product.category || '').toLowerCase().includes('sftp') ||
@@ -449,6 +462,13 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                   : `After trial: €${monthlyPriceVat} ${billingLabel}`}
               </span>
               <span className="text-[var(--fg-muted)] font-sans">({taxNote})</span>
+              {hasAddonGrant && (
+                <span className="text-[var(--fg-muted)] font-sans">
+                  {isDe
+                    ? `+ Domain-Add-On (€${addonPriceVat} / Monat) ${grantMonthsLabel} gratis`
+                    : `+ Domain Add-On (€${addonPriceVat} / mo) free for ${grantMonthsLabel}`}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -592,10 +612,16 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                         </span>
                         <div className="flex items-baseline gap-2.5 font-mono">
                           <span className="text-2xl font-bold text-[var(--fg)] tabular-nums">€0.00</span>
-                          <span className="text-sm line-through text-[var(--fg-faint)] tabular-nums">€{monthlyPriceVat}</span>
+                          <span className="text-sm line-through text-[var(--fg-faint)] tabular-nums">
+                            €{hasAddonGrant ? fullPriceVat : monthlyPriceVat}
+                          </span>
                         </div>
                         <p className="text-xs text-[var(--fg-muted)]">
                           {isDe ? 'Keine Vorauszahlung heute' : 'Zero payment due today'}
+                          {hasAddonGrant &&
+                            (isDe
+                              ? ` · inkl. Domain-Add-On für ${grantMonthsLabel}`
+                              : ` · Domain Add-On included for ${grantMonthsLabel}`)}
                         </p>
                       </div>
 
@@ -621,6 +647,34 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                       <span className="text-2xl font-bold text-[var(--fg)] font-mono">
                         {isDe ? 'Kostenlos' : 'Free'}
                       </span>
+                    </div>
+                  )}
+                  {priceNum > 0 && hasAddonGrant && (
+                    <div data-testid="partner-full-price" className="border-t border-[var(--line)] p-5 space-y-2 text-xs font-mono">
+                      <span className="text-xs uppercase tracking-wider text-[var(--fg-faint)] block">
+                        {isDe ? 'Voller Preis des Pakets' : 'Full price of this package'}
+                      </span>
+                      <div className="flex justify-between gap-3 text-[var(--fg-muted)]">
+                        <span>{product.name}</span>
+                        <span className="text-[var(--fg)] tabular-nums">€{monthlyPriceVat} {billingLabel}</span>
+                      </div>
+                      <div className="flex justify-between gap-3 text-[var(--fg-muted)]">
+                        <span>
+                          {isDe
+                            ? `Domain-Add-On (${grantMonthsLabel} gratis)`
+                            : `Domain Add-On (free for ${grantMonthsLabel})`}
+                        </span>
+                        <span className="text-[var(--fg)] tabular-nums">€{addonPriceVat} / {isDe ? 'Monat' : 'mo'}</span>
+                      </div>
+                      <div className="flex justify-between gap-3 pt-2 border-t border-[var(--line)] text-[var(--fg)] font-semibold">
+                        <span>{isDe ? 'Voller Preis' : 'Full price'}</span>
+                        <span className="tabular-nums">€{fullPriceVat} / {isDe ? 'Monat' : 'mo'}</span>
+                      </div>
+                      <p className="font-sans text-[var(--fg-muted)] leading-relaxed">
+                        {isDe
+                          ? `Das Domain-Add-On endet nach ${grantMonthsLabel} von selbst und wird nicht automatisch berechnet. Wer es behalten will, bucht es für €${addonPriceVat} / Monat und kann es jederzeit getrennt vom Tarif unter Abrechnung kündigen.`
+                          : `The Domain Add-On ends on its own after ${grantMonthsLabel} and is never charged automatically. To keep it, book it for €${addonPriceVat} / mo; you can cancel it at any time under Billing, separately from your plan.`}
+                      </p>
                     </div>
                   )}
                 </div>
@@ -691,6 +745,22 @@ export function PartnerLanding({ defaultPartnerSlug }: { defaultPartnerSlug?: st
                         <div className="text-xs text-[var(--fg-faint)] text-right">
                           {taxNote}
                         </div>
+                        {hasAddonGrant && (
+                          <>
+                            <div className="flex justify-between gap-3">
+                              <span>{isDe ? 'Domain-Add-On:' : 'Domain Add-On:'}</span>
+                              <span className="font-medium text-[var(--fg)] font-mono tabular-nums">
+                                {isDe ? `€0.00 für ${grantMonthsLabel}` : `€0.00 for ${grantMonthsLabel}`}
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-3">
+                              <span>{isDe ? 'Voller Preis inkl. Add-On:' : 'Full price incl. add-on:'}</span>
+                              <span className="font-medium text-[var(--fg)] font-mono tabular-nums">
+                                €{fullPriceVat} / {isDe ? 'Monat' : 'mo'}
+                              </span>
+                            </div>
+                          </>
+                        )}
                       </>
                     )}
                   </div>
