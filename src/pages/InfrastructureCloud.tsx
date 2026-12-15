@@ -9,6 +9,9 @@ import {
 } from '../lib/seoSchema';
 import { SeoHead } from '../components/SeoHead';
 import { useCatalogProducts } from '../lib/catalog';
+import { BACKDROPS } from '../assets/backgrounds';
+import { DashboardShowcase } from '../components/DashboardShowcase';
+import { VPS_SHOWCASE } from '../data/dashboardShowcases';
 
 const stripHighlight = (str: string) => str.replace(/\*/g, '');
 
@@ -63,6 +66,7 @@ export const InfrastructureCloud = () => {
         secondaryCta={t.common.getInTouch}
         secondaryLink="/company/contact/"
         align="left"
+        backdrop={BACKDROPS.vps}
       />
 
       {/* Live Cloud VPS Catalog — Pure Page Surface */}
@@ -199,6 +203,9 @@ export const InfrastructureCloud = () => {
           )}
         </div>
       </section>
+
+      {/* What the dashboard looks like (real screenshots) */}
+      <DashboardShowcase showcase={VPS_SHOWCASE} />
 
       {/* Architecture & Use Cases — Divided Two-Column Structural Split */}
       <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">

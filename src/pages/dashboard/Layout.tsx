@@ -6,12 +6,12 @@ import {
   Server,
   HardDrive,
   Cpu,
+  Gamepad2,
   FolderLock,
   LifeBuoy,
   KeyRound,
   User,
   LogOut,
-  Plus,
   Sun,
   Moon,
   Menu,
@@ -23,6 +23,7 @@ import {
   PanelLeftOpen,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { NewServiceButton } from '../../components/NewServiceButton';
 import { useTheme } from '../../hooks/useTheme';
 import { getStoredUsername } from '../../lib/quickNav';
 import {
@@ -40,6 +41,7 @@ const navItems = [
   { name: 'VPS', path: '/dashboard/vps', icon: Server },
   { name: 'Dedicated', path: '/dashboard/ds', icon: HardDrive, beta: true },
   { name: 'OCD', path: '/dashboard/odp', icon: Cpu, beta: true },
+  { name: 'Game Servers', path: '/dashboard/games', icon: Gamepad2 },
   { name: 'SFTP', path: '/dashboard/sftp', icon: FolderLock },
   { name: 'Support', path: '/dashboard/support', icon: LifeBuoy },
   { name: 'API', path: '/dashboard/api', icon: KeyRound },
@@ -404,7 +406,6 @@ export function DashboardLayout() {
                     {!sidebarCollapsed && (
                       <>
                         <span className="truncate">{item.name}</span>
-                        {item.beta && <span className="vs-tag-beta ml-auto">Beta</span>}
                       </>
                     )}
                   </Link>
@@ -426,7 +427,6 @@ export function DashboardLayout() {
                   }`}
                 >
                   <span>{item.name}</span>
-                  {item.beta && <span className="vs-tag-beta">Beta</span>}
                 </div>
               );
             })}
@@ -489,13 +489,7 @@ export function DashboardLayout() {
 
               {/* Right Operational Actions */}
               <div className="flex items-center gap-1.5 shrink-0">
-                <Link
-                  to="/dashboard/new"
-                  className="vs-btn-primary h-8 px-3 text-xs rounded-md"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Deploy</span>
-                </Link>
+                <NewServiceButton />
 
                 <button
                   type="button"
@@ -632,7 +626,6 @@ export function DashboardLayout() {
                     >
                       <Icon className="w-4 h-4 text-[var(--fg-secondary)]" />
                       <span>{item.name}</span>
-                      {item.beta && <span className="vs-tag-beta">Beta</span>}
                     </Link>
                   );
                 })}
@@ -647,7 +640,9 @@ export function DashboardLayout() {
           </header>
 
           {/* Main Control Plane Workspace */}
-          <main className="flex-1 w-full vs-container-wide py-7 sm:py-9">
+          <main
+            className="flex-1 w-full vs-container-wide !max-w-[1920px] py-7 sm:py-9"
+          >
             <Outlet />
           </main>
         </div>

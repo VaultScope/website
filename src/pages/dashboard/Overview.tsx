@@ -1,18 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
-  ArrowUpRight,
   Server,
   HardDrive,
   Cpu,
+  Gamepad2,
   FolderLock,
   SlidersHorizontal,
   AlertTriangle,
   Clock,
+  CreditCard,
+  LifeBuoy,
+  Activity,
+  Info,
+  type LucideIcon,
 } from 'lucide-react';
 import { api } from '../../lib/api';
-import { classifyService, managePath as managePathFor } from '../../lib/serviceKind';
+import { classifyService, managePath as managePathFor, SERVICE_KIND_LABEL, type ServiceKind } from '../../lib/serviceKind';
+import { ServiceBadge, ServiceCard, ServiceGrid, type ServiceColumn } from '../../components/ServiceCard';
+import { formatDate, formatMonthly } from '../../lib/serviceDisplay';
+import { gameFromSlug, gameIconUrl } from '../../lib/gameServers';
 import { LoadError } from '../../components/LoadError';
 import { getQuickNavItems, type QuickNavItem } from '../../lib/quickNav';
 import { getOrderStateDisplay } from '../../lib/orderState';
@@ -32,6 +40,85 @@ interface ServiceItem {
   price?: string;
   billing_cycle?: string;
   next_due?: string | null;
+  ocd_template_slug?: string | null;
+}
+
+const OVERVIEW_COLUMNS: ServiceColumn[] = [
+  { label: 'Type' },
+  { label: 'Address', wide: true, secondary: true },
+  { label: 'Price' },
+  { label: 'Next renewal' },
+];
+
+const KIND_ICON: Record<ServiceKind, LucideIcon> = {
+  vps: Server,
+  dedicated: HardDrive,
+  ocd: Cpu,
+  game: Gamepad2,
+  storage: FolderLock,
+  unknown: Server,
+};
+
+interface TicketItem {
+  id: string;
+  ticket_number?: string;
+  subject: string;
+  status: string;
+  updated_at?: string;
+}
+
+interface ActivityItem {
+  id: string;
+  action?: string;
+  detail?: string;
+  created_at: string;
+}
+
+const TICKET_STATUS_LABEL: Record<string, string> = {
+  open: 'Open',
+  in_progress: 'In progress',
+  waiting_customer: 'Waiting for you',
+};
+
+function timeAgo(iso?: string): string {
+  if (!iso) return '';
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? 'yesterday' : `${days} days ago`;
+}
+
+/** Right-hand panel card on wide screens: a titled block with a link to its full page. */
+function RailCard({
+  icon: Icon,
+  title,
+  link,
+  linkLabel,
+  children,
+}: {
+  icon: typeof Activity;
+  title: string;
+  link: string;
+  linkLabel: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="vs-card overflow-hidden">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--line)]">
+        <h2 className="flex items-center gap-2 text-xs font-medium text-[var(--fg-secondary)]">
+          <Icon className="w-3.5 h-3.5 text-[var(--fg-faint)]" />
+          {title}
+        </h2>
+        <Link to={link} className="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors">
+          {linkLabel} →
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
 }
 
 interface CatalogProduct {
@@ -49,6 +136,8 @@ export function DashboardOverview() {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [catalog, setCatalog] = useState<Record<string, CatalogProduct>>({});
   const [billingInfo, setBillingInfo] = useState<any>(null);
+  const [tickets, setTickets] = useState<TicketItem[]>([]);
+  const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [taxPolicy, setTaxPolicy] = useState<TaxPolicy>(DEFAULT_TAX_POLICY);
   const [loading, setLoading] = useState(true);
   const [quickNavItems, setQuickNavItems] = useState<QuickNavItem[]>(() => getQuickNavItems());
@@ -67,7 +156,9 @@ export function DashboardOverview() {
       api.get('/storefront/catalog').catch(() => []),
       api.get('/storefront/billing').catch(() => null),
       api.get('/storefront/config').catch(() => null),
-    ]).then(([srvRes, catData, billData, cfgData]) => {
+      api.get('/storefront/tickets').catch(() => []),
+      api.get('/storefront/activity?limit=6').catch(() => []),
+    ]).then(([srvRes, catData, billData, cfgData, ticketData, activityData]) => {
       if (!active) return;
       const srvData = srvRes.d;
       setLoadFailed(!srvRes.ok);
@@ -83,6 +174,8 @@ export function DashboardOverview() {
         setBillingInfo(billData);
       }
       setTaxPolicy(parseTaxPolicy(cfgData));
+      setTickets(Array.isArray(ticketData) ? ticketData : []);
+      setActivity(Array.isArray(activityData) ? activityData.slice(0, 6) : []);
       setLoading(false);
     });
     return () => {
@@ -124,8 +217,6 @@ export function DashboardOverview() {
   const hasUnpaidInvoices = Boolean(billingInfo?.has_unpaid_invoices);
   const upcomingRenewalsCount = Number(billingInfo?.upcoming_renewals_count || 0);
 
-  const KIND_ICON = { storage: FolderLock, dedicated: HardDrive, ocd: Cpu, vps: Server, unknown: Server } as const;
-
   if (deploySlug) {
     const target =
       deployMode === 'vps'
@@ -148,10 +239,6 @@ export function DashboardOverview() {
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <Link to="/dashboard/support" className="vs-btn-secondary h-8.5 px-3.5 text-xs">
             View tickets
-          </Link>
-          <Link to="/dashboard/new" className="vs-btn-primary h-8.5 px-3.5 text-xs">
-            <Plus className="w-3.5 h-3.5" />
-            <span>Order New</span>
           </Link>
         </div>
       </div>
@@ -265,8 +352,9 @@ export function DashboardOverview() {
         </div>
       </div>
 
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem] items-start">
       {/* Deployed Services Table / Ledger */}
-      <div className="space-y-3">
+      <div className="space-y-3 min-w-0">
         <div className="flex items-center justify-between">
           <h2 className="text-xs font-medium text-[var(--fg-secondary)]">
             Deployed Infrastructure &amp; Orders
@@ -306,81 +394,136 @@ export function DashboardOverview() {
             </div>
           </div>
         ) : (
-          <div className="vs-card divide-y divide-[var(--line)] overflow-hidden">
+          <ServiceGrid label="Your services" columns={OVERVIEW_COLUMNS}>
             {activeServices.map((service) => {
               const prod = service.product_id ? catalog[service.product_id] : undefined;
               const kind = classifyService(service, prod);
-              const managePath = managePathFor(kind, service.id);
-              const Icon = KIND_ICON[kind];
-              const isHealthy = service.status === 'running' || service.status === 'active';
-              const isPending = service.status === 'provisioning' || service.status === 'pending';
+              const title = service.name || service.hostname || `srv-${service.id.slice(0, 8)}`;
+              const icon = kind === 'game' ? gameIconUrl(gameFromSlug(service.ocd_template_slug)) : null;
+              const orderState =
+                service.order_state && service.order_state !== 'active' ? getOrderStateDisplay(service.order_state) : null;
+              const price = Number.parseFloat(service.price || '0');
 
               return (
-                <div
+                <ServiceCard
                   key={service.id}
-                  className="group hover:bg-[var(--bg-elevated)]/60 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+                  icon={KIND_ICON[kind]}
+                  logoUrl={icon}
+                  logoFill={Boolean(icon)}
+                  title={title}
+                  subtitle={prod?.name && prod.name !== title ? prod.name : undefined}
+                  href={managePathFor(kind, service.id)}
+                  status={service.status}
+                  badges={orderState ? <ServiceBadge tone="warn">{orderState.shortLabel}</ServiceBadge> : undefined}
+                  facts={[
+                    { label: 'Type', value: SERVICE_KIND_LABEL[kind] },
+                    {
+                      label: 'Address',
+                      value: service.hostname && service.hostname !== title ? service.hostname : service.ip || '—',
+                      mono: true,
+                    },
+                    {
+                      label: 'Price',
+                      value: formatMonthly(price > 0 ? grossOf(price, taxPolicy) : 0, service.billing_cycle),
+                      mono: true,
+                    },
+                    { label: 'Next renewal', value: formatDate(service.next_due), mono: true },
+                  ]}
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <Icon className="w-4 h-4 text-[var(--fg-faint)] group-hover:text-[var(--fg)] transition-colors shrink-0" />
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`w-2 h-2 rounded-full shrink-0 ${
-                            isHealthy
-                              ? 'bg-[var(--ok)]'
-                              : isPending
-                                ? 'bg-[var(--warn)] animate-pulse'
-                                : 'bg-[var(--err)]'
-                          }`}
-                        />
-                        <span className="text-sm font-medium text-[var(--fg)] font-mono truncate">
-                          {service.hostname || service.name || `srv-${service.id.slice(0, 8)}`}
-                        </span>
-                        <span className="vs-tag uppercase">{service.status}</span>
-                        {service.order_state && (
-                          <span
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded ${getOrderStateDisplay(service.order_state).badgeClass}`}
-                          >
-                            {getOrderStateDisplay(service.order_state).label}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--fg-faint)] mt-1">
-                        <span>{prod?.name || service.name || 'Infrastructure Node'}</span>
-                        {service.order_state_note && (
-                          <span className="text-[var(--fg-muted)]">{service.order_state_note}</span>
-                        )}
-                        {service.ip && (
-                          <span className="font-mono text-[var(--fg-muted)]">{service.ip}</span>
-                        )}
-                        {service.next_due && (
-                          <span className="font-mono">
-                            Due {new Date(service.next_due).toLocaleDateString()}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-3 shrink-0">
-                    {service.price && parseFloat(service.price) > 0 && (
-                      <span className="text-xs font-mono tabular-nums text-[var(--fg-muted)] hidden md:inline">
-                        €{grossOf(parseFloat(service.price), taxPolicy).toFixed(2)}/mo
-                      </span>
-                    )}
-                    <Link
-                      to={managePath}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--line)] text-[var(--fg)] hover:border-[var(--line-strong)] transition-colors"
-                    >
-                      <span>Manage</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-secondary)]" />
-                    </Link>
-                  </div>
-                </div>
+                  {service.order_state_note && (
+                    <p className="flex items-start gap-2 rounded-md bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--fg-muted)]">
+                      <Info className="w-3.5 h-3.5 mt-px shrink-0 text-[var(--fg-faint)]" aria-hidden="true" />
+                      <span>{service.order_state_note}</span>
+                    </p>
+                  )}
+                </ServiceCard>
               );
             })}
-          </div>
+          </ServiceGrid>
         )}
+      </div>
+
+      {!loading && !loadFailed && (
+        <aside className="space-y-4 xl:sticky xl:top-20" aria-label="Account summary">
+          <RailCard icon={CreditCard} title="Billing" link="/dashboard/profile/billing" linkLabel="Invoices">
+            <dl className="divide-y divide-[var(--line)] text-xs">
+              <div className="flex items-center justify-between px-4 py-2.5">
+                <dt className="text-[var(--fg-muted)]">Open balance</dt>
+                <dd
+                  className={`font-mono tabular-nums font-semibold ${
+                    hasOverdueInvoices ? 'text-[var(--err)]' : 'text-[var(--fg)]'
+                  }`}
+                >
+                  {billingInfo?.balance || '€0.00'}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between px-4 py-2.5">
+                <dt className="text-[var(--fg-muted)]">Open invoices</dt>
+                <dd className="font-mono tabular-nums text-[var(--fg)]">
+                  {Number(billingInfo?.open_invoices_count || 0)}
+                  {Number(billingInfo?.overdue_invoices_count || 0) > 0 && (
+                    <span className="text-[var(--err)]"> ({billingInfo.overdue_invoices_count} overdue)</span>
+                  )}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between px-4 py-2.5">
+                <dt className="text-[var(--fg-muted)]">Next charge</dt>
+                <dd className="font-mono tabular-nums text-[var(--fg)]">
+                  {billingInfo?.next_charge ? new Date(billingInfo.next_charge).toLocaleDateString() : '—'}
+                </dd>
+              </div>
+            </dl>
+          </RailCard>
+
+          <RailCard icon={LifeBuoy} title="Open tickets" link="/dashboard/support" linkLabel="Support">
+            {(() => {
+              const open = tickets.filter((t) => t.status !== 'closed').slice(0, 4);
+              if (open.length === 0) {
+                return <p className="px-4 py-3 text-xs text-[var(--fg-faint)]">No open tickets.</p>;
+              }
+              return (
+                <ul className="divide-y divide-[var(--line)]">
+                  {open.map((t) => (
+                    <li key={t.id}>
+                      <Link
+                        to={`/dashboard/support/${t.id}`}
+                        className="block px-4 py-2.5 hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                      >
+                        <div className="text-xs text-[var(--fg)] truncate">{t.subject}</div>
+                        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--fg-faint)]">
+                          <span
+                            className={
+                              t.status === 'waiting_customer' ? 'text-[var(--warn)] font-medium' : undefined
+                            }
+                          >
+                            {TICKET_STATUS_LABEL[t.status] || t.status}
+                          </span>
+                          {t.updated_at && <span>· {timeAgo(t.updated_at)}</span>}
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
+          </RailCard>
+
+          <RailCard icon={Activity} title="Recent activity" link="/dashboard/profile/activity" linkLabel="All activity">
+            {activity.length === 0 ? (
+              <p className="px-4 py-3 text-xs text-[var(--fg-faint)]">Nothing yet.</p>
+            ) : (
+              <ul className="divide-y divide-[var(--line)]">
+                {activity.map((a) => (
+                  <li key={a.id} className="px-4 py-2.5">
+                    <div className="text-xs text-[var(--fg-secondary)] line-clamp-2">{a.detail || a.action}</div>
+                    <div className="mt-0.5 text-[11px] text-[var(--fg-faint)]">{timeAgo(a.created_at)}</div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </RailCard>
+        </aside>
+      )}
       </div>
     </div>
   );

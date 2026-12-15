@@ -1,5 +1,5 @@
-import { render, screen, fireEvent, within } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent, within, act } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { DocsLayout } from './Layout';
 import { DocsOverview } from './Overview';
@@ -39,9 +39,11 @@ describe('DocsLayout', () => {
       for (const group of ['Getting started', 'OCD apps', 'Servers and storage', 'Billing and help', 'REST API', 'MCP server']) {
         expect(within(nav).getByRole('button', { name: new RegExp(group, 'i') })).toBeDefined();
       }
-      expect(within(nav).getByRole('link', { name: 'Create your account' }).getAttribute('href')).toBe('/docs/getting-started/account');
-      expect(within(nav).getByRole('link', { name: 'Permissions and channels' }).getAttribute('href')).toBe('/docs/api/permissions');
-      expect(within(nav).getByRole('link', { name: 'Tool reference' }).getAttribute('href')).toBe('/docs/mcp/tools');
+      // Pages of closed sections are still in the menu, just folded away.
+      const link = (name: string) => within(nav).getByRole('link', { name, hidden: true });
+      expect(link('Create your account').getAttribute('href')).toBe('/docs/getting-started/account');
+      expect(link('Permissions and channels').getAttribute('href')).toBe('/docs/api/permissions');
+      expect(link('Tool reference').getAttribute('href')).toBe('/docs/mcp/tools');
     });
 
     it('no longer offers the internal systems documentation', () => {
@@ -57,18 +59,48 @@ describe('DocsLayout', () => {
       expect(current.getAttribute('aria-current')).toBe('page');
     });
 
-    it('expands and collapses sidebar groups', () => {
-      renderComponent('/docs');
+    it('opens only the section of the current page', () => {
+      renderComponent('/docs/billing');
+      const nav = sidebar();
+      expect(within(nav).getByRole('button', { name: /Billing and help/i }).getAttribute('aria-expanded')).toBe('true');
+      for (const group of ['Getting started', 'OCD apps', 'REST API', 'MCP server']) {
+        expect(within(nav).getByRole('button', { name: new RegExp(group, 'i') }).getAttribute('aria-expanded')).toBe('false');
+      }
+      expect(within(nav).queryByRole('link', { name: 'Permissions and channels' })).toBeNull();
+    });
+
+    it('expands and collapses sidebar groups on click', () => {
+      renderComponent('/docs/billing');
       const groupToggle = within(sidebar()).getByRole('button', { name: /Billing and help/i });
-      expect(groupToggle.getAttribute('aria-expanded')).toBe('true');
-      expect(within(sidebar()).getByText('Billing and invoices')).toBeInTheDocument();
+      expect(within(sidebar()).getByRole('link', { name: 'Billing and invoices' })).toBeDefined();
 
       fireEvent.click(groupToggle);
       expect(groupToggle.getAttribute('aria-expanded')).toBe('false');
-      expect(within(sidebar()).queryByText('Billing and invoices')).toBeNull();
+      expect(within(sidebar()).queryByRole('link', { name: 'Billing and invoices' })).toBeNull();
 
       fireEvent.click(groupToggle);
       expect(groupToggle.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('opens a closed section while the pointer rests on it', () => {
+      vi.useFakeTimers();
+      try {
+        renderComponent('/docs/billing');
+        const toggle = within(sidebar()).getByRole('button', { name: /REST API/i });
+        const section = toggle.parentElement as HTMLElement;
+
+        fireEvent.mouseEnter(section);
+        act(() => {
+          vi.advanceTimersByTime(200);
+        });
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        expect(within(sidebar()).getByRole('link', { name: 'Permissions and channels' })).toBeDefined();
+
+        fireEvent.mouseLeave(section);
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('uses German labels and /de links under /de', () => {

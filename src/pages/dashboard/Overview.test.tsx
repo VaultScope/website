@@ -127,13 +127,14 @@ describe('DashboardOverview', () => {
     });
   });
 
-  it('renders "Order New" button linking to /dashboard/new', async () => {
+  it('leaves ordering to the header button, so the page has no order button of its own', async () => {
     mockGet.mockResolvedValue([]);
     renderComponent();
 
     await waitFor(() => {
-      expect(screen.getByText('Order New')).toBeDefined();
+      expect(screen.getByText(/No services yet/)).toBeDefined();
     });
+    expect(screen.queryByText('Order New')).toBeNull();
   });
 
   it('renders "View tickets" link', () => {

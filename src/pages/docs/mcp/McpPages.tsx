@@ -44,6 +44,7 @@ const TOOL_GROUPS: Array<{ id: string; title: Bi; tools: Tool[] }> = [
       { name: 'vaultscope_get_service', perm: 'services:read', params: 'service_id', does: { en: 'One service. Passwords and credentials are removed.', de: 'Ein Dienst. Passwörter und Zugangsdaten werden entfernt.' } },
       { name: 'vaultscope_service_power', perm: 'services:power', params: 'service_id, action, confirm?', does: { en: 'start, stop, restart or kill. stop and kill need confirm.', de: 'start, stop, restart oder kill. stop und kill brauchen confirm.' }, confirm: true },
       { name: 'vaultscope_cancel_service', perm: 'services:manage', params: 'service_id, action, confirm?', does: { en: 'Cancel at period end, or resume. cancel needs confirm.', de: 'Zum Laufzeitende kündigen oder fortsetzen. cancel braucht confirm.' }, confirm: true },
+      { name: 'vaultscope_reinstall_service', perm: 'services:manage', params: 'service_id, os, confirm', does: { en: 'Reinstall a VPS or dedicated server with a fresh OS. Erases all data; not for OCD apps or storage.', de: 'VPS oder dedizierten Server mit frischem Betriebssystem neu installieren. Löscht alle Daten; nicht für OCD-Apps oder Speicher.' }, confirm: true },
     ],
   },
   {
@@ -68,6 +69,7 @@ const TOOL_GROUPS: Array<{ id: string; title: Bi; tools: Tool[] }> = [
       { name: 'vaultscope_order_ocd_app', perm: 'orders:ocd', params: 'app_slug, tier, env?, hostname?, group_id?, target_node_id?, promo_code?', does: { en: 'Order an OCD app. Paid orders return a checkout link.', de: 'OCD-App bestellen. Bezahlte Bestellungen liefern einen Checkout-Link.' } },
       { name: 'vaultscope_order_product', perm: 'orders:create', params: 'product_id, billing_cycle?, config_options?, config?, hostname?, promo_code?, order_notes?', does: { en: 'Order any product. Paid orders return a checkout link.', de: 'Beliebiges Produkt bestellen. Bezahlte Bestellungen liefern einen Checkout-Link.' } },
       { name: 'vaultscope_check_coupon', perm: 'orders:create | orders:ocd', params: 'product_id, promo_code, billing_cycle?, config_options?', does: { en: 'Check a discount code and see the price with it. Reserves nothing.', de: 'Rabattcode prüfen und den Preis damit sehen. Reserviert nichts.' } },
+      { name: 'vaultscope_quote_dedicated', perm: 'orders:create', params: 'product_id, billing_cycle?, config_options?', does: { en: 'Exact price of a dedicated configuration (setup, recurring, tax) before ordering.', de: 'Genauer Preis einer dedizierten Konfiguration (Einrichtung, laufend, Steuer) vor der Bestellung.' } },
     ],
   },
   {

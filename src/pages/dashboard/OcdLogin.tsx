@@ -68,7 +68,7 @@ export function OcdLogin() {
 
   return (
     <div
-      className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-8 text-center space-y-4"
+      className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-8 text-center space-y-4"
       role="status"
     >
       <h2 className="text-base font-semibold text-[var(--fg)]">{s.title}</h2>

@@ -21,7 +21,12 @@ export const DocsLayout = () => {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  // Sections the reader opened or closed by hand; cleared on every page change, so only the
+  // current page's section stays open.
+  const [toggledGroups, setToggledGroups] = useState<Record<string, boolean>>({});
+  // Section the pointer rests on (desktop sidebar only): open while it is there.
+  const [hoveredGroup, setHoveredGroup] = useState<string | null>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
   const [tocItems, setTocItems] = useState<DocsTocEntry[]>([]);
   const [activeHeadingId, setActiveHeadingId] = useState<string>('');
   const contentRef = useRef<HTMLDivElement>(null);
@@ -29,21 +34,33 @@ export const DocsLayout = () => {
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const searchReturnFocusRef = useRef<HTMLElement | null>(null);
 
+  const activeGroupId = activeGroups.find((g) => g.items.some((i) => i.path === normalizedPath))?.id;
+  const isPinnedOpen = (id: string) => toggledGroups[id] ?? id === activeGroupId;
+  const isExpanded = (id: string) => isPinnedOpen(id) || hoveredGroup === id;
+
   const toggleGroup = (id: string) => {
-    setCollapsedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+    const open = isPinnedOpen(id);
+    setToggledGroups((prev) => ({ ...prev, [id]: !open }));
+    if (open && hoveredGroup === id) setHoveredGroup(null);
   };
+
+  // A short delay, so sweeping the pointer across the list doesn't open every section on the way.
+  const hoverGroup = (id: string | null) => {
+    window.clearTimeout(hoverTimer.current);
+    if (id === null) setHoveredGroup(null);
+    else hoverTimer.current = window.setTimeout(() => setHoveredGroup(id), 140);
+  };
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  // Keep the group containing the current page expanded.
+  // On a new page only its own section is open again.
   useEffect(() => {
-    const matching = activeGroups.find((g) => g.items.some((i) => i.path === normalizedPath));
-    if (matching) {
-      setCollapsedGroups((prev) => (prev[matching.id] ? { ...prev, [matching.id]: false } : prev));
-    }
-  }, [normalizedPath, activeGroups]);
+    setToggledGroups({});
+    setHoveredGroup(null);
+  }, [normalizedPath]);
 
   // Derive the outline from the rendered article headings.
   const scanHeadings = useCallback(() => {
@@ -167,13 +184,18 @@ export const DocsLayout = () => {
 
   const showOutline = tocItems.length >= MIN_TOC_ITEMS;
 
-  const renderGroups = (groups: DocsNavGroup[]) => (
-    <nav aria-label={t('Documentation navigation', 'Dokumentationsnavigation')} className="space-y-5">
+  /** `hover`: sections open while the pointer rests on them (the desktop sidebar, not the drawer). */
+  const renderGroups = (groups: DocsNavGroup[], hover: boolean) => (
+    <nav aria-label={t('Documentation navigation', 'Dokumentationsnavigation')} className="space-y-3">
       {groups.map((group) => {
-        const isCollapsed = Boolean(collapsedGroups[group.id]);
-        const listId = `docs-nav-${group.id}`;
+        const isCollapsed = !isExpanded(group.id);
+        const listId = `docs-nav-${group.id}${hover ? '' : '-drawer'}`;
         return (
-          <div key={group.id}>
+          <div
+            key={group.id}
+            onMouseEnter={hover ? () => hoverGroup(group.id) : undefined}
+            onMouseLeave={hover ? () => hoverGroup(null) : undefined}
+          >
             <button
               type="button"
               onClick={() => toggleGroup(group.id)}
@@ -187,8 +209,17 @@ export const DocsLayout = () => {
                 className={`w-3.5 h-3.5 text-[var(--fg-muted)] transition-transform duration-150 ${isCollapsed ? '' : 'rotate-90'}`}
               />
             </button>
-            {!isCollapsed && (
-              <ul id={listId} className="mt-1 border-l border-[var(--line)]">
+            <div
+              className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
+                isCollapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
+              }`}
+            >
+              <ul
+                id={listId}
+                inert={isCollapsed}
+                aria-hidden={isCollapsed || undefined}
+                className="min-h-0 overflow-hidden mt-1 border-l border-[var(--line)]"
+              >
                 {group.items.map((item) => {
                   const isActive = normalizedPath === item.path;
                   return (
@@ -208,7 +239,7 @@ export const DocsLayout = () => {
                   );
                 })}
               </ul>
-            )}
+            </div>
           </div>
         );
       })}
@@ -216,7 +247,7 @@ export const DocsLayout = () => {
   );
 
   return (
-    <div className="w-full min-h-screen bg-[var(--bg)] text-[var(--fg)] pb-24">
+    <div className="w-full min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       <DocsSearchModal isOpen={searchOpen} onClose={closeSearch} />
 
       {/* Narrow screens: page title + navigation and search controls. */}
@@ -248,11 +279,12 @@ export const DocsLayout = () => {
 
       <div className="vs-docs-shell flex items-start gap-10 xl:gap-14 2xl:gap-16 pt-8 lg:pt-12">
         {/* Left: search, section switch, navigation */}
-        <aside className="hidden lg:block w-64 2xl:w-72 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto vs-scroll-quiet pb-8 pr-1">
+        {/* The search button stays put; only the navigation under it scrolls. */}
+        <aside className="hidden lg:flex flex-col w-64 2xl:w-72 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)]">
           <button
             type="button"
             onClick={openDocsSearch}
-            className="w-full flex items-center justify-between h-9 px-3 mb-6 rounded-[var(--radius-sm)] border border-[var(--line-control)] bg-[var(--bg-input)] hover:border-[var(--fg-secondary)] text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors duration-150 text-[13px] cursor-pointer"
+            className="shrink-0 w-full flex items-center justify-between h-9 px-3 mb-6 rounded-[var(--radius-sm)] border border-[var(--line-control)] bg-[var(--bg-input)] hover:border-[var(--fg-secondary)] text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors duration-150 text-[13px] cursor-pointer"
             aria-label={t('Search documentation', 'Dokumentation durchsuchen')}
           >
             <span className="flex items-center gap-2">
@@ -261,12 +293,14 @@ export const DocsLayout = () => {
             </span>
             <kbd className="text-xs font-sans text-[var(--fg-muted)]">Ctrl K</kbd>
           </button>
-          {renderGroups(activeGroups)}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-8 pr-1">{renderGroups(activeGroups, true)}</div>
         </aside>
 
         {/* Center: article */}
         <DocsTocContext.Provider value={showOutline ? tocItems : []}>
-          <div ref={contentRef} id="docs-content" className="flex-1 min-w-0 vs-docs-article">
+          {/* The bottom spacing belongs to the article, so the row (the sticky sidebar's limit) reaches
+              down to the footer and the sidebar keeps its place until the footer comes into view. */}
+          <div ref={contentRef} id="docs-content" className="flex-1 min-w-0 pb-24 vs-docs-article">
             <Outlet />
           </div>
         </DocsTocContext.Provider>
@@ -327,7 +361,7 @@ export const DocsLayout = () => {
                   <X aria-hidden="true" className="w-4 h-4" />
                 </button>
               </div>
-              {renderGroups(activeGroups)}
+              {renderGroups(activeGroups, false)}
             </div>
           </div>,
           document.body,

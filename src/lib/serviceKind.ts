@@ -1,5 +1,15 @@
 /** What kind of product a customer service is. Decides its list, icon and management page. */
-export type ServiceKind = 'vps' | 'dedicated' | 'ocd' | 'storage' | 'unknown';
+export type ServiceKind = 'vps' | 'dedicated' | 'ocd' | 'game' | 'storage' | 'unknown';
+
+/** What each kind is called in lists and forms. */
+export const SERVICE_KIND_LABEL: Record<ServiceKind, string> = {
+  vps: 'Cloud VPS',
+  dedicated: 'Dedicated server',
+  ocd: 'OCD app',
+  game: 'Game server',
+  storage: 'SFTP storage',
+  unknown: 'Other',
+};
 
 interface ServiceLike {
   id?: string;
@@ -19,6 +29,7 @@ const DEDICATED_CATEGORIES = new Set(['ds', 'dedicated', 'dedicated servers', 'b
 const DEDICATED_PROVIDERS = new Set(['reliablesite', 'vaultscope_dedicated']);
 const STORAGE_CATEGORIES = new Set(['sftp', 'storage']);
 const OCD_CATEGORIES = new Set(['odp', 'ocd']);
+const GAME_CATEGORIES = new Set(['gameserver', 'game', 'games']);
 const VPS_CATEGORIES = new Set(['vps', 'cloud']);
 
 /**
@@ -33,6 +44,8 @@ export function classifyService(service: ServiceLike, product?: ProductLike | nu
 
   if (STORAGE_CATEGORIES.has(category) || provider === 'sftpgo') return 'storage';
   if (DEDICATED_CATEGORIES.has(category) || DEDICATED_PROVIDERS.has(provider)) return 'dedicated';
+  // Game servers run on the OCD engine too, so check them before OCD apps.
+  if (GAME_CATEGORIES.has(category)) return 'game';
   if (OCD_CATEGORIES.has(category) || provider === 'pelican' || provider === 'ocd_engine') return 'ocd';
   if (VPS_CATEGORIES.has(category) || provider === 'hetzner_cloud') return 'vps';
   if (!category && !provider && service.config && typeof service.config.storage_gb !== 'undefined') return 'storage';
@@ -48,6 +61,8 @@ export function managePath(kind: ServiceKind, serviceId: string): string {
       return `/dashboard/ds/${serviceId}`;
     case 'ocd':
       return `/dashboard/odp/${serviceId}`;
+    case 'game':
+      return `/dashboard/games/${serviceId}`;
     case 'vps':
       return `/dashboard/vps/${serviceId}`;
     default:

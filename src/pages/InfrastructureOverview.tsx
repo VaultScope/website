@@ -6,6 +6,8 @@ import { LocaleLink } from '../i18n/LocaleLink';
 import { SeoHead } from '../components/SeoHead';
 import { buildBreadcrumbList, buildInfrastructureServiceSchema } from '../lib/seoSchema';
 import { summarizeCategoryCatalog, useCatalogProducts } from '../lib/catalog';
+import { BackdropHeroSection } from '../components/ParallaxBackdrop';
+import { BACKDROPS } from '../assets/backgrounds';
 
 function formatMonthlyFromPrice(amount: number, isDe: boolean): string {
   const formatted = `€${amount.toFixed(2)}`;
@@ -340,50 +342,48 @@ export const InfrastructureOverview = () => {
         ]}
       />
 
-      {/* 1. Full-Width Flat Brand Purple Page Header */}
-      <section className="vs-band-brand py-16 md:py-24">
-        <div className="vs-container">
-          <Breadcrumbs
-            items={[
-              { label: 'VaultScope', href: '/' },
-              { label: t.nav.infrastructure },
-            ]}
-          />
+      {/* 1. Brand page header with a data hall photo behind it (scrolls slower than the page) */}
+      <BackdropHeroSection backdrop={BACKDROPS.overview}>
+        <Breadcrumbs
+          items={[
+            { label: 'VaultScope', href: '/' },
+            { label: t.nav.infrastructure },
+          ]}
+        />
 
-          <h1 className="text-display-l text-[#FAFAFA] max-w-[18ch] mb-6">
-            {t.infrastructureOverview.title}
-          </h1>
+        <h1 className="text-display-l text-[#FAFAFA] max-w-[18ch] mb-6">
+          {t.infrastructureOverview.title}
+        </h1>
 
-          <p className="text-body-l text-[#D9CCFF] max-w-[60ch] mb-9">
-            {t.infrastructureOverview.description}
-          </p>
+        <p className="text-body-l text-[#D9CCFF] max-w-[60ch] mb-9">
+          {t.infrastructureOverview.description}
+        </p>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <a href="#platforms" className="vs-btn-primary px-6">
-              {isDe ? 'Plattformen ansehen' : 'Explore Platforms'}
-            </a>
-            <LocaleLink
-              to="/company/contact/"
-              className="py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/45 underline-offset-4 hover:decoration-white transition-colors"
-            >
-              {t.common.getInTouch}
-            </LocaleLink>
-          </div>
-
-          {/* European Standards Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 pt-12 mt-12 border-t border-white/25">
-            {t.hosting.facts.map((fact) => (
-              <div key={fact.label} className="space-y-1.5">
-                <p className="text-[13px] font-medium text-[#D9CCFF]">{fact.label}</p>
-                <p className="text-lg font-semibold tracking-tight text-[#FAFAFA]">
-                  {fact.value}
-                </p>
-                <p className="text-sm text-[#D9CCFF] leading-relaxed">{fact.note}</p>
-              </div>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a href="#platforms" className="vs-btn-primary px-6">
+            {isDe ? 'Plattformen ansehen' : 'Explore Platforms'}
+          </a>
+          <LocaleLink
+            to="/company/contact/"
+            className="py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/45 underline-offset-4 hover:decoration-white transition-colors"
+          >
+            {t.common.getInTouch}
+          </LocaleLink>
         </div>
-      </section>
+
+        {/* European Standards Row */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 pt-12 mt-12 border-t border-white/25">
+          {t.hosting.facts.map((fact) => (
+            <div key={fact.label} className="space-y-1.5">
+              <p className="text-[13px] font-medium text-[#D9CCFF]">{fact.label}</p>
+              <p className="text-lg font-semibold tracking-tight text-[#FAFAFA]">
+                {fact.value}
+              </p>
+              <p className="text-sm text-[#D9CCFF] leading-relaxed">{fact.note}</p>
+            </div>
+          ))}
+        </div>
+      </BackdropHeroSection>
 
       {/* 2. All Five Infrastructure Platforms in One Consistent Pattern */}
       <section id="platforms" className="py-20 lg:py-28 border-b border-[var(--line)] bg-[var(--bg)]">
@@ -437,7 +437,6 @@ export const InfrastructureOverview = () => {
                           <span>{statusText}</span>
                         </span>
                       )}
-                      {platform.beta && <span className="vs-tag-beta">Beta</span>}
                     </div>
 
                     <h3 className="text-h3 text-[var(--fg)]">
@@ -519,7 +518,6 @@ export const InfrastructureOverview = () => {
                     >
                       {row.name}
                     </LocaleLink>
-                    {row.beta && <span className="vs-tag-beta">Beta</span>}
                   </div>
                   <span className="inline-flex items-center gap-1.5 text-xs text-[var(--fg)] font-medium shrink-0">
                     <span
@@ -583,7 +581,6 @@ export const InfrastructureOverview = () => {
                         >
                           {row.name}
                         </LocaleLink>
-                        {row.beta && <span className="vs-tag-beta">Beta</span>}
                       </div>
                     </td>
                     <td className="align-top text-[13px] text-[var(--fg-secondary)]">

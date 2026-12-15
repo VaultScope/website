@@ -488,7 +488,7 @@ export const PressKit = () => {
         align="left"
       >
         {/* Quick Press Summary Panel — Pure Page Surface inside Purple Band */}
-        <div className="vs-surface-page rounded-[var(--radius-md)] vs-squircle border border-[var(--line)] p-6 space-y-4">
+        <div className="vs-surface-page rounded-[var(--radius-md)] vs-squircle ring-1 ring-[var(--line)] p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
             <span className="text-[13px] font-semibold text-[var(--fg)]">
               {isDe ? 'Presse-Paket' : 'Press Bundle'}

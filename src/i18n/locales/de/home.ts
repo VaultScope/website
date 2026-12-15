@@ -6,9 +6,9 @@ export const home = {
   },
   hero: {
     tag: 'EUROPÄISCHE INFRASTRUKTUR & SOFTWARE',
-    headline: 'Apps deployen. Server betreiben. Backups sichern.',
+    headline: 'Der Hoster, den Sie sich selbst bauen würden.',
     subtext:
-      'Starten Sie Docker-Apps auf verwalteten EU-Nodes oder Ihrem eigenen Linux-Server, mieten Sie dedizierte Bare\u2011Metal-Hardware oder sichern Sie Backups auf verschlüsseltem SFTP-Speicher – entwickelt in Deutschland.',
+      'Starten Sie Docker-Apps auf verwalteten EU-Nodes oder Ihrem eigenen Linux-Server, hosten Sie Gameserver, mieten Sie dedizierte Bare\u2011Metal-Hardware oder sichern Sie Backups auf verschlüsseltem SFTP-Speicher – entwickelt in Deutschland.',
     ctaPrimary: 'Services entdecken',
     ctaSecondary: 'Tarife & Preise ansehen',
     stats: [
@@ -22,7 +22,7 @@ export const home = {
     tag: 'UNSERE SERVICES',
     headline: 'Das passende Modell für Ihren Workload.',
     subtext:
-      'Starten Sie mit Container-Apps, exklusiver Bare\u2011Metal-Hardware oder verschlüsseltem Backup-Speicher – direkter Zugriff, transparente Spezifikationen und ohne Lock\u2011in.',
+      'Container-Apps, Gameserver, exklusive Bare\u2011Metal-Hardware oder verschlüsselter Backup-Speicher – direkter Zugriff, transparente Spezifikationen und ohne Lock\u2011in.',
     pricingNotice: 'Klare, verlässliche Monatspreise.',
     cards: [
       {

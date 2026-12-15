@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, ArrowUpRight, HardDrive } from 'lucide-react';
+import { Plus, HardDrive } from 'lucide-react';
+import { ServiceBadge, ServiceCard, ServiceGrid } from '../../components/ServiceCard';
+import { formatDate, formatMonthly } from '../../lib/serviceDisplay';
 import { api } from '../../lib/api';
 import { classifyService } from '../../lib/serviceKind';
 import { LoadError } from '../../components/LoadError';
@@ -56,9 +58,6 @@ export function DsList() {
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
               Dedicated Servers
             </h1>
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent)]/30">
-              Beta
-            </span>
           </div>
           <p className="text-xs text-[var(--fg-muted)]">
             Single-tenant bare-metal nodes with dedicated IPMI/KVM and hardware RAID storage.
@@ -74,13 +73,13 @@ export function DsList() {
       </div>
 
       {loading ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
       ) : loadFailed ? (
         <LoadError what="your services" onRetry={retry} />
       ) : services.length === 0 ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-3">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center space-y-3">
           <p className="text-sm text-[var(--fg-muted)]">No Dedicated Servers found.</p>
           <Link
             to="/dashboard/new?category=ds"
@@ -91,79 +90,59 @@ export function DsList() {
           </Link>
         </div>
       ) : (
-        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
+        <ServiceGrid
+          label="Dedicated servers"
+          columns={[
+            { label: 'IPv4' },
+            { label: 'Hostname', secondary: true },
+            { label: 'Processor' },
+            { label: 'Memory' },
+            { label: 'Storage', secondary: true },
+            { label: 'Location', secondary: true },
+            { label: 'Price' },
+            { label: 'Next renewal' },
+          ]}
+        >
           {services.map((ds) => {
             const prod = catalog[ds.product_id] || {};
             const specs = prod.specs || {};
-            const isHealthy = ds.status === 'running' || ds.status === 'active';
-
+            const orderState = ds.order_state && ds.order_state !== 'active' ? getOrderStateDisplay(ds.order_state) : null;
             return (
-              <div
+              <ServiceCard
                 key={ds.id}
-                className="hover:bg-[var(--bg-elevated)] px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <HardDrive className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`w-2 h-2 rounded-full shrink-0 ${
-                          isHealthy ? 'bg-[var(--ok)]' : 'bg-[var(--warn)]'
-                        }`}
-                      />
-                      <span className="text-sm font-medium text-[var(--fg)] font-mono truncate">
-                        {ds.hostname || `ds-${ds.id.slice(0, 8)}`}
-                      </span>
-                      <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
-                        {ds.status}
-                      </span>
-                      {ds.order_state && (
-                        <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded ${getOrderStateDisplay(ds.order_state).badgeClass}`}
-                        >
-                          {getOrderStateDisplay(ds.order_state).label}
+                icon={HardDrive}
+                title={ds.name || ds.hostname || `ds-${ds.id.slice(0, 8)}`}
+                href={`/dashboard/ds/${ds.id}`}
+                status={ds.status}
+                subtitle={prod.name || specs.server_type || 'Dedicated Server'}
+                badges={
+                  orderState || ds.cancel_at_period_end ? (
+                    <>
+                      {orderState && (
+                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded ${orderState.badgeClass}`}>
+                          {orderState.label}
                         </span>
                       )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--fg-faint)] mt-1">
-                      <span className="text-[var(--fg-muted)]">
-                        {prod.name || specs.server_type || 'Dedicated Server'}
-                      </span>
-                      <span>{specs.location || 'EU-Central'}</span>
-                      <span className="font-mono">{specs.ram || '—'}</span>
-                      {specs.disk && <span className="font-mono">{specs.disk}</span>}
-                    </div>
-                    {ds.order_state_note && (
-                      <div className="text-[11px] text-[var(--fg-muted)] mt-1">
-                        {ds.order_state_note}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 shrink-0">
-                  {ds.ip && (
-                    <span className="text-xs font-mono text-[var(--fg-muted)] bg-[var(--bg-subtle)] px-2.5 py-1 rounded">
-                      {ds.ip}
-                    </span>
-                  )}
-                  {ds.next_due && (
-                    <span className="text-xs font-mono text-[var(--fg-faint)] hidden sm:inline">
-                      Due {new Date(ds.next_due).toLocaleDateString()}
-                    </span>
-                  )}
-                  <Link
-                    to={`/dashboard/ds/${ds.id}`}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors"
-                  >
-                    Manage
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
+                      {ds.cancel_at_period_end && <ServiceBadge tone="warn">Cancels at period end</ServiceBadge>}
+                    </>
+                  ) : undefined
+                }
+                facts={[
+                  { label: 'IPv4', value: ds.ip || 'Pending', mono: true },
+                  { label: 'Hostname', value: ds.hostname || '—', mono: true },
+                  { label: 'Processor', value: specs.cpu || specs.server_type || '—' },
+                  { label: 'Memory', value: specs.ram || '—' },
+                  { label: 'Storage', value: specs.disk || '—' },
+                  { label: 'Location', value: specs.location || '—' },
+                  { label: 'Price', value: formatMonthly(ds.price, ds.billing_cycle), mono: true },
+                  { label: 'Next renewal', value: formatDate(ds.next_due), mono: true },
+                ]}
+              >
+                {ds.order_state_note && <p className="text-[11px] text-[var(--fg-muted)]">{ds.order_state_note}</p>}
+              </ServiceCard>
             );
           })}
-        </div>
+        </ServiceGrid>
       )}
     </div>
   );

@@ -67,7 +67,6 @@ export const InteractiveShowcase: React.FC<InteractiveShowcaseProps> = ({
                 <span>{statusLabel}</span>
               </span>
             )}
-            {beta && <span className="vs-tag-beta">Beta</span>}
           </div>
         )}
 

@@ -83,7 +83,8 @@ describe('VpsDetail', () => {
       expect(screen.getByText('web-prod-01')).toBeDefined();
     });
 
-    expect(screen.getByText('VPS Pro')).toBeDefined();
+    // Shown in the header and in the Billing panel.
+    expect(screen.getAllByText('VPS Pro').length).toBeGreaterThan(0);
     expect(screen.getByText('8 GB')).toBeDefined();
     expect(screen.getByText('4 vCPU')).toBeDefined();
     expect(screen.getByText('80 GB Storage')).toBeDefined();

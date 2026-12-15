@@ -80,23 +80,28 @@ export function PasskeysCard() {
   };
 
   const inputCls =
-    'w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]';
+    'w-full h-10 rounded-lg bg-[var(--bg-input)] border border-[var(--line-control)] px-3.5 text-sm text-[var(--fg)] hover:border-[var(--line-control-hover)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)] transition-colors';
 
   return (
-    <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] @container p-6 sm:p-7 space-y-4">
+      <div className="flex flex-col @xl:flex-row @xl:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-[var(--accent-subtle)] flex items-center justify-center shrink-0">
+            <Fingerprint className="w-4 h-4 text-[var(--accent-bright)]" aria-hidden="true" />
+          </div>
         <div className="space-y-1">
-          <h2 className="text-base font-semibold text-[var(--fg)]">Passkeys</h2>
+          <h3 className="text-sm font-semibold text-[var(--fg)]">Passkeys</h3>
           <p className="text-xs text-[var(--fg-muted)]">
             Sign in with your fingerprint, face or device PIN instead of your password and 2FA code. Works on
             vaultscope.de and in the OCD Panel. Your password stays as a fallback.
           </p>
+          </div>
         </div>
         {!open && supported && (
           <button
             type="button"
             onClick={() => { setOpen(true); setError(null); setNotice(null); }}
-            className="vs-btn-secondary inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0"
+            className="vs-btn-secondary inline-flex items-center gap-1.5 self-start @xl:self-auto shrink-0 ml-11 @xl:ml-0"
           >
             <Fingerprint className="w-3.5 h-3.5" aria-hidden="true" />
             Add passkey

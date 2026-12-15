@@ -1,10 +1,37 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, ClipboardList, Plus } from 'lucide-react';
+import { ClipboardList, Cpu, FolderLock, Gamepad2, HardDrive, Info, Package, Server, type LucideIcon } from 'lucide-react';
 import { api } from '../../lib/api';
-import { classifyService, managePath as managePathFor } from '../../lib/serviceKind';
+import { classifyService, managePath as managePathFor, SERVICE_KIND_LABEL, type ServiceKind } from '../../lib/serviceKind';
 import { LoadError } from '../../components/LoadError';
+import { ServiceCard, ServiceGrid, type ServiceColumn } from '../../components/ServiceCard';
 import { getOrderStateDisplay } from '../../lib/orderState';
+import { formatDate, formatMonthly } from '../../lib/serviceDisplay';
+import { gameFromSlug, gameIconUrl } from '../../lib/gameServers';
+
+/**
+ * Short order number. Service ids are time-ordered, so their first characters are the same for
+ * orders placed close together; the last ones tell orders apart.
+ */
+function orderNumber(id: string): string {
+  return id.replace(/-/g, '').slice(-8).toUpperCase();
+}
+
+const ORDER_COLUMNS: ServiceColumn[] = [
+  { label: 'Order no.' },
+  { label: 'Type' },
+  { label: 'Address', wide: true, secondary: true },
+  { label: 'Ordered' },
+  { label: 'Price' },
+];
+
+const KIND_ICON: Record<ServiceKind, LucideIcon> = {
+  vps: Server,
+  dedicated: HardDrive,
+  ocd: Cpu,
+  game: Gamepad2,
+  storage: FolderLock,
+  unknown: Package,
+};
 
 interface ServiceOrder {
   id: string;
@@ -19,6 +46,8 @@ interface ServiceOrder {
   product_provider?: string | null;
   ip?: string;
   price?: string;
+  billing_cycle?: string | null;
+  ocd_template_slug?: string | null;
   created_at?: string;
 }
 
@@ -67,9 +96,6 @@ export function DashboardOrders() {
     return (s.order_state || 'active').toLowerCase() === filterState;
   });
 
-  const resolveManagePath = (service: ServiceOrder, prod?: CatalogProduct) =>
-    managePathFor(classifyService(service, prod), service.id);
-
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -96,15 +122,11 @@ export function DashboardOrders() {
             <option value="action_required">Action Required</option>
             <option value="cancelled">Cancelled</option>
           </select>
-          <Link to="/dashboard/new" className="vs-btn-primary px-4 py-2 text-xs font-medium">
-            <Plus className="w-3.5 h-3.5" />
-            New Order
-          </Link>
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading orders...
         </div>
       ) : loadFailed ? (
@@ -116,64 +138,51 @@ export function DashboardOrders() {
           }}
         />
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-3">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center space-y-3">
           <ClipboardList className="w-6 h-6 mx-auto text-[var(--fg-faint)]" />
           <p className="text-sm text-[var(--fg-muted)]">No orders found matching this filter.</p>
         </div>
       ) : (
-        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
+        <ServiceGrid label="Orders" nameHeading="Order" columns={ORDER_COLUMNS}>
           {filtered.map((order) => {
             const prod = order.product_id ? catalog[order.product_id] : undefined;
             const stateInfo = getOrderStateDisplay(order.order_state);
-            const managePath = resolveManagePath(order, prod);
+            const kind = classifyService(order, prod);
+            const managePath = kind === 'unknown' ? undefined : managePathFor(kind, order.id);
+            const title = order.name || prod?.name || 'Infrastructure Order';
+            const icon = kind === 'game' ? gameIconUrl(gameFromSlug(order.ocd_template_slug)) : null;
 
             return (
-              <div
+              <ServiceCard
                 key={order.id}
-                className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--bg-subtle)] transition-colors"
+                icon={KIND_ICON[kind]}
+                logoUrl={icon}
+                logoFill={Boolean(icon)}
+                title={title}
+                subtitle={prod?.name && prod.name !== title ? prod.name : undefined}
+                href={managePath}
+                manageLabel="View details"
+                status={stateInfo.value}
+                statusLabel={stateInfo.shortLabel}
+                tone={stateInfo.tone}
+                facts={[
+                  { label: 'Order no.', value: `#${orderNumber(order.id)}`, mono: true },
+                  { label: 'Type', value: SERVICE_KIND_LABEL[kind] },
+                  { label: 'Address', value: order.hostname || order.ip || '—', mono: true },
+                  { label: 'Ordered', value: formatDate(order.created_at), mono: true },
+                  { label: 'Price', value: formatMonthly(order.price, order.billing_cycle), mono: true },
+                ]}
               >
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-sm font-semibold text-[var(--fg)]">
-                      {prod?.name || order.name || 'Infrastructure Order'}
-                    </span>
-                    <span className={`text-[11px] font-mono px-2 py-0.5 rounded ${stateInfo.badgeClass}`}>
-                      {stateInfo.label}
-                    </span>
-                    <span className="text-[11px] font-mono text-[var(--fg-faint)] uppercase">
-                      #{order.id.slice(0, 8)}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--fg-muted)] font-mono">
-                    {order.hostname && <span>Host: {order.hostname}</span>}
-                    {order.ip && <span>IP: {order.ip}</span>}
-                    {order.created_at && (
-                      <span>Ordered: {new Date(order.created_at).toLocaleDateString()}</span>
-                    )}
-                    {order.price && Number.parseFloat(order.price) > 0 && (
-                      <span>€{Number.parseFloat(order.price).toFixed(2)}</span>
-                    )}
-                  </div>
-                  {order.order_state_note && (
-                    <p className="text-xs text-[var(--fg-muted)]">
-                      {order.order_state_note}
-                    </p>
-                  )}
-                </div>
-
-                <div className="shrink-0">
-                  <Link
-                    to={managePath}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-subtle)] hover:bg-[var(--accent-subtle)] text-[var(--fg)] transition-colors"
-                  >
-                    View Details
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent-bright)]" />
-                  </Link>
-                </div>
-              </div>
+                {order.order_state_note && (
+                  <p className="flex items-start gap-2 rounded-md bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--fg-muted)]">
+                    <Info className="w-3.5 h-3.5 mt-px shrink-0 text-[var(--fg-faint)]" aria-hidden="true" />
+                    <span>{order.order_state_note}</span>
+                  </p>
+                )}
+              </ServiceCard>
             );
           })}
-        </div>
+        </ServiceGrid>
       )}
     </div>
   );

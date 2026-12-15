@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Server, Cpu, HardDrive, FolderLock, Lock, AlertTriangle, Gamepad2 } from 'lucide-react';
 import { GamePicker, GameOrderFields } from '../../components/GameOrder';
@@ -131,7 +131,7 @@ export function CheckoutForm({
         )}
       </div>
 
-      <div className="p-5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--line)]">
+      <div className="p-5 rounded-xl bg-[var(--bg-elevated)] ring-1 ring-[var(--line)]">
         <PaymentElement
           options={{
             layout: 'tabs',
@@ -295,6 +295,17 @@ export function NewService() {
 
   const [currentStep, setCurrentStep] = useState(0);
   const [category, setCategory] = useState<'vps' | 'ds' | 'odp' | 'game' | 'storage'>(initialCat);
+  // The header's "New service" menu links here with ?category=; follow it when this page is
+  // already open, so picking another kind of service switches the tab.
+  const lastCatParam = useRef(rawCatParam);
+  useEffect(() => {
+    if (rawCatParam === lastCatParam.current) return;
+    lastCatParam.current = rawCatParam;
+    if (rawCatParam) {
+      setCategory(resolveCategoryTab(rawCatParam));
+      setCurrentStep(0);
+    }
+  }, [rawCatParam]);
   const [catalog, setCatalog] = useState<any[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [coupon, setCoupon] = useState<CouponPreview | null>(null);
@@ -857,8 +868,7 @@ export function NewService() {
         if (category === 'storage') {
           navigate('/dashboard/sftp');
         } else if (category === 'game') {
-          // Game servers are managed like OCD apps (console, logs, power, settings).
-          navigate(`/dashboard/odp/${res?.service_id || res?.id || ''}`);
+          navigate(`/dashboard/games/${res?.service_id || res?.id || ''}`);
         } else {
           navigate(`/dashboard/${category}/${res?.service_id || res?.id || ''}`);
         }
@@ -914,7 +924,7 @@ export function NewService() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 rounded-2xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-8">
+        <div className="lg:col-span-8 rounded-2xl bg-[var(--bg-card)] backdrop-blur-md ring-1 ring-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-8">
           {currentStep === 0 && (
             <div className="space-y-6">
               <div className="flex flex-wrap gap-2" role="tablist" aria-label="Infrastructure categories">
@@ -942,17 +952,6 @@ export function NewService() {
                     >
                       <Icon className="w-3.5 h-3.5" />
                       <span>{cat.label}</span>
-                      {cat.beta && (
-                        <span
-                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold uppercase tracking-wider leading-none ${
-                            active
-                              ? 'bg-white/20 text-white'
-                              : 'bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent)]/30'
-                          }`}
-                        >
-                          Beta
-                        </span>
-                      )}
                     </button>
                   );
                 })}

@@ -53,20 +53,25 @@ export function SftpPasswordCard() {
   };
 
   return (
-    <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] @container p-6 sm:p-7 space-y-4">
+      <div className="flex flex-col @xl:flex-row @xl:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-[var(--accent-subtle)] flex items-center justify-center shrink-0">
+            <KeyRound className="w-4 h-4 text-[var(--accent-bright)]" aria-hidden="true" />
+          </div>
         <div className="space-y-1">
-          <h2 className="text-base font-semibold text-[var(--fg)]">SFTP password</h2>
+          <h3 className="text-sm font-semibold text-[var(--fg)]">SFTP password</h3>
           <p className="text-xs text-[var(--fg-muted)]">
             For uploading files to your game servers and OCD apps with FileZilla, WinSCP or <code>sftp</code>. It is
             separate from your VaultScope password. Setting a new one replaces the old one.
           </p>
+          </div>
         </div>
         {!open && (
           <button
             type="button"
             onClick={() => { setOpen(true); setResult(null); setError(null); }}
-            className="vs-btn-secondary inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0"
+            className="vs-btn-secondary inline-flex items-center gap-1.5 self-start @xl:self-auto shrink-0 ml-11 @xl:ml-0"
           >
             <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
             Set new SFTP password
@@ -86,7 +91,7 @@ export function SftpPasswordCard() {
               autoComplete="current-password"
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
-              className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]"
+              className="w-full h-10 rounded-lg bg-[var(--bg-input)] border border-[var(--line-control)] px-3.5 text-sm text-[var(--fg)] hover:border-[var(--line-control-hover)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)] transition-colors"
             />
           </div>
           <div className="flex gap-2">

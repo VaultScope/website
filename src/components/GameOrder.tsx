@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Gamepad2 } from 'lucide-react';
+import { GameIcon } from './GameIcon';
 import { api } from '../lib/api';
 import {
   MINECRAFT_EULA_URL,
@@ -7,6 +7,7 @@ import {
   editableFields,
   groupGameTypes,
   type GameType,
+  joinAddress,
 } from '../lib/gameServers';
 
 function variantLabel(t: GameType): string {
@@ -35,7 +36,7 @@ export function GamePicker({
       {groups.map((g) => (
         <fieldset key={g.id} className="space-y-2">
           <legend className="flex items-center gap-2 text-xs font-semibold text-[var(--fg)]">
-            <Gamepad2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <GameIcon game={g.id} size="xs" />
             {g.name}
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -181,7 +182,16 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 /** Where players connect, and the server's other ports (dashboard, game servers only). */
-export function GameConnectCard({ serviceId, hostname }: { serviceId: string; hostname?: string | null }) {
+export function GameConnectCard({
+  serviceId,
+  hostname,
+  srv,
+}: {
+  serviceId: string;
+  hostname?: string | null;
+  /** SRV service of the game (Minecraft): its name works without the port. */
+  srv?: string | null;
+}) {
   const [ports, setPorts] = useState<ServicePort[] | null>(null);
   const [copied, setCopied] = useState('');
 
@@ -198,7 +208,7 @@ export function GameConnectCard({ serviceId, hostname }: { serviceId: string; ho
 
   const main = ports?.find((p) => p.is_primary) ?? null;
   const addresses = main
-    ? [hostname ? `${hostname}:${main.port}` : null, `${main.ip}:${main.port}`].filter(Boolean) as string[]
+    ? [...new Set([hostname ? joinAddress(hostname, main.port, srv) : '', `${main.ip}:${main.port}`].filter(Boolean))]
     : [];
 
   function copy(v: string) {
@@ -211,7 +221,7 @@ export function GameConnectCard({ serviceId, hostname }: { serviceId: string; ho
   return (
     <section
       aria-labelledby="game-connect"
-      className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-4"
+      className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-4"
     >
       <h2 id="game-connect" className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">
         Connect

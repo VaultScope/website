@@ -153,12 +153,12 @@ export const AccountPage = () => {
         <p className="mt-3">
           {t('Your profile at ', 'Ihr Profil unter ')}
           <code>/dashboard/profile</code>
-          {t(' has four tabs:', ' hat vier Reiter:')}
+          {t(' has six pages, listed in its sidebar:', ' hat sechs Seiten, aufgelistet in der Seitenleiste:')}
         </p>
-        <DocTable label={t('Profile tabs', 'Profil-Reiter')}>
+        <DocTable label={t('Profile pages', 'Profilseiten')}>
           <thead>
             <tr>
-              <th>{t('Tab', 'Reiter')}</th>
+              <th>{t('Page', 'Seite')}</th>
               <th>{t('Path', 'Pfad')}</th>
               <th>{t('What you manage there', 'Was Sie dort verwalten')}</th>
             </tr>
@@ -167,29 +167,39 @@ export const AccountPage = () => {
             <tr>
               <td>Account</td>
               <td><code>/dashboard/profile</code></td>
-              <td>{t('Contact and billing details, VAT ID check, password, invoice recipients, and Close Account.', 'Kontakt- und Rechnungsdaten, USt-IdNr.-Prüfung, Passwort, Rechnungsempfänger und „Close Account“.')}</td>
+              <td>{t('Name, username, contact and billing details, and the VAT ID check.', 'Name, Benutzername, Kontakt- und Rechnungsdaten sowie die USt-IdNr.-Prüfung.')}</td>
             </tr>
             <tr>
               <td>Security</td>
               <td><code>/dashboard/profile/mfa</code></td>
-              <td>{t('Turn two-factor authentication on or off.', 'Zwei-Faktor-Authentifizierung ein- oder ausschalten.')}</td>
+              <td>{t('Password, passkeys, two-factor authentication, and your SFTP password.', 'Passwort, Passkeys, Zwei-Faktor-Authentifizierung und Ihr SFTP-Passwort.')}</td>
             </tr>
             <tr>
               <td>Billing</td>
               <td><code>/dashboard/profile/billing</code></td>
-              <td>{t('Open invoices, renewals, payments, and invoice PDFs.', 'Offene Rechnungen, Verlängerungen, Zahlungen und Rechnungs-PDFs.')}</td>
+              <td>{t('Open invoices, renewals, payments, invoice PDFs, and invoice recipients.', 'Offene Rechnungen, Verlängerungen, Zahlungen, Rechnungs-PDFs und Rechnungsempfänger.')}</td>
+            </tr>
+            <tr>
+              <td>Preferences</td>
+              <td><code>/dashboard/profile/preferences</code></td>
+              <td>{t('Quick navigation shortcuts on your dashboard, and linking Discord.', 'Schnellzugriffe auf Ihrem Dashboard und die Discord-Verknüpfung.')}</td>
             </tr>
             <tr>
               <td>Activity</td>
               <td><code>/dashboard/profile/activity</code></td>
               <td>{t('Sign-ins, billing events, service changes, domain actions, and API key changes.', 'Anmeldungen, Abrechnungsereignisse, Dienständerungen, Domain-Aktionen und Änderungen an API-Schlüsseln.')}</td>
             </tr>
+            <tr>
+              <td>Privacy &amp; data</td>
+              <td><code>/dashboard/profile/privacy</code></td>
+              <td>{t('Export your data, and Close Account.', 'Datenexport und „Close Account“.')}</td>
+            </tr>
           </tbody>
         </DocTable>
         <p>
           {t(
-            'Close Account asks for your current password and only works once every service on the account has been terminated.',
-            '„Close Account“ fragt Ihr aktuelles Passwort ab und funktioniert erst, wenn alle Dienste des Kontos beendet sind.',
+            'Close Account asks for your current password and works once every service on the account has been terminated. Open invoices do not block it: they stay payable, and we keep only the details needed to collect them, plus the invoices we must keep by law. Everything else is deleted.',
+            '„Close Account“ fragt Ihr aktuelles Passwort ab und funktioniert, sobald alle Dienste des Kontos beendet sind. Offene Rechnungen verhindern das nicht: Sie bleiben zahlbar, und wir behalten nur die Angaben, die zu ihrer Begleichung nötig sind, sowie die Rechnungen, die wir gesetzlich aufbewahren müssen. Alles andere wird gelöscht.',
           )}
         </p>
       </Section>
@@ -248,7 +258,7 @@ export const SecurityPage = () => {
         <Steps>
           <li>
             {t('Open ', 'Öffnen Sie ')}
-            <Link to={path('/dashboard/profile')} className="vs-link">Dashboard → Account</Link>
+            <Link to={path('/dashboard/profile/mfa')} className="vs-link">Dashboard → Account → Security</Link>
             {t(' and find ', ' und dort ')}<strong>Passkeys</strong>.
           </li>
           <li>
@@ -265,8 +275,8 @@ export const SecurityPage = () => {
         </Verify>
         <p className="mt-3">
           {t(
-            'Your password and 2FA keep working as a fallback. If you lose a device, remove its passkey under Dashboard → Account → Passkeys.',
-            'Passwort und 2FA funktionieren weiter als Ausweichweg. Geht ein Gerät verloren, entfernen Sie seinen Passkey unter Dashboard → Account → Passkeys.',
+            'Your password and 2FA keep working as a fallback. If you lose a device, remove its passkey under Dashboard → Account → Security → Passkeys.',
+            'Passwort und 2FA funktionieren weiter als Ausweichweg. Geht ein Gerät verloren, entfernen Sie seinen Passkey unter Dashboard → Account → Security → Passkeys.',
           )}
         </p>
       </Section>

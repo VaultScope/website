@@ -12,6 +12,7 @@ import * as Games from './games/GamePages';
 import * as Account from './account/AccountPages';
 import * as Api from './api/ApiPages';
 import * as Mcp from './mcp/McpPages';
+import discovery from '../../../public/.well-known/mcp.json';
 
 vi.mock('../../lib/catalog', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/catalog')>();
@@ -89,10 +90,12 @@ describe('documentation pages', () => {
 
   it('documents all MCP tools exposed by the server', () => {
     renderPage('/docs/mcp/tools', Mcp.McpToolsPage);
-    expect(Mcp.MCP_TOOL_COUNT).toBe(29);
-    expect(screen.getByText('vaultscope_check_coupon')).toBeInTheDocument();
-    expect(screen.getByText('vaultscope_order_ocd_app')).toBeInTheDocument();
-    expect(screen.getByText('vaultscope_update_ocd_env')).toBeInTheDocument();
+    // public/.well-known/mcp.json mirrors TOOL_NAMES in VaultScope-MCP/src/server.ts.
+    const tools: string[] = discovery.tools;
+    expect(Mcp.MCP_TOOL_COUNT).toBe(tools.length);
+    for (const name of tools) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
   });
 
   it('documents every API key permission', () => {

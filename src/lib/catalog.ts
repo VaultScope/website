@@ -387,13 +387,32 @@ function cleanLocationCity(rawLoc: unknown): string | null {
   return city || trimmed;
 }
 
+/**
+ * True for catalog entries that are extras for a plan rather than a plan of their own. Add-ons
+ * normally live outside the product catalog (dedicated server options, the OCD domain add-on);
+ * this keeps a "from" price honest if one is ever published as a product.
+ */
+export function isAddOnProduct(raw: RawCatalogProduct): boolean {
+  const category = String(raw.category ?? '').trim().toLowerCase();
+  if (category === 'addon' || category === 'add-on' || category === 'addons' || category === 'add-ons') return true;
+  const specs = raw.specs && typeof raw.specs === 'object' && !Array.isArray(raw.specs) ? raw.specs : null;
+  return specs?.addon === true || specs?.is_addon === true;
+}
+
+/**
+ * Plan count, locations and the "from" price of one category.
+ *
+ * `lowestMonthlyGross` is the base monthly price of the cheapest plan you can order right now:
+ * paid (free trials are left out), in stock, never an add-on, and without setup fees or optional
+ * extras, which are only added when an order is configured.
+ */
 export function summarizeCategoryCatalog(
   rawProducts: RawCatalogProduct[],
   target: ProductCategoryFilter,
   taxRatePercent: number = DEFAULT_TAX_RATE_PERCENT
 ): CategoryCatalogSummary {
   const normalized = rawProducts
-    .filter((p) => !p.hidden)
+    .filter((p) => !p.hidden && !isAddOnProduct(p))
     .map((p) => normalizeCatalogProduct(p, taxRatePercent))
     .filter((p) => matchesProductCategory(p, target));
 

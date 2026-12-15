@@ -67,7 +67,7 @@ function AddonCheckoutForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="rounded-xl bg-[var(--bg-subtle)] border border-[var(--line)] p-3.5 text-xs space-y-1">
+      <div className="rounded-xl bg-[var(--bg-subtle)] ring-1 ring-[var(--line)] p-3.5 text-xs space-y-1">
         <div className="flex justify-between text-[var(--fg-muted)]">
           <span>Account-Level OCD Domain Add-On (Monthly)</span>
           <span className="font-mono text-[var(--fg)]">€1.99</span>

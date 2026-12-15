@@ -1,6 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { OdpDetail } from './OdpDetail';
 import { ToastProvider } from '../../components/Toast';
 
@@ -300,5 +300,47 @@ describe('OdpDetail', () => {
       expect(mockPost).toHaveBeenCalledWith('/storefront/services/odp-789/uncancel');
     });
     expect(await screen.findByRole('button', { name: 'Cancel at Period End' })).toBeDefined();
+  });
+});
+
+describe('OdpDetail in game server mode', () => {
+  const gameService = { ...mockService, id: 'game-1', name: 'Survival', product_id: 'prod-game', product_category: 'gameserver' };
+  const gameCatalog = [{ id: 'prod-game', name: 'Game 4 GB', category: 'gameserver', provider: 'ocd_engine', specs: {} }];
+
+  function LocationProbe() {
+    return <div data-testid="location">{useLocation().pathname}</div>;
+  }
+
+  function renderAt(path: string) {
+    return render(
+      <ToastProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/dashboard/odp/:id" element={<><OdpDetail /><LocationProbe /></>} />
+            <Route path="/dashboard/games/:id" element={<><OdpDetail /><LocationProbe /></>} />
+          </Routes>
+        </MemoryRouter>
+      </ToastProvider>,
+    );
+  }
+
+  beforeEach(() => {
+    mockGet.mockReset();
+    mockGet.mockImplementation((path: string) => {
+      if (path.includes('/storefront/services/')) return Promise.resolve(gameService);
+      if (path.includes('/storefront/catalog')) return Promise.resolve(gameCatalog);
+      return Promise.resolve(null);
+    });
+  });
+
+  it('links back to Game Servers', async () => {
+    renderAt('/dashboard/games/game-1');
+    const back = await screen.findByRole('link', { name: 'Game Servers' });
+    expect(back.getAttribute('href')).toBe('/dashboard/games');
+  });
+
+  it('moves a game server opened under /dashboard/odp to /dashboard/games', async () => {
+    renderAt('/dashboard/odp/game-1');
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/dashboard/games/game-1'));
   });
 });

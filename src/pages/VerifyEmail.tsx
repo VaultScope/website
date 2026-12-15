@@ -96,7 +96,7 @@ export function VerifyEmail() {
 
   return (
     <div className="flex-1 flex flex-col w-full min-h-[calc(100dvh-4rem)] justify-center items-center px-6 py-16 bg-[var(--bg)] text-[var(--fg)]">
-      <div className="max-w-md w-full rounded-[var(--radius-lg)] vs-squircle border border-[var(--line)] p-8 bg-[var(--bg-elevated)]">
+      <div className="max-w-md w-full rounded-[var(--radius-lg)] vs-squircle ring-1 ring-[var(--line)] p-8 bg-[var(--bg-elevated)]">
         {loading ? (
           <div className="py-10 space-y-4 text-center">
             <Loader2 className="w-8 h-8 text-[var(--accent-bright)] mx-auto animate-spin" />

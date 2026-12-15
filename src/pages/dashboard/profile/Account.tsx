@@ -1,39 +1,36 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-  ShieldCheck,
+  BadgeCheck,
   Check,
   AlertTriangle,
-  Plus,
-  Trash2,
-  Mail,
-  RefreshCw,
-  Compass,
-  RotateCcw,
+  Copy,
+  User,
+  Building2,
+  ShieldCheck,
+  ShieldAlert,
+  Pencil,
+  CalendarDays,
 } from 'lucide-react';
 import { api } from '../../../lib/api';
-import { Modal } from '../../../components/Modal';
-import { DiscordCard } from '../Discord';
-import { DataExportCard } from './DataExportCard';
-import { SftpPasswordCard } from './SftpPasswordCard';
-import { PasskeysCard } from './PasskeysCard';
-import { logout } from '../../../lib/auth';
-import {
-  ALL_QUICK_NAV_ITEMS,
-  DEFAULT_QUICK_NAV_IDS,
-  getQuickNavIds,
-  setQuickNavIds,
-  getStoredUsername,
-  setStoredUsername,
-} from '../../../lib/quickNav';
+import { getStoredUsername, setStoredUsername } from '../../../lib/quickNav';
+import { CARD, INPUT, Field, FormField, GroupTitle, Notice, PageIntro, type Msg } from './ui';
 
+function initialsOf(name: string, fallback: string) {
+  const source = name.trim() || fallback.trim();
+  if (!source) return '?';
+  const parts = source.split(/[\s._-]+/).filter(Boolean);
+  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : source.slice(0, 2);
+  return letters.toUpperCase();
+}
+
+/** /dashboard/profile: who you are and the details printed on invoices. */
 export function ProfileAccount() {
-  const navigate = useNavigate();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveMsg, setSaveMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [saveMsg, setSaveMsg] = useState<Msg | null>(null);
   const [form, setForm] = useState({
     username: '',
     name: '',
@@ -50,60 +47,7 @@ export function ProfileAccount() {
     company_name?: string;
     company_address?: string;
   } | null>(null);
-
-  const [quickNavIds, setQuickNavState] = useState<string[]>(() => getQuickNavIds());
-
-  const [billingEmails, setBillingEmails] = useState<any[]>([]);
-  const [newBillingEmail, setNewBillingEmail] = useState('');
-  const [addingEmail, setAddingEmail] = useState(false);
-  const [emailMsg, setEmailMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deletePassword, setDeletePassword] = useState('');
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
-
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
-  const [passwordOpen, setPasswordOpen] = useState(false);
-  const [pwMsg, setPwMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-
-  const handleChangePassword = async () => {
-    setPwMsg(null);
-    if (!currentPassword || !newPassword) {
-      setPwMsg({ type: 'err', text: 'Please fill in both your current password and new password.' });
-      return;
-    }
-    if (newPassword.length < 8) {
-      setPwMsg({ type: 'err', text: 'New password must be at least 8 characters.' });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPwMsg({ type: 'err', text: 'New password and confirmation do not match.' });
-      return;
-    }
-    setChangingPassword(true);
-    try {
-      const res: any = await api.post('/storefront/profile/password', {
-        current_password: currentPassword,
-        new_password: newPassword,
-      });
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-      setPasswordOpen(false);
-      setPwMsg({
-        type: 'ok',
-        text: res?.message || 'Password updated and synchronized with the OCD Panel.',
-      });
-    } catch (e: any) {
-      setPwMsg({ type: 'err', text: e.message || 'Failed to update password' });
-    } finally {
-      setChangingPassword(false);
-    }
-  };
+  const [idCopied, setIdCopied] = useState(false);
 
   useEffect(() => {
     api
@@ -129,13 +73,6 @@ export function ProfileAccount() {
         setLoading(false);
       })
       .catch(() => setLoading(false));
-
-    api
-      .get('/storefront/profile/billing-emails')
-      .then((res: any) => {
-        if (Array.isArray(res)) setBillingEmails(res);
-      })
-      .catch(() => {});
   }, []);
 
   const handleSave = async () => {
@@ -157,18 +94,6 @@ export function ProfileAccount() {
     }
   };
 
-  const handleToggleQuickNav = (id: string) => {
-    const exists = quickNavIds.includes(id);
-    const next = exists ? quickNavIds.filter((x) => x !== id) : [...quickNavIds, id];
-    setQuickNavState(next);
-    setQuickNavIds(next);
-  };
-
-  const handleResetQuickNav = () => {
-    setQuickNavState(DEFAULT_QUICK_NAV_IDS);
-    setQuickNavIds(DEFAULT_QUICK_NAV_IDS);
-  };
-
   const handleVerifyVat = async () => {
     if (!form.vat_id.trim()) return;
     setVerifyingVat(true);
@@ -188,650 +113,300 @@ export function ProfileAccount() {
     }
   };
 
-  const handleAddBillingEmail = async () => {
-    if (!newBillingEmail.trim()) return;
-    setAddingEmail(true);
-    setEmailMsg(null);
+  const copyId = async () => {
     try {
-      const added: any = await api.post('/storefront/profile/billing-emails', {
-        email: newBillingEmail.trim(),
-      });
-      setBillingEmails((prev) => [...prev, added]);
-      setNewBillingEmail('');
-      setEmailMsg({ type: 'ok', text: 'Verification link dispatched.' });
-    } catch (e: any) {
-      setEmailMsg({ type: 'err', text: e.message || 'Failed to add billing email' });
-    } finally {
-      setAddingEmail(false);
-    }
-  };
-
-  const handleDeleteBillingEmail = async (emailId: string) => {
-    try {
-      await api.delete(`/storefront/profile/billing-emails/${emailId}`);
-      setBillingEmails((prev) => prev.filter((e) => e.id !== emailId));
-    } catch (e: any) {
-      setEmailMsg({ type: 'err', text: e.message || 'Failed to remove billing email' });
-    }
-  };
-
-  const handleResendBillingEmail = async (emailId: string) => {
-    try {
-      await api.post(`/storefront/profile/billing-emails/${emailId}/resend`);
-      setEmailMsg({ type: 'ok', text: 'Verification email resent.' });
-    } catch (e: any) {
-      setEmailMsg({ type: 'err', text: e.message || 'Failed to resend verification email' });
-    }
-  };
-
-  const handleDeleteAccount = async () => {
-    if (!deletePassword) {
-      setDeleteError('Please enter your password to confirm.');
-      return;
-    }
-    setDeleting(true);
-    setDeleteError('');
-    try {
-      await api.delete('/storefront/profile', { password: deletePassword });
-      logout();
-      navigate('/login');
-    } catch (e: any) {
-      setDeleteError(e.message || 'Failed to delete account');
-      setDeleting(false);
+      await navigator.clipboard.writeText(String(profile?.id ?? ''));
+      setIdCopied(true);
+      window.setTimeout(() => setIdCopied(false), 1500);
+    } catch {
+      setIdCopied(false);
     }
   };
 
   if (loading) {
-    return (
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
-        Loading profile...
-      </div>
-    );
+    return <div className={`${CARD} p-12 text-center text-sm text-[var(--fg-muted)] font-mono`}>Loading profile...</div>;
   }
 
   if (!profile) {
-    return (
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--err)]">
-        Failed to load profile.
-      </div>
-    );
+    return <div className={`${CARD} p-12 text-center text-sm text-[var(--err)]`}>Failed to load profile.</div>;
   }
 
   const displayedUsername = profile.username || form.username || getStoredUsername() || '-';
+  const mfaOn = Boolean(profile.two_factor_enabled);
+  const joined = profile.created_at
+    ? new Date(profile.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
+    : null;
 
   return (
-    <div className="space-y-6">
-      {saveMsg && (
-        <div
-          role={saveMsg.type === 'err' ? 'alert' : 'status'}
-          className={`rounded-xl px-5 py-3.5 text-xs border ${
-            saveMsg.type === 'ok'
-              ? 'bg-emerald-500/10 border-emerald-500/25 text-[var(--ok)]'
-              : 'bg-rose-500/10 border-rose-500/25 text-[var(--err)]'
-          }`}
-        >
-          {saveMsg.text}
-        </div>
-      )}
+    <div className="space-y-8">
+      <PageIntro title="Account" description="Your identity, contact details and the business information printed on invoices." />
 
-      {/* Account Information */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="text-base font-semibold text-[var(--fg)]">Account Information</h2>
-            <p className="text-xs font-mono text-[var(--fg-faint)]">{profile.id}</p>
+      {/* Identity header */}
+      <div className={`${CARD} relative overflow-hidden`}>
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-bright)] to-transparent opacity-60"
+        />
+        <div className="p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-5">
+          <div className="flex items-center gap-4 min-w-0 flex-1">
+            <div
+              aria-hidden="true"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl shrink-0 flex items-center justify-center text-lg font-semibold tracking-wide text-[var(--brand-fg)] bg-[var(--brand)] ring-1 ring-[var(--accent-border)]"
+            >
+              {initialsOf(profile.name || '', displayedUsername === '-' ? profile.email || '' : displayedUsername)}
+            </div>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="text-lg font-semibold tracking-tight text-[var(--fg)] truncate">
+                {profile.name || displayedUsername}
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-sm text-[var(--fg-muted)] min-w-0">
+                {profile.email}
+                {profile.email_verified && (
+                  <BadgeCheck className="w-4 h-4 text-[var(--ok)] shrink-0" aria-label="Email verified" />
+                )}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <Link
+                  to="/dashboard/profile/mfa"
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-mono uppercase tracking-wide border transition-colors ${
+                    mfaOn
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-[var(--ok)] hover:bg-emerald-500/20'
+                      : 'border-amber-500/30 bg-amber-500/10 text-[var(--warn)] hover:bg-amber-500/20'
+                  }`}
+                >
+                  {mfaOn ? <ShieldCheck className="w-3 h-3" aria-hidden="true" /> : <ShieldAlert className="w-3 h-3" aria-hidden="true" />}
+                  {mfaOn ? '2FA on' : '2FA off'}
+                </Link>
+                {joined && (
+                  <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-mono uppercase tracking-wide border border-[var(--line-strong)] text-[var(--fg-muted)]">
+                    <CalendarDays className="w-3 h-3" aria-hidden="true" />
+                    Joined {joined}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
 
-          {!editing ? (
+          <div className="sm:text-right shrink-0 space-y-1 pt-4 sm:pt-0 border-t sm:border-t-0 border-[var(--line)]">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[var(--fg-faint)]">Customer ID</div>
             <button
               type="button"
-              onClick={() => setEditing(true)}
-              className="vs-btn-secondary"
+              onClick={copyId}
+              className="group inline-flex items-center gap-1.5 rounded-md px-2 py-1 -mx-2 text-xs font-mono text-[var(--fg-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+              aria-label="Copy customer ID"
             >
+              <span className="break-all text-left">{profile.id}</span>
+              {idCopied ? (
+                <Check className="w-3 h-3 text-[var(--ok)] shrink-0" aria-hidden="true" />
+              ) : (
+                <Copy className="w-3 h-3 shrink-0 opacity-60 group-hover:opacity-100" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {saveMsg && <Notice msg={saveMsg} />}
+
+      {/* Account information */}
+      <div className={CARD}>
+        <div className="flex items-center justify-between gap-4 px-6 sm:px-7 py-4 border-b border-[var(--line)]">
+          <div className="space-y-0.5">
+            <h3 className="text-sm font-semibold text-[var(--fg)]">Account Information</h3>
+            <p className="text-[11px] text-[var(--fg-faint)]">
+              {editing ? 'Editing. Your email address can only be changed by support.' : 'Used for login, invoices and support.'}
+            </p>
+          </div>
+          {!editing && (
+            <button type="button" onClick={() => setEditing(true)} className="vs-btn-secondary shrink-0">
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
               Edit
             </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setEditing(false)}
-                className="vs-btn-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving}
-                className="vs-btn-primary disabled:opacity-50"
-              >
-                {saving ? 'Saving...' : 'Save Changes'}
-              </button>
-            </div>
           )}
         </div>
 
         {!editing ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Username</div>
-              <div className="text-sm font-mono text-[var(--fg)]">{displayedUsername}</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-y md:divide-y-0 divide-[var(--line)]">
+            <div className="p-6 sm:p-7 space-y-5">
+              <GroupTitle icon={User}>Personal</GroupTitle>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+                <Field label="Username" mono>{displayedUsername}</Field>
+                <Field label="Full Name">{profile.name || '-'}</Field>
+                <div className="sm:col-span-2 min-w-0">
+                  <dt className="text-[11px] text-[var(--fg-faint)] mb-1">Email Address</dt>
+                  <dd className="text-sm text-[var(--fg)] break-all">{profile.email}</dd>
+                </div>
+                <Field label="Phone" mono>{profile.phone || '-'}</Field>
+              </dl>
             </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Full Name</div>
-              <div className="text-sm text-[var(--fg)]">{profile.name || '-'}</div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Email Address</div>
-              <span className="inline-flex items-center gap-1.5 text-sm text-[var(--fg)]">
-                {profile.email}
-                {profile.email_verified && (
-                  <ShieldCheck className="w-4 h-4 text-[var(--ok)]" />
-                )}
-              </span>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Phone</div>
-              <div className="text-sm font-mono text-[var(--fg)]">{profile.phone || '-'}</div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Organization</div>
-              <div className="text-sm text-[var(--fg)]">{profile.company || '-'}</div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">VAT ID</div>
-              <div className="text-sm font-mono text-[var(--fg)]">{profile.vat_id || '-'}</div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Country</div>
-              <div className="text-sm font-mono text-[var(--fg)]">{profile.country || '-'}</div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Address</div>
-              <div className="text-sm text-[var(--fg)]">
-                {[profile.address, profile.city].filter(Boolean).join(', ') || '-'}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Member Since</div>
-              <div className="text-sm font-mono text-[var(--fg)]">
-                {profile.created_at ? new Date(profile.created_at).toLocaleDateString() : '-'}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Last Login</div>
-              <div className="text-sm font-mono text-[var(--fg)]">
-                {profile.last_login ? new Date(profile.last_login).toLocaleString() : 'Never'}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-faint)] mb-1">Last Updated</div>
-              <div className="text-sm font-mono text-[var(--fg)]">
-                {profile.updated_at ? new Date(profile.updated_at).toLocaleDateString() : '-'}
-              </div>
+            <div className="p-6 sm:p-7 space-y-5">
+              <GroupTitle icon={Building2}>Business &amp; address</GroupTitle>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+                <Field label="Organization">{profile.company || '-'}</Field>
+                <Field label="VAT ID" mono>{profile.vat_id || '-'}</Field>
+                <Field label="Address">{[profile.address, profile.city].filter(Boolean).join(', ') || '-'}</Field>
+                <Field label="Country" mono>{profile.country || '-'}</Field>
+              </dl>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div>
-              <label htmlFor="profile-username" className="block text-xs text-[var(--fg-muted)] mb-1.5">
-                Username (Forum & Login)
-              </label>
-              <input
-                id="profile-username"
-                type="text"
-                value={form.username}
-                onChange={(e) => setForm({ ...form, username: e.target.value })}
-                placeholder="e.g. lsteiner"
-                className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs font-mono text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-              />
-            </div>
-            <div>
-              <label htmlFor="profile-name" className="block text-xs text-[var(--fg-muted)] mb-1.5">Full Name</label>
-              <input
-                id="profile-name"
-                type="text"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-              />
-            </div>
-            <div>
-              <label htmlFor="profile-phone" className="block text-xs text-[var(--fg-muted)] mb-1.5">Phone</label>
-              <input
-                id="profile-phone"
-                type="text"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs font-mono text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-              />
-            </div>
-            <div>
-              <label htmlFor="profile-company" className="block text-xs text-[var(--fg-muted)] mb-1.5">Company</label>
-              <input
-                id="profile-company"
-                type="text"
-                value={form.company}
-                onChange={(e) => setForm({ ...form, company: e.target.value })}
-                className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-              />
-            </div>
-            <div>
-              <label htmlFor="profile-vat-id" className="block text-xs text-[var(--fg-muted)] mb-1.5">
-                EU VAT ID (VIES)
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="profile-vat-id"
-                  type="text"
-                  value={form.vat_id}
-                  onChange={(e) => setForm({ ...form, vat_id: e.target.value })}
-                  placeholder="DE123456789"
-                  className="flex-1 rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs font-mono text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-                />
-                <button
-                  type="button"
-                  onClick={handleVerifyVat}
-                  disabled={verifyingVat}
-                  className="vs-btn-secondary"
-                >
-                  {verifyingVat ? '...' : 'Verify'}
-                </button>
-              </div>
-              {vatResult && (
-                <div
-                  className={`mt-1.5 text-[11px] font-mono flex items-center gap-1 ${
-                    vatResult.valid ? 'text-[var(--ok)]' : 'text-[var(--err)]'
-                  }`}
-                >
-                  <Check className="w-3 h-3" />
-                  {vatResult.valid
-                    ? `Verified: ${vatResult.company_name || 'Valid EU VAT'}`
-                    : 'Invalid VAT number'}
-                </div>
-              )}
-            </div>
-            <div>
-              <label htmlFor="profile-address" className="block text-xs text-[var(--fg-muted)] mb-1.5">Street Address</label>
-              <input
-                id="profile-address"
-                type="text"
-                value={form.address}
-                onChange={(e) => setForm({ ...form, address: e.target.value })}
-                className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="profile-city" className="block text-xs text-[var(--fg-muted)] mb-1.5">City</label>
-                <input
-                  id="profile-city"
-                  type="text"
-                  value={form.city}
-                  onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-                />
-              </div>
-              <div>
-                <label htmlFor="profile-country" className="block text-xs text-[var(--fg-muted)] mb-1.5">Country</label>
-                <input
-                  id="profile-country"
-                  type="text"
-                  value={form.country}
-                  onChange={(e) => setForm({ ...form, country: e.target.value })}
-                  placeholder="DE"
-                  className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs font-mono text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-                />
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Password & OCD Panel credential sync */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="text-base font-semibold text-[var(--fg)]">Password</h2>
-            <p className="text-xs text-[var(--fg-muted)]">
-              Changing it here also updates your account on <code className="font-mono">ocd.vaultscope.de</code>.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setPwMsg(null);
-              setPasswordOpen(true);
+          <form
+            id="profile-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSave();
             }}
-            className="vs-btn-secondary self-start sm:self-auto shrink-0"
+            className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-y md:divide-y-0 divide-[var(--line)]"
           >
-            Change password
-          </button>
-        </div>
-        {pwMsg && !passwordOpen && (
-          <div
-            role={pwMsg.type === 'err' ? 'alert' : 'status'}
-            className={`rounded-xl px-4 py-2.5 text-xs border ${
-              pwMsg.type === 'ok'
-                ? 'bg-emerald-500/10 border-emerald-500/25 text-[var(--ok)]'
-                : 'bg-rose-500/10 border-rose-500/25 text-[var(--err)]'
-            }`}
-          >
-            {pwMsg.text}
-          </div>
-        )}
+            <fieldset className="p-6 sm:p-7 space-y-4 min-w-0">
+              <legend className="sr-only">Personal</legend>
+              <GroupTitle icon={User}>Personal</GroupTitle>
+              <FormField id="profile-username" label="Username (Forum & Login)">
+                <input
+                  id="profile-username"
+                  type="text"
+                  value={form.username}
+                  onChange={(e) => setForm({ ...form, username: e.target.value })}
+                  placeholder="e.g. lsteiner"
+                  className={`${INPUT} font-mono`}
+                />
+              </FormField>
+              <FormField id="profile-name" label="Full Name">
+                <input
+                  id="profile-name"
+                  type="text"
+                  autoComplete="name"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className={INPUT}
+                />
+              </FormField>
+              <FormField id="profile-phone" label="Phone">
+                <input
+                  id="profile-phone"
+                  type="text"
+                  autoComplete="tel"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  className={`${INPUT} font-mono`}
+                />
+              </FormField>
+            </fieldset>
 
-      </div>
-
-      <Modal
-        open={passwordOpen}
-        onClose={() => setPasswordOpen(false)}
-        busy={changingPassword}
-        size="sm"
-        title="Change password"
-        description="Also updates your externally managed account on ocd.vaultscope.de."
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => setPasswordOpen(false)}
-              disabled={changingPassword}
-              className="vs-btn-secondary"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              form="change-password-form"
-              disabled={changingPassword}
-              className="vs-btn-primary disabled:opacity-50"
-            >
-              {changingPassword ? 'Updating...' : 'Update Password'}
-            </button>
-          </>
-        }
-      >
-        <form
-          id="change-password-form"
-          className="space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handleChangePassword();
-          }}
-        >
-        {pwMsg && passwordOpen && (
-          <div
-            role={pwMsg.type === 'err' ? 'alert' : 'status'}
-            className={`rounded-xl px-4 py-2.5 text-xs border ${
-              pwMsg.type === 'ok'
-                ? 'bg-emerald-500/10 border-emerald-500/25 text-[var(--ok)]'
-                : 'bg-rose-500/10 border-rose-500/25 text-[var(--err)]'
-            }`}
-          >
-            {pwMsg.text}
-          </div>
-        )}
-
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="current-pw" className="block text-xs text-[var(--fg-muted)] mb-1.5">
-              Current Password
-            </label>
-            <input
-              id="current-pw"
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]"
-            />
-          </div>
-          <div>
-            <label htmlFor="new-pw" className="block text-xs text-[var(--fg-muted)] mb-1.5">
-              New Password
-            </label>
-            <input
-              id="new-pw"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Min. 8 characters"
-              className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]"
-            />
-          </div>
-          <div>
-            <label htmlFor="confirm-pw" className="block text-xs text-[var(--fg-muted)] mb-1.5">
-              Confirm New Password
-            </label>
-            <input
-              id="confirm-pw"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Repeat new password"
-              className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]"
-            />
-          </div>
-        </div>
-        </form>
-      </Modal>
-
-      {/* Customizable Quick Navigation */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Compass className="w-4 h-4 text-[var(--accent-bright)]" />
-              <h2 className="text-base font-semibold text-[var(--fg)]">Quick Navigation</h2>
-            </div>
-            <p className="text-xs text-[var(--fg-muted)]">
-              Choose which shortcuts appear in the Quick Navigation panel on your dashboard overview.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleResetQuickNav}
-            className="vs-btn-secondary self-start sm:self-auto"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Reset Defaults
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-          {ALL_QUICK_NAV_ITEMS.map((item) => {
-            const selected = quickNavIds.includes(item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleToggleQuickNav(item.id)}
-                aria-pressed={selected}
-                className={`flex items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-left text-xs transition-colors cursor-pointer ${
-                  selected
-                    ? 'bg-[var(--accent)]/15 text-[var(--fg)]'
-                    : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--fg)]'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="font-medium truncate">{item.label}</div>
-                  <div className="text-[10px] font-mono text-[var(--fg-faint)] truncate">
-                    {item.path}
-                  </div>
-                </div>
-                <span
-                  className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                    selected
-                      ? 'bg-[var(--accent)] text-white'
-                      : 'bg-[var(--line)] text-transparent'
-                  }`}
-                >
-                  <Check className="w-2.5 h-2.5" />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Billing Notification Recipients */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-5">
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold text-[var(--fg)]">Invoice Recipients</h2>
-          <p className="text-xs text-[var(--fg-muted)]">
-            Additional email addresses that receive PDF invoices and billing alerts.
-          </p>
-        </div>
-
-        {emailMsg && (
-          <div
-            role={emailMsg.type === 'err' ? 'alert' : 'status'}
-            className={`rounded-xl px-4 py-2.5 text-xs border ${
-              emailMsg.type === 'ok'
-                ? 'bg-emerald-500/10 border-emerald-500/25 text-[var(--ok)]'
-                : 'bg-rose-500/10 border-rose-500/25 text-[var(--err)]'
-            }`}
-          >
-            {emailMsg.text}
-          </div>
-        )}
-
-        {billingEmails.length > 0 && (
-          <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-            {billingEmails.map((item) => (
-              <div
-                key={item.id}
-                className="py-3 flex items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Mail className="w-3.5 h-3.5 text-[var(--fg-faint)] shrink-0" />
-                  <span className="text-xs font-mono text-[var(--fg)] truncate">{item.email}</span>
-                  <span
-                    className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-full ${
-                      item.verified
-                        ? 'bg-emerald-500/15 text-[var(--ok)]'
-                        : 'bg-amber-500/15 text-[var(--warn)]'
-                    }`}
-                  >
-                    {item.verified ? 'Verified' : 'Pending'}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {!item.verified && (
-                    <button
-                      type="button"
-                      onClick={() => handleResendBillingEmail(item.id)}
-                      className="p-1.5 text-[var(--fg-faint)] hover:text-[var(--fg)]"
-                      title="Resend verification"
-                      aria-label={`Resend verification to ${item.email}`}
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+            <fieldset className="p-6 sm:p-7 space-y-4 min-w-0">
+              <legend className="sr-only">Business and address</legend>
+              <GroupTitle icon={Building2}>Business &amp; address</GroupTitle>
+              <FormField id="profile-company" label="Company">
+                <input
+                  id="profile-company"
+                  type="text"
+                  autoComplete="organization"
+                  value={form.company}
+                  onChange={(e) => setForm({ ...form, company: e.target.value })}
+                  className={INPUT}
+                />
+              </FormField>
+              <div className="min-w-0">
+                <label htmlFor="profile-vat-id" className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
+                  EU VAT ID (VIES)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="profile-vat-id"
+                    type="text"
+                    value={form.vat_id}
+                    onChange={(e) => setForm({ ...form, vat_id: e.target.value })}
+                    placeholder="DE123456789"
+                    className={`${INPUT} font-mono flex-1 min-w-0`}
+                  />
                   <button
                     type="button"
-                    onClick={() => handleDeleteBillingEmail(item.id)}
-                    className="p-1.5 text-[var(--fg-faint)] hover:text-[var(--err)]"
-                    title="Remove email"
-                    aria-label={`Remove ${item.email}`}
+                    onClick={handleVerifyVat}
+                    disabled={verifyingVat}
+                    className="vs-btn-secondary h-10 shrink-0 disabled:opacity-50"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    {verifyingVat ? '...' : 'Verify'}
                   </button>
                 </div>
+                {vatResult && (
+                  <div
+                    className={`mt-1.5 text-[11px] font-mono flex items-center gap-1 ${
+                      vatResult.valid ? 'text-[var(--ok)]' : 'text-[var(--err)]'
+                    }`}
+                  >
+                    {vatResult.valid ? <Check className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
+                    {vatResult.valid ? `Verified: ${vatResult.company_name || 'Valid EU VAT'}` : 'Invalid VAT number'}
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
+              <FormField id="profile-address" label="Street Address">
+                <input
+                  id="profile-address"
+                  type="text"
+                  autoComplete="street-address"
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  className={INPUT}
+                />
+              </FormField>
+              <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-3">
+                <FormField id="profile-city" label="City">
+                  <input
+                    id="profile-city"
+                    type="text"
+                    autoComplete="address-level2"
+                    value={form.city}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                    className={INPUT}
+                  />
+                </FormField>
+                <FormField id="profile-country" label="Country">
+                  <input
+                    id="profile-country"
+                    type="text"
+                    value={form.country}
+                    onChange={(e) => setForm({ ...form, country: e.target.value })}
+                    placeholder="DE"
+                    className={`${INPUT} font-mono uppercase`}
+                  />
+                </FormField>
+              </div>
+            </fieldset>
+          </form>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 max-w-md">
-          <input
-            type="email"
-            aria-label="Additional invoice email address"
-            value={newBillingEmail}
-            onChange={(e) => setNewBillingEmail(e.target.value)}
-            placeholder="accounting@company.de"
-            className="flex-1 min-w-0 h-8 rounded-lg bg-[var(--bg)] border border-[var(--line)] px-3 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
-          />
-          <button
-            type="button"
-            onClick={handleAddBillingEmail}
-            disabled={addingEmail}
-            className="vs-btn-secondary"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Add
-          </button>
-        </div>
-      </div>
-
-      <DiscordCard />
-
-      <PasskeysCard />
-      <SftpPasswordCard />
-
-      <DataExportCard />
-
-      {/* Minimal Danger Zone */}
-      <div className="rounded-xl bg-rose-500/[0.04] border border-rose-500/20 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-[var(--err)]">Close Account</h3>
-          <p className="text-xs text-[var(--fg-muted)]">
-            Permanently delete your customer record after all active services are terminated.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowDeleteModal(true)}
-          className="h-8 px-3.5 rounded-lg text-xs font-medium bg-rose-500/15 border border-rose-500/25 text-[var(--err)] hover:bg-rose-500 hover:text-white transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
-        >
-          Delete Account
-        </button>
-      </div>
-
-      {showDeleteModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-account-title"
-          className="vs-modal-backdrop"
-        >
-          <div className="vs-modal-panel max-w-md p-6 space-y-4">
-            <div className="flex items-center gap-2.5 text-[var(--err)]">
-              <AlertTriangle className="w-5 h-5" />
-              <h3 id="delete-account-title" className="text-base font-semibold">Confirm Account Closure</h3>
-            </div>
-            <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-              Enter your password to permanently close your VaultScope account.
-            </p>
-            <input
-              type="password"
-              aria-label="Current password to confirm account closure"
-              value={deletePassword}
-              onChange={(e) => setDeletePassword(e.target.value)}
-              placeholder="Current password"
-              className="w-full rounded-xl bg-[var(--bg)] border border-[var(--line)] px-4 py-2.5 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)]"
-            />
-            {deleteError && <div role="alert" className="text-xs text-[var(--err)]">{deleteError}</div>}
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowDeleteModal(false)}
-                className="vs-btn-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteAccount}
-                disabled={deleting}
-                className="h-8 px-3.5 rounded-lg text-xs font-medium bg-rose-500 text-white hover:bg-rose-600 transition-colors cursor-pointer"
-              >
-                {deleting ? 'Deleting...' : 'Delete Permanently'}
-              </button>
-            </div>
+        {editing ? (
+          <div className="flex items-center justify-end gap-2 px-6 sm:px-7 py-3.5 border-t border-[var(--line)] bg-[var(--bg-input)] rounded-b-xl">
+            <button type="button" onClick={() => setEditing(false)} className="vs-btn-secondary">
+              Cancel
+            </button>
+            <button type="submit" form="profile-form" disabled={saving} className="vs-btn-primary disabled:opacity-50">
+              {saving ? 'Saving...' : 'Save Changes'}
+            </button>
           </div>
-        </div>
-      )}
+        ) : (
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-6 sm:px-7 py-4 border-t border-[var(--line)] text-xs">
+            <div>
+              <dt className="text-[11px] text-[var(--fg-faint)]">Member Since</dt>
+              <dd className="font-mono text-[var(--fg-muted)]">
+                {profile.created_at ? new Date(profile.created_at).toLocaleDateString() : '-'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-[var(--fg-faint)]">Last Login</dt>
+              <dd className="font-mono text-[var(--fg-muted)]">
+                {profile.last_login ? new Date(profile.last_login).toLocaleString() : 'Never'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] text-[var(--fg-faint)]">Last Updated</dt>
+              <dd className="font-mono text-[var(--fg-muted)]">
+                {profile.updated_at ? new Date(profile.updated_at).toLocaleDateString() : '-'}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </div>
     </div>
   );
 }

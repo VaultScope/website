@@ -57,30 +57,51 @@ describe('ProfileLayout', () => {
   it('applies active styling to Activity tab on /dashboard/profile/activity', () => {
     renderComponent('/dashboard/profile/activity');
     const link = screen.getByText('Activity').closest('a');
-    expect(link?.className).toContain('border-foreground');
+    expect(link?.getAttribute('aria-current')).toBe('page');
   });
 
   it('applies active styling to Activity tab on /dashboard/profile/logs alias', () => {
     renderComponent('/dashboard/profile/logs');
     const link = screen.getByText('Activity').closest('a');
-    expect(link?.className).toContain('border-foreground');
+    expect(link?.getAttribute('aria-current')).toBe('page');
   });
 
   it('applies active styling to Account tab when on profile route', () => {
     renderComponent('/dashboard/profile');
     const link = screen.getByText('Account').closest('a');
-    expect(link?.className).toContain('border-foreground');
+    expect(link?.getAttribute('aria-current')).toBe('page');
   });
 
   it('applies active styling to Security tab when on mfa route', () => {
     renderComponent('/dashboard/profile/mfa');
     const link = screen.getByText('Security').closest('a');
-    expect(link?.className).toContain('border-foreground');
+    expect(link?.getAttribute('aria-current')).toBe('page');
   });
 
-  it('non-active tabs have transparent border', () => {
+  it('non-active tabs are not marked current', () => {
     renderComponent('/dashboard/profile');
     const billingLink = screen.getByText('Billing').closest('a');
-    expect(billingLink?.className).toContain('border-transparent');
+    expect(billingLink?.getAttribute('aria-current')).toBeNull();
+  });
+
+  it('lists every profile subpage in one sidebar', () => {
+    renderComponent('/dashboard/profile/billing');
+    const nav = screen.getByRole('navigation', { name: 'Profile sections' });
+    const hrefs = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual([
+      '/dashboard/profile',
+      '/dashboard/profile/mfa',
+      '/dashboard/profile/billing',
+      '/dashboard/profile/preferences',
+      '/dashboard/profile/activity',
+      '/dashboard/profile/privacy',
+    ]);
+  });
+
+  it('marks Preferences and Privacy as current on their routes', () => {
+    renderComponent('/dashboard/profile/preferences');
+    expect(screen.getByText('Preferences').closest('a')?.getAttribute('aria-current')).toBe('page');
+    renderComponent('/dashboard/profile/privacy');
+    expect(screen.getAllByText('Privacy & data')[1].closest('a')?.getAttribute('aria-current')).toBe('page');
   });
 });

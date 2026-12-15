@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { sanitizeSafeUrl } from '../../lib/auth';
+import { classifyService, managePath } from '../../lib/serviceKind';
 
 const API_BASE =
   typeof window !== 'undefined' &&
@@ -166,7 +167,7 @@ export function SupportDetail() {
           <ArrowLeft className="w-3.5 h-3.5" />
           Tickets
         </Link>
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
       </div>
@@ -175,13 +176,15 @@ export function SupportDetail() {
 
   if (!data || !data.ticket) {
     return (
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)]">
+      <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)]">
         Ticket not found
       </div>
     );
   }
 
   const { ticket, messages } = data;
+  const relatedService = data.related_service as { id: string; name?: string; hostname?: string } | null | undefined;
+  const relatedKind = relatedService ? classifyService(relatedService) : 'unknown';
 
   return (
     <div className="space-y-6">
@@ -197,7 +200,7 @@ export function SupportDetail() {
         {/* Left 8 Columns: Ticket Header, Conversation Stream, and Reply Composer */}
         <div className="lg:col-span-8 space-y-6">
           {/* Ticket Header */}
-          <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md ring-1 ring-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2.5">
                 <span className="text-xs font-mono text-[var(--accent-bright)]">
@@ -369,6 +372,20 @@ export function SupportDetail() {
                 <dt className="text-[var(--fg-muted)]">Internal ID</dt>
                 <dd className="font-mono text-[var(--accent-bright)]">#{ticket.id || id}</dd>
               </div>
+              {relatedService && (
+                <div className="px-5 py-3 flex items-center justify-between gap-3">
+                  <dt className="text-[var(--fg-muted)]">Service</dt>
+                  <dd className="min-w-0 truncate text-right">
+                    {relatedKind === 'unknown' ? (
+                      <span className="text-[var(--fg)]">{relatedService.name || relatedService.hostname}</span>
+                    ) : (
+                      <Link to={managePath(relatedKind, relatedService.id)} className="text-[var(--accent-bright)] hover:underline">
+                        {relatedService.name || relatedService.hostname}
+                      </Link>
+                    )}
+                  </dd>
+                </div>
+              )}
               <div className="px-5 py-3 flex items-center justify-between gap-3">
                 <dt className="text-[var(--fg-muted)]">Routing Queue</dt>
                 <dd className="font-mono text-[var(--fg)]">Infrastructure NOC</dd>

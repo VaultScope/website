@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Gamepad2, Zap, Network, MapPin, Layers } from 'lucide-react';
+import { Zap, Network, MapPin, Layers } from 'lucide-react';
+import { GameIcon } from '../components/GameIcon';
 import { PageHero, CTABlock, CatalogErrorState, RuledTable } from '../components/Shared';
 import { LocaleLink, useTranslation } from '../i18n/context';
 import { useCatalogProducts, type CatalogProduct } from '../lib/catalog';
@@ -7,7 +8,10 @@ import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { SeoHead } from '../components/SeoHead';
 import { buildBreadcrumbList, buildInfrastructureServiceSchema, summarizeOfferRange } from '../lib/seoSchema';
 import { api } from '../lib/api';
+import { BACKDROPS } from '../assets/backgrounds';
 import { GAMES, checkGameOnPlan, groupGameTypes, planSpecs, type GameType } from '../lib/gameServers';
+import { DashboardShowcase } from '../components/DashboardShowcase';
+import { GAMES_SHOWCASE } from '../data/dashboardShowcases';
 
 function variantLabel(t: GameType): string {
   // "Minecraft: Paper" → "Paper"; single-type games keep their name.
@@ -145,6 +149,7 @@ export function InfrastructureGameServers() {
         primaryCta={{ label: isDe ? 'Tarife ansehen' : 'View plans', href: '#plans' }}
         secondaryCta={{ label: isDe ? 'Spiele ansehen' : 'Browse games', href: '#games' }}
         align="left"
+        backdrop={BACKDROPS.games}
       />
 
       {/* Games */}
@@ -171,7 +176,7 @@ export function InfrastructureGameServers() {
                 return (
                   <article key={g.id} className="p-6 border-b border-r border-[var(--line)] space-y-3">
                     <div className="flex items-center gap-2.5">
-                      <Gamepad2 className="w-4 h-4 text-[var(--fg)]" aria-hidden="true" />
+                      <GameIcon game={g.id} size="md" />
                       <h3 className="text-h3 text-[var(--fg)]">{g.name}</h3>
                     </div>
                     <p className="text-body-m text-[var(--fg-secondary)]">{isDe ? g.blurb.de : g.blurb.en}</p>
@@ -323,6 +328,9 @@ export function InfrastructureGameServers() {
           )}
         </div>
       </section>
+
+      {/* What the dashboard looks like (real screenshots) */}
+      <DashboardShowcase showcase={GAMES_SHOWCASE} />
 
       {/* Features */}
       <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">

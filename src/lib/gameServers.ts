@@ -31,6 +31,8 @@ export interface GameType {
     eula?: string | null;
     min_disk_gb?: number | null;
     ports: number;
+    /** SRV service the game looks up (Minecraft: `_minecraft._tcp`): players join with the name alone. */
+    srv?: string | null;
   };
 }
 
@@ -65,6 +67,28 @@ export const GAMES: { id: string; name: string; blurb: { en: string; de: string 
     blurb: { en: 'Satisfactory 1.x dedicated server.', de: 'Satisfactory-1.x-Dedicated-Server.' },
   },
 ];
+
+/** Official icon of a game (served from `public/games/`), or null for games without one. */
+export function gameIconUrl(game: string | null | undefined): string | null {
+  return game && GAMES.some((g) => g.id === game) ? `/games/${game}.png` : null;
+}
+
+/** The game of a server from its template slug (`game-minecraft-paper` -> `minecraft`). */
+export function gameFromSlug(slug: string | null | undefined): string | null {
+  const rest = (slug || '').replace(/^game-/, '');
+  return GAMES.find((g) => rest === g.id || rest.startsWith(`${g.id}-`))?.id ?? null;
+}
+
+/**
+ * What players type to join: the server's name alone when its game finds the port through an
+ * SRV record (Minecraft), else `name:port`. A name that already has a port is kept.
+ */
+export function joinAddress(name: string | null | undefined, port: number | null | undefined, srv?: string | null): string {
+  const host = (name || '').trim();
+  if (!host) return '';
+  if (host.includes(':') || !port) return host;
+  return srv && /[a-z]/i.test(host) ? host : `${host}:${port}`;
+}
 
 export function gameName(id: string): string {
   return GAMES.find((g) => g.id === id)?.name ?? id;

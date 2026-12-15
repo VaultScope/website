@@ -58,8 +58,13 @@ describe('Odp', () => {
       ),
     ).toBeInTheDocument();
 
-    // Verify broken missing artwork JPEGs and experimental blobs are completely absent
-    expect(hero!.querySelectorAll('img')).toHaveLength(0);
+    // The only picture is the decorative background photo: hidden from assistive tech, no alt
+    // text, and bundled from src/assets (no stray artwork JPEGs or experimental blobs).
+    const images = Array.from(hero!.querySelectorAll('img'));
+    expect(images).toHaveLength(1);
+    expect(images[0].getAttribute('alt')).toBe('');
+    expect(images[0].closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(images[0].getAttribute('src')).toMatch(/ocd-server-3u/);
     expect(document.getElementById('how-ocd-works')).toBeNull();
     expect(document.getElementById('bubble-controls')).toBeNull();
     expect(document.getElementById('brand-showcase')).toBeNull();

@@ -6,6 +6,7 @@ import { CodeBlock } from '../components/CodeBlock';
 import { useDocsLocale } from '../useDocsLocale';
 
 export const API_BASE = 'https://api.vaultscope.de/api/storefront';
+export const OPENAPI_URL = 'https://api.vaultscope.de/api/openapi/storefront.json';
 
 /* ─────────────────────────── shared data ─────────────────────────── */
 
@@ -44,7 +45,7 @@ const ENDPOINTS: Array<{ id: string; title: Bi; rows: Row[] }> = [
     title: { en: 'Key and account', de: 'Schlüssel und Konto' },
     rows: [
       ['GET', '/api-keys/self', 'any key', { en: 'Name, permissions, types (where the key may be used: api, mcp or both), via (how this call arrived) and expiry of the calling key.', de: 'Name, Berechtigungen, Typen (wo der Schlüssel nutzbar ist: api, mcp oder beides), via (wie dieser Aufruf ankam) und Ablauf des aufrufenden Schlüssels.' }],
-      ['GET', '/profile', 'account:read', { en: 'Your profile.', de: 'Ihr Profil.' }],
+      ['GET', '/profile', 'account:read', { en: 'Your profile (also /profile/billing-emails and /profile/passkeys).', de: 'Ihr Profil (auch /profile/billing-emails und /profile/passkeys).' }],
       ['GET', '/activity', 'account:read', { en: 'Activity log.', de: 'Aktivitätsprotokoll.' }],
       ['GET', '/api-keys', 'account:read', { en: 'Your API keys (no secrets).', de: 'Ihre API-Schlüssel (ohne Geheimnisse).' }],
     ],
@@ -57,6 +58,9 @@ const ENDPOINTS: Array<{ id: string; title: Bi; rows: Row[] }> = [
       ['GET', '/ocd/apps', 'any key', { en: 'OCD app catalog.', de: 'OCD-App-Katalog.' }],
       ['GET', '/ocd/apps/{slug}', 'any key', { en: 'One app with its variables and minimum tier.', de: 'Eine App mit Variablen und Mindesttarif.' }],
       ['GET', '/dedicated/products/{id}/options', 'any key', { en: 'Hardware options of a dedicated product.', de: 'Hardware-Optionen eines dedizierten Produkts.' }],
+      ['GET', '/ocd/games', 'any key', { en: 'Game server types with minimum specs.', de: 'Gameserver-Typen mit Mindestanforderungen.' }],
+      ['GET', '/config', 'any key', { en: 'Public storefront settings, such as the tax rule.', de: 'Öffentliche Shop-Einstellungen, etwa die Steuerregel.' }],
+      ['GET', '/options', 'any key', { en: 'OS images and order form fields.', de: 'OS-Images und Felder der Bestellformulare.' }],
     ],
   },
   {
@@ -65,6 +69,8 @@ const ENDPOINTS: Array<{ id: string; title: Bi; rows: Row[] }> = [
     rows: [
       ['GET', '/services', 'services:read', { en: 'All your services.', de: 'Alle Ihre Dienste.' }],
       ['GET', '/services/{id}', 'services:read', { en: 'One service.', de: 'Ein Dienst.' }],
+      ['PATCH', '/services/{id}', 'services:manage', { en: 'Rename. JSON body with "name", 1 to 64 characters.', de: 'Umbenennen. JSON-Body mit „name“, 1 bis 64 Zeichen.' }],
+      ['GET', '/services/{id}/ports', 'services:read', { en: 'Ports assigned to a game server or OCD app.', de: 'Ports, die einem Gameserver oder einer OCD-App zugewiesen sind.' }],
       ['POST', '/services/{id}/start', 'services:power', { en: 'Start.', de: 'Starten.' }],
       ['POST', '/services/{id}/stop', 'services:power', { en: 'Graceful stop.', de: 'Geordnet stoppen.' }],
       ['POST', '/services/{id}/restart', 'services:power', { en: 'Restart.', de: 'Neu starten.' }],
@@ -80,6 +86,9 @@ const ENDPOINTS: Array<{ id: string; title: Bi; rows: Row[] }> = [
     title: { en: 'OCD', de: 'OCD' },
     rows: [
       ['GET', '/ocd/instances/{id}/logs', 'ocd:read', { en: 'Recent container logs.', de: 'Aktuelle Container-Logs.' }],
+      ['GET', '/ocd/instances/{id}/pelican', 'ocd:read', { en: 'Panel server details, panel link and port allocations.', de: 'Panel-Serverdaten, Panel-Link und Port-Zuweisungen.' }],
+      ['GET', '/ocd/instances/{id}/version', 'ocd:read', { en: 'Installed version and whether a newer one is available.', de: 'Installierte Version und ob eine neuere verfügbar ist.' }],
+      ['POST', '/ocd/instances/{id}/update', 'ocd:manage', { en: 'Update to the latest version. Files in data/ and public/ are kept.', de: 'Auf die neueste Version aktualisieren. Dateien in data/ und public/ bleiben erhalten.' }],
       ['PUT', '/ocd/instances/{id}/env', 'ocd:manage', { en: 'Save environment variables (applies after restart).', de: 'Umgebungsvariablen speichern (wirkt nach Neustart).' }],
       ['POST', '/ocd/instances/{id}/reinstall', 'ocd:manage', { en: 'Reinstall the app container.', de: 'App-Container neu installieren.' }],
       ['POST', '/ocd/instances/{id}/assign-group', 'ocd:manage', { en: 'Move to a group.', de: 'In eine Gruppe verschieben.' }],
@@ -96,8 +105,10 @@ const ENDPOINTS: Array<{ id: string; title: Bi; rows: Row[] }> = [
       ['POST', '/ocd/domains/{domain_id}/verify', 'ocd:manage', { en: 'Verify DNS and activate.', de: 'DNS prüfen und aktivieren.' }],
       ['DELETE', '/ocd/domains/{domain_id}', 'ocd:manage', { en: 'Remove a domain.', de: 'Domain entfernen.' }],
       ['POST', '/ocd/domains/addon', 'billing:pay', { en: 'Activate the Domain Add-On (also DELETE to cancel).', de: 'Domain-Add-on aktivieren (DELETE zum Kündigen).' }],
+      ['POST', '/ocd/domains/addon/payment-intent', 'billing:pay', { en: 'Start the Domain Add-On payment; the card is confirmed in the browser.', de: 'Zahlung für das Domain-Add-on starten; die Karte wird im Browser bestätigt.' }],
       ['POST', '/ocd/parse-compose', 'ocd:read | orders:*', { en: 'Validate a Compose file before ordering.', de: 'Compose-Datei vor der Bestellung prüfen.' }],
       ['POST', '/ocd/migrate', 'ocd:manage', { en: 'Generate a portable Compose bundle (destination_type: export_bundle; list: GET /ocd/migrations). Direct VPS migration is not available yet.', de: 'Portables Compose-Bundle erzeugen (destination_type: export_bundle; Liste: GET /ocd/migrations). Direkte VPS-Migration gibt es noch nicht.' }],
+      ['GET', '/ocd/migrations/{id}', 'ocd:read', { en: 'Status and bundle of one migration.', de: 'Status und Bundle einer Migration.' }],
       ['GET', '/ocd/export', 'ocd:manage', { en: 'Download the export bundle.', de: 'Export-Paket herunterladen.' }],
     ],
   },
@@ -117,6 +128,8 @@ const ENDPOINTS: Array<{ id: string; title: Bi; rows: Row[] }> = [
       ['GET', '/billing', 'billing:read', { en: 'Balance and billing overview.', de: 'Saldo und Abrechnungsübersicht.' }],
       ['GET', '/invoices', 'billing:read', { en: 'Invoices.', de: 'Rechnungen.' }],
       ['GET', '/invoices/{id}/pdf', 'billing:read', { en: 'Invoice PDF.', de: 'Rechnungs-PDF.' }],
+      ['POST', '/invoices/{id}/create-payment-intent', 'billing:pay', { en: 'Start paying an open invoice; the card is confirmed in the browser with Stripe.', de: 'Zahlung einer offenen Rechnung starten; die Karte wird im Browser mit Stripe bestätigt.' }],
+      ['POST', '/invoices/{id}/pay', 'billing:pay', { en: 'Submit a payment already confirmed in Stripe; marks the invoice paid.', de: 'Eine bereits in Stripe bestätigte Zahlung einreichen; markiert die Rechnung als bezahlt.' }],
     ],
   },
   {
@@ -213,8 +226,9 @@ print(r.json())`,
           <div><dt>{t('Authentication', 'Authentifizierung')}</dt><dd><code>Authorization: Bearer vs_live_…</code></dd></div>
           <div><dt>{t('Format', 'Format')}</dt><dd>{t('JSON request and response bodies; send Content-Type: application/json on writes. IDs are UUIDs, times are ISO 8601 in UTC, amounts are EUR.', 'JSON in Anfragen und Antworten; bei Schreibzugriffen Content-Type: application/json senden. IDs sind UUIDs, Zeiten ISO 8601 in UTC, Beträge in EUR.')}</dd></div>
           <div><dt>{t('Errors', 'Fehler')}</dt><dd>{t('Non-2xx status with {"error": "…"}. ', 'Nicht-2xx-Status mit {"error": "…"}. ')}<Link to={path('/docs/api/errors')} className="vs-link">{t('Error reference', 'Fehlerreferenz')}</Link></dd></div>
+          <div><dt>{t('OpenAPI spec', 'OpenAPI-Spezifikation')}</dt><dd><a href={OPENAPI_URL} className="vs-link [overflow-wrap:anywhere]">{OPENAPI_URL}</a>{t(' — every key-callable endpoint with its schemas; x-required-permission names the permission.', ' – alle für Schlüssel aufrufbaren Endpunkte mit Schemas; x-required-permission nennt die Berechtigung.')}</dd></div>
           <div><dt>{t('Rate limit', 'Ratenlimit')}</dt><dd>{t('120 requests per minute per IP address, then 429.', '120 Anfragen pro Minute und IP-Adresse, danach 429.')}</dd></div>
-          <div><dt>{t('What keys cannot do', 'Was Schlüssel nicht können')}</dt><dd>{t('Create or revoke keys, change the profile, password or 2FA, read service passwords, open IPMI or consoles, reset database passwords, or pay. These need a browser login.', 'Schlüssel erstellen oder widerrufen, Profil, Passwort oder 2FA ändern, Dienstpasswörter lesen, IPMI oder Konsolen öffnen, Datenbank-Passwörter zurücksetzen oder bezahlen. Dafür ist eine Browser-Anmeldung nötig.')}</dd></div>
+          <div><dt>{t('What keys cannot do', 'Was Schlüssel nicht können')}</dt><dd>{t('Create or revoke keys, change the profile, password or 2FA, read service passwords, open IPMI or consoles, reset database passwords, or charge a card. These need a browser login.', 'Schlüssel erstellen oder widerrufen, Profil, Passwort oder 2FA ändern, Dienstpasswörter lesen, IPMI oder Konsolen öffnen, Datenbank-Passwörter zurücksetzen oder eine Karte belasten. Dafür ist eine Browser-Anmeldung nötig.')}</dd></div>
         </dl>
       </Section>
 
@@ -477,6 +491,11 @@ export const ApiReferencePage = () => {
         de: `Jeder Endpunkt, den ein API-Schlüssel aufrufen kann, mit der nötigen Berechtigung. Pfade relativ zu ${API_BASE}.`,
       }}
     >
+      <p className="mt-3">
+        {t('Request and response schemas for every endpoint are in the OpenAPI spec: ', 'Anfrage- und Antwortschemas aller Endpunkte stehen in der OpenAPI-Spezifikation: ')}
+        <a href={OPENAPI_URL} className="vs-link [overflow-wrap:anywhere]">{OPENAPI_URL}</a>
+        {t('. Import it into Postman, Insomnia or a client generator.', '. Importieren Sie sie in Postman, Insomnia oder einen Client-Generator.')}
+      </p>
       {ENDPOINTS.map((group) => (
         <Section key={group.id} id={group.id} title={de ? group.title.de : group.title.en}>
           <DocTable label={de ? group.title.de : group.title.en}>

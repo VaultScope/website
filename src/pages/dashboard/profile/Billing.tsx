@@ -124,7 +124,7 @@ function InvoiceCheckoutForm({
         )}
       </div>
 
-      <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)]">
+      <div className="p-4 rounded-xl bg-[var(--bg)] ring-1 ring-[var(--line)]">
         <PaymentElement
           options={{
             layout: 'tabs',
@@ -442,7 +442,7 @@ export function ProfileBilling() {
 
       {/* Top Summary Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-2">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-2">
           <div className="text-xs text-[var(--fg-faint)]">
             {hasUnpaid ? 'Open Invoice Balance' : 'Outstanding Balance'}
           </div>
@@ -462,7 +462,7 @@ export function ProfileBilling() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-3">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs text-[var(--fg-faint)]">Payment Method</span>
             <CreditCard className="w-4 h-4 text-[var(--accent-bright)]" />
@@ -496,7 +496,7 @@ export function ProfileBilling() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-2">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-2">
           <div className="text-xs text-[var(--fg-faint)]">Billing Entity</div>
           <div className="text-xs text-[var(--fg-muted)] space-y-1">
             <div className="text-sm font-medium text-[var(--fg)]">
@@ -515,7 +515,7 @@ export function ProfileBilling() {
       </div>
 
       {/* Active Subscriptions */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4">
+      <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 sm:p-8 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-medium text-[var(--fg-muted)]">Active Subscriptions</h2>
           {billingInfo?.next_charge && (
@@ -563,7 +563,7 @@ export function ProfileBilling() {
       </div>
 
       {/* Invoices */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4">
+      <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 sm:p-8 space-y-4">
         <h2 className="text-sm font-medium text-[var(--fg-muted)]">Invoice Ledger</h2>
         {invoiceState === 'loading' && invoices.length === 0 ? (
           <div className="py-6 text-center text-xs text-[var(--fg-faint)] font-mono">Loading invoices...</div>

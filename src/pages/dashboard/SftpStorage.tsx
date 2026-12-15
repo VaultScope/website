@@ -11,6 +11,8 @@ import {
   ChevronDown,
   Plus,
 } from 'lucide-react';
+import { ServiceBadge, ServiceCard, ServiceGrid } from '../../components/ServiceCard';
+import { formatDate } from '../../lib/serviceDisplay';
 import { api } from '../../lib/api';
 import { classifyService } from '../../lib/serviceKind';
 
@@ -24,6 +26,10 @@ interface SftpService {
   provider_resource_id?: string;
   config?: any;
   created_at?: string;
+  product_id?: string;
+  quota_gb?: number | null;
+  next_due?: string | null;
+  cancel_at_period_end?: boolean;
 }
 
 export default function SftpStorage() {
@@ -211,16 +217,26 @@ export default function SftpStorage() {
       )}
 
       {loading ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading SFTP storage...
         </div>
       ) : services.length === 0 ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-3">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center space-y-3">
           <FolderLock className="w-8 h-8 text-[var(--fg-faint)] mx-auto" />
           <p className="text-sm text-[var(--fg-muted)]">No SFTP storage vaults active.</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <ServiceGrid
+          label="SFTP storage"
+          columns={[
+            { label: 'Host', secondary: true },
+            { label: 'Port', secondary: true },
+            { label: 'Username' },
+            { label: 'Password' },
+            { label: 'Quota' },
+            { label: 'Next renewal' },
+          ]}
+        >
           {services.map((s) => {
             const username = s.provider_resource_id || `vs_${s.id.substring(0, 8)}`;
             const password =
@@ -231,60 +247,113 @@ export default function SftpStorage() {
             const host = 'sftp.vaultscope.de';
             const port = 2022;
             const sftpCmd = `sftp -P ${port} ${username}@${host}`;
+            const quota = s.quota_gb || s.config?.storage_gb || catalog.find((p) => p.id === s.product_id)?.specs?.storage_gb;
+            const copyButton = (text: string, key: string, label: string) => (
+              <button
+                type="button"
+                onClick={() => copyText(text, key)}
+                aria-label={label}
+                className="p-0.5 rounded text-[var(--fg-faint)] hover:text-[var(--fg)] cursor-pointer shrink-0"
+              >
+                {copiedKey === key ? <Check className="w-3.5 h-3.5 text-[var(--ok)]" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+            );
 
             return (
-              <div
+              <ServiceCard
                 key={s.id}
-                className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 sm:p-8 space-y-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <FolderLock className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                      <h3 className="text-base font-semibold text-[var(--fg)]">{s.name}</h3>
-                      <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--ok-bg)] text-[var(--ok)]">
-                        {s.status}
-                      </span>
+                icon={FolderLock}
+                title={s.name}
+                status={s.status}
+                subtitle={<span className="font-mono">{host}:{port}</span>}
+                badges={
+                  s.is_trial || s.cancel_at_period_end ? (
+                    <>
                       {s.is_trial && (
-                        <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--accent-subtle)] text-[var(--accent-bright)]">
-                          Trial
-                        </span>
+                        <ServiceBadge tone="accent">
+                          Trial{s.trial_ends_at ? ` until ${formatDate(s.trial_ends_at)}` : ''}
+                        </ServiceBadge>
                       )}
-                    </div>
-                    <p className="text-xs font-mono text-[var(--fg-faint)] pl-6">
-                      {host}:{port}
-                    </p>
-                  </div>
-
-                  {/* Configurations Dropdown */}
+                      {s.cancel_at_period_end && <ServiceBadge tone="warn">Cancels at period end</ServiceBadge>}
+                    </>
+                  ) : undefined
+                }
+                facts={[
+                  {
+                    label: 'Host',
+                    mono: true,
+                    value: (
+                      <span className="flex items-center justify-between gap-1">
+                        <span className="truncate">{host}</span>
+                        {copyButton(host, `host-${s.id}`, 'Copy SFTP host')}
+                      </span>
+                    ),
+                  },
+                  { label: 'Port', value: port, mono: true },
+                  {
+                    label: 'Username',
+                    mono: true,
+                    value: (
+                      <span className="flex items-center justify-between gap-1">
+                        <span className="truncate">{username}</span>
+                        {copyButton(username, `user-${s.id}`, 'Copy SFTP username')}
+                      </span>
+                    ),
+                  },
+                  {
+                    label: 'Password',
+                    mono: true,
+                    value: (
+                      <span className="flex items-center justify-between gap-1">
+                        <span className="truncate">{showPass[s.id] ? password : '••••••••••••'}</span>
+                        <span className="flex items-center gap-0.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePassword(s)}
+                            aria-label={showPass[s.id] ? 'Hide SFTP password' : 'Show SFTP password'}
+                            className="p-0.5 rounded text-[var(--fg-faint)] hover:text-[var(--fg)] cursor-pointer"
+                          >
+                            {showPass[s.id] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyPassword(s)}
+                            aria-label="Copy SFTP password"
+                            className="p-0.5 rounded text-[var(--fg-faint)] hover:text-[var(--fg)] cursor-pointer"
+                          >
+                            {copiedKey === `pass-${s.id}` ? (
+                              <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </span>
+                      </span>
+                    ),
+                  },
+                  { label: 'Quota', value: quota ? `${quota} GB` : '—', mono: true },
+                  { label: 'Next renewal', value: formatDate(s.next_due), mono: true },
+                ]}
+                actions={
                   <div className="relative">
                     <button
                       type="button"
                       aria-expanded={openConfigDropdown === s.id}
                       aria-haspopup="menu"
-                      onClick={() =>
-                        setOpenConfigDropdown(openConfigDropdown === s.id ? null : s.id)
-                      }
-                      className={`inline-flex items-center gap-2 h-8 px-3 rounded-lg text-xs font-mono font-medium border transition-all cursor-pointer ${
-                        openConfigDropdown === s.id
-                          ? 'bg-[var(--bg-subtle)] border-[var(--line-strong)] text-[var(--fg)]'
-                          : 'bg-[var(--bg-elevated)] border-[var(--line)] hover:border-[var(--line-strong)] hover:bg-[var(--bg-subtle)] text-[var(--fg)]'
-                      }`}
+                      onClick={() => setOpenConfigDropdown(openConfigDropdown === s.id ? null : s.id)}
+                      className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[11px] font-mono font-medium text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)] transition-colors cursor-pointer"
                     >
-                      <span>CONFIGURATIONS</span>
+                      CONFIGURATIONS
                       <ChevronDown
-                        className={`w-3.5 h-3.5 text-[var(--fg-faint)] transition-transform duration-200 ${
-                          openConfigDropdown === s.id
-                            ? 'rotate-180 text-[var(--accent-bright)]'
-                            : ''
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          openConfigDropdown === s.id ? 'rotate-180 text-[var(--accent-bright)]' : ''
                         }`}
                       />
                     </button>
-
                     {openConfigDropdown === s.id && (
                       <div
                         role="menu"
-                        className="absolute right-0 mt-2 w-56 rounded-xl vs-dropdown-panel animate-vs-dropdown p-1.5 z-30"
+                        className="absolute right-0 top-full mt-2 w-56 rounded-xl vs-dropdown-panel animate-vs-dropdown p-1.5 z-30"
                       >
                         <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.12em] text-[var(--fg-faint)]">
                           Client Presets
@@ -297,116 +366,32 @@ export default function SftpStorage() {
                         >
                           <div className="min-w-0">
                             <div className="text-xs font-semibold text-[var(--fg)]">FTHR</div>
-                            <div className="text-[11px] text-[var(--fg-muted)]">
-                              Copy clipping JSON
-                            </div>
+                            <div className="text-[11px] text-[var(--fg-muted)]">Copy clipping JSON</div>
                           </div>
                           <Copy className="w-4 h-4 text-[var(--fg-muted)] group-hover:text-[var(--accent-bright)] transition-colors shrink-0" />
                         </button>
                       </div>
                     )}
                   </div>
-                </div>
-
-                {/* Credentials Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-5 border-y border-[var(--line)]">
-                  <div className="space-y-1">
-                    <div className="text-[11px] text-[var(--fg-faint)]">Host</div>
-                    <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--fg)]">
-                      <span className="truncate">{host}</span>
-                      <button
-                        type="button"
-                        onClick={() => copyText(host, `host-${s.id}`)}
-                        aria-label="Copy SFTP host"
-                        className="p-1 rounded-md text-[var(--fg-faint)] hover:text-[var(--fg)]"
-                      >
-                        {copiedKey === `host-${s.id}` ? (
-                          <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="text-[11px] text-[var(--fg-faint)]">Port</div>
-                    <div className="font-mono text-xs text-[var(--fg)]">{port}</div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="text-[11px] text-[var(--fg-faint)]">Username</div>
-                    <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--fg)]">
-                      <span className="truncate">{username}</span>
-                      <button
-                        type="button"
-                        onClick={() => copyText(username, `user-${s.id}`)}
-                        aria-label="Copy SFTP username"
-                        className="p-1 rounded-md text-[var(--fg-faint)] hover:text-[var(--fg)]"
-                      >
-                        {copiedKey === `user-${s.id}` ? (
-                          <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="text-[11px] text-[var(--fg-faint)]">Password</div>
-                    <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--fg)]">
-                      <span className="truncate">
-                        {showPass[s.id] ? password : '••••••••••••'}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePassword(s)}
-                          aria-label={showPass[s.id] ? 'Hide SFTP password' : 'Show SFTP password'}
-                          className="p-1 rounded-md text-[var(--fg-faint)] hover:text-[var(--fg)]"
-                        >
-                          {showPass[s.id] ? (
-                            <EyeOff className="w-3.5 h-3.5" />
-                          ) : (
-                            <Eye className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyPassword(s)}
-                          aria-label="Copy SFTP password"
-                          className="p-1 rounded-md text-[var(--fg-faint)] hover:text-[var(--fg)]"
-                        >
-                          {copiedKey === `pass-${s.id}` ? (
-                            <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* CLI Quick Connect */}
-                <div className="rounded-lg bg-[var(--bg-subtle)] px-4 py-3 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2.5 min-w-0 font-mono text-xs text-[var(--accent-bright)]">
+                }
+              >
+                <div className="rounded-lg bg-[var(--bg-subtle)] px-3 py-2 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0 font-mono text-[11px] text-[var(--accent-bright)]">
                     <Terminal className="w-3.5 h-3.5 text-[var(--fg-faint)] shrink-0" />
                     <code className="truncate">{sftpCmd}</code>
                   </div>
                   <button
                     type="button"
                     onClick={() => copyText(sftpCmd, `cmd-${s.id}`)}
-                    className="text-xs font-mono text-[var(--fg-muted)] hover:text-[var(--fg)] shrink-0"
+                    className="text-[11px] font-mono text-[var(--fg-muted)] hover:text-[var(--fg)] shrink-0 cursor-pointer"
                   >
                     {copiedKey === `cmd-${s.id}` ? 'Copied' : 'Copy CLI'}
                   </button>
                 </div>
-              </div>
+              </ServiceCard>
             );
           })}
-        </div>
+        </ServiceGrid>
       )}
 
       {showSecurityWarning && (

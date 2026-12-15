@@ -62,7 +62,7 @@ export function LiquidGlassLab() {
         </header>
 
         {/* Bounded GlassScene with explicit high-contrast dark-purple/cyan GlassContent */}
-        <div className="rounded-3xl border border-[var(--line)] overflow-hidden shadow-[0_32px_90px_-30px_rgba(0,0,0,0.9)]">
+        <div className="rounded-3xl ring-1 ring-[var(--line)] overflow-hidden shadow-[0_32px_90px_-30px_rgba(0,0,0,0.9)]">
           <OcdGlassSceneProvider
             isolated
             material="clear"

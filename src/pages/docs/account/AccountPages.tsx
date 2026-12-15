@@ -47,7 +47,7 @@ export const BillingPage = () => {
       <Section id="invoice-recipients" title={t('Invoice recipients', 'Rechnungsempfänger')}>
         <p className="mt-3">
           {t('Add extra email addresses, for example your accounting team, under ', 'Fügen Sie weitere E-Mail-Adressen, etwa Ihrer Buchhaltung, unter ')}
-          <Link to={path('/dashboard/profile')} className="vs-link">Dashboard → Account</Link>
+          <Link to={path('/dashboard/profile/billing')} className="vs-link">Dashboard → Account → Billing</Link>
           {t(' → Invoice Recipients. Each address confirms by email before it receives invoices.', ' → „Invoice Recipients“ hinzu. Jede Adresse bestätigt per E-Mail, bevor sie Rechnungen erhält.')}
         </p>
       </Section>

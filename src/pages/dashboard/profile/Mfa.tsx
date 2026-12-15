@@ -147,7 +147,7 @@ export function ProfileMfa() {
           )}
         </div>
       )}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-6">
+      <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5">
@@ -326,14 +326,14 @@ export function ProfileMfa() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-5 flex items-center gap-3.5 opacity-60">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-5 flex items-center gap-3.5 opacity-60">
           <Key className="w-4 h-4 text-[var(--fg-faint)]" />
           <div>
             <div className="text-xs font-medium text-[var(--fg)]">WebAuthn / YubiKey</div>
             <div className="text-[11px] text-[var(--fg-faint)]">Hardware FIDO2 keys (Planned)</div>
           </div>
         </div>
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-5 flex items-center gap-3.5">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-5 flex items-center gap-3.5">
           <Shield className="w-4 h-4 text-[var(--accent-bright)]" />
           <div>
             <div className="text-xs font-medium text-[var(--fg)]">Backup Recovery Codes</div>

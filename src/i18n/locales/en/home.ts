@@ -6,9 +6,9 @@ export const home = {
   },
   hero: {
     tag: 'EUROPEAN INFRASTRUCTURE & SOFTWARE',
-    headline: 'Deploy apps. Run servers. Store backups.',
+    headline: 'The host you\'d build yourself.',
     subtext:
-      'Deploy Docker apps on managed European nodes or your own Linux server, rent dedicated bare\u2011metal hardware, or store backups on encrypted SFTP storage — engineered in Germany.',
+      'Deploy Docker apps on managed European nodes or your own Linux server, host game servers, rent dedicated bare\u2011metal hardware, or store backups on encrypted SFTP storage — engineered in Germany.',
     ctaPrimary: 'Explore services',
     ctaSecondary: 'View plans and pricing',
     stats: [
@@ -22,7 +22,7 @@ export const home = {
     tag: 'OUR SERVICES',
     headline: 'Choose what fits your workload.',
     subtext:
-      'Start with containerized apps, single\u2011tenant bare metal, or encrypted backup storage — direct access, transparent specs, and no vendor lock\u2011in.',
+      'Containerized apps, game servers, single\u2011tenant bare metal or encrypted backup storage — direct access, transparent specs, and no vendor lock\u2011in.',
     pricingNotice: 'Clear, predictable monthly pricing.',
     cards: [
       {

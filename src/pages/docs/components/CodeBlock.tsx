@@ -156,7 +156,7 @@ export const CodeBlock = ({
     copyState === 'copied' ? t('Copied', 'Kopiert') : copyState === 'failed' ? t('Copy failed', 'Fehlgeschlagen') : t('Copy', 'Kopieren');
 
   return (
-    <div className="not-prose vs-code-block my-6 rounded-[var(--radius-md)] border border-[var(--line)] overflow-hidden">
+    <div className="not-prose vs-code-block my-6 rounded-[var(--radius-md)] ring-1 ring-[var(--line)] overflow-hidden">
       <div className="flex items-center justify-between gap-3 pl-4 pr-1.5 min-h-[44px] border-b border-[var(--line)]">
         <div className="flex items-center gap-3 min-w-0">
           {title && <span className="text-[13px] text-[var(--fg-secondary)] truncate">{title}</span>}

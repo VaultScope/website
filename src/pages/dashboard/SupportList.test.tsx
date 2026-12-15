@@ -127,11 +127,45 @@ describe('SupportList', () => {
         content: 'Test content',
         category: 'support',
         priority: 'normal',
+        related_service_id: null,
       });
     });
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/dashboard/support/new-tkt');
+    });
+  });
+
+  it('links the ticket to the service picked in the form', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === '/storefront/services'
+          ? [
+              { id: 'svc-mc', name: 'Survival', hostname: 'survival.vaultscope.dev', status: 'running', product_category: 'gameserver' },
+              { id: 'svc-old', name: 'Old box', status: 'terminated', product_category: 'vps' },
+            ]
+          : [],
+      ),
+    );
+    mockPost.mockResolvedValue({ id: 'new-tkt' });
+    renderComponent();
+    await waitFor(() => expect(screen.queryByText('Loading...')).toBeNull());
+
+    fireEvent.click(screen.getByText('Open Ticket'));
+    const trigger = await screen.findByRole('button', { name: 'No specific service' });
+    await waitFor(() => expect((trigger as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(trigger);
+    expect(screen.queryByRole('option', { name: /Old box/ })).toBeNull();
+    // CustomSelect keeps a hidden native <select> for autofill; click the visible list item.
+    const survival = screen.getAllByRole('option', { name: /Survival/ }).find((el) => el.tagName === 'LI');
+    fireEvent.click(survival!);
+
+    fireEvent.change(screen.getByPlaceholderText('Subject'), { target: { value: 'Lag' } });
+    fireEvent.change(screen.getByPlaceholderText('Describe your issue...'), { target: { value: 'TPS drops' } });
+    fireEvent.click(screen.getByText('Submit Ticket'));
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/storefront/tickets', expect.objectContaining({ related_service_id: 'svc-mc' }));
     });
   });
 });

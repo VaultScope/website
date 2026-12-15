@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, ArrowUpRight, Eye, EyeOff, Server } from 'lucide-react';
+import { Plus, Eye, EyeOff, Server } from 'lucide-react';
+import { ServiceBadge, ServiceCard, ServiceGrid } from '../../components/ServiceCard';
+import { formatDate, formatMonthly } from '../../lib/serviceDisplay';
 import { api } from '../../lib/api';
 import { classifyService } from '../../lib/serviceKind';
 import { LoadError } from '../../components/LoadError';
@@ -79,13 +81,13 @@ export function VpsList() {
       </div>
 
       {loading ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
       ) : loadFailed ? (
         <LoadError what="your services" onRetry={retry} />
       ) : services.length === 0 ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-3">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center space-y-3">
           <p className="text-sm text-[var(--fg-muted)]">No VPS instances found.</p>
           <Link
             to="/dashboard/new?category=vps"
@@ -96,84 +98,72 @@ export function VpsList() {
           </Link>
         </div>
       ) : (
-        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
+        <ServiceGrid
+          label="Virtual private servers"
+          columns={[
+            { label: 'IPv4' },
+            { label: 'Hostname', secondary: true },
+            { label: 'vCPU' },
+            { label: 'Memory' },
+            { label: 'Location', secondary: true },
+            { label: 'OS', secondary: true },
+            { label: 'Price' },
+            { label: 'Next renewal' },
+          ]}
+        >
           {services.map((vps) => {
             const prod = catalog[vps.product_id] || {};
             const specs = prod.specs || {};
-            const isHealthy = vps.status === 'running' || vps.status === 'active';
-
+            const ip = vps.ip && vps.ip !== 'Pending' ? vps.ip : '';
             return (
-              <div
+              <ServiceCard
                 key={vps.id}
-                className="hover:bg-[var(--bg-elevated)] px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <Server className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`w-2 h-2 rounded-full shrink-0 ${
-                          isHealthy ? 'bg-[var(--ok)]' : 'bg-[var(--warn)]'
-                        }`}
-                      />
-                      <span className="text-sm font-medium text-[var(--fg)] font-mono truncate">
-                        {vps.hostname || `srv-${vps.id.slice(0, 8)}`}
+                icon={Server}
+                title={vps.name || vps.hostname || `srv-${vps.id.slice(0, 8)}`}
+                href={`/dashboard/vps/${vps.id}`}
+                status={vps.status}
+                subtitle={prod.name || 'VPS'}
+                badges={
+                  vps.cancel_at_period_end || vps.suspended_for_nonpayment ? (
+                    <>
+                      {vps.cancel_at_period_end && <ServiceBadge tone="warn">Cancels at period end</ServiceBadge>}
+                      {vps.suspended_for_nonpayment && <ServiceBadge tone="warn">Unpaid invoice</ServiceBadge>}
+                    </>
+                  ) : undefined
+                }
+                facts={[
+                  {
+                    label: 'IPv4',
+                    mono: true,
+                    value: ip ? (
+                      <span className="inline-flex items-center gap-1">
+                        {revealedIps[vps.id] ? ip : maskIp(ip)}
+                        <button
+                          type="button"
+                          onClick={() => toggleIp(vps.id)}
+                          aria-label={revealedIps[vps.id] ? 'Hide IP address' : 'Reveal IP address'}
+                          title={revealedIps[vps.id] ? 'Hide IP' : 'Reveal IP'}
+                          className="p-0.5 text-[var(--fg-faint)] hover:text-[var(--fg)] cursor-pointer"
+                        >
+                          {revealedIps[vps.id] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
                       </span>
-                      <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
-                        {vps.status}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--fg-faint)] mt-1">
-                      <span className="text-[var(--fg-muted)]">{prod.name || vps.name || 'VPS'}</span>
-                      {specs.location && <span>{specs.location}</span>}
-                      {(specs.cpu || specs.server_type) && (
-                        <span className="font-mono">{specs.cpu || specs.server_type}</span>
-                      )}
-                      {specs.ram && <span className="font-mono">{specs.ram}</span>}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4 shrink-0">
-                  <div className="flex items-center gap-1.5 text-xs font-mono text-[var(--fg-muted)] bg-[var(--bg-subtle)] px-2.5 py-1 rounded">
-                    <span>
-                      {revealedIps[vps.id] ? vps.ip || 'Pending' : maskIp(vps.ip || 'Pending')}
-                    </span>
-                    {vps.ip && vps.ip !== 'Pending' && (
-                      <button
-                        type="button"
-                        onClick={() => toggleIp(vps.id)}
-                        aria-label={revealedIps[vps.id] ? 'Hide IP address' : 'Reveal IP address'}
-                        className="p-0.5 text-[var(--fg-faint)] hover:text-[var(--fg)] transition-colors ml-0.5 cursor-pointer"
-                        title={revealedIps[vps.id] ? 'Hide IP' : 'Reveal IP'}
-                      >
-                        {revealedIps[vps.id] ? (
-                          <EyeOff className="w-3.5 h-3.5" />
-                        ) : (
-                          <Eye className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    )}
-                  </div>
-
-                  {vps.next_due && (
-                    <span className="text-xs font-mono text-[var(--fg-faint)] hidden sm:inline">
-                      Due {new Date(vps.next_due).toLocaleDateString()}
-                    </span>
-                  )}
-
-                  <Link
-                    to={`/dashboard/vps/${vps.id}`}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors"
-                  >
-                    Manage
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
+                    ) : (
+                      'Pending'
+                    ),
+                  },
+                  { label: 'Hostname', value: vps.hostname || '—', mono: true },
+                  { label: 'vCPU', value: specs.cpu || specs.server_type || '—', mono: true },
+                  { label: 'Memory', value: specs.ram || '—', mono: true },
+                  { label: 'Location', value: specs.location || '—' },
+                  { label: 'OS', value: vps.config?.os_template || specs.image || '—', mono: true },
+                  { label: 'Price', value: formatMonthly(vps.price, vps.billing_cycle), mono: true },
+                  { label: 'Next renewal', value: formatDate(vps.next_due), mono: true },
+                ]}
+              />
             );
           })}
-        </div>
+        </ServiceGrid>
       )}
     </div>
   );

@@ -25,6 +25,12 @@ export const ALL_QUICK_NAV_ITEMS: QuickNavItem[] = [
     description: 'One-click self-hosted applications',
   },
   {
+    id: 'games',
+    label: 'Game Servers',
+    path: '/dashboard/games',
+    description: 'Minecraft, FiveM, Rust and more',
+  },
+  {
     id: 'sftp',
     label: 'SFTP',
     path: '/dashboard/sftp',

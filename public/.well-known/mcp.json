@@ -1,7 +1,7 @@
 {
   "name": "vaultscope-mcp",
-  "version": "1.0.0",
-  "description": "Official VaultScope Streamable HTTP MCP server for catalog products, OCD open-source templates, hardware tier compatibility checks, and authenticated container control.",
+  "version": "1.1.0",
+  "description": "Official VaultScope Streamable HTTP MCP server: catalog, OCD app templates and tier checks, plus account tools for services, OCD apps and domains, ordering with checkout links, billing and support tickets.",
   "protocolVersion": "2025-03-26",
   "transport": {
     "type": "streamable-http",
@@ -9,16 +9,40 @@
   },
   "authentication": {
     "publicTools": "none",
-    "customerTools": "Bearer JWT via Authorization header (VaultScope Storefront token)"
+    "customerTools": "Authorization: Bearer <VaultScope API key> (vs_live_...). Permissions and channels are set per key under Dashboard > API keys."
   },
   "tools": [
     "vaultscope_list_products",
     "vaultscope_search_ocd_apps",
     "vaultscope_check_tier_compatibility",
     "vaultscope_get_platform_info",
+    "vaultscope_get_dedicated_options",
+    "vaultscope_quote_dedicated",
+    "vaultscope_whoami",
+    "vaultscope_recent_activity",
+    "vaultscope_list_services",
+    "vaultscope_get_service",
+    "vaultscope_service_power",
+    "vaultscope_cancel_service",
+    "vaultscope_reinstall_service",
     "vaultscope_my_ocd_instances",
     "vaultscope_manage_ocd_power",
-    "vaultscope_list_my_domains"
+    "vaultscope_get_ocd_logs",
+    "vaultscope_update_ocd_env",
+    "vaultscope_list_ocd_groups",
+    "vaultscope_list_ocd_nodes",
+    "vaultscope_list_my_domains",
+    "vaultscope_add_ocd_domain",
+    "vaultscope_verify_ocd_domain",
+    "vaultscope_order_ocd_app",
+    "vaultscope_order_product",
+    "vaultscope_check_coupon",
+    "vaultscope_list_invoices",
+    "vaultscope_billing_overview",
+    "vaultscope_list_tickets",
+    "vaultscope_get_ticket",
+    "vaultscope_create_ticket",
+    "vaultscope_reply_ticket"
   ],
   "documentation": "https://vaultscope.de/llms.txt",
   "repository": "https://github.com/VaultScope/mcp"

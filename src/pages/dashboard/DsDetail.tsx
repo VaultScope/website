@@ -15,6 +15,8 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { ServiceBillingPanel } from '../../components/ServiceBillingPanel';
+import { ServiceName } from '../../components/ServiceName';
 import { errorStatus } from '../../lib/httpError';
 import { classifyService, managePath as managePathFor } from '../../lib/serviceKind';
 import { LoadError } from '../../components/LoadError';
@@ -173,7 +175,7 @@ export function DsDetail() {
           <ArrowLeft className="w-3.5 h-3.5" />
           Dedicated Servers
         </Link>
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
       </div>
@@ -195,7 +197,7 @@ export function DsDetail() {
             }}
           />
         ) : (
-          <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-1">
+          <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center space-y-1">
             <p className="text-sm text-[var(--fg)]">Service not found</p>
             <p className="text-xs text-[var(--fg-muted)]">It may have been terminated, or it belongs to another account.</p>
           </div>
@@ -235,15 +237,24 @@ export function DsDetail() {
                   : 'bg-[var(--warn)]'
               }`}
             />
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--fg)] font-mono break-all sm:break-normal">
-              {service.hostname || `ds-${service.id.slice(0, 8)}`}
-            </h1>
+            <ServiceName
+              serviceId={service.id}
+              name={service.name}
+              fallback={service.hostname || `ds-${service.id.slice(0, 8)}`}
+              canRename={service.status !== 'terminated'}
+              onRenamed={(name) => setService((prev: any) => ({ ...prev, name }))}
+            />
             <span className="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
               {service.status}
             </span>
           </div>
           <p className="text-xs text-[var(--fg-muted)]">
             <span>{product?.name || specs.server_type || 'Dedicated Server'}</span> ·{' '}
+            {service.name && service.hostname && (
+              <>
+                <span className="font-mono">{service.hostname}</span> ·{' '}
+              </>
+            )}
             <span className="font-mono text-[var(--fg-faint)]">{service.id}</span>
           </p>
         </div>
@@ -400,7 +411,7 @@ export function DsDetail() {
       )}
 
       {/* Telemetry & Hardware Specs */}
-      <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
+      <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md ring-1 ring-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
         <div className="p-6 space-y-5">
           <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">Network & Chassis</h2>
           <div className="divide-y divide-[var(--line)]">
@@ -488,10 +499,11 @@ export function DsDetail() {
             </div>
           </div>
         </div>
+        <ServiceBillingPanel service={service} planName={product?.name} />
       </div>
 
       {Array.isArray(service.config?.quote_line_items) && service.config.quote_line_items.length > 0 && (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-4">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">
               Server Configuration & Add-ons

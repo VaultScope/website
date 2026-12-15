@@ -6,6 +6,7 @@ import { api } from '../../lib/api';
 import { LoadError } from '../../components/LoadError';
 import { useToast } from '../../components/Toast';
 import { CustomSelect } from '../../components/Shared';
+import { serviceOptions, type ServiceSummary } from '../../lib/ticketServices';
 
 export function SupportList() {
   const [tickets, setTickets] = useState<any[]>([]);
@@ -16,6 +17,9 @@ export function SupportList() {
   const [content, setContent] = useState('');
   const [category, setCategory] = useState('support');
   const [priority, setPriority] = useState('normal');
+  const [relatedServiceId, setRelatedServiceId] = useState('');
+  // Loaded the first time the form opens; null until then.
+  const [services, setServices] = useState<ServiceSummary[] | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -39,6 +43,14 @@ export function SupportList() {
     loadTickets();
   }, []);
 
+  useEffect(() => {
+    if (!showNew || services !== null) return;
+    api
+      .get('/storefront/services')
+      .then((data) => setServices(Array.isArray(data) ? data : []))
+      .catch(() => setServices([]));
+  }, [showNew, services]);
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject.trim() || !content.trim()) return;
@@ -49,10 +61,12 @@ export function SupportList() {
         content,
         category,
         priority,
+        related_service_id: relatedServiceId || null,
       });
       setShowNew(false);
       setSubject('');
       setContent('');
+      setRelatedServiceId('');
       if (res?.id) {
         navigate(`/dashboard/support/${res.id}`);
       } else {
@@ -137,6 +151,21 @@ export function SupportList() {
             />
           </div>
 
+          <div>
+            <label htmlFor="support-service" className="block text-xs text-[var(--fg-muted)] mb-1.5">
+              Service
+            </label>
+            <CustomSelect
+              id="support-service"
+              name="related_service_id"
+              value={relatedServiceId}
+              onChange={setRelatedServiceId}
+              disabled={services === null}
+              placeholder={services === null ? 'Loading your services…' : 'No specific service'}
+              options={serviceOptions(services ?? [])}
+            />
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="support-category" className="block text-xs text-[var(--fg-muted)] mb-1.5">
@@ -192,18 +221,18 @@ export function SupportList() {
       </Modal>
 
       {loading ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
       ) : loadFailed ? (
         <LoadError what="your tickets" onRetry={loadTickets} />
       ) : tickets.length === 0 ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center space-y-2">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center space-y-2">
           <LifeBuoy className="w-7 h-7 text-[var(--fg-faint)] mx-auto" />
           <p className="text-sm text-[var(--fg-muted)]">No tickets found</p>
         </div>
       ) : (
-        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
+        <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md ring-1 ring-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] divide-y divide-[var(--line)] overflow-hidden">
           {tickets.map((tkt) => {
             const isOpen = tkt.status === 'open' || tkt.status === 'in_progress';
             const isWaiting = tkt.status === 'waiting_customer';

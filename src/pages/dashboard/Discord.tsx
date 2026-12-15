@@ -132,8 +132,8 @@ export function DiscordCard() {
   const link = status.link;
   const roles = link?.synced;
   return (
-    <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 sm:p-8 space-y-4" aria-labelledby="discord-card-title">
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+    <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] @container p-6 sm:p-7 space-y-4" aria-labelledby="discord-card-title">
+      <div className="flex flex-col @xl:flex-row @xl:items-start justify-between gap-4">
         <div className="space-y-1">
           <h3 id="discord-card-title" className="text-sm font-semibold text-[var(--fg)]">{s.title}</h3>
           {link ? (
@@ -226,7 +226,7 @@ export function DiscordCallback() {
   }, [params, navigate, s]);
 
   return (
-    <div className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-8 text-center space-y-4" role="status">
+    <div className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-8 text-center space-y-4" role="status">
       <h2 className="text-base font-semibold text-[var(--fg)]">{s.title}</h2>
       <p className={`text-sm ${state === 'failed' ? 'text-[var(--err)]' : 'text-[var(--fg-muted)]'}`}>
         {state === 'working' ? s.callbackWorking : state === 'done' ? s.callbackDone : detail}
@@ -265,7 +265,7 @@ export function DiscordLinkStart() {
   }, [s]);
 
   return (
-    <div className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-8 text-center space-y-4" role="status">
+    <div className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-8 text-center space-y-4" role="status">
       <h2 className="text-base font-semibold text-[var(--fg)]">{s.title}</h2>
       <p className={`text-sm ${error ? 'text-[var(--err)]' : 'text-[var(--fg-muted)]'}`}>{error || s.connecting}</p>
       {error && (

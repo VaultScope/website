@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Plus,
-  ArrowUpRight,
   Cpu,
   Layers,
   Server,
@@ -22,11 +21,16 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { classifyService } from '../../lib/serviceKind';
 import { sanitizeSafeUrl } from '../../lib/auth';
 import { getAppTierCompatibility, OCD_TIER_SPECS } from '../../lib/ocdTiers';
 import { useToast } from '../../components/Toast';
 import { DomainAddonCheckoutModal } from '../../components/DomainAddonCheckoutModal';
 import { OcdGlassPanel } from '../../components/OcdLiquidGlass';
+import { CARD_ICON_BUTTON, ServiceBadge, ServiceCard, ServiceGrid, type ServiceColumn } from '../../components/ServiceCard';
+import { formatMonthly } from '../../lib/serviceDisplay';
+
+const OCD_COLUMNS: ServiceColumn[] = [{ label: 'Endpoint' }, { label: 'Location' }, { label: 'Plan' }, { label: 'Price' }];
 
 interface OcdGroupItem {
   id: string;
@@ -159,6 +163,8 @@ export function OdpList() {
       if (Array.isArray(srvData)) {
         const filtered = srvData.filter((s: any) => {
           const prod = catMap[s.product_id];
+          // Game servers have their own page (/dashboard/games).
+          if (classifyService(s, prod) === 'game') return false;
           return (
             (prod && (prod.category === 'odp' || prod.category === 'ocd')) ||
             Boolean(s.ocd_group_id) ||
@@ -373,78 +379,59 @@ export function OdpList() {
   const renderServiceRow = (odp: any) => {
     const prod = catalog[odp.product_id] || {};
     const specs = prod.specs || {};
-    const isHealthy = odp.status === 'running' || odp.status === 'active';
     const assignedNode = targetNodes.find((n) => n.id === odp.ocd_target_node_id);
+    const template = appTemplates.find((a: any) => a.slug === (odp.ocd_template_slug || odp.config?.app_slug));
+    const title = odp.name || odp.hostname || `ocd-${odp.id.slice(0, 8)}`;
 
     return (
-      <div
+      <ServiceCard
         key={odp.id}
-        className="hover:bg-[var(--bg-elevated)] px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors"
-      >
-        <div className="flex items-center gap-3.5 min-w-0">
-          <Cpu className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  isHealthy ? 'bg-[var(--ok)]' : 'bg-[var(--warn)]'
-                }`}
-              />
-              <span className="text-sm font-medium text-[var(--fg)] font-mono truncate">
-                {odp.hostname || odp.name || `ocd-${odp.id.slice(0, 8)}`}
-              </span>
-              <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
-                {odp.status}
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-[var(--line)] text-[var(--fg-muted)]">
-                {assignedNode
-                  ? `VPS: ${assignedNode.name} (${assignedNode.host_ip})`
-                  : 'VaultScope Managed Cloud'}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--fg-faint)] mt-1">
-              <span className="text-[var(--fg-muted)]">{odp.name || prod.name || 'OCD Application'}</span>
-              <span>{specs.location || 'EU-Central (DE-FRA1)'}</span>
-              <span className="font-mono">{odp.hostname || odp.ip || 'Pending'}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
-          <select
-            value={odp.ocd_group_id || ''}
-            onChange={(e) => handleAssignServiceToGroup(odp.id, e.target.value || null)}
-            aria-label="Assign OCD group"
-            className="rounded-lg bg-[var(--bg)] border border-[var(--line)] px-2.5 py-1.5 text-xs text-[var(--fg-muted)] focus:outline-none focus:border-[var(--accent-bright)]"
-          >
-            <option value="">Ungrouped</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                Group: {g.name}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--line)] bg-[var(--bg-subtle)] text-[var(--fg-faint)] opacity-60 cursor-not-allowed select-none"
-            title="VPS migration is currently locked"
-          >
-            <Lock className="w-3.5 h-3.5" />
-            Migrate to VPS
-          </button>
-
-          <Link
-            to={`/dashboard/odp/${odp.id}`}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors"
-          >
-            Manage
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
+        icon={Cpu}
+        title={title}
+        href={`/dashboard/odp/${odp.id}`}
+        status={odp.status}
+        subtitle={template?.name || odp.ocd_template_slug || prod.name || 'OCD Application'}
+        badges={
+          <>
+            <ServiceBadge>{assignedNode ? `VPS: ${assignedNode.name}` : 'Managed cloud'}</ServiceBadge>
+            {odp.is_trial && <ServiceBadge tone="accent">Trial</ServiceBadge>}
+            {odp.cancel_at_period_end && <ServiceBadge tone="warn">Cancels at period end</ServiceBadge>}
+          </>
+        }
+        facts={[
+          { label: 'Endpoint', value: odp.hostname || odp.ip || 'Pending', mono: true },
+          { label: 'Location', value: assignedNode ? assignedNode.host_ip : specs.location || 'EU-Central (DE-FRA1)' },
+          { label: 'Plan', value: prod.name || '—' },
+          { label: 'Price', value: formatMonthly(odp.price, odp.billing_cycle), mono: true },
+        ]}
+        actions={
+          <>
+            <select
+              value={odp.ocd_group_id || ''}
+              onChange={(e) => handleAssignServiceToGroup(odp.id, e.target.value || null)}
+              aria-label="Assign OCD group"
+              className="max-w-[10rem] rounded-lg bg-[var(--bg)] border border-[var(--line)] px-2 py-1.5 text-xs text-[var(--fg-muted)] focus:outline-none focus:border-[var(--accent-bright)]"
+            >
+              <option value="">Ungrouped</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  Group: {g.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              aria-label="Migrate to VPS"
+              className={CARD_ICON_BUTTON}
+              title="VPS migration is currently locked"
+            >
+              <Lock className="w-3.5 h-3.5" />
+            </button>
+          </>
+        }
+      />
     );
   };
 
@@ -457,9 +444,6 @@ export function OdpList() {
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
               One-Click Deploy (OCD) & Stack Manager
             </h1>
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent)]/30">
-              Beta
-            </span>
           </div>
           <p className="text-xs text-[var(--fg-muted)]">
             Organize containerized apps into isolated OCD Groups and migrate a single app, a group, or your entire stack to any VaultScope or external VPS.
@@ -584,7 +568,7 @@ export function OdpList() {
 
       {/* Connected VPS Migration Targets Strip */}
       {(targetNodes.length > 0 || discoverableServers.length > 0) && (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">
               VPS Targets:
@@ -619,7 +603,7 @@ export function OdpList() {
       )}
 
       {loading ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
       ) : (
@@ -630,7 +614,7 @@ export function OdpList() {
             return (
               <div
                 key={grp.id}
-                className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] overflow-hidden"
+                className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md ring-1 ring-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] overflow-hidden"
               >
                 <div className="px-5 py-4 bg-[var(--bg-elevated)]/85 border-b border-[var(--line)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1">
@@ -721,8 +705,8 @@ export function OdpList() {
                     </button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[var(--line)]">
-                    {groupServices.map(renderServiceRow)}
+                  <div>
+                    <ServiceGrid flush label={`Applications in ${grp.name}`} columns={OCD_COLUMNS}>{groupServices.map(renderServiceRow)}</ServiceGrid>
                   </div>
                 )}
               </div>
@@ -731,7 +715,7 @@ export function OdpList() {
 
           {/* Ungrouped / All OCD Instances */}
           {services.length === 0 && groups.length === 0 ? (
-            <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-12 text-center space-y-4">
+            <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md ring-1 ring-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-12 text-center space-y-4">
               <p className="text-sm text-[var(--fg-muted)]">No OCD instances found.</p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link
@@ -751,12 +735,12 @@ export function OdpList() {
               </div>
             </div>
           ) : ungroupedServices.length > 0 ? (
-            <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] overflow-hidden">
+            <section className="space-y-3">
               {groups.length > 0 && (
-                <div className="px-5 py-3 bg-[var(--bg-elevated)]/85 border-b border-[var(--line)] flex items-center justify-between">
-                  <span className="text-xs font-mono uppercase tracking-wider text-[var(--fg-muted)]">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--fg-muted)]">
                     Ungrouped OCD Applications ({ungroupedServices.length})
-                  </span>
+                  </h2>
                   <button
                     type="button"
                     onClick={() => setShowGroupModal(true)}
@@ -766,10 +750,8 @@ export function OdpList() {
                   </button>
                 </div>
               )}
-              <div className="divide-y divide-[var(--line)]">
-                {ungroupedServices.map(renderServiceRow)}
-              </div>
-            </div>
+              <ServiceGrid label="OCD applications" columns={OCD_COLUMNS}>{ungroupedServices.map(renderServiceRow)}</ServiceGrid>
+            </section>
           ) : null}
         </div>
       )}
@@ -1089,7 +1071,7 @@ export function OdpList() {
         >
           <div className="vs-modal-panel max-w-3xl max-h-[90dvh] overflow-y-auto p-6 space-y-5">
             {/* Topology Summary Banner — reflects actual configured scope & backend status */}
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg-elevated)] p-4">
+            <div className="rounded-xl ring-1 ring-[var(--line)] bg-[var(--bg-elevated)] p-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2.5">
@@ -1192,7 +1174,7 @@ export function OdpList() {
                     <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
                       Select OCD Group(s) to Migrate
                     </label>
-                    <div className="divide-y divide-[var(--line)] border border-[var(--line)] rounded-xl bg-[var(--bg)] max-h-40 overflow-y-auto">
+                    <div className="divide-y divide-[var(--line)] ring-1 ring-[var(--line)] rounded-xl bg-[var(--bg)] max-h-40 overflow-y-auto">
                       {groups.map((g) => {
                         const checked = migGroupIds.includes(g.id);
                         return (
@@ -1229,7 +1211,7 @@ export function OdpList() {
                     <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
                       Select Application(s) to Migrate
                     </label>
-                    <div className="divide-y divide-[var(--line)] border border-[var(--line)] rounded-xl bg-[var(--bg)] max-h-40 overflow-y-auto">
+                    <div className="divide-y divide-[var(--line)] ring-1 ring-[var(--line)] rounded-xl bg-[var(--bg)] max-h-40 overflow-y-auto">
                       {services.map((s) => {
                         const checked = migServiceIds.includes(s.id);
                         return (
@@ -1301,7 +1283,7 @@ export function OdpList() {
 
                 {/* Destination details */}
                 {migDestType === 'vaultscope_vps' && (
-                  <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] space-y-3">
+                  <div className="p-4 rounded-xl bg-[var(--bg)] ring-1 ring-[var(--line)] space-y-3">
                     {targetNodes.length > 0 ? (
                       <div>
                         <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
@@ -1349,7 +1331,7 @@ export function OdpList() {
                 )}
 
                 {migDestType === 'external_vps' && (
-                  <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] space-y-3">
+                  <div className="p-4 rounded-xl bg-[var(--bg)] ring-1 ring-[var(--line)] space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
@@ -1399,7 +1381,7 @@ export function OdpList() {
                 )}
 
                 {/* Step 3: Migration Options */}
-                <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] space-y-2.5">
+                <div className="p-4 rounded-xl bg-[var(--bg)] ring-1 ring-[var(--line)] space-y-2.5">
                   <label className="flex items-center gap-2.5 text-xs text-[var(--fg)] cursor-pointer">
                     <input
                       type="checkbox"
@@ -1515,7 +1497,7 @@ export function OdpList() {
                   </button>
                 </div>
 
-                <pre className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] font-mono text-xs text-[var(--fg-muted)] overflow-x-auto max-h-80">
+                <pre className="p-4 rounded-xl bg-[var(--bg)] ring-1 ring-[var(--line)] font-mono text-xs text-[var(--fg-muted)] overflow-x-auto max-h-80">
                   {activeBundleTab === 'compose' && migrationResult.bundle.docker_compose_yml}
                   {activeBundleTab === 'restore' && migrationResult.bundle.restore_sh}
                   {activeBundleTab === 'env' && migrationResult.bundle.dotenv_content}
@@ -1630,7 +1612,7 @@ export function OdpList() {
                   return (
                     <div
                       key={slug}
-                      className="rounded-xl bg-[var(--bg)] border border-[var(--line)] p-4 flex flex-col justify-between gap-3"
+                      className="rounded-xl bg-[var(--bg)] ring-1 ring-[var(--line)] p-4 flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">

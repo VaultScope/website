@@ -55,7 +55,7 @@ describe('ProfileAccount', () => {
     });
 
     expect(screen.getAllByText('max@vaultscope.de').length).toBeGreaterThan(0);
-    expect(screen.getByText('Max Mustermann')).toBeDefined();
+    expect(screen.getAllByText('Max Mustermann').length).toBeGreaterThan(0);
     expect(screen.getByText('VaultScope GmbH')).toBeDefined();
     expect(screen.getByText('DE')).toBeDefined();
     expect(screen.getByText('+49 170 1234567')).toBeDefined();

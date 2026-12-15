@@ -41,6 +41,8 @@ import { LocaleLink } from '../i18n/LocaleLink';
 import { getStoredClaims, logout, sanitizeSafeUrl } from '../lib/auth';
 import { api } from '../lib/api';
 import { openConsentPreferences } from '../lib/analytics';
+import { BackdropHeroSection } from './ParallaxBackdrop';
+import type { Backdrop } from '../assets/backgrounds';
 
 // ─── Highlight Parser ───────────────────────────────────────────────────────
 
@@ -1221,7 +1223,6 @@ export const Navbar = () => {
                                 <span className="text-sm font-medium text-[var(--fg)] leading-snug">
                                   {item.label}
                                 </span>
-                                {item.beta && <span className="vs-tag-beta">Beta</span>}
                                 {item.external && (
                                   <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-subtle)] shrink-0" aria-hidden="true" />
                                 )}
@@ -1340,7 +1341,6 @@ export const Navbar = () => {
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2 text-sm font-medium text-[var(--fg)]">
                                       <span>{item.label}</span>
-                                      {item.beta && <span className="vs-tag-beta">Beta</span>}
                                     </div>
                                     <p className="text-[13px] text-[var(--fg-secondary)] mt-0.5">
                                       {item.desc}
@@ -1589,7 +1589,6 @@ export const Footer = () => {
                           className="inline-flex items-center gap-2 text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors"
                         >
                           <span>{link.label}</span>
-                          {link.beta && <span className="vs-tag-beta">Beta</span>}
                         </Link>
                       )}
                     </li>
@@ -1780,6 +1779,7 @@ export const PageHero = ({
   children,
   align = 'left',
   surface = 'brand',
+  backdrop,
 }: {
   eyebrow?: string;
   badge?: string;
@@ -1794,6 +1794,8 @@ export const PageHero = ({
   children?: React.ReactNode;
   align?: 'center' | 'left';
   surface?: 'brand' | 'page';
+  /** Photo behind the hero that scrolls slower than the page (see `BACKDROPS`). Brand surface only. */
+  backdrop?: Backdrop;
 }) => {
   const { localePath } = useLanguage();
   const isExternal = (url?: string) => url?.startsWith('http');
@@ -1885,6 +1887,19 @@ export const PageHero = ({
     </div>
   );
 
+  const body = children ? (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+      <div className="lg:col-span-7">{mainCopy}</div>
+      <div className="lg:col-span-5">{children}</div>
+    </div>
+  ) : (
+    mainCopy
+  );
+
+  if (isBrand && backdrop) {
+    return <BackdropHeroSection backdrop={backdrop}>{body}</BackdropHeroSection>;
+  }
+
   return (
     <section
       className={
@@ -1894,14 +1909,7 @@ export const PageHero = ({
       }
     >
       <div className="vs-container">
-        {children ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-            <div className="lg:col-span-7">{mainCopy}</div>
-            <div className="lg:col-span-5">{children}</div>
-          </div>
-        ) : (
-          mainCopy
-        )}
+        {body}
       </div>
     </section>
   );

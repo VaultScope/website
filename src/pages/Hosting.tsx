@@ -174,7 +174,6 @@ export const Hosting = () => {
                   <h2 className="text-h3 text-[var(--fg)]">
                     {t.hosting.dedicated.title}
                   </h2>
-                  <span className="vs-tag-beta">Beta</span>
                 </div>
                 <p className="text-body-m text-[var(--fg-secondary)] mb-6">
                   {t.hosting.dedicated.description}
@@ -241,7 +240,6 @@ export const Hosting = () => {
                         >
                           {row.product}
                         </LocaleLink>
-                        {row.beta && <span className="vs-tag-beta">Beta</span>}
                       </div>
                     </td>
                     <td className="align-top text-[13px] text-[var(--fg-secondary)]">{row.isolation}</td>

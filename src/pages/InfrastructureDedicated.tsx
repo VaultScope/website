@@ -8,6 +8,9 @@ import {
 } from '../lib/seoSchema';
 import { SeoHead } from '../components/SeoHead';
 import { useCatalogProducts } from '../lib/catalog';
+import { BACKDROPS } from '../assets/backgrounds';
+import { DashboardShowcase } from '../components/DashboardShowcase';
+import { DEDICATED_SHOWCASE } from '../data/dashboardShowcases';
 
 const stripHighlight = (str: string) => str.replace(/\*/g, '');
 
@@ -66,6 +69,7 @@ export const InfrastructureDedicated = () => {
         secondaryCta={t.common.getInTouch}
         secondaryLink="/company/contact/"
         align="left"
+        backdrop={BACKDROPS.dedicated}
       />
 
       {/* Dedicated Servers Live Catalog — Pure Page Surface, No Grey Bands */}
@@ -77,7 +81,6 @@ export const InfrastructureDedicated = () => {
                 <h2 className="text-display-m text-[var(--fg)]">
                   {isDe ? 'Dedizierte Bare\u2011Metal-Server' : 'Dedicated Bare\u2011Metal Servers'}
                 </h2>
-                <span className="vs-tag-beta">Beta</span>
               </div>
               <p className="text-body-m text-[var(--fg-secondary)] max-w-[66ch]">
                 {isDe
@@ -386,6 +389,9 @@ export const InfrastructureDedicated = () => {
           )}
         </div>
       </section>
+
+      {/* What the dashboard looks like (real screenshots) */}
+      <DashboardShowcase showcase={DEDICATED_SHOWCASE} />
 
       {/* Key Differentiators — Unnumbered Hairline Rows */}
       <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">

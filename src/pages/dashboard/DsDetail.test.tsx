@@ -97,7 +97,8 @@ describe('DsDetail', () => {
       expect(screen.getByText('bare-metal-01')).toBeDefined();
     });
 
-    expect(screen.getByText('DS Enterprise')).toBeDefined();
+    // Shown in the header and in the Billing panel.
+    expect(screen.getAllByText('DS Enterprise').length).toBeGreaterThan(0);
     expect(screen.getByText('128 GB')).toBeDefined();
     expect(screen.getByText('AMD EPYC 7763')).toBeDefined();
   });

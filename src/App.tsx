@@ -84,6 +84,7 @@ const DsList = lazyWithRetry(() => import('./pages/dashboard/DsList').then(m => 
 const DsDetail = lazyWithRetry(() => import('./pages/dashboard/DsDetail').then(m => ({ default: m.DsDetail })));
 const OdpList = lazyWithRetry(() => import('./pages/dashboard/OdpList').then(m => ({ default: m.OdpList })));
 const OdpDetail = lazyWithRetry(() => import('./pages/dashboard/OdpDetail').then(m => ({ default: m.OdpDetail })));
+const GameServersList = lazyWithRetry(() => import('./pages/dashboard/GameServersList').then(m => ({ default: m.GameServersList })));
 const SftpStorage = lazyWithRetry(() => import('./pages/dashboard/SftpStorage').then(m => ({ default: m.default })));
 
 const SupportList = lazyWithRetry(() => import('./pages/dashboard/SupportList').then(m => ({ default: m.SupportList })));
@@ -97,8 +98,10 @@ const OcdLogin = lazyWithRetry(() => import('./pages/dashboard/OcdLogin').then(m
 const DiscordCallback = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordCallback })));
 const DiscordLinkStart = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordLinkStart })));
 const DiscordLinkRedirect = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordLinkRedirect })));
-const ProfileMfa = lazyWithRetry(() => import('./pages/dashboard/profile/Mfa').then(m => ({ default: m.ProfileMfa })));
-const ProfileBilling = lazyWithRetry(() => import('./pages/dashboard/profile/Billing').then(m => ({ default: m.ProfileBilling })));
+const ProfileSecurity = lazyWithRetry(() => import('./pages/dashboard/profile/Subpages').then(m => ({ default: m.ProfileSecurity })));
+const ProfileBillingPage = lazyWithRetry(() => import('./pages/dashboard/profile/Subpages').then(m => ({ default: m.ProfileBillingPage })));
+const ProfilePreferences = lazyWithRetry(() => import('./pages/dashboard/profile/Subpages').then(m => ({ default: m.ProfilePreferences })));
+const ProfilePrivacy = lazyWithRetry(() => import('./pages/dashboard/profile/Subpages').then(m => ({ default: m.ProfilePrivacy })));
 const ProfileLogs = lazyWithRetry(() => import('./pages/dashboard/profile/Logs').then(m => ({ default: m.ProfileLogs })));
 
 // ─── Resources Routes ────────────────────────────────────────────────────────
@@ -200,6 +203,9 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'ds/:id', element: <DsDetail /> },
       { path: 'odp', element: <OdpList /> },
       { path: 'odp/:id', element: <OdpDetail /> },
+      // Game servers run on the OCD engine; their page is the OCD detail page in game mode.
+      { path: 'games', element: <GameServersList /> },
+      { path: 'games/:id', element: <OdpDetail /> },
       { path: 'sftp', element: <SftpStorage /> },
       { path: 'support', element: <SupportList /> },
       { path: 'support/:id', element: <SupportDetail /> },
@@ -213,9 +219,12 @@ const PAGE_ROUTES: RouteConfig[] = [
         element: <ProfileLayout />,
         children: [
           { path: '', element: <ProfileAccount /> },
-          { path: 'mfa', element: <ProfileMfa /> },
-          { path: 'security', element: <ProfileMfa /> },
-          { path: 'billing', element: <ProfileBilling /> },
+          { path: 'account', element: <ProfileAccount /> },
+          { path: 'mfa', element: <ProfileSecurity /> },
+          { path: 'security', element: <ProfileSecurity /> },
+          { path: 'billing', element: <ProfileBillingPage /> },
+          { path: 'preferences', element: <ProfilePreferences /> },
+          { path: 'privacy', element: <ProfilePrivacy /> },
           { path: 'activity', element: <ProfileLogs /> },
           { path: 'logs', element: <ProfileLogs /> },
         ]

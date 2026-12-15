@@ -2,6 +2,7 @@ import { PageHero, CTABlock, CatalogErrorState, RuledTable } from '../components
 import { HardDrive, Lock, Terminal, Shield } from 'lucide-react';
 import { LocaleLink, useTranslation } from '../i18n/context';
 import { useCatalogProducts } from '../lib/catalog';
+import { BACKDROPS } from '../assets/backgrounds';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { SeoHead } from '../components/SeoHead';
 import {
@@ -9,6 +10,8 @@ import {
   buildInfrastructureServiceSchema,
   summarizeOfferRange,
 } from '../lib/seoSchema';
+import { DashboardShowcase } from '../components/DashboardShowcase';
+import { SFTP_SHOWCASE } from '../data/dashboardShowcases';
 
 export function InfrastructureStorage() {
   const { locale } = useTranslation();
@@ -161,6 +164,7 @@ export function InfrastructureStorage() {
           href: '/company/contact/',
         }}
         align="left"
+        backdrop={BACKDROPS.sftp}
       />
 
       {/* Plans Section — Pure Page Background, Shared Hairline Table */}
@@ -394,6 +398,9 @@ export function InfrastructureStorage() {
           )}
         </div>
       </section>
+
+      {/* What the dashboard looks like (real screenshots) */}
+      <DashboardShowcase showcase={SFTP_SHOWCASE} />
 
       {/* Architecture & Protocol Compatibility — Flush 2x2 Hairline Grid */}
       <section className="py-16 lg:py-24 border-b border-[var(--line)] bg-[var(--bg)]">

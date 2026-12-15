@@ -5,6 +5,9 @@ import {
   normalizeCatalogProduct,
   matchesProductCategory,
   useCatalogProducts,
+  summarizeCategoryCatalog,
+  isAddOnProduct,
+  type RawCatalogProduct,
 } from './catalog';
 import { api } from './api';
 
@@ -185,5 +188,48 @@ describe('catalog normalization & hook', () => {
       });
       expect(result.current.error).toBe('Network failure');
     });
+  });
+});
+
+describe('summarizeCategoryCatalog "from" price', () => {
+  const plan = (over: Partial<RawCatalogProduct>): RawCatalogProduct => ({
+    id: over.name ?? 'p',
+    name: 'Plan',
+    category: 'dedicated',
+    provider: 'vaultscope_dedicated',
+    price: '10.00',
+    stock: -1,
+    hidden: false,
+    specs: {},
+    ...over,
+  });
+
+  it('uses the cheapest paid, in-stock plan of the category, without setup fees or add-ons', () => {
+    const products = [
+      plan({ name: 'Big', price: '80.00' }),
+      plan({ name: 'Small', price: '44.00', setup_fee: '39.00' }),
+      plan({ name: 'Sold out', price: '30.00', stock: 0 }),
+      plan({ name: 'Hidden', price: '20.00', hidden: true }),
+      plan({ name: 'Extra IPv4', price: '2.00', category: 'addon' }),
+      plan({ name: 'RAM upgrade', price: '5.00', specs: { addon: true } }),
+      plan({ name: 'Storage plan', price: '3.00', category: 'storage', provider: 'sftpgo' }),
+    ];
+    const summary = summarizeCategoryCatalog(products, 'dedicated', 19);
+    expect(summary.lowestMonthlyGross).toBe(52.36); // 44.00 + 19 % VAT, setup fee not included
+    expect(summary.planCount).toBe(3); // Big, Small, Sold out
+  });
+
+  it('skips free trials so the price is never "from €0.00"', () => {
+    const products = [
+      plan({ name: 'Trial', category: 'sftp', provider: 'sftpgo', price: '0' }),
+      plan({ name: '250 GB', category: 'Storage', provider: 'sftpgo', price: '2.99' }),
+    ];
+    expect(summarizeCategoryCatalog(products, 'storage', 19).lowestMonthlyGross).toBe(3.56);
+  });
+
+  it('flags add-on products by category or spec flag', () => {
+    expect(isAddOnProduct(plan({ category: 'Add-on' }))).toBe(true);
+    expect(isAddOnProduct(plan({ specs: { is_addon: true } }))).toBe(true);
+    expect(isAddOnProduct(plan({}))).toBe(false);
   });
 });

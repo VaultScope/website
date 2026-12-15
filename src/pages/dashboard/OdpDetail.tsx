@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   Play,
@@ -22,10 +22,14 @@ import { api } from '../../lib/api';
 import { sanitizeSafeUrl } from '../../lib/auth';
 import { ocdPanelLoginUrl } from '../../lib/ocdPanel';
 import { checkAppOnPlan } from '../../lib/ocdTiers';
+import { classifyService } from '../../lib/serviceKind';
 import { useToast } from '../../components/Toast';
-import { DomainAddonCheckoutModal } from '../../components/DomainAddonCheckoutModal';
+import { DomainManager } from '../../components/DomainManager';
 import { AppVersionCard } from '../../components/AppVersionCard';
 import { GameConnectCard } from '../../components/GameOrder';
+import { ServiceName } from '../../components/ServiceName';
+import { GameIcon } from '../../components/GameIcon';
+import { gameFromSlug } from '../../lib/gameServers';
 import { OcdGlassPanel, OcdGlassPhaseNav } from '../../components/OcdLiquidGlass';
 
 export function OdpDetail() {
@@ -33,6 +37,16 @@ export function OdpDetail() {
   const navigate = useNavigate();
   const [service, setService] = useState<any>(null);
   const [product, setProduct] = useState<any>(null);
+  const location = useLocation();
+  // This page manages OCD apps and game servers. Game servers are listed under /dashboard/games.
+  const onGamesRoute = /^(\/de)?\/dashboard\/games(\/|$)/.test(location.pathname);
+  const isGameServer = service ? classifyService(service, product) === 'game' : onGamesRoute;
+  const listPath = isGameServer ? '/dashboard/games' : '/dashboard/odp';
+  const listLabel = isGameServer ? 'Game Servers' : 'One-Click Deploy (OCD)';
+  useEffect(() => {
+    if (!service?.id || isGameServer === onGamesRoute) return;
+    navigate(`${isGameServer ? '/dashboard/games' : '/dashboard/odp'}/${encodeURIComponent(service.id)}`, { replace: true });
+  }, [service?.id, isGameServer, onGamesRoute, navigate]);
   const [groups, setGroups] = useState<any[]>([]);
   const [targetNodes, setTargetNodes] = useState<any[]>([]);
   const [templateInfo, setTemplateInfo] = useState<any>(null);
@@ -40,6 +54,7 @@ export function OdpDetail() {
   const [customComposeText, setCustomComposeText] = useState<string>('');
   const [detectedVars, setDetectedVars] = useState<any[]>([]);
   const [containerLogs, setContainerLogs] = useState<string>('');
+  const [logsSource, setLogsSource] = useState<string>('');
   const [envRows, setEnvRows] = useState<Array<{ key: string; value: string }>>([]);
   const [savingEnv, setSavingEnv] = useState(false);
   const [pelicanInfo, setPelicanInfo] = useState<any>(null);
@@ -51,12 +66,6 @@ export function OdpDetail() {
   const [domains, setDomains] = useState<any[]>([]);
   const [domainQuota, setDomainQuota] = useState<any>(null);
   const [domainAddon, setDomainAddon] = useState<any>(null);
-  const [newDomainType, setNewDomainType] = useState<'vaultscope_subdomain' | 'custom_domain'>('vaultscope_subdomain');
-  const [newDomainInput, setNewDomainInput] = useState('');
-  const [newDomainPort, setNewDomainPort] = useState('');
-  const [addingDomain, setAddingDomain] = useState(false);
-  const [verifyingDomainId, setVerifyingDomainId] = useState<string | null>(null);
-  const [togglingAddon, setTogglingAddon] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'domains' | 'compose' | 'env' | 'databases' | 'logs'>('overview');
   const [showMigrateModal, setShowMigrateModal] = useState(false);
   const [migrating, setMigrating] = useState(false);
@@ -70,7 +79,6 @@ export function OdpDetail() {
   const [showReinstallModal, setShowReinstallModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const { toast } = useToast();
-  const [addonCheckoutOpen, setAddonCheckoutOpen] = useState(false);
   const [refreshingLogs, setRefreshingLogs] = useState(false);
   const runtimeTimersRef = useRef<number[]>([]);
 
@@ -147,6 +155,7 @@ export function OdpDetail() {
     try {
       const logsData: any = await api.get(`/storefront/ocd/instances/${encodedId}/logs`);
       if (logsData?.logs !== undefined) setContainerLogs(logsData.logs);
+      setLogsSource(logsData?.source || '');
     } catch {
       // ignore transient log fetch errors
     } finally {
@@ -214,6 +223,7 @@ export function OdpDetail() {
         setCustomComposeText(String(bundleData.docker_compose_yml));
       }
       setContainerLogs(logsData?.logs || '');
+      setLogsSource(logsData?.source || '');
       setLoading(false);
     });
   }, [encodedId]);
@@ -401,8 +411,8 @@ export function OdpDetail() {
     setActionLoading('delete');
     try {
       await api.delete(`/storefront/services/${encodedId}`);
-      toast('OCD application permanently deleted.', 'success');
-      navigate('/dashboard/odp');
+      toast(isGameServer ? 'Game server permanently deleted.' : 'OCD application permanently deleted.', 'success');
+      navigate(listPath);
     } catch (e: any) {
       toast(e.message || 'Failed to delete application', 'error');
       setActionLoading(null);
@@ -419,13 +429,13 @@ export function OdpDetail() {
     return (
       <div className="space-y-8">
         <Link
-          to="/dashboard/odp"
+          to={listPath}
           className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          One-Click Deploy (OCD)
+          {listLabel}
         </Link>
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)] font-mono">
           Loading...
         </div>
       </div>
@@ -434,7 +444,7 @@ export function OdpDetail() {
 
   if (!service) {
     return (
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)]">
+      <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-sm text-[var(--fg-muted)]">
         Service not found
       </div>
     );
@@ -466,11 +476,11 @@ export function OdpDetail() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
-          to="/dashboard/odp"
+          to={listPath}
           className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          One-Click Deploy (OCD)
+          {listLabel}
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -524,9 +534,17 @@ export function OdpDetail() {
                   : 'bg-[var(--warn)]'
               }`}
             />
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--fg)] font-mono">
-              {service.name || product?.name || `ocd-${service.id.slice(0, 8)}`}
-            </h1>
+            {isGameServer && (
+              <GameIcon game={templateInfo?.game?.game || gameFromSlug(service.ocd_template_slug)} size="md" />
+            )}
+            <ServiceName
+              serviceId={service.id}
+              name={service.name}
+              fallback={product?.name || `ocd-${service.id.slice(0, 8)}`}
+              canRename={service.status !== 'terminated'}
+              onRenamed={(name) => setService((prev: any) => ({ ...prev, name }))}
+              className="font-mono"
+            />
             <span className="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
               {runtimeState}
             </span>
@@ -742,7 +760,7 @@ export function OdpDetail() {
           material="regular"
           items={[
             { value: 'overview', label: 'Overview & Runtime' },
-            { value: 'domains', label: `Domains & Routing (${domains.length})` },
+            { value: 'domains', label: `Addresses (${domains.length})` },
             { value: 'compose', label: 'Portable Docker Compose & Migration' },
             { value: 'env', label: 'Environment Variables (.env)' },
             { value: 'databases', label: `Databases (${databases.length})` },
@@ -754,12 +772,12 @@ export function OdpDetail() {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           {String(service?.product_category || '').toLowerCase() === 'gameserver' && (
-            <GameConnectCard serviceId={service.id} hostname={service.hostname} />
+            <GameConnectCard serviceId={service.id} hostname={service.hostname} srv={templateInfo?.game?.srv} />
           )}
           {pelicanInfo?.pelican_server_id && (
             <AppVersionCard serviceId={service.id} running={pelicanInfo?.wings_state === 'running'} />
           )}
-          <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
+          <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md ring-1 ring-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--line)] overflow-hidden">
             <div className="p-6 space-y-5">
               <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">
                 Endpoint & Identifiers
@@ -853,7 +871,7 @@ export function OdpDetail() {
 
           {/* Open-Source License & AGPLv3 Section 13 Disclosure Box */}
           {templateInfo && (
-            <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <ShieldCheck className="w-4 h-4 text-[var(--accent-bright)] mt-0.5 shrink-0" />
                 <div className="space-y-1">
@@ -880,380 +898,26 @@ export function OdpDetail() {
         </div>
       )}
 
-      {activeTab === 'domains' && (
-        <div className="space-y-6">
-          {/* Account Quota & €1.99/mo Account-Level Domain Add-On Card */}
-          <OcdGlassPanel
-            className="p-6"
-            contentClassName="space-y-5"
-          >
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="text-sm font-semibold text-[var(--fg)]">
-                    Subdomain &amp; Custom Domain Routing (Account-Wide Quota)
-                  </h2>
-                  {domainAddon?.active ? (
-                    <span className="vs-tag-beta">
-                      Account Add-On Active (€1.99 / mo)
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)] border border-[var(--line)]">
-                      Free Base Quota (1 Subdomain / OCD)
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-[var(--fg-muted)]">
-                  Every OCD instance includes <strong>1 free VaultScope subdomain</strong> (<code>*.vaultscope.dev</code>) auto-created in Cloudflare DNS. When routing your own custom domains (via the €1.99/mo Account Add-On), each added domain or subdomain requires its own DNS record verification setup so subdomains are never auto-created on your custom domain.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {domainAddon?.active ? (
-                  domainAddon?.subscription?.cancel_at_period_end ? (
-                    <button
-                      type="button"
-                      disabled={togglingAddon}
-                      onClick={async () => {
-                        setTogglingAddon(true);
-                        try {
-                          await api.post('/storefront/ocd/domains/addon', {});
-                          toast('Account Domain Add-On reactivated.', 'success');
-                          loadData();
-                        } catch (e: any) {
-                          toast(e.message || 'Failed to reactivate add-on', 'error');
-                        } finally {
-                          setTogglingAddon(false);
-                        }
-                      }}
-                      className="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--accent)] text-white cursor-pointer disabled:opacity-50"
-                    >
-                      {togglingAddon ? 'Updating...' : 'Resume Account Add-On (€1.99/mo)'}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={togglingAddon}
-                      onClick={async () => {
-                        setTogglingAddon(true);
-                        try {
-                          await api.delete('/storefront/ocd/domains/addon');
-                          toast('Account Domain Add-On scheduled for cancellation at period end.', 'success');
-                          loadData();
-                        } catch (e: any) {
-                          toast(e.message || 'Failed to cancel add-on', 'error');
-                        } finally {
-                          setTogglingAddon(false);
-                        }
-                      }}
-                      className="px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--line)] text-[var(--fg-muted)] hover:text-[var(--warn)] hover:border-[var(--warn)]/40 cursor-pointer disabled:opacity-50"
-                    >
-                      {togglingAddon ? 'Canceling...' : 'Cancel Add-On at Period End'}
-                    </button>
-                  )
-                ) : (
-                  <button
-                    type="button"
-                    disabled={togglingAddon}
-                    onClick={() => setAddonCheckoutOpen(true)}
-                    className="vs-btn-primary px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Unlock Custom Domains + 5 Subdomains (€1.99 / mo per Account)
-                  </button>
-                )}
-              </div>
-            </div>
-            <DomainAddonCheckoutModal
-              open={addonCheckoutOpen}
-              onClose={() => setAddonCheckoutOpen(false)}
-              onActivated={(msg) => {
-                toast(
-                  msg || 'Account Domain Add-On (€1.99/mo per Account) activated!',
-                  'success'
-                );
-                loadData();
-              }}
-            />
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] space-y-1">
-                <div className="text-[11px] font-mono uppercase text-[var(--fg-faint)]">
-                  VaultScope Subdomains (*.vaultscope.dev)
-                </div>
-                <div className="text-lg font-semibold font-mono text-[var(--fg)]">
-                  {domainQuota?.used_subdomains ?? 0} / {domainQuota?.total_subdomain_limit ?? 1}
-                </div>
-                <div className="text-xs text-[var(--fg-muted)]">
-                  {domainQuota?.free_subdomains_included ?? 1} free (1 per OCD)
-                  {domainAddon?.active ? ' + 5 from Account Add-On' : ''}
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] space-y-1">
-                <div className="text-[11px] font-mono uppercase text-[var(--fg-faint)]">
-                  Own Custom Domains (DNS Verified)
-                </div>
-                <div className="text-lg font-semibold font-mono text-[var(--fg)]">
-                  {domainAddon?.active
-                    ? `${domainQuota?.used_custom_domains ?? 0} / Unlimited`
-                    : 'Locked (0)'}
-                </div>
-                <div className="text-xs text-[var(--fg-muted)]">
-                  {domainAddon?.active
-                    ? 'Unlimited custom domain slots active on your account'
-                    : 'Included in the €1.99/mo Account Add-On'}
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] space-y-1">
-                <div className="text-[11px] font-mono uppercase text-[var(--fg-faint)]">
-                  Optional Account Add-On
-                </div>
-                <div className="text-lg font-semibold font-mono text-[var(--accent-bright)]">
-                  €1.99 / Month
-                </div>
-                <div className="text-xs text-[var(--fg-muted)]">
-                  Billed <strong>per Account</strong> (not per Service) · Unlimited custom domains + 5 VaultScope subdomains
-                </div>
-              </div>
-            </div>
-          </OcdGlassPanel>
-
-          {/* Subdomain & Custom Domain Setup Form */}
-          <div className="rounded-xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--line)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-6 space-y-4">
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--fg)]">
-                Add VaultScope Subdomain (Auto-Created in Cloudflare) or Route Own Custom Domain
-              </h3>
-              <p className="text-xs text-[var(--fg-muted)]">
-                VaultScope subdomains (<code>*.vaultscope.dev</code>) are automatically created in Cloudflare DNS. For your own custom domains, each added domain or subdomain requires the same DNS record verification setup (`TXT` + `CNAME`) so it doesn&apos;t auto-create wildcard subdomains on your domain.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setNewDomainType('vaultscope_subdomain')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
-                  newDomainType === 'vaultscope_subdomain'
-                    ? 'bg-[var(--accent-subtle)] border-[var(--accent-bright)] text-[var(--fg)]'
-                    : 'bg-[var(--bg)] border-[var(--line)] text-[var(--fg-muted)]'
-                }`}
-              >
-                VaultScope Subdomain (<code>&lt;name&gt;.vaultscope.dev</code>)
-              </button>
-              <button
-                type="button"
-                onClick={() => setNewDomainType('custom_domain')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
-                  newDomainType === 'custom_domain'
-                    ? 'bg-[var(--accent-subtle)] border-[var(--accent-bright)] text-[var(--fg)]'
-                    : 'bg-[var(--bg)] border-[var(--line)] text-[var(--fg-muted)]'
-                }`}
-              >
-                Route Own Custom Domain (Unlimited Slots · DNS Verification)
-              </button>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-2.5">
-              <div className="flex-1 flex items-center rounded-lg bg-[var(--bg)] border border-[var(--line)] overflow-hidden">
-                <input
-                  type="text"
-                  value={newDomainInput}
-                  onChange={(e) => setNewDomainInput(e.target.value)}
-                  placeholder={
-                    newDomainType === 'vaultscope_subdomain'
-                      ? 'Subdomain prefix (e.g. my-cloud)'
-                      : 'Full custom domain (e.g. cloud.yourdomain.com)'
-                  }
-                  className="flex-1 bg-transparent px-3 py-2 text-xs font-mono text-[var(--fg)] focus:outline-none"
-                />
-                {newDomainType === 'vaultscope_subdomain' && (
-                  <span className="px-3 py-2 text-xs font-mono text-[var(--fg-muted)] bg-[var(--bg-subtle)] border-l border-[var(--line)]">
-                    .vaultscope.dev
-                  </span>
-                )}
-              </div>
-
-              <input
-                type="number"
-                value={newDomainPort}
-                onChange={(e) => setNewDomainPort(e.target.value)}
-                placeholder="Target Port (auto)"
-                min={1}
-                max={65535}
-                className="w-full sm:w-40 rounded-lg bg-[var(--bg)] border border-[var(--line)] px-3 py-2 text-xs font-mono text-[var(--fg)]"
-              />
-
-              <button
-                type="button"
-                disabled={addingDomain || !newDomainInput.trim()}
-                onClick={async () => {
-                  if (!service || !newDomainInput.trim() || addingDomain) return;
-                  setAddingDomain(true);
-                  try {
-                    const parsedPort = newDomainPort.trim()
-                      ? parseInt(newDomainPort.trim(), 10)
-                      : undefined;
-                    await api.post('/storefront/ocd/domains', {
-                      service_id: service.id,
-                      domain_type: newDomainType,
-                      domain: newDomainInput.trim(),
-                      target_port: Number.isFinite(parsedPort) ? parsedPort : undefined,
-                    });
-                    setNewDomainInput('');
-                    setNewDomainPort('');
-                    toast(
-                      'Domain setup created! Review the verification record below and click "Verify & Activate Route" to enable routing.',
-                      'success'
-                    );
-                    refreshDomainsOnly();
-                    refreshServiceOnly();
-                  } catch (e: any) {
-                    toast(e.message || 'Failed to add domain route', 'error');
-                  } finally {
-                    setAddingDomain(false);
-                  }
-                }}
-                className="vs-btn-primary px-4 py-2 text-xs font-medium cursor-pointer disabled:opacity-50 shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                {addingDomain ? 'Adding...' : 'Add Domain Setup'}
-              </button>
-            </div>
-          </div>
-
-          {/* Configured Domains & DNS Verification Table */}
-          <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-[var(--fg)]">
-              Configured Subdomains &amp; Custom Domains for This Instance ({domains.length})
-            </h3>
-
-            {domains.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[var(--fg-muted)] border border-dashed border-[var(--line)] rounded-xl">
-                No VaultScope subdomain or custom domain configured for this OCD instance yet. Add one above to set up routing.
-              </div>
-            ) : (
-              <div className="divide-y divide-[var(--line)] border border-[var(--line)] rounded-xl overflow-hidden">
-                {domains.map((dom: any) => (
-                  <div key={dom.id} className="p-4 bg-[var(--bg)] space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-sm font-semibold text-[var(--fg)]">
-                            {dom.domain}
-                          </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)] border border-[var(--line)]">
-                            {dom.domain_type === 'vaultscope_subdomain'
-                              ? 'VaultScope Subdomain'
-                              : 'Custom Domain'}
-                          </span>
-                          {dom.dns_verified ? (
-                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded border border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok)]">
-                              Verified &amp; Active
-                            </span>
-                          ) : (
-                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded border border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn)]">
-                              Pending Setup Verification
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs font-mono text-[var(--fg-muted)]">
-                          Target Route: <span className="text-[var(--fg)]">{dom.routing_target}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={verifyingDomainId === dom.id}
-                          onClick={async () => {
-                            setVerifyingDomainId(dom.id);
-                            try {
-                              const res: any = await api.post(
-                                `/storefront/ocd/domains/${dom.id}/verify`,
-                                { set_as_primary_hostname: true }
-                              );
-                              if (res?.verified) {
-                                toast(res.message || `Domain ${dom.domain} verified & activated!`, 'success');
-                              } else {
-                                toast(
-                                  res?.message ||
-                                    `DNS records for ${dom.domain} not detected yet. Check the required TXT and CNAME records below.`,
-                                  'error'
-                                );
-                              }
-                              refreshDomainsOnly();
-                              refreshServiceOnly();
-                            } catch (e: any) {
-                              toast(e.message || 'Verification check failed', 'error');
-                            } finally {
-                              setVerifyingDomainId(null);
-                            }
-                          }}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent-subtle)] text-[var(--accent-bright)] border border-[var(--accent)]/30 hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          {verifyingDomainId === dom.id
-                            ? 'Verifying...'
-                            : dom.dns_verified
-                            ? 'Re-Verify Route'
-                            : 'Verify & Activate Route'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            try {
-                              await api.delete(`/storefront/ocd/domains/${dom.id}`);
-                              toast(`Removed ${dom.domain}.`, 'success');
-                              refreshDomainsOnly();
-                              refreshServiceOnly();
-                            } catch (e: any) {
-                              toast(e.message || 'Failed to delete domain', 'error');
-                            }
-                          }}
-                          className="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--line)] text-[var(--fg-faint)] hover:text-[var(--err)] cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Explicit Setup & DNS Verification Instructions */}
-                    <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--line)] text-xs font-mono space-y-1.5">
-                      <div className="text-[10px] uppercase tracking-wider text-[var(--fg-faint)]">
-                        {dom.domain_type === 'vaultscope_subdomain'
-                          ? 'Subdomain Route Verification Record'
-                          : 'Required DNS Records for Custom Domain Verification'}
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[var(--fg-muted)]">
-                          {dom.verification_record_type}:{' '}
-                          <span className="text-[var(--fg)]">{dom.verification_record_name}</span>
-                        </span>
-                        <span className="text-[var(--accent-bright)] break-all">
-                          {dom.verification_record_value}
-                        </span>
-                      </div>
-                      {dom.domain_type === 'custom_domain' && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
-                          <span className="text-[var(--fg-muted)]">
-                            CNAME: <span className="text-[var(--fg)]">{dom.domain}</span>
-                          </span>
-                          <span className="text-[var(--accent-bright)]">fsn1.vaultscope.dev</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+      {activeTab === 'domains' && service && (
+        <DomainManager
+          serviceId={service.id}
+          hostname={service.hostname}
+          isGame={isGameServer}
+          gameIp={isGameServer ? String(service.ip || '').split(':')[0] || null : null}
+          gamePort={isGameServer ? Number(String(service.ip || '').split(':')[1]) || null : null}
+          srvService={templateInfo?.game?.srv ?? null}
+          domains={domains}
+          quota={domainQuota}
+          addon={domainAddon}
+          onChanged={() => {
+            refreshDomainsOnly();
+            refreshServiceOnly();
+          }}
+        />
       )}
 
       {activeTab === 'compose' && (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-4">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold text-[var(--fg)]">
@@ -1352,7 +1016,7 @@ export function OdpDetail() {
       )}
 
       {activeTab === 'env' && (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-4">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-[var(--fg)]">Container Environment Variables (.env)</h2>
@@ -1454,7 +1118,7 @@ export function OdpDetail() {
       )}
 
       {activeTab === 'databases' && (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-5">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold text-[var(--fg)]">
@@ -1466,7 +1130,7 @@ export function OdpDetail() {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5 p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)]">
+          <div className="flex flex-col sm:flex-row gap-2.5 p-4 rounded-xl bg-[var(--bg)] ring-1 ring-[var(--line)]">
             <input
               type="text"
               value={newDbName}
@@ -1528,7 +1192,7 @@ export function OdpDetail() {
               No databases created for this server yet.
             </div>
           ) : (
-            <div className="divide-y divide-[var(--line)] border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="divide-y divide-[var(--line)] ring-1 ring-[var(--line)] rounded-xl overflow-hidden">
               {databases.map((db: any) => (
                 <div
                   key={db.id}
@@ -1589,7 +1253,7 @@ export function OdpDetail() {
       )}
 
       {activeTab === 'logs' && (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-3">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-[var(--fg)]">Container Runtime Output</h2>
             <button
@@ -1602,7 +1266,14 @@ export function OdpDetail() {
               {refreshingLogs ? 'Refreshing...' : 'Refresh Logs'}
             </button>
           </div>
-          <pre className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--line)] font-mono text-xs text-[var(--fg-muted)] overflow-x-auto">
+          {/* Local development only: the API's debug builds send made-up lines (source "sample")
+              when no panel is configured. Vite drops this block from production builds. */}
+          {import.meta.env.DEV && logsSource === 'sample' && (
+            <p className="rounded-lg bg-[var(--warn-bg)] px-3 py-2 text-xs text-[var(--warn)]">
+              Sample output for local development. No panel is configured, so these lines are made up; production shows the container&apos;s real output.
+            </p>
+          )}
+          <pre className="p-4 rounded-xl bg-[var(--bg)] ring-1 ring-[var(--line)] font-mono text-xs text-[var(--fg-muted)] overflow-x-auto">
             {containerLogs || 'No output from the container yet. If it was just created or restarted, refresh in a moment.'}
           </pre>
         </div>

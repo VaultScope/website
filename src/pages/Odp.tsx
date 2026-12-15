@@ -31,6 +31,8 @@ import { buildBreadcrumbList, localizedSiteUrl } from '../lib/seoSchema';
 import { api } from '../lib/api';
 import { sanitizeSafeUrl } from '../lib/auth';
 import { getAppTierCompatibility, OCD_TIER_SPECS, parseOcdPlanSpecs, type OcdTierKey } from '../lib/ocdTiers';
+import { DashboardShowcase } from '../components/DashboardShowcase';
+import { OCD_SHOWCASE } from '../data/dashboardShowcases';
 
 export interface SelfHostedCatalogApp {
   id: string;
@@ -804,6 +806,9 @@ export function Odp() {
           </div>
         </div>
       </section>
+
+      {/* What the dashboard looks like (real screenshots) */}
+      <DashboardShowcase showcase={OCD_SHOWCASE} />
 
       {/* D. Infrastructure Capabilities — Unified Showcases */}
       <section className="py-20 lg:py-28 bg-[var(--bg-secondary)] border-b border-[var(--line)]">

@@ -66,7 +66,7 @@ export function AppVersionCard({ serviceId, running }: { serviceId: string; runn
   const label = (v: string | null) => (v ? (/^\d/.test(v) ? `v${v}` : v) : 'unknown');
 
   return (
-    <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-6 space-y-4" data-testid="app-version-card">
+    <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-6 space-y-4" data-testid="app-version-card">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--fg-faint)]">App version</h2>
         <button

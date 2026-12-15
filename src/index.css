@@ -368,27 +368,8 @@ html[data-theme='light'] .vs-band-brand .vs-surface-page {
   box-shadow: 0 20px 48px rgba(24, 0, 74, 0.32);
 }
 
-@supports (corner-shape: squircle) {
-  .vs-squircle,
-  .vs-showcase,
-  .vs-card,
-  .vs-surface,
-  .vs-surface-page,
-  .vs-dropdown-panel,
-  .vs-modal-panel,
-  .vs-btn-primary,
-  .btn-primary,
-  .vs-btn-accent,
-  .vs-btn-secondary,
-  .btn-secondary,
-  .vs-btn-ghost,
-  .vs-tag,
-  .vs-tag-beta,
-  .vs-tag-spdx,
-  .vs-input {
-    corner-shape: squircle;
-  }
-}
+/* No corner-shape: squircle here. Chrome draws a 1px border thinner along a squircle
+   corner than along the straight edges, so bordered cards and buttons looked uneven. */
 
 @keyframes vs-spiral-rotate {
   from {
@@ -1029,17 +1010,19 @@ html[data-theme='light'] .vs-partner-fthr {
    ========================================================================== */
 
 @layer components {
+/* The outline is a 1px box-shadow ring, not a border: Chrome draws a 1px border about 20%
+   lighter along rounded corners than along straight edges, and a ring keeps them even. */
 .vs-surface,
 .vs-card,
 .vs-showcase {
   background-color: var(--bg);
-  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px var(--line);
   border-radius: var(--radius-md);
-  transition: border-color 140ms ease;
+  transition: box-shadow 140ms ease;
 }
 
 .vs-card-interactive:hover {
-  border-color: var(--line-strong);
+  box-shadow: 0 0 0 1px var(--line-strong);
   background-color: var(--bg-hover);
 }
 
@@ -1492,43 +1475,14 @@ html[data-theme='light'] .vs-partner-fthr {
 .markdown-preview td { padding: 0.625em 0.85em; border-bottom: 1px solid var(--line); text-align: left; }
 .markdown-preview th { color: var(--fg); background: transparent; font-weight: 600; }
 
-/* ─── Scrollbars: thin, themed, no grey OS gutter ─────────────────────────── */
+/* ─── Scrollbars: hidden everywhere ──────────────────────────────────────────
+   No scrollbars at all: pages and panels still scroll with the wheel, touch,
+   keyboard and trackpad, just without the bar. */
 * {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: none;
 }
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-*::-webkit-scrollbar-track,
-*::-webkit-scrollbar-corner {
-  background: transparent;
-}
-*::-webkit-scrollbar-thumb {
-  background-color: var(--line-strong);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-*::-webkit-scrollbar-thumb:hover {
-  background-color: var(--fg-subtle);
-}
-
-/* Sidebars and nav lists: no visible bar until the pointer is over them. */
-.vs-scroll-quiet {
-  scrollbar-color: transparent transparent;
-}
-.vs-scroll-quiet:hover,
-.vs-scroll-quiet:focus-within {
-  scrollbar-color: var(--line-strong) transparent;
-}
-.vs-scroll-quiet::-webkit-scrollbar-thumb {
-  background-color: transparent;
-}
-.vs-scroll-quiet:hover::-webkit-scrollbar-thumb,
-.vs-scroll-quiet:focus-within::-webkit-scrollbar-thumb {
-  background-color: var(--line-strong);
+  display: none;
 }
 
 /* Horizontal chip rows and tab strips: scroll without any bar. */

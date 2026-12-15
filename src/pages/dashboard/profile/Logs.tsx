@@ -123,7 +123,7 @@ export function ProfileLogs() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] px-5 py-4 flex items-center gap-3 text-xs text-[var(--fg-muted)]">
+      <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] px-5 py-4 flex items-center gap-3 text-xs text-[var(--fg-muted)]">
         <Clock className="w-4 h-4 text-[var(--accent-bright)] shrink-0" />
         <span>
           Customer-visible activity for the last 72 hours. Older entries are automatically rotated.
@@ -131,7 +131,7 @@ export function ProfileLogs() {
       </div>
 
       {/* Search, Category Filter & Optional Pagination Controls */}
-      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-4 space-y-4">
+      <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-4 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search className="w-3.5 h-3.5 text-[var(--fg-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -232,16 +232,16 @@ export function ProfileLogs() {
       </div>
 
       {loading && logs.length === 0 ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-xs text-[var(--fg-muted)] font-mono">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-xs text-[var(--fg-muted)] font-mono">
           Loading activity logs...
         </div>
       ) : displayedLogs.length === 0 ? (
-        <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] p-12 text-center text-xs text-[var(--fg-faint)]">
+        <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-12 text-center text-xs text-[var(--fg-faint)]">
           No activity logs found
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--line)] divide-y divide-[var(--line)] overflow-hidden">
+          <div className="rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] divide-y divide-[var(--line)] overflow-hidden">
             {displayedLogs.map((log) => {
               const cat = inferCategory(log);
               return (

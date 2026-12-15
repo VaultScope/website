@@ -151,7 +151,7 @@ export function GuideDetail() {
                 ))}
               </div>
 
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--bg-card)] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="rounded-xl ring-1 ring-[var(--line)] bg-[var(--bg-card)] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <h3 className="text-sm font-semibold text-[var(--text)]">
                     {isDe ? 'Bereit für den produktiven Einsatz?' : 'Ready to deploy on VaultScope?'}

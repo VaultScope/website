@@ -118,7 +118,7 @@ export function ResetPassword() {
 
   return (
     <div className="flex-1 flex flex-col w-full min-h-[calc(100dvh-4rem)] justify-center items-center px-6 py-16 bg-[var(--bg)] text-[var(--fg)]">
-      <div className="max-w-md w-full rounded-[var(--radius-lg)] vs-squircle border border-[var(--line)] p-8 bg-[var(--bg-elevated)] space-y-5">
+      <div className="max-w-md w-full rounded-[var(--radius-lg)] vs-squircle ring-1 ring-[var(--line)] p-8 bg-[var(--bg-elevated)] space-y-5">
         <div className="w-10 h-10 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] flex items-center justify-center text-[var(--accent-bright)]">
           {done ? <CheckCircle2 className="w-5 h-5 text-[var(--ok)]" /> : token ? <KeyRound className="w-5 h-5" /> : <Mail className="w-5 h-5" />}
         </div>

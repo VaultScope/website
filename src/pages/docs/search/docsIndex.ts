@@ -65,14 +65,14 @@ const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> 
       s('create-account', 'Register', 'Registrieren', 'Open /register; EU customers; password at least 8 characters; optional company and VAT ID.', '/register öffnen; EU-Kunden; Passwort mindestens 8 Zeichen; optional Firma und USt-IdNr.'),
       s('verify-email', 'Confirm your email', 'E-Mail bestätigen', 'Time-limited link; request a new one under Dashboard → Account.', 'Befristeter Link; neuen unter Dashboard → Account anfordern.'),
       s('sign-in', 'Sign in', 'Anmelden', 'Sign in at /login with email, password and 2FA code.', 'Anmeldung unter /login mit E-Mail, Passwort und 2FA-Code.'),
-      s('account-settings', 'Account settings', 'Kontoeinstellungen', 'Profile tabs Account, Security, Billing, Activity. Close Account.', 'Profil-Reiter Account, Security, Billing, Activity. Close Account.'),
+      s('account-settings', 'Account settings', 'Kontoeinstellungen', 'Profile pages Account, Security, Billing, Preferences, Activity, Privacy & data. Close Account.', 'Profilseiten Account, Security, Billing, Preferences, Activity, Privacy & data. Close Account.'),
     ],
   },
   '/docs/getting-started/security': {
     keywords: ['2fa', 'mfa', 'totp', 'passkey', 'webauthn', 'fingerprint', 'face id', 'windows hello', 'two-factor', 'zwei-faktor', 'recovery code', 'wiederherstellungscode', 'authenticator', 'activity'],
     sections: [
       s('two-factor-auth', 'Turn on two-factor authentication', 'Zwei-Faktor-Authentifizierung einschalten', 'Dashboard → Account → Security, scan the QR code, save recovery codes.', 'Dashboard → Account → Security, QR-Code scannen, Wiederherstellungscodes speichern.'),
-      s('passkeys', 'Sign in with a passkey', 'Mit Passkey anmelden', 'Dashboard → Account → Passkeys: fingerprint, face or PIN instead of password and 2FA code; works in the OCD Panel too.', 'Dashboard → Account → Passkeys: Fingerabdruck, Gesicht oder PIN statt Passwort und 2FA-Code; auch im OCD Panel.'),
+      s('passkeys', 'Sign in with a passkey', 'Mit Passkey anmelden', 'Dashboard → Account → Security → Passkeys: fingerprint, face or PIN instead of password and 2FA code; works in the OCD Panel too.', 'Dashboard → Account → Security → Passkeys: Fingerabdruck, Gesicht oder PIN statt Passwort und 2FA-Code; auch im OCD Panel.'),
       s('recovery', 'Lost your phone', 'Telefon verloren', 'Sign in with a recovery code, turn 2FA off and on again.', 'Mit Wiederherstellungscode anmelden, 2FA aus- und wieder einschalten.'),
       s('api-keys', 'API keys and assistants', 'API-Schlüssel und Assistenten', 'Keys bypass 2FA; give them only the permissions they need.', 'Schlüssel umgehen 2FA; nur nötige Berechtigungen vergeben.'),
       s('activity', 'Review activity', 'Aktivität prüfen', 'Sign-ins, billing, service and API key changes.', 'Anmeldungen, Abrechnung, Dienst- und Schlüsseländerungen.'),
@@ -139,7 +139,7 @@ const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> 
     sections: [
       s('sign-in', 'Sign in', 'Anmelden', 'View in OCD signs you in with your VaultScope account and 2FA.', '„View in OCD“ meldet Sie mit Ihrem VaultScope-Konto und 2FA an.'),
       s('account-sync', 'One account, managed by VaultScope', 'Ein Konto, verwaltet von VaultScope', 'Username, email and password follow your VaultScope account.', 'Benutzername, E-Mail und Passwort folgen Ihrem VaultScope-Konto.'),
-      s('sftp', 'Files over SFTP', 'Dateien per SFTP', 'fsn1.ocd.vaultscope.de port 2022, username.serverid, SFTP password from Account.', 'fsn1.ocd.vaultscope.de Port 2022, benutzername.serverid, SFTP-Passwort aus dem Konto.'),
+      s('sftp', 'Files over SFTP', 'Dateien per SFTP', 'fsn1.ocd.vaultscope.de port 2022, username.serverid, SFTP password from Account → Security.', 'fsn1.ocd.vaultscope.de Port 2022, benutzername.serverid, SFTP-Passwort aus Konto → Security.'),
       s('console-files-schedules', 'Console, files and schedules', 'Konsole, Dateien und Zeitpläne', 'Commands, file manager, scheduled restarts, startup settings.', 'Befehle, Dateimanager, geplante Neustarts, Starteinstellungen.'),
     ],
   },
@@ -271,14 +271,14 @@ const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> 
     ],
   },
   '/docs/api/reference': {
-    keywords: ['endpoint', 'endpunkt', 'reference', 'referenz', 'get', 'post', 'put', 'delete', '/services', '/ocd', '/tickets', '/invoices'],
+    keywords: ['endpoint', 'endpunkt', 'reference', 'referenz', 'get', 'post', 'put', 'delete', '/services', '/ocd', '/tickets', '/invoices', 'openapi', 'swagger', 'postman', 'spec'],
     sections: [
       s('key', 'Key and account', 'Schlüssel und Konto', '/api-keys/self, /profile, /activity.', '/api-keys/self, /profile, /activity.'),
-      s('catalog', 'Catalog (any key)', 'Katalog (jeder Schlüssel)', '/catalog, /ocd/apps.', '/catalog, /ocd/apps.'),
+      s('catalog', 'Catalog (any key)', 'Katalog (jeder Schlüssel)', '/catalog, /ocd/apps, /ocd/games.', '/catalog, /ocd/apps, /ocd/games.'),
       s('services', 'Services', 'Dienste', '/services and power actions.', '/services und Power-Aktionen.'),
       s('ocd', 'OCD', 'OCD', 'Logs, env, databases, groups, nodes, domains, export.', 'Logs, Env, Datenbanken, Gruppen, Nodes, Domains, Export.'),
       s('orders', 'Orders', 'Bestellungen', 'POST /orders, dedicated quotes.', 'POST /orders, dedizierte Angebote.'),
-      s('billing', 'Billing', 'Abrechnung', '/billing, /invoices.', '/billing, /invoices.'),
+      s('billing', 'Billing', 'Abrechnung', '/billing, /invoices, invoice payments.', '/billing, /invoices, Rechnungszahlungen.'),
       s('tickets', 'Support tickets', 'Support-Tickets', '/tickets and messages.', '/tickets und Nachrichten.'),
       s('browser-only', 'Browser login only', 'Nur per Browser-Anmeldung', 'Endpoints that refuse API keys.', 'Endpunkte, die API-Schlüssel ablehnen.'),
     ],
@@ -307,7 +307,7 @@ const DETAILS: Record<string, { keywords: string[]; sections: IndexSection[] }> 
     ],
   },
   '/docs/mcp/tools': {
-    keywords: ['tool', 'vaultscope_', 'whoami', 'order_ocd_app', 'service_power', 'get_ocd_logs', 'create_ticket', 'confirm'],
+    keywords: ['tool', 'vaultscope_', 'whoami', 'order_ocd_app', 'service_power', 'get_ocd_logs', 'create_ticket', 'confirm', 'reinstall_service', 'quote_dedicated'],
     sections: [
       s('public', 'Catalog and platform', 'Katalog und Plattform', 'list_products, search_ocd_apps, check_tier_compatibility.', 'list_products, search_ocd_apps, check_tier_compatibility.'),
       s('services', 'Services', 'Dienste', 'list_services, get_service, service_power, cancel_service.', 'list_services, get_service, service_power, cancel_service.'),
