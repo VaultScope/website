@@ -25,7 +25,14 @@ export const DOCS_NAV: DocsNavGroup[] = [
     id: 'start',
     label: { en: 'Getting started', de: 'Erste Schritte' },
     items: [
-      { path: '/docs', label: { en: 'Overview', de: 'Überblick' } },
+      {
+        path: '/docs',
+        label: { en: 'Overview', de: 'Überblick' },
+        summary: {
+          en: 'Where everything is: common tasks, hostnames and ports, and a map of every docs section.',
+          de: 'Wo alles steht: häufige Aufgaben, Hostnamen und Ports sowie eine Übersicht aller Docs-Bereiche.',
+        },
+      },
       {
         path: '/docs/getting-started',
         label: { en: 'Getting started', de: 'Loslegen' },

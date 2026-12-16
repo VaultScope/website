@@ -359,6 +359,15 @@ const INDEX: IndexArticle[] = DOCS_NAV.flatMap((group) =>
 
 export const DOCS_INDEX: IndexArticle[] = INDEX;
 
+/**
+ * The index as published at /docs-index.json (written by the build, see vite.config.ts).
+ * Vi, the Discord bot, downloads it for its /docs command and ranks results with a port of
+ * `searchDocs` below, so keep the raw bilingual fields and change both together.
+ */
+export function docsIndexPayload(generatedAt = new Date().toISOString()) {
+  return { version: 1, generated_at: generatedAt, articles: DOCS_INDEX };
+}
+
 export interface SearchMatch {
   article: DocArticle;
   matchedSection?: DocSection;

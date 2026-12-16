@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
-import { searchDocs, DOCS_INDEX } from './search/docsIndex';
+import { searchDocs, DOCS_INDEX, docsIndexPayload } from './search/docsIndex';
 import { HighlightText } from './components/HighlightText';
 import { ALL_NAV_ITEMS } from './docsNav';
 
@@ -8,6 +8,22 @@ describe('searchDocs', () => {
   it('returns empty array when query is empty or whitespace', () => {
     expect(searchDocs('')).toEqual([]);
     expect(searchDocs('   ')).toEqual([]);
+  });
+
+  it('gives every documentation page a summary in both languages', () => {
+    const missing = ALL_NAV_ITEMS.filter((i) => !i.summary?.en.trim() || !i.summary?.de.trim()).map((i) => i.path);
+    expect(missing).toEqual([]);
+  });
+
+  it('publishes the index as JSON with bilingual titles and summaries (docs-index.json, used by Vi)', () => {
+    const payload = JSON.parse(JSON.stringify(docsIndexPayload('2026-01-01T00:00:00Z')));
+    expect(payload.version).toBe(1);
+    expect(payload.articles).toHaveLength(ALL_NAV_ITEMS.length);
+    for (const a of payload.articles) {
+      expect(a.path).toMatch(/^\/docs/);
+      expect(a.title.en && a.title.de && a.description.en && a.description.de).toBeTruthy();
+      expect(a.description.en).not.toBe(a.title.en);
+    }
   });
 
   it('indexes every documentation page exactly once', () => {
