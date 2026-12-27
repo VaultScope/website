@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getDedicatedRateForCycle } from './NewService';
+import { getDedicatedRateForCycle } from '../../lib/order';
 
 describe('NewService payment flow logic', () => {
   it('calculates VAT correctly at 19%', () => {

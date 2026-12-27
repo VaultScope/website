@@ -26,7 +26,7 @@ export function Plan({ service: s, name, plan, onCancelled }: { service: Service
       await keepService(s.id);
       success(t(`${name} stays.`, `${name} bleibt bestehen.`));
     } catch (e) {
-      failed(problem(e, t('The cancellation could not be taken back.', 'Die Kündigung konnte nicht zurückgenommen werden.')));
+      failed(problem(e, t('The cancellation could not be undone.', 'Die Kündigung konnte nicht zurückgenommen werden.')));
     } finally {
       setBusy(false);
     }
@@ -37,7 +37,7 @@ export function Plan({ service: s, name, plan, onCancelled }: { service: Service
       title={t('Plan and price', 'Tarif und Preis')}
       side={
         s.cancel_at_period_end ? (
-          <Btn small soft onClick={() => void keep()} disabled={busy}>{t('Take the cancellation back', 'Kündigung zurücknehmen')}</Btn>
+          <Btn small soft onClick={() => void keep()} disabled={busy}>{t('Undo cancellation', 'Kündigung zurücknehmen')}</Btn>
         ) : (
           <button type="button" className="vs-btn-secondary s-btn small" data-danger onClick={() => setCancelling(true)}>{t('Cancel service', 'Dienst kündigen')}</button>
         )

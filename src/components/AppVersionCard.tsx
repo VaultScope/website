@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, ArrowUpCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { ArrowUpCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { Modal } from './Modal';
@@ -134,7 +134,6 @@ export function AppVersionCard({ serviceId, running }: { serviceId: string; runn
         onClose={closeModal}
         busy={busy}
         size="md"
-        icon={<AlertTriangle className="w-4 h-4 text-[var(--warn,currentColor)]" />}
         title="Update container"
         description={`You are about to update this container to a newer image version${
           version?.latest ? ` (${label(version.deployed)} → ${label(version.latest)})` : ''

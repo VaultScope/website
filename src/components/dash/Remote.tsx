@@ -39,7 +39,7 @@ export function Remote({ id }: { id: string }) {
     <Panel
       title={t('Remote access', 'Fernzugriff')}
       text={t('Screen and keyboard of the server in the browser (KVM). Works even if its system doesn’t start.', 'Bildschirm und Tastatur des Servers im Browser (KVM). Funktioniert auch, wenn das System nicht startet.')}
-      side={!access && <Btn small soft onClick={() => void show()} disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('Show the login', 'Zugangsdaten anzeigen')}</Btn>}
+      side={!access && <Btn small soft onClick={() => void show()} disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('View KVM credentials', 'KVM-Zugangsdaten anzeigen')}</Btn>}
     >
       {access && (
         <>

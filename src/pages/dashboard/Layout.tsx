@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
-import { BookOpen, Globe, History, KeyRound, Languages, Layers, LifeBuoy, LogOut, Moon, ReceiptText, Sun, UserRound, type LucideIcon } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { BookOpen, Globe, History, KeyRound, Languages, Layers, LifeBuoy, LogOut, Moon, PanelLeftClose, PanelLeftOpen, ReceiptText, Sun, UserRound, type LucideIcon } from 'lucide-react';
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import '../../dash.css';
 import { Menu, useDrop, Wait } from '../../components/dash';
@@ -42,6 +42,8 @@ const SECTIONS: Section[] = [
   { id: 'account', get name() { return t('Account', 'Konto'); }, icon: UserRound, path: '/dashboard/profile', pages: /^\/dashboard\/(profile|discord)(\/|$)/, load: () => import('./account/Account'), data: [PROFILE] },
 ];
 const SECURITY = '/dashboard/profile/mfa';
+/** Whether the navigation is narrow. The old dashboard kept it under the same name. */
+const SLIM = 'vs_dashboard_sidebar_collapsed';
 
 const Approve = lazy(() => import('./keys/Approve').then((m) => ({ default: m.Approve })));
 
@@ -53,6 +55,7 @@ export function DashboardLayout() {
   const navigate = useNavigate();
   const support = useSupportSession();
   const rail = useRef<HTMLElement>(null);
+  const [slim, setSlim] = useState(() => localStorage.getItem(SLIM) === 'true');
   const claims = support.opening ? null : (getStoredClaims() as (AuthClaims & { name?: string }) | null);
   const signedIn = !!claims;
   const { data: all } = useData<Service[]>(signedIn ? '/storefront/services' : null);
@@ -113,6 +116,13 @@ export function DashboardLayout() {
     support: answers > 0 && <small className="d-mark">{answers}<span className="sr-only"> {t('answered', 'beantwortet')}</span></small>,
   };
 
+  const resize = () => {
+    localStorage.setItem(SLIM, String(!slim));
+    setSlim(!slim);
+  };
+  const Panel = slim ? PanelLeftOpen : PanelLeftClose;
+  const resizeName = slim ? t('Expand the navigation', 'Navigation ausklappen') : t('Collapse the navigation', 'Navigation einklappen');
+
   const signOut = () => {
     localStorage.removeItem('vs_impersonating');
     logout();
@@ -122,14 +132,17 @@ export function DashboardLayout() {
 
   return (
     // Every text is read while rendering, so another language builds the whole dashboard anew.
-    <div key={locale} className="dash d-shell">
+    <div key={locale} className="dash d-shell" data-slim={slim || undefined}>
       <aside className="d-rail">
         <a href="#page" className="d-skip">{t('Skip the navigation', 'Navigation überspringen')}</a>
-        <To href="/dashboard" className="d-logo" aria-label={t('Services', 'Dienste')}><Logo imgClassName="h-[34px]" /></To>
+        <div className="d-brand">
+          <To href="/dashboard" className="d-logo" aria-label={t('Services', 'Dienste')}><Logo imgClassName="h-[34px]" /></To>
+          <button type="button" className="s-icon" onClick={resize} aria-label={resizeName} aria-expanded={!slim} title={resizeName}><Panel aria-hidden="true" /></button>
+        </div>
         <nav ref={rail} aria-label="Dashboard" className="d-nav" data-still="">
           <i className="s-on" aria-hidden="true" />
           {SECTIONS.flatMap((s) => [
-            <RailLink key={s.path} href={s.path} on={here === s.path} around={s === section} load={s.load} data={s.data}>
+            <RailLink key={s.path} href={s.path} on={here === s.path} around={s === section} load={s.load} data={s.data} title={slim ? s.name : undefined}>
               <s.icon aria-hidden="true" />
               <span>{s.name}</span>
               {marks[s.id]}
@@ -210,18 +223,20 @@ interface RailProps {
   load: () => Promise<unknown>;
   data: string[];
   sub?: boolean;
+  /** Its name, while only the icon is there. */
+  title?: string;
   children: ReactNode;
 }
 
 /** Pointing at a part of the dashboard already loads it. */
-function RailLink({ href, on, around, load, data, sub, children }: RailProps) {
+function RailLink({ href, on, around, load, data, sub, title, children }: RailProps) {
   const ahead = () => {
     void load().catch(() => {});
     data.forEach(prefetch);
   };
   return (
     <span className="contents" onPointerEnter={ahead} onFocus={ahead}>
-      <To href={href} className={sub ? 'sub' : undefined} {...(on && { 'aria-current': 'page' })} {...((on || around) && { 'data-on': '' })}>{children}</To>
+      <To href={href} title={title} className={sub ? 'sub' : undefined} {...(on && { 'aria-current': 'page' })} {...((on || around) && { 'data-on': '' })}>{children}</To>
     </span>
   );
 }

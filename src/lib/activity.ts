@@ -148,7 +148,7 @@ const WORDS: Record<string, Words> = {
 
 /** One action that means two things: which one it is only stands in the details. */
 const APART: [action: string, detail: RegExp, words: string][] = [
-  ['login', /passkey$/, 'login_passkey'],
+  ['login', /\(passkey\)$/, 'login_passkey'],
   ['credentials_viewed', /database/, 'database_password_viewed'],
   ['partner_flag_changed', /removed/, 'partner_role_removed'],
 ];

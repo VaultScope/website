@@ -207,7 +207,7 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
   const password = async () => {
     const login = await api.get<{ password?: string | null }>(`/storefront/services/${s.id}/credentials`);
     if (login?.password) return login.password;
-    throw new Told(t('No password is stored for this storage. Make a new one.', 'Für diesen Speicher ist kein Passwort gespeichert. Erstellen Sie ein neues.'));
+    throw new Told(t('No password is stored for this storage. Reset it to get a new one.', 'Für diesen Speicher ist kein Passwort gespeichert. Erstellen Sie ein neues.'));
   };
   const renew = async () => {
     setBusy(true);
@@ -248,7 +248,7 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
         <Def label="Host" acts={<CopyIcon text={host} what="Host" />}>{host}</Def>
         <Def label="Port" acts={<CopyIcon text={String(port)} what="Port" />}>{port}</Def>
         <Def label={t('User', 'Benutzer')} acts={<CopyIcon text={username} what={t('the user', 'Benutzer')} />}>{username}</Def>
-        <SecretDef key={fresh} label={t('Password', 'Passwort')} what={t('the password', 'Passwort')} value={fresh || undefined} load={password} acts={<Btn small soft onClick={() => setAsking(true)} disabled={!!box.unavailable}>{t('Make a new one', 'Neu erstellen')}</Btn>} />
+        <SecretDef key={fresh} label={t('Password', 'Passwort')} what={t('the password', 'Passwort')} value={fresh || undefined} load={password} acts={<Btn small soft onClick={() => setAsking(true)} disabled={!!box.unavailable}>{t('Reset password', 'Passwort zurücksetzen')}</Btn>} />
       </Defs>
       <div className="mt-4">
         <Tabs<Tool>

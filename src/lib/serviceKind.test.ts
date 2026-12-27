@@ -22,9 +22,9 @@ describe('classifyService', () => {
 
   it('maps kinds to their management pages', () => {
     expect(managePath('dedicated', 'x')).toBe('/dashboard/ds/x');
-    expect(managePath('storage', 'x')).toBe('/dashboard/sftp');
+    expect(managePath('storage', 'x')).toBe('/dashboard/sftp/x');
     expect(managePath('ocd', 'x')).toBe('/dashboard/odp/x');
     expect(managePath('game', 'x')).toBe('/dashboard/games/x');
-    expect(managePath('unknown', 'x')).toBe('/dashboard/orders');
+    expect(managePath('unknown', 'x')).toBe('/dashboard/billing');
   });
 });

@@ -425,7 +425,6 @@ export function CloseAccountCard() {
         onClose={() => setShowDeleteModal(false)}
         busy={deleting}
         size="sm"
-        icon={<AlertTriangle className="w-5 h-5 text-[var(--err)]" />}
         title="Confirm Account Closure"
         description="Enter your password to permanently close your VaultScope account. Any open invoices remain payable after closure."
         footer={

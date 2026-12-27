@@ -57,7 +57,7 @@ describe('API keys', () => {
 
     fireEvent.click(await screen.findByRole('link', { name: 'New key' }));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: ' Backup script ' } });
-    fireEvent.click(button('Make the key'));
+    fireEvent.click(button('Create key'));
     expect(await screen.findByText(token)).toBeInTheDocument();
     expect(post).toHaveBeenCalledExactlyOnceWith(KEYS, { name: 'Backup script', expires_in_days: 90, scopes: ['account:read', 'services:read', 'ocd:read', 'billing:read', 'tickets:read'], channels: ['api', 'mcp'] });
     // Neither Escape nor a click beside it takes the key away.
@@ -73,11 +73,11 @@ describe('API keys', () => {
     show(<Keys />, '/dashboard/api?action=new_key');
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ordering' } });
     fireEvent.click(screen.getByRole('radio', { name: /^Order apps/ }));
-    fireEvent.click(button('Every permission by itself'));
+    fireEvent.click(button('Individual permissions'));
     fireEvent.click(screen.getByRole('switch', { name: /^See invoices/ }));
     fireEvent.change(screen.getByLabelText('Works with'), { target: { value: 'mcp' } });
-    fireEvent.change(screen.getByLabelText('Until when'), { target: { value: '0' } });
-    fireEvent.click(button('Make the key'));
+    fireEvent.change(screen.getByLabelText('Expiration'), { target: { value: '0' } });
+    fireEvent.click(button('Create key'));
     await waitFor(() => expect(post).toHaveBeenCalledWith(KEYS, { name: 'Ordering', scopes: ['services:read', 'ocd:read', 'orders:ocd', 'billing:read'], channels: ['mcp'] }));
   });
 
@@ -88,18 +88,18 @@ describe('API keys', () => {
     expect(screen.getAllByRole('switch', { checked: true }).map((it) => it.textContent)).toEqual([expect.stringMatching(/^See services/), expect.stringMatching(/^Start and stop/), expect.stringMatching(/^See invoices/)]);
     expect(screen.getByRole('note')).toHaveTextContent('A link filled in this form');
     expect(post).not.toHaveBeenCalled();
-    fireEvent.click(button('Make the key'));
+    fireEvent.click(button('Create key'));
     await waitFor(() => expect(post).toHaveBeenCalledWith(KEYS, expect.objectContaining({ name: 'Vi', scopes: ['services:read', 'services:power', 'billing:read'] })));
   });
 
   it('asks for a name and a permission before it sends anything', async () => {
     const post = vi.spyOn(api, 'post');
     show(<Keys />, '/dashboard/api?action=new_key&permissions=1');
-    fireEvent.click(button('Make the key'));
+    fireEvent.click(button('Create key'));
     expect(screen.getByText('Give the key a name.')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'x' } });
     fireEvent.click(screen.getByRole('switch', { name: /^See account data/ }));
-    fireEvent.click(button('Make the key'));
+    fireEvent.click(button('Create key'));
     expect(screen.getByText('Choose at least one permission.')).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
   });

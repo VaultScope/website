@@ -84,7 +84,8 @@ describe('DashboardLayout auth & session hygiene', () => {
 
     expect(screen.getByText('Dashboard Content')).toBeDefined();
 
-    fireEvent.click(screen.getByLabelText('Sign out'));
+    fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(fetchSpy).toHaveBeenCalledWith(
       expect.stringContaining('/auth/logout'),
@@ -137,7 +138,7 @@ describe('DashboardLayout auth & session hygiene', () => {
     expect(localStorage.getItem('vs_impersonating')).toBe('true');
   });
 
-  it('toggles left sidebar collapse state and renders hover tooltips when collapsed', () => {
+  it('collapses the navigation to icons that keep their names, and remembers it', () => {
     localStorage.setItem('vs_token', 'valid-jwt');
     localStorage.setItem(
       'vs_claims',
@@ -154,17 +155,17 @@ describe('DashboardLayout auth & session hygiene', () => {
 
     renderLayout();
 
-    const sidebar = screen.getByLabelText('Dashboard sidebar');
-    expect(sidebar.className).toContain('w-56');
-    expect(screen.getByRole('link', { name: 'API' })).toBeDefined();
+    const shell = document.querySelector('.d-shell')!;
+    expect(shell.hasAttribute('data-slim')).toBe(false);
+    expect(screen.getByRole('link', { name: 'API keys' }).title).toBe('');
 
-    fireEvent.click(screen.getByLabelText('Collapse sidebar'));
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse the navigation', expanded: true }));
     expect(localStorage.getItem('vs_dashboard_sidebar_collapsed')).toBe('true');
-    expect(sidebar.className).toContain('w-16');
-    expect(screen.getByRole('tooltip', { name: 'API' })).toBeDefined();
+    expect(shell.hasAttribute('data-slim')).toBe(true);
+    expect(screen.getByRole('link', { name: 'API keys' }).title).toBe('API keys');
 
-    fireEvent.click(screen.getByLabelText('Expand sidebar'));
+    fireEvent.click(screen.getByRole('button', { name: 'Expand the navigation', expanded: false }));
     expect(localStorage.getItem('vs_dashboard_sidebar_collapsed')).toBe('false');
-    expect(sidebar.className).toContain('w-56');
+    expect(shell.hasAttribute('data-slim')).toBe(false);
   });
 });

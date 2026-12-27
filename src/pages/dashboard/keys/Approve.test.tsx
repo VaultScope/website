@@ -59,7 +59,7 @@ describe('an app that asks for access', () => {
     open(MCP_LINK, MCP_ASKED, CLAUDE);
     expect(await screen.findByText(/calls itself “Claude Code”. The name isn’t verified/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'Run services' }));
-    fireEvent.change(screen.getByLabelText('Until when'), { target: { value: '30' } });
+    fireEvent.change(screen.getByLabelText('Expiration'), { target: { value: '30' } });
     fireEvent.click(await button('Allow'));
     await waitFor(() => expect(assign).toHaveBeenCalledWith(back));
     // `prompt` was no part of what the API knows, so it isn't passed on.
@@ -72,9 +72,9 @@ describe('an app that asks for access', () => {
     const asked = await screen.findByRole('radio', { name: 'As requested' });
     expect(asked).toBeChecked();
     expect(screen.getByText('See everything, start and stop')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Every permission by itself' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Individual permissions' })).toHaveAttribute('aria-expanded', 'false');
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Only look' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Read only' }));
     expect(asked).not.toBeChecked();
     fireEvent.click(asked);
     fireEvent.click(await button('Allow'));

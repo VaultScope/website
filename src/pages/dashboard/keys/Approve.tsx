@@ -200,7 +200,7 @@ function Free({ of, value, onChange, name }: MayProps) {
       <span>{title}</span>
       <Choice label={title} value={chosen?.id ?? ''} onChange={(id) => onChange([...all.find((p) => p.id === id)!.may])} items={all.map((p) => [p.id, p.name] as const)} />
       {chosen && <p className="d-help">{chosen.text}</p>}
-      <Fold label={t('Every permission by itself', 'Jede Berechtigung einzeln')}><Single value={value} onChange={onChange} /></Fold>
+      <Fold label={t('Individual permissions', 'Einzelne Berechtigungen')}><Single value={value} onChange={onChange} /></Fold>
     </div>
   );
 }

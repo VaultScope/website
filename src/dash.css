@@ -25,7 +25,10 @@
 
 .d-shell { flex: 1; display: grid; grid-template-columns: 252px minmax(0, 1fr); align-items: start; }
 .d-rail { position: sticky; top: 10px; z-index: 50; display: flex; flex-direction: column; gap: 12px; height: calc(100dvh - 20px); margin: 10px 0 10px 10px; padding: 14px 8px 8px; border-radius: 28px; background: var(--panel); }
-.d-logo { align-self: flex-start; display: inline-flex; margin-left: 3px; border-radius: 12px; }
+.d-brand { display: flex; align-items: center; justify-content: space-between; }
+.d-brand .s-icon { width: 36px; height: 36px; }
+.d-brand .s-icon svg { width: 18px; height: 18px; }
+.d-logo { display: inline-flex; margin-left: 3px; border-radius: 12px; }
 .d-skip { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 8px 16px; border-radius: 99px; background: var(--fg); color: var(--bg); font-weight: 600; }
 .d-skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .d-nav { position: relative; isolation: isolate; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: none; }
@@ -555,12 +558,28 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 
 @media (max-width: 1240px) { .d-two { grid-template-columns: minmax(0, 1fr); } .d-two > .long { grid-area: auto; } .d-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1160px) { .d-order { grid-template-columns: minmax(0, 1fr) 290px; } }
-@media (min-width: 961px) { .d-tools .d-tabs.d-types { display: none; } }
+@media (min-width: 961px) {
+  .d-shell:not([data-slim]) .d-tools .d-tabs.d-types { display: none; }
+  /* Collapsed: icons only. What stands below a part is chosen on its page, as on a narrow screen. */
+  .d-shell[data-slim] { grid-template-columns: 70px minmax(0, 1fr); }
+  [data-slim] .d-brand { flex-direction: column; gap: 8px; }
+  [data-slim] .d-logo { width: 38px; margin: 0; overflow: hidden; }
+  [data-slim] .d-logo img { max-width: none; }
+  [data-slim] .d-nav a { position: relative; padding: 0 13px; }
+  [data-slim] .d-nav a.sub, [data-slim] .d-nav small:not(.d-mark) { display: none; }
+  [data-slim] .d-nav a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-slim] .d-nav a[data-on], [data-slim] .d-nav a[data-on] > svg { color: #fff; }
+  [data-slim] .d-nav .d-mark { position: absolute; top: 4px; right: 6px; min-width: 9px; width: 9px; height: 9px; margin: 0; padding: 0; overflow: hidden; background: currentColor; font-size: 0; }
+  [data-slim] .d-user { flex-direction: column-reverse; }
+  [data-slim] .d-user > .d-menu-at > button { width: 44px; padding: 0 8px; }
+  [data-slim] .d-user > .d-menu-at > button > :is(span, svg) { display: none; }
+}
 @media (max-width: 960px) {
   /* The navigation lies on top: logo and account in the first line, the parts of the dashboard in the second, which stays. */
   .d-shell { display: block; }
   .d-rail { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 0; height: auto; top: -56px; margin: 0; padding: 0 10px; border-radius: 0; background: var(--bg); }
-  .d-logo { align-self: center; margin-left: -2px; }
+  .d-brand .s-icon { display: none; }
+  .d-logo { margin-left: -2px; }
   .d-user { height: 56px; flex: none; }
   .d-user > .d-menu-at { flex: none; }
   .d-user > .d-menu-at > button { width: auto; max-width: 220px; }

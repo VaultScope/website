@@ -543,7 +543,6 @@ export function OdpDetail() {
               fallback={product?.name || `ocd-${service.id.slice(0, 8)}`}
               canRename={service.status !== 'terminated'}
               onRenamed={(name) => setService((prev: any) => ({ ...prev, name }))}
-              className="font-mono"
             />
             <span className="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--fg-muted)]">
               {runtimeState}

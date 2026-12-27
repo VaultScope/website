@@ -10,7 +10,8 @@ describe('serviceOptions', () => {
       { id: 'x', name: 'gone', status: 'terminated', product_category: 'vps' },
     ]);
     expect(options.map((o) => o.value)).toEqual(['', 'v1', 'v2', 'g']);
-    expect(options[1]).toEqual({ value: 'v1', label: 'build-runner', description: 'Cloud VPS · build.example' });
-    expect(options[3].description).toBe('Game server · survival.vaultscope.dev');
+    expect(options[0].label).toBe('No specific service');
+    expect(options[1]).toEqual({ value: 'v1', label: 'build-runner', description: 'Cloud VPS, build.example' });
+    expect(options[3].description).toBe('Game server, survival.vaultscope.dev');
   });
 });

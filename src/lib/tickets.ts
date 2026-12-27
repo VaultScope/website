@@ -38,7 +38,7 @@ export const ticketPath = (id: string) => `${TICKETS}/${encodeURIComponent(id)}`
 
 /** Where a ticket stands, seen by the customer. */
 export function ticketState({ status, answered }: Pick<Ticket, 'status' | 'answered'>): { tone: Tone; text: string } {
-  if (status === 'waiting_customer') return { tone: 'wait', text: t('We need your answer', 'Ihre Antwort fehlt') };
+  if (status === 'waiting_customer') return { tone: 'wait', text: t('Waiting for your reply', 'Wartet auf Ihre Antwort') };
   if (status === 'closed') return { tone: 'off', text: t('Closed', 'Geschlossen') };
   if (answered) return { tone: 'ok', text: t('Answered', 'Beantwortet') };
   return { tone: 'ok', text: status === 'in_progress' ? t('We’re on it', 'Wir kümmern uns darum') : t('We’ll get back to you', 'Wir melden uns') };

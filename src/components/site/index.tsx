@@ -23,7 +23,7 @@ export function SiteMotion({ children }: { children: ReactNode }) {
 /* ── Buttons and links ─────────────────────────────────────────────────────── */
 
 /** A link to a part of this page, another site, or (localised) another page. */
-export function To({ href, children, ...rest }: { href: string; children: ReactNode; className?: string; style?: CSSProperties }) {
+export function To({ href, children, ...rest }: { href: string; children: ReactNode; className?: string; title?: string; style?: CSSProperties }) {
   const { localePath } = useLanguage();
   if (/^(#|mailto:)/.test(href)) return <a href={href} {...rest}>{children}</a>;
   if (/^https?:/.test(href)) return <a href={href} target="_blank" rel="noopener noreferrer" {...rest}>{children}</a>;

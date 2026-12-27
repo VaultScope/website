@@ -77,7 +77,7 @@ export function NewTicket() {
               <div className="s-field">
                 <label htmlFor="ticket-service">{t('Which service is it about?', 'Um welchen Dienst geht es?')}</label>
                 <select id="ticket-service" className="vs-input w-full" value={service} onChange={(e) => setChosen(e.target.value)}>
-                  <option value="">{t('None in particular', 'Keinen bestimmten')}</option>
+                  <option value="">{t('General / No specific service', 'Allgemein / kein bestimmter Dienst')}</option>
                   {services.map((s) => <option key={s.id} value={s.id}>{s.what ? `${s.name} (${s.what})` : s.name}</option>)}
                 </select>
               </div>

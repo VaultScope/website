@@ -18,7 +18,7 @@ export function Permissions({ value, onChange }: Props) {
       <div className="d-picks" style={{ '--col': '250px' } as CSSProperties} role="radiogroup" aria-label={t('What it may do', 'Was erlaubt ist')}>
         {presets().map((p) => <Pick key={p.id} name={name} title={p.name} text={p.text} checked={p.id === chosen?.id} onChange={() => onChange([...p.may])} />)}
       </div>
-      <Fold label={t('Every permission by itself', 'Jede Berechtigung einzeln')} start={!chosen}><Single value={value} onChange={onChange} /></Fold>
+      <Fold label={t('Individual permissions', 'Einzelne Berechtigungen')} start={!chosen}><Single value={value} onChange={onChange} /></Fold>
     </>
   );
 }
@@ -44,7 +44,7 @@ export function Ends({ value, onChange, forever }: { value: number; onChange: (d
   const id = useId();
   return (
     <div className="s-field">
-      <label htmlFor={id}>{t('Until when', 'Bis wann')}</label>
+      <label htmlFor={id}>{t('Expiration', 'Gültig bis')}</label>
       <select id={id} className="vs-input w-full" value={value} onChange={(e) => onChange(Number(e.target.value))}>
         {PERIODS.map((days) => (
           <option key={days} value={days}>

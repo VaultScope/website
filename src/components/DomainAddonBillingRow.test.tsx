@@ -7,10 +7,12 @@ const del = vi.fn();
 vi.mock('../lib/api', () => ({ api: { get: (...a: any[]) => get(...a), post: (...a: any[]) => post(...a), delete: (...a: any[]) => del(...a) } }));
 vi.mock('./Toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
+import { forget } from '../lib/live';
 import { DomainAddonBillingRow } from './DomainAddonBillingRow';
 
 describe('DomainAddonBillingRow', () => {
   beforeEach(() => {
+    forget();
     get.mockReset();
     post.mockReset();
     del.mockReset();
@@ -31,7 +33,7 @@ describe('DomainAddonBillingRow', () => {
     render(<DomainAddonBillingRow />);
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel Add-On' }));
     await waitFor(() => expect(del).toHaveBeenCalledWith('/storefront/ocd/domains/addon'));
-    expect(screen.getByText('€1.99 / mo')).toBeDefined();
+    expect(screen.getByTestId('domain-addon-billing-row').textContent).toContain('€1.99 a month');
   });
 
   it('offers to keep an add-on that is set to end', async () => {

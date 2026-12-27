@@ -60,12 +60,12 @@ export function NewKey({ query }: { query: URLSearchParams }) {
         <div className="s-band mb-2" role="note">
           <div>
             <h2>{t('A link filled in this form', 'Ein Link hat dieses Formular ausgefüllt')}</h2>
-            <p>{t('Check the permissions. If you don’t know where the link comes from, don’t make the key.', 'Prüfen Sie die Berechtigungen. Wenn Sie nicht wissen, woher der Link kommt, erstellen Sie den Schlüssel nicht.')}</p>
+            <p>{t('Check the permissions. If you don’t know where the link comes from, don’t create the key.', 'Prüfen Sie die Berechtigungen. Wenn Sie nicht wissen, woher der Link kommt, erstellen Sie den Schlüssel nicht.')}</p>
           </div>
         </div>
       )}
       <form className="d-order" onSubmit={make} noValidate>
-        <Panel title={t('What may it do?', 'Was darf er?')}>
+        <Panel title={t('Permissions', 'Berechtigungen')}>
           <Permissions value={may} onChange={(next) => { setMay(next); setWrong(({ may: _, ...rest }) => rest); }} />
           {wrong.may && <p role="alert" className="s-wrong">{wrong.may}</p>}
         </Panel>
@@ -86,7 +86,7 @@ export function NewKey({ query }: { query: URLSearchParams }) {
               </select>
             </div>
             {wrong.all && <p role="alert" className="s-wrong wide">{wrong.all}</p>}
-            <div className="s-btns wide"><Btn type="submit" disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('Make the key', 'Schlüssel erstellen')}</Btn></div>
+            <div className="s-btns wide"><Btn type="submit" disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('Create key', 'Schlüssel erstellen')}</Btn></div>
           </div>
         </Panel>
       </form>

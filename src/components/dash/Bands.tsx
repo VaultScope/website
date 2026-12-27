@@ -45,7 +45,7 @@ export function lifeOf(s: Service, name: string, settings = t(' in the settings'
     );
   }
   if (s.cancel_at_period_end && !isOver(s)) {
-    bands.push({ id: 'ends', title: s.next_due ? t(`Ends on ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : t('Ends with the current period', 'Endet mit dem laufenden Zeitraum'), text: t(`After that, everything on it is deleted. You can take the cancellation back${settings} until then.`, `Danach wird alles darauf gelöscht. Bis dahin können Sie die Kündigung${settings} zurücknehmen.`) });
+    bands.push({ id: 'ends', title: s.next_due ? t(`Ends on ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : t('Ends with the current period', 'Endet mit dem laufenden Zeitraum'), text: t(`After that, everything on it is deleted. You can undo this cancellation${settings} until then.`, `Danach wird alles darauf gelöscht. Bis dahin können Sie die Kündigung${settings} zurücknehmen.`) });
   }
   return bands;
 }

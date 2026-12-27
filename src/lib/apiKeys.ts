@@ -111,7 +111,7 @@ const LOOK: Permission[] = ['account:read', 'services:read', 'ocd:read', 'billin
 
 /** The usual choices, so that nobody has to go through every permission. */
 export const presets = (): Preset[] => [
-  { id: 'look', name: t('Only look', 'Nur ansehen'), text: t('Services, logs, invoices and tickets', 'Dienste, Logs, Rechnungen und Tickets'), may: LOOK },
+  { id: 'look', name: t('Read only', 'Nur lesen'), text: t('Services, logs, invoices and tickets', 'Dienste, Logs, Rechnungen und Tickets'), may: LOOK },
   { id: 'run', name: t('Run services', 'Dienste steuern'), text: t('Start, stop, change settings and domains. Sees passwords in the settings', 'Starten, stoppen, Einstellungen und Domains ändern. Sieht Passwörter in den Einstellungen'), may: ['services:read', 'services:power', 'ocd:read', 'ocd:manage'] },
   { id: 'order', name: t('Order apps', 'Apps bestellen'), text: t('And game servers. Also see your services and their logs', 'Und Gameserver. Auch Ihre Dienste und deren Logs ansehen'), may: ['services:read', 'ocd:read', 'orders:ocd'] },
   { id: 'tickets', name: t('Handle tickets', 'Tickets bearbeiten'), text: t('And see the services they are about', 'Und die Dienste ansehen, um die es geht'), may: ['services:read', 'tickets:read', 'tickets:write'] },
@@ -136,7 +136,7 @@ const same = (a: readonly string[], b: readonly string[]) => a.length === b.leng
 
 export const presetOf = (may: readonly string[]) => presets().find((p) => same(p.may, may));
 
-/** "Only look", or the names of the permissions. All that only look are one of them. */
+/** "Read only", or the names of the permissions. All that only read are one of them. */
 export function namesOf(scopes: readonly string[]): string[] {
   const may = permissionsOf(scopes);
   const preset = presetOf(may);

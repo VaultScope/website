@@ -200,7 +200,7 @@ describe('VpsDetail', () => {
         <ToastProvider>
           <Routes>
             <Route path="/dashboard/vps/:id" element={<VpsDetail />} />
-            <Route path="/dashboard/sftp" element={<div>SFTP Page Destination</div>} />
+            <Route path="/dashboard/sftp/:id" element={<div>SFTP Page Destination</div>} />
           </Routes>
         </ToastProvider>
       </MemoryRouter>
