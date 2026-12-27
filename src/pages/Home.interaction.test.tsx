@@ -1,189 +1,167 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { LanguageProvider } from '../i18n';
-import { Home } from './Home';
 import { Navbar, isPointInSafeTriangle } from '../components/Shared';
+import { LanguageProvider } from '../i18n';
+import { api } from '../lib/api';
+import { serve } from '../test/landingCatalog';
+import { Home } from './Home';
 
-function renderHome(initialEntry = '/') {
-  return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
+vi.mock('../lib/api', () => ({ api: { get: vi.fn() } }));
+
+async function open(path = '/') {
+  render(
+    <MemoryRouter initialEntries={[path]}>
       <LanguageProvider>
         <Home />
       </LanguageProvider>
     </MemoryRouter>,
   );
+  await waitFor(() => expect(screen.queryAllByText(/^(Loading plans|Tarife werden geladen)/)).toHaveLength(0));
 }
+const chosen = () => screen.getAllByRole('article').filter((article) => article.hasAttribute('data-on')).map((article) => article.id);
 
-describe('Home page & Ecosystem Navigation interactions', () => {
-  it('renders the hero headline without empty eyebrow and with non-pixel geometric display typography', () => {
-    renderHome();
-    const h1 = screen.getByRole('heading', { level: 1 });
-    expect(h1).toBeDefined();
-    expect(h1.className).not.toContain('font-pixel');
-    expect(h1.textContent).toContain("The host you'd build yourself.");
-    expect(screen.queryByText(/Beyond Today\. Built For What's Next\./i)).toBeNull();
+describe('Landing page: structure and interaction', () => {
+  beforeEach(() => {
+    vi.mocked(api.get).mockReset().mockImplementation(serve() as typeof api.get);
+    vi.stubGlobal('scrollTo', vi.fn());
   });
 
-  it('renders primary hero actions and supporting description in English and German', () => {
-    const { unmount } = renderHome('/');
-    const exploreLink = screen.getByRole('link', { name: /^Explore services$/i });
-    const plansButton = screen.getByRole('button', { name: /^View plans and pricing$/i });
-    expect(exploreLink.getAttribute('href')).toContain('/infrastructure');
-    expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(plansButton);
-    expect(screen.getByRole('dialog', { name: /All plans & live pricing/i })).toBeDefined();
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(
-      screen.getByText(
-        /Deploy Docker apps on managed European nodes or your own Linux server, host game servers, rent dedicated bare.?metal hardware, or store backups on encrypted SFTP storage — engineered in Germany\./i,
-      ),
-    ).toBeDefined();
-    unmount();
+  it('says what it is about and leads to the prices or to a conversation', async () => {
+    await open();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Run it yourself. Or let us run it.');
+    expect(screen.getByText(/^Hosting for homelabs, developers and companies\./)).toBeInTheDocument();
+    const contact = screen.getAllByRole('link', { name: 'Talk to us' });
+    expect(contact.map((link) => link.getAttribute('href'))).toEqual(['/company/contact/', '/company/contact/']);
 
-    renderHome('/de/');
-    const deH1 = screen.getByRole('heading', { level: 1 });
-    expect(deH1.textContent).toContain('Der Hoster, den Sie sich selbst bauen würden.');
-    expect(
-      screen.getByText(
-        /Starten Sie Docker-Apps auf verwalteten EU-Nodes oder Ihrem eigenen Linux-Server, hosten Sie Gameserver, mieten Sie dedizierte Bare.?Metal-Hardware oder sichern Sie Backups auf verschlüsseltem SFTP-Speicher – entwickelt in Deutschland\./i,
-      ),
-    ).toBeDefined();
+    await userEvent.click(screen.getByRole('link', { name: 'See plans and prices' }));
+    expect(screen.getByRole('region', { name: 'Products and prices' })).toHaveFocus();
   });
 
-  it('presents the complete VaultScope ecosystem across OCD, Infrastructure, Software, and Documentation', () => {
-    renderHome();
-    // Platform & Infrastructure (names appear in hero price list and product grid)
-    expect(screen.getAllByText('VaultScope OCD').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Game Servers').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Dedicated Servers').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('SFTP Storage').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Cloud VPS').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Managed Infrastructure').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Documentation & Guides').length).toBeGreaterThan(0);
+  it('names every part by what is in it', async () => {
+    await open();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Products and prices',
+      'For homelabs and developers',
+      'For companies',
+      'Before you order',
+      'Newsletter',
+      'Partners',
+    ]);
+    expect(screen.getAllByRole('article').map((article) => within(article).getByRole('heading', { level: 3 }).textContent)).toEqual([
+      'Dedicated servers',
+      'Cloud VPS',
+      'Apps',
+      'Game servers',
+      'SFTP storage',
+      'Managed infrastructure',
+    ]);
+  });
 
-    // First-party open-source software
-    expect(screen.getByText('VAMOS')).toBeInTheDocument();
-    expect(screen.getByText('CAMOS')).toBeInTheDocument();
-    expect(screen.getByText('Pegasus')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('img', { name: /VaultScope System Communication and Data Flow Diagram/i }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText('Hosted in Germany')).not.toBeInTheDocument();
+  it('opens one product at a time and marks it in the overview', async () => {
+    await open();
+    expect(chosen()).toEqual(['apps']);
 
-    // Why VaultScope: concrete reasons, not slogans
-    expect(screen.getByText('Why choose VaultScope')).toBeInTheDocument();
-    for (const reason of ['Built in Germany', 'No lock-in', 'Clear prices', 'Open source']) {
-      expect(screen.getByRole('heading', { level: 3, name: reason })).toBeInTheDocument();
+    const storage = within(screen.getByRole('group', { name: 'Storage' })).getByRole('button');
+    await userEvent.click(storage);
+    expect(chosen()).toEqual(['storage']);
+    expect(storage).toHaveAttribute('aria-pressed', 'true');
+    expect(storage).toHaveFocus();
+    expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
+  });
+
+  it('says for every product what the customer controls and what VaultScope does', async () => {
+    await open();
+    for (const article of screen.getAllByRole('article')) {
+      const [yours, ours] = [...article.querySelectorAll('.lp-share dd')].map((dd) => dd.textContent);
+      expect(yours).toBeTruthy();
+      expect(ours).toBeTruthy();
     }
-
-    // Open-Source Partners Ecosystem
-    expect(screen.getByText('Built alongside the open\u2011source ecosystem.')).toBeInTheDocument();
-    expect(screen.getByAltText('FTHR Clips')).toHaveAttribute(
-      'src',
-      '/assets/partners/fthrclips-logo.png',
-    );
-    expect(screen.getByAltText('Nodvard')).toHaveAttribute(
-      'src',
-      '/assets/partners/nodvard.png',
-    );
+    expect(within(screen.getByRole('article', { name: 'Dedicated servers' })).getByText('BIOS, operating system, software, data')).toBeInTheDocument();
   });
 
-  it('displays product specifications directly without a Specs toggle button', () => {
-    renderHome();
-    expect(screen.queryByRole('button', { name: /Specs/i })).toBeNull();
-    expect(screen.getByText('sftp.vaultscope.de:2022')).toBeInTheDocument();
-    expect(screen.getByText('Minecraft, FiveM, Rust, Palworld, Satisfactory')).toBeInTheDocument();
+  it('opens the product that a link points to', async () => {
+    await open('/#games');
+    expect(chosen()).toEqual(['games']);
+    await waitFor(() => expect(screen.getByRole('article', { name: 'Game servers' })).toHaveFocus());
   });
 
-  it('links each product card once, by what it does', () => {
-    renderHome();
-    const cards: [string, string][] = [
-      ['Deploy Docker apps', '/deploy/'],
-      ['Host a game server', '/infrastructure/game-servers/'],
-      ['Run dedicated hardware', '/infrastructure/dedicated/'],
-      ['Store encrypted backups', '/infrastructure/storage/'],
-      ['Run a Linux VPS', '/infrastructure/cloud/'],
-    ];
-    for (const [name, href] of cards) {
-      const links = screen.getAllByRole('link', { name });
-      expect(links).toHaveLength(1);
-      expect(links[0]).toHaveAttribute('href', href);
-    }
+  it('collects addresses for the VPS launch instead of offering an order', async () => {
+    await open();
+    const vps = within(screen.getByRole('article', { name: 'Cloud VPS' }));
+    expect(vps.getByText('We announce the start in our newsletter.')).toBeInTheDocument();
+    expect(vps.getByRole('button', { name: 'Subscribe' })).toBeInTheDocument();
+    expect(vps.getAllByRole('link').map((link) => link.getAttribute('href'))).not.toContainEqual(expect.stringContaining('/dashboard/new'));
   });
 
-  it('shows the dashboard with one tab per product', () => {
-    renderHome();
-    const tabs = screen.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual(['Overview', 'Game server', 'OCD apps', 'Storage']);
-    fireEvent.click(screen.getByRole('tab', { name: 'Game server' }));
-    expect(screen.getByRole('heading', { name: 'One address to share with your players.' })).toBeInTheDocument();
-  });
-
-  it('answers common questions in collapsed sections with links where useful', () => {
-    renderHome();
-    expect(screen.getByRole('heading', { name: 'Questions, answered' })).toBeInTheDocument();
-    const question = screen.getByText('Can I cancel anytime?');
-    expect(question.closest('details')).not.toHaveAttribute('open');
-    expect(screen.getByRole('link', { name: 'Read the DPA' })).toHaveAttribute('href', '/legal/dpa');
-  });
-
-  it('ends with a call to action to get started, compare plans or talk to us', () => {
-    renderHome();
-    expect(screen.getByRole('heading', { name: 'Your server’s ready. Are you?' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register');
-    expect(screen.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', '/company/contact/');
-    const compare = screen.getAllByRole('button', { name: 'Compare all plans' });
-    fireEvent.click(compare[compare.length - 1]);
-    expect(screen.getByRole('dialog', { name: /All plans & live pricing/i })).toBeInTheDocument();
-  });
-
-  it('uses formal German on /de for the new sections', () => {
-    renderHome('/de');
-    expect(screen.getByRole('heading', { name: 'Ihr Server ist bereit. Sie auch?' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Gameserver hosten' })).toHaveAttribute('href', '/de/infrastructure/game-servers/');
-    expect(screen.getByText('Kann ich jederzeit kündigen?')).toBeInTheDocument();
-  });
-
-  it('allows switching live catalog category filter buttons', async () => {
-    renderHome('/#catalog');
+  it('shows the ways to manage services as tabs, each with its own link', async () => {
+    await open();
     const user = userEvent.setup();
+    const section = within(screen.getByRole('region', { name: 'For homelabs and developers' }));
+    const link = () => section.getByRole('link');
+    expect(section.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Dashboard', 'API', 'AI assistants']);
+    expect(section.getByRole('tabpanel')).toHaveAccessibleName('Dashboard');
+    expect(link()).toHaveAttribute('href', '/apps/');
 
-    const tabButtons = screen.getAllByRole('button');
-    const dedButton = tabButtons.find((b) => b.textContent === 'Dedicated');
-    const vpsButton = tabButtons.find((b) => b.textContent === 'Cloud VPS');
-    const ocdButton = tabButtons.find((b) => b.textContent === 'OCD');
+    await user.click(section.getByRole('tab', { name: 'Dashboard' }));
+    await user.keyboard('{ArrowRight}');
+    expect(section.getByRole('tab', { name: 'API' })).toHaveFocus();
+    expect(section.getByRole('tabpanel')).toHaveAccessibleName('API');
+    expect(link()).toHaveAttribute('href', 'https://docs.vaultscope.de/api/quickstart');
 
-    expect(dedButton).toBeDefined();
-    expect(vpsButton).toBeDefined();
-    expect(ocdButton).toBeDefined();
+    await user.click(within(section.getByRole('tabpanel')).getByRole('button', { name: 'Copy' }));
+    expect(await section.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toContain('curl "$API/services"');
 
-    await user.click(dedButton!);
-    expect(dedButton!.getAttribute('aria-pressed')).toBe('true');
-
-    await user.click(vpsButton!);
-    expect(vpsButton!.getAttribute('aria-pressed')).toBe('true');
+    await user.click(section.getByRole('tab', { name: 'AI assistants' }));
+    expect(section.getByRole('tabpanel')).toHaveTextContent('https://mcp.vaultscope.dev/mcp');
+    expect(link()).toHaveAttribute('href', 'https://docs.vaultscope.de/mcp/setup');
   });
 
-  it('renders Newsletter section and engineering contact link', async () => {
-    renderHome();
-    expect(screen.getByText('Newsletter')).toBeDefined();
-    expect(await screen.findByText(/Subscribe to our newsletter/i)).toBeDefined();
-    const links = screen.getAllByRole('link');
-    const contactLink = links.find((l) => l.getAttribute('href')?.includes('/contact'));
-    expect(contactLink).toBeDefined();
+  it('answers companies by department', async () => {
+    await open();
+    const section = screen.getByRole('region', { name: 'For companies' });
+    expect([...section.querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual(['Legal', 'Finance', 'IT']);
+    expect(within(section).getByRole('link', { name: 'Read the DPA' })).toHaveAttribute('href', '/legal/dpa');
   });
 
-  it('verifies mega-menu triangular safe-zone geometry and Escape keyboard focus restoration', () => {
-    // Triangular safe zone math verification
+  it('sorts the questions by topic and keeps the answers closed', async () => {
+    await open();
+    const section = screen.getByRole('region', { name: 'Before you order' });
+    expect(within(section).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Ordering', 'Payment', 'Your data']);
+    const questions = [...section.querySelectorAll('details')];
+    expect(questions).toHaveLength(6);
+    expect(questions.every((question) => !question.open)).toBe(true);
+    // One shared name: opening an answer closes the one before.
+    expect(new Set(questions.map((question) => question.getAttribute('name'))).size).toBe(1);
+  });
+
+  it('ends with the newsletter and the partners', async () => {
+    await open();
+    expect(within(screen.getByRole('region', { name: 'Newsletter' })).getByRole('button', { name: 'Subscribe' })).toBeInTheDocument();
+    expect(screen.getByAltText('FTHR Clips')).toHaveAttribute('src', '/assets/partners/fthrclips-logo.png');
+    expect(screen.getByAltText('Nodvard')).toHaveAttribute('src', '/assets/partners/nodvard.png');
+  });
+
+  it('speaks formal German on /de and keeps visitors there', async () => {
+    await open('/de/');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Selbst betreiben. Oder betreiben lassen.');
+    expect(screen.getByRole('group', { name: 'Apps und Spiele' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Vor der Bestellung' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'AVV lesen' })).toHaveAttribute('href', '/de/legal/dpa');
+    expect(within(screen.getByRole('article', { name: 'Gameserver' })).getByRole('link', { name: /^Alle Details/ })).toHaveAttribute('href', '/de/infrastructure/gameservers/');
+    expect(document.body).not.toHaveTextContent(/\b(du|dein\w*|dir|dich)\b/i);
+  });
+});
+
+describe('Navbar mega menu', () => {
+  it('keeps the panel open on the way to it and gives the focus back on Escape', () => {
     const origin = { x: 240, y: 32 };
     const panelLeft = { x: 80, y: 64 };
     const panelRight = { x: 920, y: 64 };
-    // Diagonal point moving toward panel center is inside triangle
+    // A point on the way to the panel lies inside the safe triangle, one far beside it doesn't.
     expect(isPointInSafeTriangle({ x: 380, y: 50 }, origin, panelLeft, panelRight)).toBe(true);
-    // Point far horizontally outside triangle is false
     expect(isPointInSafeTriangle({ x: 960, y: 34 }, origin, panelLeft, panelRight)).toBe(false);
 
     render(
@@ -193,18 +171,20 @@ describe('Home page & Ecosystem Navigation interactions', () => {
         </LanguageProvider>
       </MemoryRouter>,
     );
-
     expect(screen.queryByRole('button', { name: /Products/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /Pricing/i })).toBeNull();
 
-    const infraBtn = screen.getByRole('button', { name: /Infrastructure/i });
-    fireEvent.click(infraBtn);
-    expect(screen.getByRole('menu', { name: /Infrastructure/i })).toBeInTheDocument();
+    const hosting = screen.getByRole('button', { name: /Hosting/i });
+    act(() => {
+      fireEvent.click(hosting);
+    });
+    expect(screen.getByRole('menu', { name: /Hosting/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /VaultScope OCD/i })).toBeInTheDocument();
 
-    // Escape closes menu and restores focus to trigger
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('menu', { name: /Infrastructure/i })).toBeNull();
-    expect(document.activeElement).toBe(infraBtn);
+    act(() => {
+      fireEvent.keyDown(document, { key: 'Escape' });
+    });
+    expect(screen.queryByRole('menu', { name: /Hosting/i })).toBeNull();
+    expect(document.activeElement).toBe(hosting);
   });
 });

@@ -17,7 +17,7 @@ export const NotFound = () => {
   const quickDestinations = [
     { label: isDe ? 'One-Click Deploy (OCD)' : 'One-Click Deploy (OCD)', to: '/deploy' },
     { label: isDe ? 'Infrastruktur' : 'Infrastructure', to: '/infrastructure' },
-    { label: isDe ? 'Dokumentation' : 'Documentation', to: '/docs' },
+    { label: isDe ? 'Dokumentation' : 'Documentation', to: 'https://docs.vaultscope.de' },
   ];
 
   return (

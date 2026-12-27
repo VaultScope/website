@@ -16,6 +16,7 @@ import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
 import { buildUncompressedZip, type ZipEntryInput } from '../lib/zipBundle';
+import { DEPLOY_BUTTONS, DEPLOY_BUTTON_ALT, buildDeployButtonSnippet } from '../lib/deployButton';
 
 interface LogoAsset {
   id: string;
@@ -267,6 +268,12 @@ export const PressKit = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [markBackdrop, setMarkBackdrop] = useState<'dark' | 'light' | 'grid'>('dark');
   const [downloadingAll, setDownloadingAll] = useState(false);
+  const [deployButtonId, setDeployButtonId] = useState(DEPLOY_BUTTONS[0].id);
+  const [deploySnippetFormat, setDeploySnippetFormat] = useState<'markdown' | 'html'>('markdown');
+  const [deployLink, setDeployLink] = useState('');
+  const deployButton = DEPLOY_BUTTONS.find((b) => b.id === deployButtonId) ?? DEPLOY_BUTTONS[0];
+  const deploySnippet = buildDeployButtonSnippet(deployButton, deploySnippetFormat, deployLink);
+  const deployLinkLooksWrong = deployLink.trim() !== '' && !/^https?:\/\//i.test(deployLink.trim());
 
   const handleCopy = async (key: string, text: string) => {
     try {
@@ -677,6 +684,173 @@ export const PressKit = () => {
                 </article>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── SECTION 1b: DEPLOY BUTTON FOR READMES ─── */}
+      <section id="deploy-button" className="py-20 lg:py-28 border-b border-[var(--line)]">
+        <div className="vs-container">
+          <div className="max-w-2xl space-y-2.5 mb-12">
+            <h2 className="text-display-m text-[var(--fg)]">
+              {isDe ? '„Deploy on OCD“-Button für Ihr README' : '"Deploy on OCD" button for your README'}
+            </h2>
+            <p className="text-body-m text-[var(--fg-secondary)]">
+              {isDe
+                ? 'Zeigen Sie in Ihrem Projekt, dass es auf VaultScope One-Click Deploy läuft. Button wählen, Snippet kopieren, in Ihr README einfügen. Der Link bleibt leer, damit Sie ihn auf Ihre eigene Seite setzen können.'
+                : 'Show that your project runs on VaultScope One-Click Deploy. Pick a button, copy the snippet and paste it into your README. The link is left empty so you can point it wherever you want.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Button picker + live preview */}
+            <div className="border border-[var(--line)] bg-[var(--bg-surface)] rounded-md overflow-hidden flex flex-col">
+              <div
+                className={`h-48 flex items-center justify-center p-8 border-b border-[var(--line)] ${getStageClass(deployButton.backdrop)}`}
+              >
+                <img
+                  src={deployButton.src}
+                  srcSet={`${deployButton.src2x} 2x`}
+                  alt={DEPLOY_BUTTON_ALT}
+                  height={40}
+                  className="h-10 w-auto select-none"
+                />
+              </div>
+              <fieldset className="p-6 space-y-3">
+                <legend className="text-sm font-semibold text-[var(--fg)] mb-3">
+                  {isDe ? 'Button wählen' : 'Choose a button'}
+                </legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {DEPLOY_BUTTONS.map((button) => {
+                    const selected = button.id === deployButton.id;
+                    return (
+                      <label
+                        key={button.id}
+                        className={`flex flex-col gap-2 rounded-md border p-3 cursor-pointer transition-colors ${
+                          selected
+                            ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]'
+                            : 'border-[var(--line)] hover:border-[var(--fg-faint)]'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="deploy-button"
+                          value={button.id}
+                          checked={selected}
+                          onChange={() => setDeployButtonId(button.id)}
+                          className="sr-only"
+                        />
+                        <span className={`flex items-center justify-center rounded h-14 p-2 ${getStageClass(button.backdrop)}`}>
+                          <img src={button.src} srcSet={`${button.src2x} 2x`} alt="" className="h-8 w-auto" />
+                        </span>
+                        <span className="text-xs text-[var(--fg-secondary)]">{isDe ? button.labelDe : button.labelEn}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            </div>
+
+            {/* Snippet */}
+            <div className="border border-[var(--line)] bg-[var(--bg-surface)] rounded-md p-6 flex flex-col gap-5">
+              <div
+                role="group"
+                aria-label={isDe ? 'Snippet-Format' : 'Snippet format'}
+                className="inline-flex self-start items-center rounded border border-[var(--line)] p-0.5 text-xs"
+              >
+                {(['markdown', 'html'] as const).map((format) => (
+                  <button
+                    key={format}
+                    type="button"
+                    aria-pressed={deploySnippetFormat === format}
+                    onClick={() => setDeploySnippetFormat(format)}
+                    className={`px-3 py-1 rounded-sm cursor-pointer transition-colors ${
+                      deploySnippetFormat === format
+                        ? 'bg-[var(--fg)] text-[var(--bg)] font-medium'
+                        : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
+                    }`}
+                  >
+                    {format === 'markdown' ? 'Markdown' : 'HTML'}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="deploy-button-link" className="text-sm font-medium text-[var(--fg)]">
+                  {isDe ? 'Link (optional)' : 'Link (optional)'}
+                </label>
+                <input
+                  id="deploy-button-link"
+                  type="url"
+                  inputMode="url"
+                  value={deployLink}
+                  onChange={(e) => setDeployLink(e.target.value)}
+                  placeholder="https://"
+                  className="vs-input w-full"
+                  aria-describedby="deploy-button-link-help"
+                />
+                <p id="deploy-button-link-help" className="text-xs text-[var(--fg-faint)]">
+                  {deployLinkLooksWrong
+                    ? isDe
+                      ? 'Der Link sollte mit https:// beginnen.'
+                      : 'The link should start with https://.'
+                    : isDe
+                      ? 'Leer lassen und später im README eintragen, oder hier Ihren eigenen Link einfügen.'
+                      : 'Leave it empty and fill it in later in your README, or paste your own link here.'}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-[var(--fg)]">
+                    {deploySnippetFormat === 'markdown' ? 'README.md' : 'HTML'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('deploy-snippet', deploySnippet)}
+                    className="vs-btn-secondary px-3 py-1.5 text-xs"
+                  >
+                    {copiedId === 'deploy-snippet' ? (
+                      <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {copiedId === 'deploy-snippet'
+                        ? isDe
+                          ? 'Kopiert'
+                          : 'Copied'
+                        : isDe
+                          ? 'Snippet kopieren'
+                          : 'Copy snippet'}
+                    </span>
+                  </button>
+                </div>
+                <pre
+                  data-testid="deploy-button-snippet"
+                  className="rounded-md border border-[var(--line)] bg-[var(--bg)] p-4 text-xs font-mono text-[var(--fg)] whitespace-pre-wrap break-all"
+                >
+                  {deploySnippet}
+                </pre>
+                <p className="text-xs text-[var(--fg-faint)]">
+                  {deploySnippetFormat === 'markdown'
+                    ? isDe
+                      ? 'Funktioniert überall, wo Markdown gerendert wird. Der Button erscheint 40 px hoch.'
+                      : 'Works anywhere Markdown is rendered. The button shows 40 px tall.'
+                    : isDe
+                      ? 'Nutzt die doppelt aufgelöste Datei, damit der Button auf hochauflösenden Displays scharf bleibt.'
+                      : 'Uses the double-resolution file, so the button stays sharp on high-density screens.'}
+                </p>
+                <a
+                  href={deployButton.original}
+                  download
+                  className="vs-link text-xs inline-flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isDe ? 'Original-PNG in voller Auflösung' : 'Full-resolution original PNG'}</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

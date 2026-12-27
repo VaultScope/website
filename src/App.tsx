@@ -1,5 +1,4 @@
 import { Suspense, lazy, useEffect, type ComponentType } from 'react';
-import { LEGACY_PREFIX_REDIRECTS, LEGACY_REDIRECTS } from './pages/docs/docsNav';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { HelmetProvider } from 'react-helmet-async';
@@ -57,9 +56,7 @@ const InfrastructureGameServers = lazyWithRetry(() => import('./pages/Infrastruc
 const OpenSource   = lazyWithRetry(() => import('./pages/OpenSource').then(m => ({ default: m.OpenSource })));
 const About        = lazyWithRetry(() => import('./pages/About').then(m => ({ default: m.About })));
 const Team         = lazyWithRetry(() => import('./pages/Team').then(m => ({ default: m.Team })));
-const Pegasus      = lazyWithRetry(() => import('./pages/Pegasus').then(m => ({ default: m.Pegasus })));
-const Vamos        = lazyWithRetry(() => import('./pages/Vamos').then(m => ({ default: m.Vamos })));
-const Camos        = lazyWithRetry(() => import('./pages/Camos').then(m => ({ default: m.Camos })));
+const Apps         = lazyWithRetry(() => import('./pages/Apps').then(m => ({ default: m.Apps })));
 const Privacy      = lazyWithRetry(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })));
 const Terms        = lazyWithRetry(() => import('./pages/Terms').then(m => ({ default: m.Terms })));
 const Imprint      = lazyWithRetry(() => import('./pages/Imprint').then(m => ({ default: m.Imprint })));
@@ -119,48 +116,7 @@ const ReportAbuse = lazyWithRetry(() => import('./pages/report/Abuse').then(m =>
 const ReportDmca = lazyWithRetry(() => import('./pages/report/Dmca').then(m => ({ default: m.ReportDmca })));
 const ReportOther = lazyWithRetry(() => import('./pages/report/Other').then(m => ({ default: m.ReportOther })));
 
-// ─── Docs Routes ──────────────────────────────────────────────────────────
-const DocsLayout = lazyWithRetry(() => import('./pages/docs/Layout').then(m => ({ default: m.DocsLayout })));
-const DocsOverview = lazyWithRetry(() => import('./pages/docs/Overview').then(m => ({ default: m.DocsOverview })));
-const LEGACY_DOCS_PATHS = [
-  ...Object.keys(LEGACY_REDIRECTS).map((p) => p.replace(/^\/docs\//, '')),
-  ...LEGACY_PREFIX_REDIRECTS.map((p) => `${p.prefix.replace(/^\/docs\//, '').replace(/\/$/, '')}/*`),
-];
-const DocsGettingStartedPage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.GettingStartedPage })));
-const DocsAccountPage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.AccountPage })));
-const DocsSecurityPage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.SecurityPage })));
-const DocsChooseServicePage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.ChooseServicePage })));
-const DocsFirstOrderPage = lazyWithRetry(() => import('./pages/docs/start/StartPages').then(m => ({ default: m.FirstOrderPage })));
-const DocsOcdOverviewPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdOverviewPage })));
-const DocsOcdDeployPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDeployPage })));
-const DocsOcdManagePage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdManagePage })));
-const DocsOcdDomainsPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDomainsPage })));
-const DocsOcdPanelPage = lazyWithRetry(() => import('./pages/docs/games/GamePages').then(m => ({ default: m.OcdPanelPage })));
-const DocsGameServersPage = lazyWithRetry(() => import('./pages/docs/games/GamePages').then(m => ({ default: m.GameServersOverviewPage })));
-const DocsGameServersManagePage = lazyWithRetry(() => import('./pages/docs/games/GamePages').then(m => ({ default: m.GameServersManagePage })));
-const DocsOcdDatabasesPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdDatabasesPage })));
-const DocsOcdOwnServerPage = lazyWithRetry(() => import('./pages/docs/ocd/OcdPages').then(m => ({ default: m.OcdOwnServerPage })));
-const DocsStoragePage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.StoragePage })));
-const DocsBackupsPage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.BackupsPage })));
-const DocsDedicatedPage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.DedicatedPage })));
-const DocsDedicatedMaintenancePage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.DedicatedMaintenancePage })));
-const DocsVpsPage = lazyWithRetry(() => import('./pages/docs/infra/InfraPages').then(m => ({ default: m.VpsPage })));
-const DocsBillingPage = lazyWithRetry(() => import('./pages/docs/account/AccountPages').then(m => ({ default: m.BillingPage })));
-const DocsSupportPage = lazyWithRetry(() => import('./pages/docs/account/AccountPages').then(m => ({ default: m.SupportPage })));
-const DocsTroubleshootingPage = lazyWithRetry(() => import('./pages/docs/account/AccountPages').then(m => ({ default: m.TroubleshootingPage })));
-const DocsApiOverviewPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiOverviewPage })));
-const DocsApiKeysPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiKeysPage })));
-const DocsApiPermissionsPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiPermissionsPage })));
-const DocsApiOrdersPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiOrdersPage })));
-const DocsApiReferencePage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiReferencePage })));
-const DocsApiErrorsPage = lazyWithRetry(() => import('./pages/docs/api/ApiPages').then(m => ({ default: m.ApiErrorsPage })));
-const DocsMcpOverviewPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpOverviewPage })));
-const DocsMcpConnectPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpConnectPage })));
-const DocsMcpToolsPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpToolsPage })));
-const DocsMcpResourcesPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpResourcesPage })));
-const DocsMcpSecurityPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpSecurityPage })));
-const DocsMcpExamplesPage = lazyWithRetry(() => import('./pages/docs/mcp/McpPages').then(m => ({ default: m.McpExamplesPage })));
-const LegacyDocsRedirect = lazyWithRetry(() => import('./pages/docs/components/DocPage').then(m => ({ default: m.LegacyDocsRedirect })));
+const DocsRedirect = lazyWithRetry(() => import('./pages/DocsRedirect').then(m => ({ default: m.DocsRedirect })));
 
 // ─── Registration ────────────────────────────────────────────────────────────
 const Register = lazyWithRetry(() => import('./pages/Register').then(m => ({ default: m.Register })));
@@ -231,10 +187,8 @@ const PAGE_ROUTES: RouteConfig[] = [
       },
     ]
   },
-  { path: '/software', element: <Navigate to="/software/pegasus" replace /> },
-  { path: '/software/pegasus', element: <Pegasus /> },
-  { path: '/software/vamos', element: <Vamos /> },
-  { path: '/software/camos', element: <Camos /> },
+  { path: '/apps', element: <Apps /> },
+  { path: '/software/apps', element: <Navigate to="/apps" replace /> },
   { path: '/company', element: <Navigate to="/company/about" replace /> },
   { path: '/company/about', element: <About /> },
   { path: '/company/team', element: <Team /> },
@@ -268,49 +222,8 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'other', element: <ReportOther /> },
     ]
   },
-  { 
-    path: '/docs', 
-    element: <DocsLayout />,
-    children: [
-      { path: '', element: <DocsOverview /> },
-      { path: 'getting-started', element: <DocsGettingStartedPage /> },
-      { path: 'getting-started/account', element: <DocsAccountPage /> },
-      { path: 'getting-started/security', element: <DocsSecurityPage /> },
-      { path: 'getting-started/choose-service', element: <DocsChooseServicePage /> },
-      { path: 'getting-started/first-order', element: <DocsFirstOrderPage /> },
-      { path: 'ocd', element: <DocsOcdOverviewPage /> },
-      { path: 'ocd/deploy', element: <DocsOcdDeployPage /> },
-      { path: 'ocd/manage', element: <DocsOcdManagePage /> },
-      { path: 'ocd/domains', element: <DocsOcdDomainsPage /> },
-      { path: 'ocd/databases', element: <DocsOcdDatabasesPage /> },
-      { path: 'ocd/panel', element: <DocsOcdPanelPage /> },
-      { path: 'game-servers', element: <DocsGameServersPage /> },
-      { path: 'game-servers/manage', element: <DocsGameServersManagePage /> },
-      { path: 'ocd/own-server', element: <DocsOcdOwnServerPage /> },
-      { path: 'storage', element: <DocsStoragePage /> },
-      { path: 'storage/backups', element: <DocsBackupsPage /> },
-      { path: 'dedicated', element: <DocsDedicatedPage /> },
-      { path: 'dedicated/maintenance', element: <DocsDedicatedMaintenancePage /> },
-      { path: 'vps', element: <DocsVpsPage /> },
-      { path: 'billing', element: <DocsBillingPage /> },
-      { path: 'support', element: <DocsSupportPage /> },
-      { path: 'troubleshooting', element: <DocsTroubleshootingPage /> },
-      { path: 'api', element: <DocsApiOverviewPage /> },
-      { path: 'api/keys', element: <DocsApiKeysPage /> },
-      { path: 'api/permissions', element: <DocsApiPermissionsPage /> },
-      { path: 'api/orders', element: <DocsApiOrdersPage /> },
-      { path: 'api/reference', element: <DocsApiReferencePage /> },
-      { path: 'api/errors', element: <DocsApiErrorsPage /> },
-      { path: 'mcp', element: <DocsMcpOverviewPage /> },
-      { path: 'mcp/connect', element: <DocsMcpConnectPage /> },
-      { path: 'mcp/tools', element: <DocsMcpToolsPage /> },
-      { path: 'mcp/resources-prompts', element: <DocsMcpResourcesPage /> },
-      { path: 'mcp/security', element: <DocsMcpSecurityPage /> },
-      { path: 'mcp/examples', element: <DocsMcpExamplesPage /> },
-      // Removed or moved pages (old guides, former internal systems docs) redirect to their new home.
-      ...LEGACY_DOCS_PATHS.map((p) => ({ path: p, element: <LegacyDocsRedirect /> })),
-    ]
-  },
+  // The documentation moved to docs.vaultscope.de.
+  { path: '/docs/*', element: <DocsRedirect /> },
   { path: '/register', element: <Register /> },
   { path: '/login', element: <Login /> },
   { path: '/verify-email', element: <VerifyEmail /> },
@@ -349,7 +262,16 @@ const REDIRECT_ROUTES: RouteConfig[] = [
   { path: '/de/odp', element: <Navigate to="/de/deploy" replace /> },
   { path: '/infrastructure/odp', element: <Navigate to="/deploy" replace /> },
   { path: '/de/infrastructure/odp', element: <Navigate to="/de/deploy" replace /> },
-  { path: '/pegasus', element: <Navigate to="/software/pegasus" replace /> },
+  { path: '/software', element: <Navigate to="/company/open-source" replace /> },
+  { path: '/de/software', element: <Navigate to="/de/company/open-source" replace /> },
+  { path: '/software/pegasus', element: <Navigate to="/company/open-source" replace /> },
+  { path: '/de/software/pegasus', element: <Navigate to="/de/company/open-source" replace /> },
+  { path: '/software/vamos', element: <Navigate to="/company/open-source" replace /> },
+  { path: '/de/software/vamos', element: <Navigate to="/de/company/open-source" replace /> },
+  { path: '/software/camos', element: <Navigate to="/company/open-source" replace /> },
+  { path: '/de/software/camos', element: <Navigate to="/de/company/open-source" replace /> },
+  { path: '/pegasus', element: <Navigate to="/company/open-source" replace /> },
+  { path: '/de/pegasus', element: <Navigate to="/de/company/open-source" replace /> },
   { path: '/about', element: <Navigate to="/company/about" replace /> },
   { path: '/team', element: <Navigate to="/company/team" replace /> },
   { path: '/open-source', element: <Navigate to="/company/open-source" replace /> },

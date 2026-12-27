@@ -48,6 +48,10 @@ COPY --from=build /app/public/assets/seo/seo-template.png /app/public/assets/seo
 COPY --from=build /app/scripts/render-seo-card.mjs /app/scripts/render-seo-card.mjs
 COPY --from=build /app/scripts/seo-server.mjs /app/scripts/seo-server.mjs
 COPY --from=build /app/scripts/start-storefront.mjs /app/scripts/start-storefront.mjs
+# Keeps the pages for crawlers current (scripts/refresh-pages.mjs)
+COPY --from=build /app/dist-ssr /app/dist-ssr
+COPY --from=build /app/public/llms.txt /app/public/llms-full.txt /app/public/
+COPY --from=build /app/scripts/refresh-pages.mjs /app/scripts/generate-static-pages.js /app/scripts/render-pages.mjs /app/scripts/plain-html.mjs /app/scripts/live-blocks.mjs /app/scripts/
 
 ENV PORT=3000 \
     SEO_HOST=127.0.0.1 \
@@ -56,6 +60,7 @@ ENV PORT=3000 \
     SEO_ROUTES_PATH=/srv/seo-routes.json \
     SEO_TEMPLATE_PATH=/app/public/assets/seo/seo-template.png \
     INTERNAL_API_URL=http://vaultscope-api:3000/api \
+    PAGES_DIR=/data/pages \
     XDG_DATA_HOME=/data \
     XDG_CONFIG_HOME=/config
 

@@ -148,6 +148,7 @@ export function BlogDetail() {
         }
         path={`/resources/blog/${article.slug}`}
         type="article"
+        singleLocale
         publishedTime={article.published_at}
         author={article.author?.name || article.author_name}
         jsonLd={{
@@ -274,7 +275,7 @@ export function BlogDetail() {
                   </div>
                   <div className="flex items-center gap-2">
                     <LocaleLink
-                      to="/docs"
+                      to="https://docs.vaultscope.de"
                       className="px-3.5 py-2 border border-[var(--line)] text-xs font-mono hover:border-[var(--accent-bright)] transition-colors"
                     >
                       Documentation
@@ -352,7 +353,7 @@ export function BlogDetail() {
                 </p>
                 <div className="pt-2 flex flex-col gap-2">
                   <LocaleLink
-                    to="/docs"
+                    to="https://docs.vaultscope.de"
                     className="px-3.5 py-2 border border-[var(--line)] text-xs font-mono text-[var(--text)] hover:border-[var(--accent-bright)] transition-colors text-center"
                   >
                     System Documentation &rarr;

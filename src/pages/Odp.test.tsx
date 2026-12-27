@@ -194,12 +194,12 @@ describe('Odp', () => {
       ).toBeInTheDocument();
     });
 
-    // Verify Infrastructure mega menu renders translated German items
-    fireEvent.click(screen.getByRole('button', { name: /Infrastruktur/i }));
+    // Verify Hosting mega menu renders translated German items
+    fireEvent.click(screen.getByRole('button', { name: /Hosting/i }));
     expect(screen.getByRole('menuitem', { name: /Übersicht/i })).toBeInTheDocument();
 
     // Verify Company / Resources dropdown keeps SEO Guides out of the top Navbar
-    fireEvent.click(screen.getByRole('button', { name: /Unternehmen/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Ressourcen/i }));
     expect(screen.getByRole('menuitem', { name: /Blog/i })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: /Technische Guides|Technical Guides/i })).not.toBeInTheDocument();
   });

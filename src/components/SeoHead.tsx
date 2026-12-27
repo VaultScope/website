@@ -13,6 +13,8 @@ export interface SeoHeadProps {
   publishedTime?: string;
   author?: string;
   noIndex?: boolean;
+  /** The content exists only in English, so the German URL names the English one as the original. */
+  singleLocale?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -65,6 +67,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   publishedTime,
   author,
   noIndex = false,
+  singleLocale = false,
   jsonLd,
 }) => {
   const location = useLocation();
@@ -72,7 +75,8 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   const { isDark } = useTheme();
   const themeColor = isDark ? '#000000' : '#FFFFFF';
   const rawPath = path ?? location.pathname;
-  const { enUrl, deUrl, canonicalPath, canonicalUrl } = normalizeLocalizedPaths(rawPath, locale);
+  const contentLocale = singleLocale ? 'en' : locale;
+  const { enUrl, deUrl, canonicalPath, canonicalUrl } = normalizeLocalizedPaths(rawPath, contentLocale);
 
   const fullTitle = title
     ? title.includes('VaultScope')
@@ -104,7 +108,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={canonicalUrl} />
-      {!noIndex && (
+      {!noIndex && !singleLocale && (
         <>
           <link rel="alternate" hrefLang="en" href={enUrl} />
           <link rel="alternate" hrefLang="de" href={deUrl} />
@@ -122,8 +126,8 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
 
       <meta property="og:site_name" content="VaultScope" />
       <meta property="og:type" content={type} />
-      <meta property="og:locale" content={locale === 'de' ? 'de_DE' : 'en_US'} />
-      <meta property="og:locale:alternate" content={locale === 'de' ? 'en_US' : 'de_DE'} />
+      <meta property="og:locale" content={contentLocale === 'de' ? 'de_DE' : 'en_US'} />
+      {!singleLocale && <meta property="og:locale:alternate" content={locale === 'de' ? 'en_US' : 'de_DE'} />}
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />

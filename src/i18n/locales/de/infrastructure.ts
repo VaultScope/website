@@ -72,7 +72,7 @@ export const infrastructureCloud = {
 };
 
 export const infrastructureDedicated = {
-  title: 'Dedizierte Server — VaultScope',
+  title: 'Dedizierte Server in Amsterdam: EPYC & Ryzen — VaultScope',
   metaDescription: 'VaultScope Dedizierte Server – exklusive physische Hardware mit voller Ressourcenhoheit in europäischen Rechenzentren.',
   breadcrumb: 'Dedizierte Server',
   eyebrow: 'DEDIZIERTE SERVER',

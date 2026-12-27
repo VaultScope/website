@@ -51,7 +51,7 @@ export function GuidesIndex() {
 
       <PageHero
         breadcrumbs={[
-          { label: isDe ? 'Ressourcen' : 'Resources', href: '/docs' },
+          { label: isDe ? 'Ressourcen' : 'Resources', href: 'https://docs.vaultscope.de' },
           { label: isDe ? 'Technische Guides' : 'Technical Guides' },
         ]}
         title={isDe ? 'Technische Guides & Themen' : 'Technical Guides & Architecture'}

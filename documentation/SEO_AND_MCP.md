@@ -8,24 +8,41 @@ This document details how the **VaultScope Storefront** (`vaultscope.de`), **VAM
 
 Because the Storefront is a React 19 Single Page Application (`vite build`), social link scrapers (Discord, X, Slack, WhatsApp, LinkedIn) and non-JS crawlers cannot rely purely on client-side React rendering. VaultScope uses two synchronized layers:
 
-### A. Build-Time Static Page Pre-Generation (`scripts/generate-static-pages.js`)
+### A. Static Pages with Real Text (`scripts/generate-static-pages.js`)
 
-Executed automatically by `npm run build` (`tsc -b && vite build && node scripts/generate-static-pages.js`):
+Runs at the end of `npm run build` (`tsc -b && vite build && vite build --ssr src/prerender.ts --outDir dist-ssr && node scripts/generate-static-pages.js`):
 
-1. Generates standalone `dist/<route>/index.html` and `dist/de/<route>/index.html` files across localized English (`/`) and German (`/de/`) routes.
-2. Replaces `<title>` and `<meta name="description">` cleanly and injects into `</head>`:
-   - `<meta name="robots" content="index, follow" />`
-   - `<link rel="canonical" ... />`
-   - `<link rel="alternate" hreflang="en" / "de" / "x-default" ... />`
-   - Open Graph (`og:site_name`, `og:type`, `og:locale`, `og:locale:alternate`, `og:url`, `og:title`, `og:description`, `og:image`, `og:image:width: 1200`, `og:image:height: 630`)
-   - Twitter Card (`twitter:card="summary_large_image"`, `twitter:site="@vaultscope"`, `twitter:title`, `twitter:description`, `twitter:image`)
-   - Route-specific Schema.org JSON-LD (`<script type="application/ld+json" data-vs-static-jsonld="true">`):
-     - Homepage: `Organization` + `WebSite`
-     - `/deploy` & `/de/deploy`: `Organization` + `WebSite` + `SoftwareApplication` (including `AggregateOffer` and individual `Offer` entries for OCD tiers)
-     - `/infrastructure/*`: `Organization` + `WebSite` + `Service`
-     - `/guides/*`: `Organization` + `WebSite` + `TechArticle`
-3. Injects semantic `<noscript><main>...</main></noscript>` fallback navigation and summary copy (avoiding hidden `display:none` containers).
-4. Builds `dist/sitemap.xml` (synced to `public/sitemap.xml`) with `<lastmod>` ISO dates, bi-directional `xhtml:link hreflang` alternates, and dynamic published blog posts when `VITE_API_URL` is an absolute URL reachable during build.
+1. **Render:** `scripts/render-pages.mjs` opens the unmodified app in jsdom with live public data and records each page's text, title, description and JSON-LD. It runs as a child process and may only send `GET /api/storefront/*`, so it never counts as a visit.
+2. **Reduce:** `scripts/plain-html.mjs` keeps headings, paragraphs, lists, tables and links. An allowlist of tags plus escaped text makes the result safe inside `<noscript>`.
+3. **Write:** one `dist/<route>/index.html` per page in English and German. The text goes into `<noscript>` inside `#root`, which browsers with JavaScript ignore, so visitors see no difference.
+
+Rules worth knowing:
+
+- **Metadata comes from the page itself** (`<SeoHead />`, `useDocsTitle`). The texts in `BASE_ROUTES` are only used where a page sets none, or when it could not be rendered.
+- **JSON-LD:** what the app adds itself goes into `<noscript>`; only the rest stays in `<head>` (`data-vs-static-jsonld="true"`). Otherwise it would appear twice for everyone who runs JavaScript.
+- **Docs pages** come from `docs-index.json`, so a page added to `docsNav.ts` is covered automatically.
+- **Blog posts are English only.** The German URL has the English one as its canonical (`singleLocale`) and is not in the sitemap.
+- **Sitemap:** `lastmod` is only written when a real date is known. `sitemap: false` and `noindex: true` in `BASE_ROUTES` leave a page out.
+- **If a page cannot be rendered** (API outage, timeout), it gets a short stub and the build still succeeds.
+- `SKIP_SITEMAP_FETCH=1` builds offline with stubs only. `SKIP_SEO_IMAGES=1` skips the preview images.
+
+### A2. Keeping Pages Current in Production (`scripts/refresh-pages.mjs`)
+
+`start-storefront.mjs` starts it 30 seconds after boot and then every 15 minutes, as a separate process.
+
+1. It compares the public API data with the data the current pages were made from. If nothing changed, it stops there (under a second).
+2. Otherwise it renders all pages again at low priority and writes them to `/data/pages` (`PAGES_DIR`), together with `sitemap.xml` and the `llms` files.
+3. Caddy checks `/data/pages` before the files of the image. The folder is emptied on every start.
+
+If the API is unavailable, the last good pages stay. A blog post that was unpublished gets a `noindex` page, so the copy built into the image is not served any more.
+
+**IndexNow (optional):** set `INDEXNOW_KEY` (8-128 letters, digits or hyphens). New and changed URLs are then reported to Bing and other IndexNow engines. `/data/indexnow.json` remembers what was reported, so `/data` should be a volume.
+
+### A3. Status Codes and Redirects (`Caddyfile`)
+
+- Unknown addresses return **404** with the app, which shows its 404 page.
+- Addresses only the app knows (dashboard, login, partner pages, new blog posts) are listed in `@app_route` and return 200 with `app-shell.html`, a page without any metadata of its own. **Add new dynamic routes there.**
+- The `map` table mirrors the redirects of `src/App.tsx` and `docsNav.ts`. `scripts/caddy-routes.test.ts` fails when they differ.
 
 ### B. Runtime `<SeoHead />` & JSON-LD Helpers
 
@@ -72,9 +89,9 @@ All static discovery endpoints live in `public/` and are served with `Cache-Cont
 | URL | Purpose |
 | --- | --- |
 | `https://vaultscope.de/robots.txt` | Allows indexing of public pages, `/llms.txt`, `/llms-full.txt`, and `/.well-known/mcp.json`; disallows `/api/`, `/dashboard`, `/login`, `/register`, `/verify-email` (`EN` & `/de/`). |
-| `https://vaultscope.de/sitemap.xml` | Canonical bilingual XML sitemap generated from `scripts/generate-static-pages.js`. |
-| `https://vaultscope.de/llms.txt` | Concise markdown index of VaultScope products, OCD tier specs, Falkenstein (`DE-FSN1`) location, compliance, and MCP endpoint for LLM clients. |
-| `https://vaultscope.de/llms-full.txt` | Detailed technical markdown specification covering OCD tiers, Pelican Panel architecture, domain/TLS provisioning, and MCP tool descriptions. |
+| `https://vaultscope.de/sitemap.xml` | Canonical bilingual XML sitemap generated by `scripts/generate-static-pages.js` and kept current by `scripts/refresh-pages.mjs`. |
+| `https://vaultscope.de/llms.txt` | Concise markdown index of VaultScope products, OCD tier specs, Falkenstein (`DE-FSN1`) location, compliance, and MCP endpoint for LLM clients. Text between `<!-- live:NAME -->` markers is replaced with current catalog data (`scripts/live-blocks.mjs`). |
+| `https://vaultscope.de/llms-full.txt` | Detailed technical markdown specification covering OCD tiers, Pelican Panel architecture, domain/TLS provisioning, and MCP tool descriptions. Same live markers as `llms.txt`. |
 | `https://vaultscope.de/.well-known/mcp.json` | Storefront discovery JSON pointing AI clients to `https://mcp.vaultscope.dev/mcp`. |
 
 ---

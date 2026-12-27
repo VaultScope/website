@@ -1,24 +1,34 @@
+/**
+ * Writes the crawler-facing files of the storefront: one HTML file per public page (metadata plus
+ * the page's text inside <noscript>), sitemap.xml, llms.txt and the OpenGraph images.
+ *
+ * `npm run build` runs this file. In production scripts/refresh-pages.mjs reuses `createSite()` to
+ * keep the same files current while the container runs.
+ */
+import { execFile } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { fillLiveBlocks } from './live-blocks.mjs';
 import { formatRouteEyebrow, renderSeoCard, routeToSeoImagePath } from './render-seo-card.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const distDir = path.resolve(__dirname, '../dist');
-const indexHtmlPath = path.join(distDir, 'index.html');
-const seoTemplatePath = path.resolve(__dirname, '../public/assets/seo/seo-template.png');
+const ROOT_DIR = path.resolve(__dirname, '..');
+const RENDER_SCRIPT = path.join(__dirname, 'render-pages.mjs');
+export const RENDER_BUNDLE = path.join(ROOT_DIR, 'dist-ssr', 'prerender.js');
+/** Hashes of the API data the build used, so a fresh container knows whether its pages are current. */
+export const BUILD_STATE_PATH = path.join(ROOT_DIR, 'dist-ssr', 'state.json');
+/** The page as Vite built it, without any page's metadata. Served for app-only and unknown addresses. */
+export const APP_SHELL = 'app-shell.html';
+const LLMS_FILES = ['llms.txt', 'llms-full.txt'];
 
 const SEO_IMAGE_WIDTH = 1200;
 const SEO_IMAGE_HEIGHT = 675;
-
-if (!fs.existsSync(indexHtmlPath)) {
-  console.error(`[generate-static-pages] index.html not found at ${indexHtmlPath}. Run vite build first.`);
-  process.exit(1);
-}
-
-const template = fs.readFileSync(indexHtmlPath, 'utf8');
-const DOMAIN = 'https://vaultscope.de';
+export const DOMAIN = 'https://vaultscope.de';
 
 /**
  * @typedef {Object} RouteMeta
@@ -30,15 +40,19 @@ const DOMAIN = 'https://vaultscope.de';
  * @property {string} [priority]
  * @property {string} [changefreq]
  * @property {string[]} [bodyParagraphs]
+ * @property {false} [sitemap] Set to false to leave the page out of sitemap.xml.
+ * @property {true} [noindex] The page has nothing for search engines (mirrored in the Caddyfile).
+ * @property {true} [singleLocale] English only: the German URL points to the English one.
+ * @property {string} [lastmod] Date of the last real change, if known.
  */
 
 /** @type {RouteMeta[]} */
-const BASE_ROUTES = [
+export const BASE_ROUTES = [
   // ─── English (Default) ──────────────────────────────────────────────────────
   {
     path: '/',
-    title: 'VaultScope — Infrastructure and Software, Engineered Together',
-    description: 'VaultScope builds Cloud VPS, Dedicated Servers, and software on transparent, open-source infrastructure. German engineering. EU infrastructure.',
+    title: 'VaultScope | Dedicated servers, app hosting and storage',
+    description: 'Dedicated servers, app hosting, game servers and SFTP storage by the month, and managed infrastructure for companies. See for each product what you control and what we take care of.',
     priority: '1.0',
     changefreq: 'weekly',
   },
@@ -92,23 +106,9 @@ const BASE_ROUTES = [
     changefreq: 'weekly',
   },
   {
-    path: '/software/camos',
-    title: 'CAMOS — Cloud Administration & Management Operating System',
-    description: 'The sovereign cloud control plane powering automated server provisioning, multi-tenant billing, job queues, and telemetry.',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/software/vamos',
-    title: 'VAMOS — High-Speed Open Source Storage & Backup',
-    description: 'VaultScope Advanced Modular Object & Storage system. Distributed, encrypted, and designed for mission-critical backups.',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/software/pegasus',
-    title: 'Project Pegasus — Autonomous Cloud Ecosystem',
-    description: 'Next-generation autonomous infrastructure orchestrator bridging bare-metal hardware and modern microservices.',
+    path: '/apps',
+    title: 'VaultScope Apps for iOS and Android',
+    description: 'Manage your VaultScope services, support tickets and account with the apps for iPhone, iPad and Android. Currently in alpha.',
     priority: '0.7',
     changefreq: 'monthly',
   },
@@ -128,8 +128,8 @@ const BASE_ROUTES = [
   },
   {
     path: '/company/open-source',
-    title: 'Open Source Commitment',
-    description: 'Explore our open-source repositories, architectural standards, and public code contributions.',
+    title: 'Open source and source-available software',
+    description: 'Which VaultScope code is open source (AGPL-3.0), which is source-available (PolyForm Noncommercial), and what you may do with it.',
     priority: '0.6',
     changefreq: 'monthly',
   },
@@ -149,6 +149,7 @@ const BASE_ROUTES = [
   },
   {
     path: '/company/partners/new',
+    sitemap: false,
     title: 'Become a VaultScope Partner',
     description: 'How VaultScope evaluates partnerships with content creators, developers, and projects. Up to 15% revenue share, no fixed promises.',
     priority: '0.4',
@@ -169,13 +170,6 @@ const BASE_ROUTES = [
     changefreq: 'monthly',
   },
   {
-    path: '/docs',
-    title: 'Documentation — VaultScope Infrastructure & Software',
-    description: 'Guides for ordering and running VaultScope services, plus the REST API and the MCP server for AI assistants.',
-    priority: '0.8',
-    changefreq: 'weekly',
-  },
-  {
     path: '/resources/blog',
     title: 'Engineering Blog & Technical Insights',
     description: 'Deep dives into cloud architecture, Rust backend development, Linux storage systems, and infrastructure automation.',
@@ -184,6 +178,8 @@ const BASE_ROUTES = [
   },
   {
     path: '/resources/forum',
+    sitemap: false,
+    noindex: true, // threads exist only in each visitor's own browser
     title: 'Community & Developer Forum',
     description: 'Connect with developers, share feedback on new features, and discuss cloud infrastructure with the VaultScope team.',
     priority: '0.6',
@@ -278,6 +274,7 @@ const BASE_ROUTES = [
   },
   {
     path: '/report/abuse',
+    sitemap: false,
     title: 'Report Network or Service Abuse',
     description: 'Submit notice-and-action abuse complaints under Art. 16 DSA directly to the VaultScope Trust & Safety team.',
     priority: '0.4',
@@ -285,6 +282,7 @@ const BASE_ROUTES = [
   },
   {
     path: '/report/dmca',
+    sitemap: false,
     title: 'Copyright & DMCA Takedown Notice',
     description: 'Submit formal intellectual property and copyright notices regarding hosted VaultScope services.',
     priority: '0.4',
@@ -292,6 +290,7 @@ const BASE_ROUTES = [
   },
   {
     path: '/report/other',
+    sitemap: false,
     title: 'Security & Compliance Reporting',
     description: 'Report suspected security vulnerabilities, privacy requests, or legal inquiries directly to VaultScope.',
     priority: '0.4',
@@ -350,8 +349,8 @@ const BASE_ROUTES = [
   // ─── German Localized Routes (/de/...) ───────────────────────────────────────
   {
     path: '/de',
-    title: 'VaultScope — Infrastruktur und Software, gemeinsam entwickelt',
-    description: 'VaultScope baut Cloud VPS, Dedizierte Server und Software auf transparenter Open-Source-Infrastruktur. Deutsche Ingenieurskunst. EU-Infrastruktur.',
+    title: 'VaultScope | Dedizierte Server, App-Hosting und Speicher',
+    description: 'Dedizierte Server, App-Hosting, Gameserver und SFTP-Speicher zur Monatsmiete, dazu Managed Infrastructure für Unternehmen. Bei jedem Produkt sehen Sie, was in Ihrer Hand liegt und was wir übernehmen.',
     priority: '1.0',
     changefreq: 'weekly',
   },
@@ -405,23 +404,9 @@ const BASE_ROUTES = [
     changefreq: 'weekly',
   },
   {
-    path: '/de/software/camos',
-    title: 'CAMOS — Cloud Administration & Management Operating System',
-    description: 'Das souveräne Cloud-Control-Plane für automatisierte Server-Provisionierung, Multi-Tenant-Billing und Telemetrie.',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/software/vamos',
-    title: 'VAMOS — High-Speed Open-Source Storage & Backup',
-    description: 'VaultScope Advanced Modular Object & Storage System. Verteilt, verschlüsselt und optimiert für unternehmenskritische Backups.',
-    priority: '0.7',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/de/software/pegasus',
-    title: 'Projekt Pegasus — Autonomes Cloud-Ökosystem',
-    description: 'Der autonome Infrastruktur-Orchestrator der nächsten Generation, der Bare-Metal-Hardware mit modernen Microservices verbindet.',
+    path: '/de/apps',
+    title: 'VaultScope Apps für iOS und Android',
+    description: 'Verwalten Sie Ihre VaultScope-Dienste, Support-Tickets und Ihr Konto mit den Apps für iPhone, iPad und Android. Derzeit in der Alpha.',
     priority: '0.7',
     changefreq: 'monthly',
   },
@@ -441,8 +426,8 @@ const BASE_ROUTES = [
   },
   {
     path: '/de/company/open-source',
-    title: 'Open-Source-Engagement',
-    description: 'Entdecken Sie unsere Open-Source-Repositories, Architektur-Standards und Beiträge zur Community.',
+    title: 'Open Source und quelloffene Software',
+    description: 'Welcher VaultScope-Code Open Source (AGPL-3.0) ist, welcher quelloffen (PolyForm Noncommercial) und was Sie damit tun dürfen.',
     priority: '0.6',
     changefreq: 'monthly',
   },
@@ -462,6 +447,7 @@ const BASE_ROUTES = [
   },
   {
     path: '/de/company/partners/new',
+    sitemap: false,
     title: 'Partner von VaultScope werden',
     description: 'Wie VaultScope Partnerschaften mit Content Creatorn, Entwicklern und Projekten bewertet. Bis zu 15 % Umsatzbeteiligung, keine festen Zusagen.',
     priority: '0.4',
@@ -482,13 +468,6 @@ const BASE_ROUTES = [
     changefreq: 'monthly',
   },
   {
-    path: '/de/docs',
-    title: 'Dokumentation — VaultScope Infrastruktur & Software',
-    description: 'Technische Anleitungen, Architektur-Referenzen und API-Dokumentation für VaultScope.',
-    priority: '0.8',
-    changefreq: 'weekly',
-  },
-  {
     path: '/de/resources/blog',
     title: 'Engineering-Blog & Technische Einblicke',
     description: 'Detaillierte Artikel über Cloud-Architektur, Rust-Entwicklung, Linux-Storage-Systeme und Infrastruktur-Automatisierung.',
@@ -497,6 +476,8 @@ const BASE_ROUTES = [
   },
   {
     path: '/de/resources/forum',
+    sitemap: false,
+    noindex: true, // threads exist only in each visitor's own browser
     title: 'Community & Entwickler-Forum',
     description: 'Tauschen Sie sich mit Entwicklern und dem VaultScope-Team über Cloud-Infrastruktur, SFTP und Open Source aus.',
     priority: '0.6',
@@ -591,6 +572,7 @@ const BASE_ROUTES = [
   },
   {
     path: '/de/report/abuse',
+    sitemap: false,
     title: 'Missbrauch oder Störung melden',
     description: 'Reichen Sie Notice-and-Action-Beschwerden gemäß Art. 16 DSA direkt beim VaultScope Trust-&-Safety-Team ein.',
     priority: '0.4',
@@ -598,6 +580,7 @@ const BASE_ROUTES = [
   },
   {
     path: '/de/report/dmca',
+    sitemap: false,
     title: 'Urheberrechts- & DMCA-Meldung',
     description: 'Formelle Hinweise zu Urheberrechtsverstößen bei gehosteten VaultScope-Diensten melden.',
     priority: '0.4',
@@ -605,6 +588,7 @@ const BASE_ROUTES = [
   },
   {
     path: '/de/report/other',
+    sitemap: false,
     title: 'Sicherheits- & Compliance-Meldungen',
     description: 'Melden Sie Sicherheitslücken, Datenschutzanfragen oder rechtliche Hinweise direkt an VaultScope.',
     priority: '0.4',
@@ -661,248 +645,6 @@ const BASE_ROUTES = [
   },
 ];
 
-/** Documentation pages (mirrors src/pages/docs/docsNav.ts; keep in sync). */
-const DOCS_PAGES = [
-  {
-    "path": "/docs/getting-started",
-    "en": "Getting started",
-    "de": "Loslegen",
-    "sumEn": "The four steps from no account to a running service, and where each one is explained.",
-    "sumDe": "Die vier Schritte vom fehlenden Konto zum laufenden Dienst und wo jeder erklärt ist."
-  },
-  {
-    "path": "/docs/getting-started/account",
-    "en": "Create your account",
-    "de": "Konto anlegen",
-    "sumEn": "Register, verify your email, sign in, and fill in billing details.",
-    "sumDe": "Registrieren, E-Mail bestätigen, anmelden und Rechnungsdaten eintragen."
-  },
-  {
-    "path": "/docs/getting-started/security",
-    "en": "Secure your account",
-    "de": "Konto absichern",
-    "sumEn": "Turn on two-factor authentication, keep recovery codes, and review activity.",
-    "sumDe": "Zwei-Faktor-Authentifizierung einschalten, Wiederherstellungscodes sichern, Aktivität prüfen."
-  },
-  {
-    "path": "/docs/getting-started/choose-service",
-    "en": "Choose a service",
-    "de": "Dienst wählen",
-    "sumEn": "What each service is for and which ones you can order right now.",
-    "sumDe": "Wofür jeder Dienst gedacht ist und welche Sie gerade bestellen können."
-  },
-  {
-    "path": "/docs/getting-started/first-order",
-    "en": "Place your first order",
-    "de": "Erste Bestellung",
-    "sumEn": "Checkout, billing terms, promo codes, partner links, and order statuses.",
-    "sumDe": "Bestellvorgang, Laufzeiten, Gutscheincodes, Partner-Links und Bestellstatus."
-  },
-  {
-    "path": "/docs/ocd",
-    "en": "How OCD works",
-    "de": "So funktioniert OCD",
-    "sumEn": "Containers on managed nodes or your own server, tiers, and what you can change.",
-    "sumDe": "Container auf verwalteten Nodes oder eigenem Server, Tarife und was Sie ändern können."
-  },
-  {
-    "path": "/docs/ocd/deploy",
-    "en": "Deploy an app",
-    "de": "App bereitstellen",
-    "sumEn": "From the catalog or your own Docker Compose file, with a check that it runs.",
-    "sumDe": "Aus dem Katalog oder mit eigener Docker-Compose-Datei, mit Prüfung, dass sie läuft."
-  },
-  {
-    "path": "/docs/ocd/manage",
-    "en": "Configure and run",
-    "de": "Konfigurieren und betreiben",
-    "sumEn": "Power actions, environment variables, logs, and reserved variable names.",
-    "sumDe": "Power-Aktionen, Umgebungsvariablen, Logs und reservierte Variablennamen."
-  },
-  {
-    "path": "/docs/ocd/domains",
-    "en": "Domains and HTTPS",
-    "de": "Domains und HTTPS",
-    "sumEn": "Free *.vaultscope.dev subdomains, your own domains, DNS records, and the add-on.",
-    "sumDe": "Kostenlose *.vaultscope.dev-Subdomains, eigene Domains, DNS-Einträge und das Add-on."
-  },
-  {
-    "path": "/docs/ocd/databases",
-    "en": "Databases",
-    "de": "Datenbanken",
-    "sumEn": "Create a database for an app, connect to it, and rotate its password.",
-    "sumDe": "Datenbank für eine App anlegen, verbinden und Passwort rotieren."
-  },
-  {
-    "path": "/docs/ocd/own-server",
-    "en": "Groups, own servers, export",
-    "de": "Gruppen, eigene Server, Export",
-    "sumEn": "Group related apps, run OCD on your own Linux server, migrate, or export everything.",
-    "sumDe": "Zusammengehörige Apps gruppieren, OCD auf eigenem Linux-Server, migrieren oder alles exportieren."
-  },
-  {
-    "path": "/docs/storage",
-    "en": "SFTP storage",
-    "de": "SFTP-Speicher",
-    "sumEn": "Connect on port 2022 with sftp, rclone, SSHFS, a desktop client, or the browser.",
-    "sumDe": "Über Port 2022 mit sftp, rclone, SSHFS, Desktop-Client oder Browser verbinden."
-  },
-  {
-    "path": "/docs/storage/backups",
-    "en": "Automated backups",
-    "de": "Automatische Backups",
-    "sumEn": "Nightly rclone backups with systemd or cron, verification, and restores.",
-    "sumDe": "Nächtliche rclone-Backups mit systemd oder cron, Prüfung und Wiederherstellung."
-  },
-  {
-    "path": "/docs/dedicated",
-    "en": "Dedicated servers",
-    "de": "Dedizierte Server",
-    "sumEn": "Delivery, first login, and the IPMI/KVM console for out-of-band access.",
-    "sumDe": "Bereitstellung, erste Anmeldung und IPMI/KVM-Konsole für den Zugriff ohne Betriebssystem."
-  },
-  {
-    "path": "/docs/dedicated/maintenance",
-    "en": "Reinstall and diagnostics",
-    "de": "Neuinstallation und Diagnose",
-    "sumEn": "Power, reinstall, hardware diagnostics, extra IPs, and reverse DNS.",
-    "sumDe": "Power, Neuinstallation, Hardware-Diagnose, zusätzliche IPs und Reverse DNS."
-  },
-  {
-    "path": "/docs/vps",
-    "en": "Cloud VPS",
-    "de": "Cloud VPS",
-    "sumEn": "SSH keys, power actions, the browser console, reinstalling, and reverse DNS.",
-    "sumDe": "SSH-Schlüssel, Power-Aktionen, Browser-Konsole, Neuinstallation und Reverse DNS."
-  },
-  {
-    "path": "/docs/billing",
-    "en": "Billing and invoices",
-    "de": "Abrechnung und Rechnungen",
-    "sumEn": "Pay invoices, renewals and suspension, cancelling, VAT IDs, and invoice recipients.",
-    "sumDe": "Rechnungen bezahlen, Verlängerung und Sperre, Kündigung, USt-IdNr. und Rechnungsempfänger."
-  },
-  {
-    "path": "/docs/support",
-    "en": "Support tickets",
-    "de": "Support-Tickets",
-    "sumEn": "Write a ticket we can act on, priorities, statuses, attachments, and outages.",
-    "sumDe": "Ein bearbeitbares Ticket schreiben, Prioritäten, Status, Anhänge und Störungen."
-  },
-  {
-    "path": "/docs/troubleshooting",
-    "en": "Troubleshooting",
-    "de": "Fehlerbehebung",
-    "sumEn": "Fixes for sign-in, OCD apps and domains, SFTP, server access, and API keys.",
-    "sumDe": "Lösungen für Anmeldung, OCD-Apps und Domains, SFTP, Serverzugang und API-Schlüssel."
-  },
-  {
-    "path": "/docs/api",
-    "en": "API quickstart",
-    "de": "API-Schnellstart",
-    "sumEn": "Base URL, your first authenticated request, and how requests and responses look.",
-    "sumDe": "Basis-URL, erste authentifizierte Anfrage und Aufbau von Anfragen und Antworten."
-  },
-  {
-    "path": "/docs/api/keys",
-    "en": "API keys",
-    "de": "API-Schlüssel",
-    "sumEn": "Create, store, rotate, and revoke keys; what keys can never do.",
-    "sumDe": "Schlüssel erstellen, aufbewahren, rotieren und widerrufen; was Schlüssel nie dürfen."
-  },
-  {
-    "path": "/docs/api/permissions",
-    "en": "Permissions and channels",
-    "de": "Berechtigungen und Kanäle",
-    "sumEn": "The 12 permissions, presets, API-only and MCP-only keys, and legacy scopes.",
-    "sumDe": "Die 12 Berechtigungen, Vorlagen, Nur-API- und Nur-MCP-Schlüssel sowie alte Scopes."
-  },
-  {
-    "path": "/docs/api/orders",
-    "en": "Orders and checkout links",
-    "de": "Bestellungen und Checkout-Links",
-    "sumEn": "Order OCD apps and other products with a key; how paid orders become checkout links.",
-    "sumDe": "OCD-Apps und andere Produkte per Schlüssel bestellen; wie bezahlte Bestellungen zu Checkout-Links werden."
-  },
-  {
-    "path": "/docs/api/reference",
-    "en": "Endpoint reference",
-    "de": "Endpunkt-Referenz",
-    "sumEn": "Every endpoint a key can call, with the permission it needs.",
-    "sumDe": "Jeder Endpunkt, den ein Schlüssel aufrufen kann, mit der nötigen Berechtigung."
-  },
-  {
-    "path": "/docs/api/errors",
-    "en": "Errors and limits",
-    "de": "Fehler und Limits",
-    "sumEn": "Status codes, error bodies, retries, and request limits.",
-    "sumDe": "Statuscodes, Fehlerantworten, Wiederholungen und Anfragelimits."
-  },
-  {
-    "path": "/docs/mcp",
-    "en": "MCP overview",
-    "de": "MCP-Überblick",
-    "sumEn": "What AI assistants can do with VaultScope through MCP, with and without a key.",
-    "sumDe": "Was KI-Assistenten über MCP mit VaultScope tun können, mit und ohne Schlüssel."
-  },
-  {
-    "path": "/docs/mcp/connect",
-    "en": "Connect a client",
-    "de": "Client verbinden",
-    "sumEn": "Claude, Claude Code, Cursor, VS Code, and any Streamable HTTP or stdio client.",
-    "sumDe": "Claude, Claude Code, Cursor, VS Code und jeder Streamable-HTTP- oder stdio-Client."
-  },
-  {
-    "path": "/docs/mcp/tools",
-    "en": "Tool reference",
-    "de": "Tool-Referenz",
-    "sumEn": "All 28 tools with inputs, the permission each needs, and confirmation rules.",
-    "sumDe": "Alle 28 Tools mit Eingaben, nötiger Berechtigung und Bestätigungsregeln."
-  },
-  {
-    "path": "/docs/mcp/resources-prompts",
-    "en": "Resources and prompts",
-    "de": "Ressourcen und Prompts",
-    "sumEn": "Read-only resources and the guided prompts for deploying, troubleshooting, and cost reviews.",
-    "sumDe": "Schreibgeschützte Ressourcen und geführte Prompts für Bereitstellung, Fehlersuche und Kostenprüfung."
-  },
-  {
-    "path": "/docs/mcp/security",
-    "en": "Security and permissions",
-    "de": "Sicherheit und Berechtigungen",
-    "sumEn": "Choosing a key for an assistant, MCP-only keys, confirmations, and what is never exposed.",
-    "sumDe": "Schlüssel für einen Assistenten wählen, Nur-MCP-Schlüssel, Bestätigungen und was nie preisgegeben wird."
-  },
-  {
-    "path": "/docs/mcp/examples",
-    "en": "Example workflows",
-    "de": "Beispiel-Abläufe",
-    "sumEn": "Deploy an app, fix a broken service, add a domain, and review costs with an assistant.",
-    "sumDe": "App bereitstellen, defekten Dienst reparieren, Domain hinzufügen und Kosten prüfen mit einem Assistenten."
-  }
-];
-
-for (const page of DOCS_PAGES) {
-  BASE_ROUTES.push(
-    {
-      path: page.path,
-      title: `${page.en} — VaultScope Docs`,
-      description: page.sumEn || page.en,
-      type: 'article',
-      priority: '0.7',
-      changefreq: 'monthly',
-    },
-    {
-      path: `/de${page.path}`,
-      title: `${page.de} — VaultScope-Dokumentation`,
-      description: page.sumDe || page.de,
-      type: 'article',
-      priority: '0.7',
-      changefreq: 'monthly',
-    },
-  );
-}
-
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -912,7 +654,7 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-function getLocaleUrls(routePath) {
+function getLocaleUrls(routePath, singleLocale = false) {
   const enPath =
     routePath === '/de'
       ? '/'
@@ -924,7 +666,7 @@ function getLocaleUrls(routePath) {
     isDe: routePath === '/de' || routePath.startsWith('/de/'),
     enUrl: `${DOMAIN}${enPath}`,
     deUrl: `${DOMAIN}${dePath}`,
-    canonicalUrl: `${DOMAIN}${routePath}`,
+    canonicalUrl: `${DOMAIN}${singleLocale ? enPath : routePath}`,
   };
 }
 
@@ -1026,86 +768,124 @@ function resolveStaticRouteImage(route) {
   return `${DOMAIN}${routeToSeoImagePath(route.path)}`;
 }
 
-function generateHtml(route) {
-  const fullTitle = route.title.includes('VaultScope')
-    ? route.title
-    : `${route.title} — VaultScope`;
-  const { isDe, enUrl, deUrl, canonicalUrl } = getLocaleUrls(route.path);
+const withBrand = (title) => (title.includes('VaultScope') ? title : `${title} — VaultScope`);
+
+/**
+ * Metadata of a page. The rendered page wins, so the HTML source and the running app agree; the
+ * texts above only cover pages that set none themselves.
+ */
+function resolveMeta(route, rendered) {
+  return {
+    ...route,
+    title: withBrand(rendered?.title || route.title),
+    description: rendered?.description || route.description,
+    type: rendered?.type || route.type || 'website',
+    publishedTime: rendered?.publishedTime,
+    robots: route.noindex ? 'noindex, follow' : rendered?.robots || 'index, follow',
+    lastmod: route.lastmod || rendered?.publishedTime,
+  };
+}
+
+const jsonLdScript = (payload, attrs = '') =>
+  payload.length ? `<script type="application/ld+json"${attrs}>${serializeSafeJsonLd(payload)}</script>` : '';
+
+/**
+ * Structured data the app adds itself goes into <noscript>, because in <head> it would appear twice
+ * for everyone who runs JavaScript. Only what the app does not provide stays in <head>.
+ */
+function splitJsonLd(meta, rendered, canonicalUrl, isDe) {
+  const fromApp = rendered?.jsonLd ?? [];
+  const appTypes = new Set(fromApp.map((schema) => schema['@type']));
+  const [organization, website, ...page] = buildRouteJsonLd(meta, meta.title, canonicalUrl, isDe);
+  const siteWide = [organization, website].filter((schema) => !appTypes.has(schema['@type']));
+  const appCoversPage = fromApp.some((schema) => !['Organization', 'WebSite'].includes(schema['@type']));
+  return { head: appCoversPage ? siteWide : [...siteWide, ...page], noscript: fromApp };
+}
+
+function fallbackContent(meta, isDe) {
+  const extraParagraphs = (meta.bodyParagraphs ?? []).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+  const navLinks = isDe
+    ? `<nav aria-label="Primary"><a href="/de/">Startseite</a> · <a href="/de/deploy">OCD Deploy</a> · <a href="/de/infrastructure">Infrastruktur</a> · <a href="/de/infrastructure/cloud">Cloud VPS</a> · <a href="/de/infrastructure/dedicated">Dedizierte Server</a> · <a href="/de/infrastructure/storage">SFTP Storage</a> · <a href="/de/guides">Guides</a> · <a href="/de/legal/imprint">Impressum</a> · <a href="/de/legal/privacy">Datenschutz</a></nav>`
+    : `<nav aria-label="Primary"><a href="/">Home</a> · <a href="/deploy">OCD Deploy</a> · <a href="/infrastructure">Infrastructure</a> · <a href="/infrastructure/cloud">Cloud VPS</a> · <a href="/infrastructure/dedicated">Dedicated Servers</a> · <a href="/infrastructure/storage">SFTP Storage</a> · <a href="/guides">Guides</a> · <a href="/legal/imprint">Imprint</a> · <a href="/legal/privacy">Privacy</a></nav>`;
+  return `<main><h1>${escapeHtml(meta.title)}</h1><p>${escapeHtml(meta.description)}</p>${extraParagraphs}${navLinks}</main>`;
+}
+
+/** @param {import('./render-pages.mjs').RenderedPage} [rendered] Missing when the page could not be rendered. */
+export function generateHtml(template, route, rendered) {
+  const meta = resolveMeta(route, rendered);
+  const { isDe, enUrl, deUrl, canonicalUrl } = getLocaleUrls(route.path, route.singleLocale);
   const image = resolveStaticRouteImage(route);
-  const type = route.type || 'website';
+  const jsonLd = splitJsonLd(meta, rendered, canonicalUrl, isDe);
+  const english = !isDe || route.singleLocale;
 
   let html = template;
 
   // Set <html lang="...">
   html = html.replace(/<html\s+lang="[^"]*"/i, () => `<html lang="${isDe ? 'de' : 'en'}"`);
+  html = html.replace(/<meta\s+name="description"[^>]*\/?>\s*/i, '');
+  html = html.replace(/<title>.*?<\/title>/s, () => `<title>${escapeHtml(meta.title)}</title>`);
 
-  // Strip any stale per-route SEO tags before injecting fresh metadata
-  html = html
-    .replace(/<link\s+rel="(canonical|alternate)"[^>]*\/?>\s*/gi, '')
-    .replace(/<meta\s+(property="(og:|article:)[^"]*"|name="(description|robots|twitter:[^"]*)")\s+[^>]*\/?>\s*/gi, '')
-    .replace(/<script\s+type="application\/ld\+json"[^>]*data-vs-static-jsonld="true"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
-
-  // Replace <title>
-  html = html.replace(/<title>.*?<\/title>/s, () => `<title>${escapeHtml(fullTitle)}</title>`);
-
-  const jsonLdPayload = buildRouteJsonLd(route, fullTitle, canonicalUrl, isDe);
   const headTags = [
-    `<meta name="description" content="${escapeHtml(route.description)}" />`,
-    `<meta name="robots" content="index, follow" />`,
+    `<meta name="description" content="${escapeHtml(meta.description)}" />`,
+    `<meta name="robots" content="${escapeHtml(meta.robots)}" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
-    `<link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />`,
-    `<link rel="alternate" hreflang="de" href="${escapeHtml(deUrl)}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />`,
+    ...(route.singleLocale
+      ? []
+      : [
+          `<link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />`,
+          `<link rel="alternate" hreflang="de" href="${escapeHtml(deUrl)}" />`,
+          `<link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />`,
+        ]),
     `<meta property="og:site_name" content="VaultScope" />`,
-    `<meta property="og:type" content="${escapeHtml(type)}" />`,
-    `<meta property="og:locale" content="${isDe ? 'de_DE' : 'en_US'}" />`,
-    `<meta property="og:locale:alternate" content="${isDe ? 'en_US' : 'de_DE'}" />`,
+    `<meta property="og:type" content="${escapeHtml(meta.type)}" />`,
+    `<meta property="og:locale" content="${english ? 'en_US' : 'de_DE'}" />`,
+    ...(route.singleLocale ? [] : [`<meta property="og:locale:alternate" content="${isDe ? 'en_US' : 'de_DE'}" />`]),
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
-    `<meta property="og:title" content="${escapeHtml(fullTitle)}" />`,
-    `<meta property="og:description" content="${escapeHtml(route.description)}" />`,
+    `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:image" content="${escapeHtml(image)}" />`,
     `<meta property="og:image:width" content="${SEO_IMAGE_WIDTH}" />`,
     `<meta property="og:image:height" content="${SEO_IMAGE_HEIGHT}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:site" content="@vaultscope" />`,
-    `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`,
-    `<meta name="twitter:description" content="${escapeHtml(route.description)}" />`,
+    `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
-    `<script type="application/ld+json" data-vs-static-jsonld="true">${serializeSafeJsonLd(jsonLdPayload)}</script>`,
-  ].join('\n    ');
+    meta.publishedTime && `<meta property="article:published_time" content="${escapeHtml(meta.publishedTime)}" />`,
+    jsonLdScript(jsonLd.head, ' data-vs-static-jsonld="true"'),
+  ].filter(Boolean).join('\n    ');
 
   html = html.replace('</head>', () => `    ${headTags}\n  </head>`);
 
-  // Provide clean semantic <noscript> fallback inside #root for non-JS crawlers (never display:none cloaking)
-  const extraParagraphs = Array.isArray(route.bodyParagraphs)
-    ? route.bodyParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')
-    : '';
-  const navLinks = isDe
-    ? `<nav aria-label="Primary"><a href="/de/">Startseite</a> · <a href="/de/deploy">OCD Deploy</a> · <a href="/de/infrastructure">Infrastruktur</a> · <a href="/de/infrastructure/cloud">Cloud VPS</a> · <a href="/de/infrastructure/dedicated">Dedizierte Server</a> · <a href="/de/infrastructure/storage">SFTP Storage</a> · <a href="/de/guides">Guides</a> · <a href="/de/legal/imprint">Impressum</a> · <a href="/de/legal/privacy">Datenschutz</a></nav>`
-    : `<nav aria-label="Primary"><a href="/">Home</a> · <a href="/deploy">OCD Deploy</a> · <a href="/infrastructure">Infrastructure</a> · <a href="/infrastructure/cloud">Cloud VPS</a> · <a href="/infrastructure/dedicated">Dedicated Servers</a> · <a href="/infrastructure/storage">SFTP Storage</a> · <a href="/guides">Guides</a> · <a href="/legal/imprint">Imprint</a> · <a href="/legal/privacy">Privacy</a></nav>`;
-
-  const semanticFallback = `<div id="root"><noscript><main><h1>${escapeHtml(fullTitle)}</h1><p>${escapeHtml(route.description)}</p>${extraParagraphs}${navLinks}</main></noscript></div>`;
-  html = html.replace('<div id="root"></div>', () => semanticFallback);
-
-  return html;
+  // The page's own text for crawlers that do not run JavaScript (never display:none cloaking).
+  const content = rendered
+    ? `<main>${rendered.html}</main><footer>${rendered.footer}</footer>${jsonLdScript(jsonLd.noscript)}`
+    : fallbackContent(meta, isDe);
+  return html.replace('<div id="root"></div>', () => `<div id="root"><noscript>${content}</noscript></div>`);
 }
 
-function generateSitemapXml(routes) {
-  const lastmod = new Date().toISOString().slice(0, 10);
+/** @param {RouteMeta[]} routes Pages without a known date of change get no <lastmod>: a wrong one is worse than none. */
+export function generateSitemapXml(routes) {
   const urls = routes
+    // The German URL of an English-only page points elsewhere, so only the canonical one is listed.
+    .filter((r) => r.sitemap !== false && !r.noindex && !(r.singleLocale && getLocaleUrls(r.path).isDe))
     .map((r) => {
       const { enUrl, deUrl, canonicalUrl } = getLocaleUrls(r.path);
       return [
         '  <url>',
         `    <loc>${escapeHtml(canonicalUrl)}</loc>`,
-        `    <lastmod>${lastmod}</lastmod>`,
-        `    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />`,
-        `    <xhtml:link rel="alternate" hreflang="de" href="${escapeHtml(deUrl)}" />`,
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />`,
+        r.lastmod && `    <lastmod>${escapeHtml(r.lastmod.slice(0, 10))}</lastmod>`,
+        ...(r.singleLocale
+          ? []
+          : [
+              `    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />`,
+              `    <xhtml:link rel="alternate" hreflang="de" href="${escapeHtml(deUrl)}" />`,
+              `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />`,
+            ]),
         `    <priority>${r.priority || '0.5'}</priority>`,
         `    <changefreq>${r.changefreq || 'monthly'}</changefreq>`,
         '  </url>',
-      ].join('\n');
+      ].filter(Boolean).join('\n');
     })
     .join('\n');
 
@@ -1118,73 +898,61 @@ function generateSitemapXml(routes) {
   ].join('\n');
 }
 
-async function fetchDynamicBlogRoutes() {
-  const rawBase = (process.env.VITE_API_URL || '').trim();
-  const apiBase = rawBase.startsWith('http://') || rawBase.startsWith('https://')
-    ? rawBase
-    : 'https://api.vaultscope.de/api';
-  if (process.env.SKIP_SITEMAP_FETCH === '1') return [];
+/** @param {unknown} posts Response of GET /storefront/blog. */
+export function blogRoutes(posts) {
+  if (!Array.isArray(posts)) return [];
 
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1800);
-    const res = await fetch(`${apiBase.replace(/\/$/, '')}/storefront/blog`, {
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!res.ok) return [];
-    const posts = await res.json();
-    if (!Array.isArray(posts)) return [];
-
-    const dynamicRoutes = [];
-    for (const post of posts) {
-      if (typeof post?.slug !== 'string' || !/^[a-z0-9](?:[a-z0-9-]{0,126}[a-z0-9])?$/i.test(post.slug)) {
-        continue;
-      }
-      const isGuide =
-        post.visibility === 'unlisted' ||
-        post.visibility === 'guide' ||
-        post.is_unlisted === true ||
-        post.seo_only === true;
-      const basePath = isGuide
-        ? `/guides/${encodeURIComponent(post.slug)}`
-        : `/resources/blog/${encodeURIComponent(post.slug)}`;
-      const desc =
-        post.excerpt ||
-        (typeof post.content === 'string'
-          ? post.content.replace(/<[^>]+>/g, '').slice(0, 160)
-          : 'VaultScope technical article');
-      const bodyParagraphs =
-        typeof post.content === 'string'
-          ? [post.content.replace(/<[^>]+>/g, ' ').slice(0, 1200)]
-          : [];
-
-      dynamicRoutes.push({
-        path: basePath,
-        title: post.title || post.slug,
-        description: desc,
-        type: 'article',
-        priority: '0.8',
-        changefreq: 'monthly',
-        bodyParagraphs,
-      });
-      dynamicRoutes.push({
-        path: `/de${basePath}`,
-        title: post.title || post.slug,
-        description: desc,
-        type: 'article',
-        priority: '0.8',
-        changefreq: 'monthly',
-        bodyParagraphs,
-      });
+  const dynamicRoutes = [];
+  for (const post of posts) {
+    if (typeof post?.slug !== 'string' || !/^[a-z0-9](?:[a-z0-9-]{0,126}[a-z0-9])?$/i.test(post.slug)) {
+      continue;
     }
-    return dynamicRoutes;
-  } catch {
-    return [];
+    const isGuide =
+      post.visibility === 'unlisted' ||
+      post.visibility === 'guide' ||
+      post.is_unlisted === true ||
+      post.seo_only === true;
+    const basePath = isGuide
+      ? `/guides/${encodeURIComponent(post.slug)}`
+      : `/resources/blog/${encodeURIComponent(post.slug)}`;
+    const desc =
+      post.excerpt ||
+      (typeof post.content === 'string'
+        ? post.content.replace(/<[^>]+>/g, '').slice(0, 160)
+        : 'VaultScope technical article');
+    const bodyParagraphs =
+      typeof post.content === 'string'
+        ? [post.content.replace(/<[^>]+>/g, ' ').slice(0, 1200)]
+        : [];
+
+    dynamicRoutes.push({
+      path: basePath,
+      title: post.title || post.slug,
+      description: desc,
+      type: 'article',
+      priority: '0.8',
+      changefreq: 'monthly',
+      singleLocale: true,
+      lastmod: post.published_at,
+      bodyParagraphs,
+    });
+    dynamicRoutes.push({
+      path: `/de${basePath}`,
+      title: post.title || post.slug,
+      description: desc,
+      type: 'article',
+      priority: '0.8',
+      changefreq: 'monthly',
+      singleLocale: true,
+      lastmod: post.published_at,
+      bodyParagraphs,
+    });
   }
+  return dynamicRoutes;
 }
 
-async function generateSeoImages(routes) {
+async function generateSeoImages(routes, distDir) {
+  const seoTemplatePath = path.join(ROOT_DIR, 'public/assets/seo/seo-template.png');
   if (process.env.SKIP_SEO_IMAGES === '1') {
     console.log('[generate-static-pages] Skipping SEO image generation (SKIP_SEO_IMAGES=1).');
     return 0;
@@ -1208,13 +976,9 @@ async function generateSeoImages(routes) {
           throw new Error(`Refusing to write SEO image outside distDir: ${route.path}`);
         }
 
-        const fullTitle = route.title.includes('VaultScope')
-          ? route.title
-          : `${route.title} — VaultScope`;
-
         await renderSeoCard({
           eyebrow: formatRouteEyebrow(route.path),
-          title: fullTitle,
+          title: route.title,
           description: route.description,
           templatePath: seoTemplatePath,
           outPath: targetImage,
@@ -1232,58 +996,123 @@ async function generateSeoImages(routes) {
   return imageCount;
 }
 
-async function main() {
-  const dynamicRoutes = await fetchDynamicBlogRoutes();
+const sha1 = (text) => crypto.createHash('sha1').update(text).digest('hex');
+
+/** Reads public API data. Returns null when it is unavailable; `hashes` records what was read. */
+export async function readApi(apiBase, apiPath, hashes = {}) {
+  try {
+    const res = await fetch(`${apiBase}${apiPath}`, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const body = await res.text();
+    const data = JSON.parse(body);
+    hashes[apiPath] = sha1(body);
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+/** Renders the routes in a child process, so its memory is gone when it ends. */
+async function renderRoutes(routes, { apiBase, pauseRatio, timeoutMs }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vs-pages-'));
+  try {
+    const input = path.join(dir, 'in.json');
+    const output = path.join(dir, 'out.json');
+    fs.writeFileSync(input, JSON.stringify({ apiBase, pauseRatio, bundle: RENDER_BUNDLE, routes: routes.map((r) => r.path) }));
+    await promisify(execFile)(process.execPath, ['--max-old-space-size=224', RENDER_SCRIPT, input, output], {
+      env: { ...process.env, NODE_ENV: 'production' },
+      timeout: timeoutMs,
+    });
+    return JSON.parse(fs.readFileSync(output, 'utf8'));
+  } catch (err) {
+    console.warn(`[generate-static-pages] Page texts could not be rendered: ${err.message}`);
+    return { pages: {}, failures: Object.fromEntries(routes.map((r) => [r.path, 'renderer failed'])), hashes: {} };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Creates every file that depends on live data.
+ * `files` maps relative paths to contents; `failures` lists pages without rendered text, whose file
+ * is only a short stub; `data` holds the hashes of all API data that was used.
+ */
+export async function createSite({ template, llms, apiBase, pauseRatio = 0, timeoutMs = 10 * 60_000 }) {
+  const data = {};
+  const [posts, catalog, apps, games] = apiBase
+    ? await Promise.all(['/storefront/blog', '/storefront/catalog', '/storefront/ocd/apps', '/storefront/ocd/games'].map((p) => readApi(apiBase, p, data)))
+    : [];
+
   const seen = new Set();
-  const ALL_ROUTES = [...BASE_ROUTES, ...dynamicRoutes].filter((r) => {
-    if (seen.has(r.path)) return false;
-    seen.add(r.path);
-    return true;
+  const routes = [...BASE_ROUTES, ...blogRoutes(posts)].filter((r) => !seen.has(r.path) && seen.add(r.path));
+  const { pages, failures, hashes } = apiBase
+    ? await renderRoutes(routes, { apiBase, pauseRatio, timeoutMs })
+    : { pages: {}, failures: Object.fromEntries(routes.map((r) => [r.path, 'built offline'])), hashes: {} };
+
+  const resolved = routes.map((route) => resolveMeta(route, pages[route.path]));
+  const files = { 'sitemap.xml': generateSitemapXml(resolved) };
+  for (const route of routes) files[pageFile(route.path)] = generateHtml(template, route, pages[route.path]);
+  for (const [name, text] of Object.entries(llms)) files[name] = fillLiveBlocks(text, { catalog, apps, games });
+
+  // Data read earlier wins: if it changed in between, the next refresh notices the difference.
+  return { routes: resolved, files, failures, data: { ...hashes, ...data } };
+}
+
+export const pageFile = (routePath) => path.posix.join(routePath.slice(1), 'index.html');
+
+export function readLlmsTemplates() {
+  return Object.fromEntries(LLMS_FILES.map((name) => [name, fs.readFileSync(path.join(ROOT_DIR, 'public', name), 'utf8')]));
+}
+
+/** Writes through a temporary file so the web server never reads a half-written page. */
+export function writeFileInside(rootDir, relPath, contents) {
+  const target = path.resolve(rootDir, relPath);
+  if (!target.startsWith(path.resolve(rootDir) + path.sep)) throw new Error(`Refusing to write outside ${rootDir}: ${relPath}`);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(`${target}.tmp`, contents, 'utf8');
+  fs.renameSync(`${target}.tmp`, target);
+}
+
+/** Pages are rendered with live data by default; SKIP_SITEMAP_FETCH=1 builds offline with short stubs. */
+function buildApiBase() {
+  if (process.env.SKIP_SITEMAP_FETCH === '1') return null;
+  const configured = (process.env.VITE_API_URL || '').trim();
+  return (/^https?:\/\//.test(configured) ? configured : 'https://api.vaultscope.de/api').replace(/\/$/, '');
+}
+
+async function main() {
+  const distDir = path.join(ROOT_DIR, 'dist');
+  const indexHtmlPath = path.join(distDir, 'index.html');
+  if (!fs.existsSync(indexHtmlPath)) {
+    console.error(`[generate-static-pages] index.html not found at ${indexHtmlPath}. Run vite build first.`);
+    process.exit(1);
+  }
+  const shellPath = path.join(distDir, APP_SHELL);
+  // On a second run index.html is already the generated homepage; the shell is still pristine.
+  if (!fs.existsSync(shellPath)) fs.copyFileSync(indexHtmlPath, shellPath);
+
+  console.log('[generate-static-pages] Rendering public pages for crawlers...');
+  const { routes, files, failures, data } = await createSite({
+    template: fs.readFileSync(shellPath, 'utf8'),
+    llms: readLlmsTemplates(),
+    apiBase: buildApiBase(),
   });
+  for (const [file, contents] of Object.entries(files)) writeFileInside(distDir, file, contents);
+  const stubs = Object.entries(failures);
+  if (stubs.length === routes.length) console.warn(`[generate-static-pages] All pages are short stubs: ${stubs[0][1]}.`);
+  else for (const [route, reason] of stubs) console.warn(`[generate-static-pages] Short stub for ${route}: ${reason}`);
 
-  console.log(`[generate-static-pages] Pre-generating ${ALL_ROUTES.length} static HTML pages for SEO & social embeds...`);
+  const imageCount = await generateSeoImages(routes, distDir);
 
-  let count = 0;
-  for (const route of ALL_ROUTES) {
-    const generatedHtml = generateHtml(route);
-
-    if (route.path === '/') {
-      fs.writeFileSync(indexHtmlPath, generatedHtml, 'utf8');
-      count++;
-      continue;
-    }
-
-    const relPath = route.path.replace(/^\//, '');
-    const resolvedDistRoot = path.resolve(distDir);
-    const targetDir = path.resolve(distDir, relPath);
-    if (!targetDir.startsWith(resolvedDistRoot + path.sep)) {
-      throw new Error(`Refusing to write route outside distDir: ${route.path}`);
-    }
-    fs.mkdirSync(targetDir, { recursive: true });
-
-    const targetFile = path.join(targetDir, 'index.html');
-    fs.writeFileSync(targetFile, generatedHtml, 'utf8');
-    count++;
-  }
-
-  const imageCount = await generateSeoImages(ALL_ROUTES);
-
-  const manifest = {};
-  for (const route of ALL_ROUTES) {
-    manifest[route.path] = {
-      title: route.title.includes('VaultScope') ? route.title : `${route.title} — VaultScope`,
-      description: route.description,
-      type: route.type || 'website',
-    };
-  }
+  const manifest = Object.fromEntries(routes.map(({ path: p, title, description, type }) => [p, { title, description, type }]));
   fs.writeFileSync(path.join(distDir, 'seo-routes.json'), JSON.stringify(manifest, null, 2), 'utf8');
-
-  const sitemapXml = generateSitemapXml(ALL_ROUTES);
-  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+  // Without complete pages there is no valid state, so a fresh container renders them itself.
+  if (stubs.length === 0) fs.writeFileSync(BUILD_STATE_PATH, JSON.stringify({ data }), 'utf8');
+  else fs.rmSync(BUILD_STATE_PATH, { force: true });
 
   console.log(
-    `[generate-static-pages] Successfully generated ${count} HTML pages, ${imageCount} SEO PNG cards, seo-routes.json, and dist/sitemap.xml!`,
+    `[generate-static-pages] Wrote ${routes.length} HTML pages (${stubs.length} as short stubs), ${imageCount} SEO PNG cards, seo-routes.json and sitemap.xml.`,
   );
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) await main();

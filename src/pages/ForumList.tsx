@@ -104,7 +104,7 @@ export function ForumList() {
       <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pb-24">
         <PageHero
           breadcrumbs={[
-            { label: 'Resources', href: '/docs' },
+            { label: 'Resources', href: 'https://docs.vaultscope.de' },
             { label: 'Forum' },
           ]}
           title="Technical Forum & Architecture"
@@ -132,7 +132,7 @@ export function ForumList() {
             </a>
 
             <LocaleLink
-              to="/docs"
+              to="https://docs.vaultscope.de"
               className="pt-4 border-t border-[var(--line)] hover:border-[var(--accent-bright)] transition-colors group flex flex-col justify-between space-y-2"
             >
               <div className="flex items-center justify-between">

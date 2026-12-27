@@ -156,7 +156,7 @@ export function BlogList() {
       <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pb-24">
         <PageHero
           breadcrumbs={[
-            { label: 'Resources', href: '/docs' },
+            { label: 'Resources', href: 'https://docs.vaultscope.de' },
             { label: 'Blog' },
           ]}
           title="News, Guides & Updates"
@@ -255,7 +255,7 @@ export function BlogList() {
               </div>
               <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                 <LocaleLink
-                  to="/docs"
+                  to="https://docs.vaultscope.de"
                   className="px-4 py-2 border border-[var(--line)] text-xs font-mono text-[var(--text)] hover:border-[var(--accent-bright)] transition-colors"
                 >
                   Explore Documentation
@@ -479,7 +479,7 @@ export function BlogList() {
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <LocaleLink
-                to="/docs"
+                to="https://docs.vaultscope.de"
                 className="px-4 py-2 border border-[var(--line)] text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--accent-bright)] transition-colors"
               >
                 Docs

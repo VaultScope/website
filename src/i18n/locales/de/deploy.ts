@@ -1,7 +1,7 @@
 import type { Translations } from '../en';
 
 export const deploy: Translations['deploy'] = {
-  title: 'One-Click Deploy (OCD) — VaultScope',
+  title: 'Docker- & App-Hosting in Deutschland — VaultScope',
   metaDescription:
     'VaultScope One-Click Deploy (OCD) – Anwendungen auf verwalteter Infrastruktur und eigenen Servern deployen, verwalten und migrieren – ohne Vendor-Lock-in.',
   eyebrow: 'ONE-CLICK DEPLOY (OCD)',
@@ -245,7 +245,7 @@ export const deploy: Translations['deploy'] = {
     tiers: {
       starter: {
         badge: 'Einstieg',
-        summary: 'Leichtgewichtige Apps, persönliche Sandboxes & verifizierte Starter-Workloads (Nodvard Deck, Uptime Kuma, Forgejo, PocketBase).',
+        summary: 'Leichtgewichtige Apps, persönliche Sandboxes & verifizierte Starter-Workloads (WordPress, Nodvard Deck, Uptime Kuma, Forgejo, PocketBase).',
         highlight: 'Verifizierte Starter+-Vorlagen · €2.49 / Mo.',
       },
       standard: {

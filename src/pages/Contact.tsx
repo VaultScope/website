@@ -143,7 +143,7 @@ export const Contact = () => {
                 icon: BookOpen,
                 label: t.contactPage.links.documentation.label,
                 desc: t.contactPage.links.documentation.desc,
-                href: '/docs',
+                href: 'https://docs.vaultscope.de',
                 external: false,
               },
               {

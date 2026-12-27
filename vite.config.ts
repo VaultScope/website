@@ -3,29 +3,9 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { sentryVitePlugin } from '@sentry/bundler-plugins/vite'
-import type { Plugin } from 'vite'
-import { docsIndexPayload } from './src/pages/docs/search/docsIndex'
-
-/** Publishes the docs search index as /docs-index.json (used by the Vi Discord bot). */
-function docsIndexJson(): Plugin {
-  const file = 'docs-index.json';
-  return {
-    name: 'vaultscope-docs-index-json',
-    configureServer(server) {
-      server.middlewares.use(`/${file}`, (_req, res) => {
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-store');
-        res.end(JSON.stringify(docsIndexPayload()));
-      });
-    },
-    generateBundle() {
-      this.emitFile({ type: 'asset', fileName: file, source: JSON.stringify(docsIndexPayload()) });
-    },
-  };
-}
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const listmonkUrl = env.VITE_LISTMONK_URL || 'https://sub.vaultscope.de';
 
@@ -33,14 +13,15 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      docsIndexJson(),
       sentryVitePlugin({
         org: 'vaultscope-3x',
         project: 'vaultscope-storefront',
         authToken: env.SENTRY_AUTH_TOKEN,
-        disable: !env.SENTRY_AUTH_TOKEN,
+        // The SSR bundle only feeds scripts/render-pages.mjs; its source maps are not needed in Sentry.
+        disable: !env.SENTRY_AUTH_TOKEN || isSsrBuild,
       }),
     ],
+    build: { copyPublicDir: !isSsrBuild },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

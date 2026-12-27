@@ -46,7 +46,7 @@ export const InfrastructureOverview = () => {
     {
       id: 'dedicated',
       title: t.infrastructureOverview.dedicated.title,
-      beta: true,
+      beta: false,
       href: '/infrastructure/dedicated/',
       cta: t.infrastructureOverview.dedicated.cta,
       desc: t.infrastructureOverview.dedicated.desc,
@@ -94,7 +94,7 @@ export const InfrastructureOverview = () => {
     {
       id: 'odp',
       title: 'One-Click Deploy (OCD)',
-      beta: true,
+      beta: false,
       href: '/deploy',
       cta: isDe ? 'OCD ansehen' : 'Explore OCD',
       desc: isDe
@@ -119,7 +119,7 @@ export const InfrastructureOverview = () => {
     {
       id: 'game',
       title: isDe ? 'Gameserver' : 'Game Servers',
-      beta: true,
+      beta: false,
       href: '/infrastructure/gameservers/',
       cta: isDe ? 'Gameserver ansehen' : 'Explore Game Servers',
       desc: isDe
@@ -195,7 +195,7 @@ export const InfrastructureOverview = () => {
         {
           name: 'Dedizierte Server',
           href: '/infrastructure/dedicated/',
-          beta: true,
+          beta: false,
           isolation: 'Single\u2011Tenant Physische Hardware',
           storage: 'Dediziertes RAID / ZFS',
           accessLines: ['Root SSH, IPMI / KVM', 'Ungeteilter Port'],
@@ -215,7 +215,7 @@ export const InfrastructureOverview = () => {
         {
           name: 'One-Click Deploy (OCD)',
           href: '/deploy',
-          beta: true,
+          beta: false,
           isolation: 'OCI-Container & Bridge-Netzwerk',
           storage: 'Persistente Volumes',
           accessLines: ['Automatisches HTTPS', 'Compose-Export'],
@@ -247,7 +247,7 @@ export const InfrastructureOverview = () => {
         {
           name: 'Dedicated Servers',
           href: '/infrastructure/dedicated/',
-          beta: true,
+          beta: false,
           isolation: 'Single\u2011Tenant Physical Hardware',
           storage: 'Dedicated RAID / ZFS',
           accessLines: ['Root SSH, IPMI / KVM', 'Unshared Port'],
@@ -267,7 +267,7 @@ export const InfrastructureOverview = () => {
         {
           name: 'One-Click Deploy (OCD)',
           href: '/deploy',
-          beta: true,
+          beta: false,
           isolation: 'OCI Containers & Bridge Mesh',
           storage: 'Persistent Volumes',
           accessLines: ['Automated HTTPS', 'Compose Export'],

@@ -106,8 +106,16 @@ services:
     container_name: vaultscope-storefront
     restart: always
 
+    environment:
+      # Optional: reports new and changed public pages to Bing and other IndexNow engines
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+
     ports:
       - "127.0.0.1:${STOREFRONT_PORT:-3000}:3000"
+
+    volumes:
+      # Remembers which pages IndexNow already knows
+      - storefront_data:/data
 
     networks:
       - vaultscope-prod
@@ -197,4 +205,6 @@ networks:
 
 volumes:
   uploads_data:
+    driver: local
+  storefront_data:
     driver: local

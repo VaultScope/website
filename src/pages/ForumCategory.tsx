@@ -373,7 +373,7 @@ export function ForumCategory() {
                   <span>Start First Discussion</span>
                 </button>
                 <LocaleLink
-                  to="/docs"
+                  to="https://docs.vaultscope.de"
                   className="px-4 py-2 border border-[var(--line)] font-mono text-xs text-[var(--text-muted)] hover:border-[var(--accent-bright)] transition-colors"
                 >
                   View Documentation

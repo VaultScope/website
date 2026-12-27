@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { PressKit } from './PressKit';
+import { DEPLOY_BUTTONS, buildDeployButtonSnippet } from '../lib/deployButton';
 import { renderWithI18n } from '../test/utils';
 import { buildUncompressedZip } from '../lib/zipBundle';
 
@@ -65,6 +66,38 @@ describe('PressKit page', () => {
       screen.getByRole('heading', { level: 1, name: /Offizielle Logos, Farben & Medien-Assets\./i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Offizielle Markenfarben/i)).toBeInTheDocument();
+  });
+
+  it('builds README snippets with an empty link by default and keeps pasted links from breaking them', () => {
+    const button = DEPLOY_BUTTONS[0];
+    expect(buildDeployButtonSnippet(button, 'markdown')).toBe(
+      '[![Deploy on VaultScope OCD](https://vaultscope.de/assets/dev-buttons/deploy-on-ocd.png)]()',
+    );
+    expect(buildDeployButtonSnippet(button, 'markdown', ' https://example.com/a (b) ')).toBe(
+      '[![Deploy on VaultScope OCD](https://vaultscope.de/assets/dev-buttons/deploy-on-ocd.png)](https://example.com/a%20%28b%29)',
+    );
+    expect(buildDeployButtonSnippet(button, 'html', 'https://x.dev/"><script>')).toBe(
+      '<a href="https://x.dev/%22%3E%3Cscript%3E"><img src="https://vaultscope.de/assets/dev-buttons/deploy-on-ocd@2x.png" alt="Deploy on VaultScope OCD" height="40"></a>',
+    );
+  });
+
+  it('lets people pick a deploy button, switch format, add a link and copy the snippet', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    renderPressKit();
+
+    expect(screen.getByRole('radio', { name: /Deploy on OCD/i })).toBeChecked();
+    const snippet = screen.getByTestId('deploy-button-snippet');
+    expect(snippet.textContent).toMatch(/^\[!\[Deploy on VaultScope OCD\]\(.+deploy-on-ocd\.png\)\]\(\)$/);
+
+    fireEvent.change(screen.getByLabelText(/Link \(optional\)/i), { target: { value: 'https://github.com/me/app' } });
+    expect(snippet.textContent).toContain('](https://github.com/me/app)');
+
+    fireEvent.click(screen.getByRole('button', { name: 'HTML' }));
+    expect(snippet.textContent).toContain('<a href="https://github.com/me/app"><img src=');
+
+    fireEvent.click(screen.getByRole('button', { name: /Copy snippet/i }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(snippet.textContent));
   });
 
   it('creates a valid PKZIP archive via buildUncompressedZip', async () => {
