@@ -37,10 +37,10 @@ describe('ReportOther', () => {
     expect(screen.getByText('Submit Report')).toBeDefined();
   });
 
-  it('shows success message after submission', () => {
+  it('says that the report waits in the email program', () => {
     renderComponent();
     const form = screen.getByText('Submit Report').closest('form')!;
     fireEvent.submit(form);
-    expect(screen.getByText(/report has been submitted successfully/)).toBeDefined();
+    expect(screen.getByText(/report is ready in your email program/)).toBeDefined();
   });
 });

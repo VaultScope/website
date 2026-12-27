@@ -1,15 +1,12 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { t } from '../i18n/pair';
+import { Btn } from './site';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
-const WIDTH: Record<ModalSize, string> = {
-  sm: 'max-w-md',
-  md: 'max-w-xl',
-  lg: 'max-w-3xl',
-  xl: 'max-w-6xl',
-};
+const WIDTH: Record<ModalSize, number> = { sm: 460, md: 600, lg: 800, xl: 1160 };
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -21,13 +18,14 @@ export interface ModalProps {
   onClose: () => void;
   title: ReactNode;
   description?: ReactNode;
-  icon?: ReactNode;
   children: ReactNode;
   /** Sticky action row below the scrollable body. */
   footer?: ReactNode;
   size?: ModalSize;
   /** While true, Escape, the backdrop and the close button do nothing (e.g. during a request). */
   busy?: boolean;
+  /** Only the buttons in it close it: for what is shown a single time. */
+  stays?: boolean;
   /** Extra classes for the scrollable body. */
   bodyClassName?: string;
 }
@@ -41,22 +39,23 @@ export function Modal({
   onClose,
   title,
   description,
-  icon,
   children,
   footer,
   size = 'md',
   busy = false,
+  stays = false,
   bodyClassName = '',
 }: ModalProps) {
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
-  const busyRef = useRef(busy);
+  const held = busy || stays;
+  const busyRef = useRef(held);
 
   useEffect(() => {
     closeRef.current = onClose;
-    busyRef.current = busy;
+    busyRef.current = held;
   });
 
   useEffect(() => {
@@ -112,59 +111,38 @@ export function Modal({
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div
-      className="vs-dialog-backdrop fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-[var(--bg-overlay)] backdrop-blur-[2px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
-      }}
-    >
+    // The design hangs on these two classes, and this stands outside of the page's own.
+    <div className="site dash">
       <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={description ? descId : undefined}
-        tabIndex={-1}
-        className={`vs-dialog-panel w-full ${WIDTH[size]} max-h-[92dvh] sm:max-h-[86dvh] flex flex-col bg-[var(--bg-menu)] border border-[var(--line-control)] rounded-t-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] outline-none`}
+        className="d-veil"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget && !held) onClose();
+        }}
       >
-        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-[var(--line)] shrink-0">
-          <div className="flex items-start gap-3 min-w-0">
-            {icon && (
-              <div className="mt-0.5 w-8 h-8 shrink-0 rounded-md border border-[var(--line)] bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--fg-muted)]">
-                {icon}
-              </div>
-            )}
-            <div className="min-w-0 space-y-0.5">
-              <h2 id={titleId} className="text-[15px] font-semibold tracking-tight text-[var(--fg)]">
-                {title}
-              </h2>
-              {description && (
-                <p id={descId} className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                  {description}
-                </p>
-              )}
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          aria-describedby={description ? descId : undefined}
+          tabIndex={-1}
+          className="d-dialog"
+          style={{ '--w': `${WIDTH[size]}px` } as CSSProperties}
+        >
+          <header>
+            <div>
+              <h2 id={titleId}>{title}</h2>
+              {description && <p id={descId}>{description}</p>}
             </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            disabled={busy}
-            className="shrink-0 -mr-1.5 p-1.5 rounded-md text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <X className="w-4 h-4" />
-          </button>
+            {!stays && (
+              <button type="button" className="s-icon" aria-label={t('Close', 'Schließen')} onClick={onClose} disabled={busy}>
+                <X aria-hidden="true" />
+              </button>
+            )}
+          </header>
+          <div data-modal-body className={`d-dialog-in ${bodyClassName}`}>{children}</div>
+          {footer && <footer>{footer}</footer>}
         </div>
-
-        <div data-modal-body className={`flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-5 ${bodyClassName}`}>
-          {children}
-        </div>
-
-        {footer && (
-          <div className="shrink-0 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 px-5 sm:px-6 py-3.5 border-t border-[var(--line)] bg-[var(--bg-surface)] rounded-b-[var(--radius-lg)]">
-            {footer}
-          </div>
-        )}
       </div>
     </div>,
     document.body,
@@ -202,31 +180,19 @@ export function ConfirmModal({
       busy={busy}
       footer={
         <>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            className="h-9 px-3.5 rounded-md border border-[var(--line)] text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--line-strong)] transition-colors cursor-pointer disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            data-autofocus
-            onClick={onConfirm}
-            disabled={busy}
-            className={
-              danger
-                ? 'h-9 px-3.5 rounded-md border border-[var(--err-border)] bg-[var(--err-bg)] text-[var(--err)] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50'
-                : 'vs-btn-primary h-9 px-3.5 text-xs rounded-md disabled:opacity-50'
-            }
-          >
-            {busy ? busyLabel ?? confirmLabel : confirmLabel}
-          </button>
+          {/* Whoever only presses Enter changes nothing that can't be undone. */}
+          <button type="button" data-autofocus={danger || undefined} onClick={onClose} disabled={busy} className="vs-btn-secondary s-btn">{t('Cancel', 'Abbrechen')}</button>
+          {danger ? (
+            <button type="button" onClick={onConfirm} disabled={busy} className="vs-btn-secondary s-btn" data-danger>
+              {busy ? busyLabel ?? confirmLabel : confirmLabel}
+            </button>
+          ) : (
+            <Btn onClick={onConfirm} disabled={busy}>{busy ? busyLabel ?? confirmLabel : confirmLabel}</Btn>
+          )}
         </>
       }
     >
-      <div className="text-[13px] text-[var(--fg-secondary)] leading-relaxed">{children}</div>
+      <div className="s-dim">{children}</div>
     </Modal>
   );
 }

@@ -1,6 +1,6 @@
-import { Mail } from 'lucide-react';
 import { useLanguage } from '../i18n';
 import { PageHero } from '../components/Shared';
+import { Band, Btn, Facts, Section } from '../components/site';
 import { SeoHead } from '../components/SeoHead';
 
 export const PartnersNew = () => {
@@ -31,9 +31,9 @@ export const PartnersNew = () => {
 
   const who = isDe
     ? [
-        { title: 'Content Creator', desc: 'Du erstellst Videos, Streams, Artikel oder Tutorials rund um Hosting, Self-Hosting oder Entwicklung.' },
-        { title: 'Entwickler', desc: 'Du baust Tools, Bibliotheken oder Anwendungen, die mit VaultScope-Diensten zusammenpassen.' },
-        { title: 'Projekte', desc: 'Du betreibst ein Open-Source-Projekt oder eine Community, die von unserer Infrastruktur profitieren kann.' },
+        { title: 'Content Creator', desc: 'Sie erstellen Videos, Streams, Artikel oder Tutorials rund um Hosting, Self-Hosting oder Entwicklung.' },
+        { title: 'Entwickler', desc: 'Sie bauen Tools, Bibliotheken oder Anwendungen, die mit VaultScope-Diensten zusammenpassen.' },
+        { title: 'Projekte', desc: 'Sie betreiben ein Open-Source-Projekt oder eine Community, die von unserer Infrastruktur profitieren kann.' },
       ]
     : [
         { title: 'Content Creators', desc: 'You make videos, streams, articles, or tutorials about hosting, self-hosting, or development.' },
@@ -42,7 +42,7 @@ export const PartnersNew = () => {
       ];
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
+    <>
       <SeoHead
         title={isDe ? 'Partner werden — VaultScope' : 'Become a Partner — VaultScope'}
         description={
@@ -65,91 +65,41 @@ export const PartnersNew = () => {
             ? 'Wir arbeiten mit Menschen und Projekten zusammen, bei denen beide Seiten etwas davon haben. Jede Partnerschaft wird einzeln entschieden. Auf dieser Seite steht, wie.'
             : 'We work with people and projects where both sides gain something. Every partnership is decided individually. This page explains how.'
         }
-        align="left"
       />
 
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
-        <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          <div className="lg:col-span-4 space-y-2.5">
-            <h2 className="text-display-m text-[var(--fg)]">
-              {isDe ? 'Zwei Fragen.' : 'Two questions.'}
-            </h2>
-          </div>
-          <div className="lg:col-span-8 divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
-            {criteria.map((c) => (
-              <div key={c.title} className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3 items-baseline">
-                <h3 className="sm:col-span-4 text-base font-semibold text-[var(--fg)]">{c.title}</h3>
-                <p className="sm:col-span-8 text-sm text-[var(--fg-secondary)] leading-relaxed">{c.desc}</p>
-              </div>
-            ))}
-          </div>
+      <Section title={isDe ? 'Zwei Fragen' : 'Two questions'}>
+        <Facts min={380} items={criteria.map((c) => ({ title: c.title, text: c.desc }))} />
+      </Section>
+      <Section title={isDe ? 'Mit wem wir arbeiten' : 'Who we work with'}>
+        <Facts items={who.map((w) => ({ title: w.title, text: w.desc }))} />
+      </Section>
+      <Section title={isDe ? 'Bis zu 15\u00a0% Beteiligung' : 'Up to 15% revenue share'}>
+        <div className="s-cols" style={{ '--col': '380px' } as React.CSSProperties}>
+          <p>
+            {isDe
+              ? 'Wenn eine Partnerschaft eine Umsatzbeteiligung enthält, liegt sie bei bis zu 15 %. Die genaue Höhe, falls es eine gibt, legen wir nach Prüfung im Einzelfall fest.'
+              : 'If a partnership includes a revenue share, it is up to 15%. The exact amount, if any, is decided case by case after we review your request.'}
+          </p>
+          <p>
+            {isDe
+              ? 'Eine Anfrage ist keine Zusage. Wir können keine Partnerschaft, keine Konditionen und keinen Zeitplan im Voraus garantieren.'
+              : 'Sending a request is not a commitment. We cannot guarantee a partnership, specific terms, or a timeline in advance.'}
+          </p>
         </div>
-      </section>
-
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
-        <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          <div className="lg:col-span-4 space-y-2.5">
-            <h2 className="text-display-m text-[var(--fg)]">
-              {isDe ? 'Creator, Entwickler, Projekte.' : 'Creators, developers, projects.'}
-            </h2>
-          </div>
-          <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-            {who.map((w) => (
-              <div key={w.title} className="space-y-2">
-                <h3 className="text-lg font-semibold text-[var(--fg)]">{w.title}</h3>
-                <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">{w.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 lg:py-24 border-b border-[var(--line)]">
-        <div className="vs-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          <div className="lg:col-span-4 space-y-2.5">
-            <h2 className="text-display-m text-[var(--fg)]">
-              {isDe ? 'Bis zu 15 %.' : 'Up to 15%.'}
-            </h2>
-          </div>
-          <div className="lg:col-span-8 space-y-4 max-w-[64ch]">
-            <p className="text-body-m text-[var(--fg-secondary)]">
-              {isDe
-                ? 'Wenn eine Partnerschaft eine Umsatzbeteiligung enthält, liegt sie bei bis zu 15 %. Die genaue Höhe, falls es eine gibt, legen wir nach Prüfung im Einzelfall fest.'
-                : 'If a partnership includes a revenue share, it is up to 15%. The exact amount, if any, is decided case by case after we review your request.'}
-            </p>
-            <p className="text-body-m text-[var(--fg-secondary)]">
-              {isDe
-                ? 'Eine Anfrage ist keine Zusage. Wir können keine Partnerschaft, keine Konditionen und keinen Zeitplan im Voraus garantieren.'
-                : 'Sending a request is not a commitment. We cannot guarantee a partnership, specific terms, or a timeline in advance.'}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 lg:py-24">
-        <div className="vs-container flex flex-col sm:flex-row sm:items-center justify-between gap-8">
-          <div className="max-w-[58ch]">
-            <h2 className="text-display-m text-[var(--fg)] mb-2.5">
-              {isDe ? 'Interesse?' : 'Interested?'}
-            </h2>
-            <p className="text-body-m text-[var(--fg-secondary)]">
-              {isDe
-                ? 'Schreib uns, wer du bist, woran du arbeitest und was du dir von einer Zusammenarbeit vorstellst.'
-                : 'Tell us who you are, what you work on, and what you have in mind for a collaboration.'}
-            </p>
-          </div>
-          <a
-            href={`mailto:partner@vaultscope.de?subject=${encodeURIComponent(
-              isDe ? 'Partnerschaftsanfrage' : 'Partnership request',
-            )}`}
-            className="vs-btn-primary px-6 shrink-0"
-          >
-            <Mail className="w-4 h-4" aria-hidden="true" />
-            <span>partner@vaultscope.de</span>
-          </a>
-        </div>
-      </section>
-    </div>
+      </Section>
+      <Section>
+        <Band
+          title={isDe ? 'Interesse?' : 'Interested?'}
+          text={
+            isDe
+              ? 'Schreiben Sie uns, wer Sie sind, woran Sie arbeiten und was Sie sich von einer Zusammenarbeit vorstellen.'
+              : 'Tell us who you are, what you work on, and what you have in mind for a collaboration.'
+          }
+        >
+          <Btn href={`mailto:partner@vaultscope.de?subject=${encodeURIComponent(isDe ? 'Partnerschaftsanfrage' : 'Partnership request')}`}>partner@vaultscope.de</Btn>
+        </Band>
+      </Section>
+    </>
   );
 };
 

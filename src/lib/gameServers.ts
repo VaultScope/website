@@ -98,9 +98,9 @@ export function gameName(id: string): string {
 export function groupGameTypes(types: GameType[]): { id: string; name: string; types: GameType[] }[] {
   const order = new Map(GAMES.map((g, i) => [g.id, i]));
   const groups = new Map<string, GameType[]>();
-  for (const t of types) {
-    const id = t.game?.game || 'other';
-    groups.set(id, [...(groups.get(id) ?? []), t]);
+  for (const type of types) {
+    const id = type.game?.game || 'other';
+    groups.set(id, [...(groups.get(id) ?? []), type]);
   }
   return [...groups.entries()]
     .sort(([a], [b]) => (order.get(a) ?? 99) - (order.get(b) ?? 99))

@@ -31,6 +31,8 @@ export default defineConfig(({ mode, isSsrBuild }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: './src/test/setup.ts',
+      // Nothing listens there. On port 3000, an API that happens to run on this computer decides how tests end.
+      env: { VITE_API_URL: 'http://localhost:9/api' },
       exclude: ['**/node_modules/**', '**/e2e/**', '**/dist/**'],
     },
     server: {
@@ -65,7 +67,12 @@ export default defineConfig(({ mode, isSsrBuild }) => {
         '/uploads': {
           target: 'http://localhost:3000',
           changeOrigin: true,
-        }
+        },
+        // Where MCP clients read how signing in works. In production, the Caddyfile does the same.
+        '/.well-known/oauth-authorization-server': {
+          target: 'http://localhost:3000',
+          changeOrigin: true,
+        },
       }
     }
   }

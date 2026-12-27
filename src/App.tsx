@@ -3,7 +3,9 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import * as Sentry from '@sentry/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { Navbar, Footer } from './components/Shared';
-import { AtmosphericBackdrop } from './components/AtmosphericBackdrop';
+import { SiteMotion } from './components/site';
+import { useSmoothScroll } from './lib/smoothScroll';
+import './site.css';
 import { ConsentBanner } from './components/ConsentBanner';
 import { LanguageProvider, useLanguage } from './i18n';
 import { ToastProvider } from './components/Toast';
@@ -71,35 +73,28 @@ const Roadmap      = lazyWithRetry(() => import('./pages/Roadmap').then(m => ({ 
 
 // ─── Dashboard Routes ────────────────────────────────────────────────────────
 const DashboardLayout = lazyWithRetry(() => import('./pages/dashboard/Layout').then(m => ({ default: m.DashboardLayout })));
-const DashboardOverview = lazyWithRetry(() => import('./pages/dashboard/Overview').then(m => ({ default: m.DashboardOverview })));
-const DashboardOrders = lazyWithRetry(() => import('./pages/dashboard/Orders').then(m => ({ default: m.DashboardOrders })));
+const Services = lazyWithRetry(() => import('./pages/dashboard/Services').then(m => ({ default: m.Services })));
+const Billing = lazyWithRetry(() => import('./pages/dashboard/Billing').then(m => ({ default: m.Billing })));
+const Paid = lazyWithRetry(() => import('./pages/dashboard/Paid').then(m => ({ default: m.Paid })));
 const NewService = lazyWithRetry(() => import('./pages/dashboard/NewService').then(m => ({ default: m.NewService })));
 
-const VpsList = lazyWithRetry(() => import('./pages/dashboard/VpsList').then(m => ({ default: m.VpsList })));
-const VpsDetail = lazyWithRetry(() => import('./pages/dashboard/VpsDetail').then(m => ({ default: m.VpsDetail })));
-const DsList = lazyWithRetry(() => import('./pages/dashboard/DsList').then(m => ({ default: m.DsList })));
-const DsDetail = lazyWithRetry(() => import('./pages/dashboard/DsDetail').then(m => ({ default: m.DsDetail })));
-const OdpList = lazyWithRetry(() => import('./pages/dashboard/OdpList').then(m => ({ default: m.OdpList })));
-const OdpDetail = lazyWithRetry(() => import('./pages/dashboard/OdpDetail').then(m => ({ default: m.OdpDetail })));
-const GameServersList = lazyWithRetry(() => import('./pages/dashboard/GameServersList').then(m => ({ default: m.GameServersList })));
-const SftpStorage = lazyWithRetry(() => import('./pages/dashboard/SftpStorage').then(m => ({ default: m.default })));
+const ServerDetail = lazyWithRetry(() => import('./pages/dashboard/ServerDetail').then(m => ({ default: m.ServerDetail })));
+const AppDetail = lazyWithRetry(() => import('./pages/dashboard/AppDetail').then(m => ({ default: m.AppDetail })));
+const StorageDetail = lazyWithRetry(() => import('./pages/dashboard/StorageDetail').then(m => ({ default: m.StorageDetail })));
 
-const SupportList = lazyWithRetry(() => import('./pages/dashboard/SupportList').then(m => ({ default: m.SupportList })));
-const SupportDetail = lazyWithRetry(() => import('./pages/dashboard/SupportDetail').then(m => ({ default: m.SupportDetail })));
-const ApiKeys = lazyWithRetry(() => import('./pages/dashboard/ApiKeys').then(m => ({ default: m.ApiKeys })));
+const Tickets = lazyWithRetry(() => import('./pages/dashboard/support/Tickets').then(m => ({ default: m.Tickets })));
+const NewTicket = lazyWithRetry(() => import('./pages/dashboard/support/NewTicket').then(m => ({ default: m.NewTicket })));
+const Ticket = lazyWithRetry(() => import('./pages/dashboard/support/Ticket').then(m => ({ default: m.Ticket })));
+const Keys = lazyWithRetry(() => import('./pages/dashboard/keys/Keys').then(m => ({ default: m.Keys })));
 const DashboardCheckout = lazyWithRetry(() => import('./pages/dashboard/Checkout').then(m => ({ default: m.Checkout })));
 
-const ProfileLayout = lazyWithRetry(() => import('./pages/dashboard/profile/Layout').then(m => ({ default: m.ProfileLayout })));
-const ProfileAccount = lazyWithRetry(() => import('./pages/dashboard/profile/Account').then(m => ({ default: m.ProfileAccount })));
+const Account = lazyWithRetry(() => import('./pages/dashboard/account/Account').then(m => ({ default: m.Account })));
+const Security = lazyWithRetry(() => import('./pages/dashboard/account/Security').then(m => ({ default: m.Security })));
+const Activity = lazyWithRetry(() => import('./pages/dashboard/Activity').then(m => ({ default: m.Activity })));
 const OcdLogin = lazyWithRetry(() => import('./pages/dashboard/OcdLogin').then(m => ({ default: m.OcdLogin })));
-const DiscordCallback = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordCallback })));
-const DiscordLinkStart = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordLinkStart })));
-const DiscordLinkRedirect = lazyWithRetry(() => import('./pages/dashboard/Discord').then(m => ({ default: m.DiscordLinkRedirect })));
-const ProfileSecurity = lazyWithRetry(() => import('./pages/dashboard/profile/Subpages').then(m => ({ default: m.ProfileSecurity })));
-const ProfileBillingPage = lazyWithRetry(() => import('./pages/dashboard/profile/Subpages').then(m => ({ default: m.ProfileBillingPage })));
-const ProfilePreferences = lazyWithRetry(() => import('./pages/dashboard/profile/Subpages').then(m => ({ default: m.ProfilePreferences })));
-const ProfilePrivacy = lazyWithRetry(() => import('./pages/dashboard/profile/Subpages').then(m => ({ default: m.ProfilePrivacy })));
-const ProfileLogs = lazyWithRetry(() => import('./pages/dashboard/profile/Logs').then(m => ({ default: m.ProfileLogs })));
+const DiscordCallback = lazyWithRetry(() => import('./pages/DiscordLink').then(m => ({ default: m.DiscordCallback })));
+const DiscordLinkStart = lazyWithRetry(() => import('./pages/DiscordLink').then(m => ({ default: m.DiscordLinkStart })));
+const DiscordLinkRedirect = lazyWithRetry(() => import('./pages/DiscordLink').then(m => ({ default: m.DiscordLinkRedirect })));
 
 // ─── Resources Routes ────────────────────────────────────────────────────────
 const BlogList = lazyWithRetry(() => import('./pages/BlogList').then(m => ({ default: m.BlogList })));
@@ -150,41 +145,37 @@ const PAGE_ROUTES: RouteConfig[] = [
       <DashboardLayout />
     ),
     children: [
-      { path: '', element: <DashboardOverview /> },
-      { path: 'orders', element: <DashboardOrders /> },
+      { path: '', element: <Services /> },
+      { path: 'orders', element: <Services /> },
       { path: 'new', element: <NewService /> },
-      { path: 'vps', element: <VpsList /> },
-      { path: 'vps/:id', element: <VpsDetail /> },
-      { path: 'ds', element: <DsList /> },
-      { path: 'ds/:id', element: <DsDetail /> },
-      { path: 'odp', element: <OdpList /> },
-      { path: 'odp/:id', element: <OdpDetail /> },
+      { path: 'vps', element: <Services type="vps" /> },
+      { path: 'vps/:id', element: <ServerDetail /> },
+      { path: 'ds', element: <Services type="dedicated" /> },
+      { path: 'ds/:id', element: <ServerDetail /> },
+      { path: 'odp', element: <Services type="ocd" /> },
+      { path: 'odp/:id', element: <AppDetail /> },
       // Game servers run on the OCD engine; their page is the OCD detail page in game mode.
-      { path: 'games', element: <GameServersList /> },
-      { path: 'games/:id', element: <OdpDetail /> },
-      { path: 'sftp', element: <SftpStorage /> },
-      { path: 'support', element: <SupportList /> },
-      { path: 'support/:id', element: <SupportDetail /> },
-      { path: 'api', element: <ApiKeys /> },
+      { path: 'games', element: <Services type="game" /> },
+      { path: 'games/:id', element: <AppDetail /> },
+      { path: 'sftp', element: <Services type="storage" /> },
+      { path: 'sftp/:id', element: <StorageDetail /> },
+      { path: 'billing', element: <Billing /> },
+      { path: 'paid', element: <Paid /> },
+      { path: 'support', element: <Tickets /> },
+      { path: 'support/new', element: <NewTicket /> },
+      { path: 'support/:id', element: <Ticket /> },
+      { path: 'api', element: <Keys /> },
       { path: 'checkout/:id', element: <DashboardCheckout /> },
-      { path: 'discord/callback', element: <DiscordCallback /> },
       { path: 'ocd-login', element: <OcdLogin /> },
-      { path: 'discord/link', element: <DiscordLinkStart /> },
-      { 
-        path: 'profile', 
-        element: <ProfileLayout />,
-        children: [
-          { path: '', element: <ProfileAccount /> },
-          { path: 'account', element: <ProfileAccount /> },
-          { path: 'mfa', element: <ProfileSecurity /> },
-          { path: 'security', element: <ProfileSecurity /> },
-          { path: 'billing', element: <ProfileBillingPage /> },
-          { path: 'preferences', element: <ProfilePreferences /> },
-          { path: 'privacy', element: <ProfilePrivacy /> },
-          { path: 'activity', element: <ProfileLogs /> },
-          { path: 'logs', element: <ProfileLogs /> },
-        ]
-      },
+      { path: 'profile', element: <Account /> },
+      { path: 'profile/account', element: <Account /> },
+      { path: 'profile/preferences', element: <Account /> },
+      { path: 'profile/privacy', element: <Account /> },
+      { path: 'profile/mfa', element: <Security /> },
+      { path: 'profile/security', element: <Security /> },
+      { path: 'profile/billing', element: <Billing /> },
+      { path: 'profile/activity', element: <Activity /> },
+      { path: 'profile/logs', element: <Activity /> },
     ]
   },
   { path: '/apps', element: <Apps /> },
@@ -230,6 +221,9 @@ const PAGE_ROUTES: RouteConfig[] = [
   { path: '/reset-password', element: <ResetPassword /> },
   { path: '/ps/:partner', element: <PartnerLanding /> },
   { path: '/profile', element: <Navigate to="/dashboard/profile" replace /> },
+  // In the public design, outside the dashboard's layout.
+  { path: '/dashboard/discord/callback', element: <DiscordCallback /> },
+  { path: '/dashboard/discord/link', element: <DiscordLinkStart /> },
   { path: '/discord/link', element: <DiscordLinkRedirect /> },
   { path: '/legal', element: <Navigate to="/legal/privacy" replace /> },
   { path: '/legal/privacy', element: <Privacy /> },
@@ -324,18 +318,41 @@ function AppContent() {
     trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search]);
 
+  useSmoothScroll(!isDashboard);
+
   const isAuth = /^(\/de)?\/(login|register|verify-email|reset-password)(\/|$)/.test(location.pathname);
 
+  const routes = (
+    <SentryRoutes>
+      {/* ─── German locale routes (/de/...) ─────────────────── */}
+      {renderRoutes('/de')}
+
+      {/* ─── Default (English) routes ───────────────────────── */}
+      {renderRoutes('')}
+
+      {/* ─── Redirects (old routes → new routes) ────────────── */}
+      {REDIRECT_ROUTES.map(({ path, element }) => (
+        <Route key={path} path={path} element={element} />
+      ))}
+
+      {/* ─── Auth ───────────────────────────────────────────── */}
+      <Route path="/login" element={<Login />} />
+
+      {/* ─── 404 ────────────────────────────────────────────── */}
+      <Route path="*" element={<NotFound />} />
+    </SentryRoutes>
+  );
+
   return (
-    <div className="min-h-screen bg-[var(--bg)] flex flex-col text-[var(--fg)] font-sans relative">
-      {!isDashboard && !isAuth && <AtmosphericBackdrop variant="storefront" />}
+    // `site` carries the design (site.css); the dashboard's layout adds what it sets closer (dash.css).
+    <div className={`site min-h-screen bg-[var(--bg)] flex flex-col text-[var(--fg)] font-sans relative`}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:px-4 focus:py-2 focus:bg-foreground focus:text-background focus:text-sm focus:font-medium"
       >
         {t.common.skipToContent}
       </a>
-      {!isDashboard && <Navbar />}
+      {!isDashboard && <SiteMotion><Navbar /></SiteMotion>}
       <main
         id="main-content"
         className="relative z-10 flex-1 flex flex-col w-full"
@@ -349,24 +366,7 @@ function AppContent() {
               </div>
             </div>
           }>
-            <SentryRoutes>
-              {/* ─── German locale routes (/de/...) ─────────────────── */}
-              {renderRoutes('/de')}
-
-              {/* ─── Default (English) routes ───────────────────────── */}
-              {renderRoutes('')}
-
-              {/* ─── Redirects (old routes → new routes) ────────────── */}
-              {REDIRECT_ROUTES.map(({ path, element }) => (
-                <Route key={path} path={path} element={element} />
-              ))}
-
-              {/* ─── Auth ───────────────────────────────────────────── */}
-              <Route path="/login" element={<Login />} />
-
-              {/* ─── 404 ────────────────────────────────────────────── */}
-              <Route path="*" element={<NotFound />} />
-            </SentryRoutes>
+            {isDashboard ? routes : <SiteMotion>{routes}</SiteMotion>}
           </Suspense>
         </ErrorBoundary>
       </main>

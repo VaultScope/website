@@ -16,7 +16,7 @@ export const Aup = () => {
   }, [title]);
 
   return (
-    <div className="flex flex-col w-full">
+    <div>
       <SeoHead
         title={isDe ? 'Nutzungsrichtlinie (AUP)' : 'Acceptable Use Policy'}
         description={
@@ -28,32 +28,30 @@ export const Aup = () => {
       />
 
       <PageHero
-        surface="page"
         title={isDe ? 'Nutzungsrichtlinie (AUP)' : 'Acceptable Use Policy'}
         description={
           isDe
             ? 'Verbindliche Regeln für zulässige und verbotene Nutzungen auf der Infrastruktur von VaultScope.'
             : 'Rules governing what may and may not be done on VaultScope infrastructure.'
         }
-        align="left"
       />
 
       <LegalDocumentLayout>
-        <div className="flex flex-col gap-16 text-[var(--text-muted)] leading-relaxed">
+        <div className="flex flex-col gap-10">
 
           <div>
-            <div className="text-xs font-medium text-foreground/30 uppercase tracking-widest mb-3">
+            <div className="s-h3 mb-2">
               {isDe ? 'Stand' : 'Version'}
             </div>
-            <p className="text-sm text-foreground/50">
+            <p>
               {isDe ? 'Zuletzt aktualisiert: November 2026' : 'Last updated: November 2026'}
             </p>
-            <p className="text-sm mt-4">
+            <p className="mt-4">
               {isDe
                 ? 'Diese Acceptable Use Policy („AUP“) gilt für alle Kunden, die Infrastrukturdienste von VaultScope (Cloud VPS, Dedizierte Server, SFTP Storage und One-Click Deploy) nutzen, und ist Bestandteil des Vertragsverhältnisses.'
                 : 'This Acceptable Use Policy ("AUP") applies to all customers using VaultScope infrastructure services, including Cloud VPS, Dedicated Server, SFTP Storage, and One-Click Deploy (OCD) products, and forms part of the contract between you and VaultScope.'}
             </p>
-            <p className="text-sm mt-3">
+            <p className="mt-3">
               {isDe
                 ? 'Die Infrastruktur wird teilweise über vorgelagerte Infrastrukturpartner (insbesondere Hetzner Online GmbH, OVH SAS sowie je nach gebuchtem Dedicated-Tarif ReliableSite.net LLC) bereitgestellt. Die Nutzung muss sowohl dieser AUP als auch den jeweiligen Nutzungsbedingungen der vorgelagerten Partner entsprechen; im Konfliktfall gilt die strengere Regelung.'
                 : "VaultScope's infrastructure is operated on upstream partners (including Hetzner Online GmbH, OVH SAS, and, for applicable dedicated server plans, ReliableSite.net LLC). Your use must comply with both this AUP and the applicable upstream provider acceptable use policies. In the event of conflict, the more restrictive policy applies."}
@@ -62,15 +60,15 @@ export const Aup = () => {
 
           {/* 1. Permitted Use */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '1. Zulässige Nutzung' : '1. Permitted Use'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe
                 ? 'VaultScope-Dienste dürfen für alle rechtmäßigen Zwecke genutzt werden, insbesondere:'
                 : 'VaultScope services may be used for lawful purposes including:'}
             </p>
-            <ul className="flex flex-col gap-3 text-sm">
+            <ul className="flex flex-col gap-3">
               {(isDe
                 ? [
                     'Hosting von Websites, Webanwendungen, APIs und Online-Diensten',
@@ -90,7 +88,7 @@ export const Aup = () => {
                   ]
               ).map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="w-px h-4 bg-foreground/20 block shrink-0 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--link)] shrink-0 mt-[11px]" />
                   {item}
                 </li>
               ))}
@@ -99,10 +97,10 @@ export const Aup = () => {
 
           {/* 2. Prohibited Content */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '2. Verbotene Inhalte' : '2. Prohibited Content'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe
                 ? 'Die folgenden Inhalte sind auf der Infrastruktur von VaultScope strengstens untersagt (nicht abschließende Aufzählung):'
                 : 'The following content is strictly prohibited on VaultScope infrastructure (non-exhaustive list):'}
@@ -154,11 +152,11 @@ export const Aup = () => {
                     },
                   ]
               ).map((item) => (
-                <div key={item.title} className="border-l border-foreground/10 pl-6">
-                  <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+                <div key={item.title}>
+                  <h3 className="s-h3 mb-1">
                     {item.title}
                   </h3>
-                  <p className="text-sm">{item.body}</p>
+                  <p>{item.body}</p>
                 </div>
               ))}
             </div>
@@ -166,7 +164,7 @@ export const Aup = () => {
 
           {/* 3. Prohibited Activities */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '3. Verbotene Aktivitäten' : '3. Prohibited Activities'}
             </h2>
             <div className="flex flex-col gap-5">
@@ -224,11 +222,11 @@ export const Aup = () => {
                     },
                   ]
               ).map((item) => (
-                <div key={item.title} className="border-l border-foreground/10 pl-6">
-                  <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+                <div key={item.title}>
+                  <h3 className="s-h3 mb-1">
                     {item.title}
                   </h3>
-                  <p className="text-sm">{item.body}</p>
+                  <p>{item.body}</p>
                 </div>
               ))}
             </div>
@@ -236,10 +234,10 @@ export const Aup = () => {
 
           {/* 4. Network and Resource Policy */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '4. Netzwerk- und Sicherheitsregeln' : '4. Network and Resource Policy'}
             </h2>
-            <ul className="flex flex-col gap-3 text-sm">
+            <ul className="flex flex-col gap-3">
               {(isDe
                 ? [
                     'Kunden sind für die Absicherung ihrer eigenen Server, Dienste und Zugangsdaten verantwortlich. Aktiv ausgenutzte, ungepatchte Systeme können zum Schutz Dritter ohne Vorankündigung gesperrt werden.',
@@ -255,7 +253,7 @@ export const Aup = () => {
                   ]
               ).map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="w-px h-4 bg-foreground/20 block shrink-0 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--link)] shrink-0 mt-[11px]" />
                   {item}
                 </li>
               ))}
@@ -264,20 +262,20 @@ export const Aup = () => {
 
           {/* 5. DSA Notice-and-Action */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe
                 ? '5. Urheberrecht & Meldeverfahren (Art. 16 DSA / UrhG)'
                 : '5. Copyright & Notice-and-Action (DSA Art. 16 / UrhG)'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe ? (
                 <>
                   VaultScope bearbeitet Meldungen über mutmaßlich rechtswidrige oder urheberrechtsverletzende Inhalte gemäß Art. 16 des EU-Gesetzes über digitale Dienste (DSA) und dem deutschen Urheberrechtsgesetz (UrhG). Meldungen richten Sie bitte an{' '}
-                  <a href="mailto:administration@vaultscope.de" className="text-foreground hover:underline">
+                  <a href="mailto:administration@vaultscope.de" className="s-link">
                     administration@vaultscope.de
                   </a>{' '}
                   oder über{' '}
-                  <Link to="/report/dmca" className="text-foreground hover:underline">
+                  <Link to="/report/dmca" className="s-link">
                     /report
                   </Link>
                   {' '}mit folgenden Angaben:
@@ -285,18 +283,18 @@ export const Aup = () => {
               ) : (
                 <>
                   VaultScope processes notices of allegedly illegal or copyright-infringing content pursuant to Art. 16 of the EU Digital Services Act (DSA) and German copyright law (UrhG). Send notices to{' '}
-                  <a href="mailto:administration@vaultscope.de" className="text-foreground hover:underline">
+                  <a href="mailto:administration@vaultscope.de" className="s-link">
                     administration@vaultscope.de
                   </a>{' '}
                   or via{' '}
-                  <Link to="/report/dmca" className="text-foreground hover:underline">
+                  <Link to="/report/dmca" className="s-link">
                     /report
                   </Link>
                   {' '}including:
                 </>
               )}
             </p>
-            <ul className="flex flex-col gap-3 text-sm mb-4">
+            <ul className="flex flex-col gap-3 mb-4">
               {(isDe
                 ? [
                     'Hinreichend begründete Erläuterung, warum die betreffenden Informationen mutmaßlich rechtswidrig sind oder Rechte verletzen',
@@ -312,12 +310,12 @@ export const Aup = () => {
                   ]
               ).map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="w-px h-4 bg-foreground/20 block shrink-0 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--link)] shrink-0 mt-[11px]" />
                   {item}
                 </li>
               ))}
             </ul>
-            <p className="text-sm">
+            <p>
               {isDe
                 ? 'VaultScope bestätigt den Eingang, prüft begründete Meldungen unverzüglich und informiert die betroffenen Parteien gemäß DSA über getroffene Maßnahmen.'
                 : 'VaultScope will acknowledge receipt, investigate substantiated notices promptly, and inform affected parties of actions taken in accordance with the DSA.'}
@@ -326,25 +324,25 @@ export const Aup = () => {
 
           {/* 6. Reporting Abuse */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '6. Missbrauch melden' : '6. Reporting Abuse'}
             </h2>
-            <p className="text-sm">
+            <p>
               {isDe ? (
                 <>
                   Zur Meldung von Missbrauch, Spam oder Netzwerkangriffen wenden Sie sich bitte an{' '}
-                  <a href="mailto:administration@vaultscope.de" className="text-foreground hover:underline">
+                  <a href="mailto:administration@vaultscope.de" className="s-link">
                     administration@vaultscope.de
                   </a>{' '}
-                  (oder über <Link to="/report/abuse" className="text-foreground hover:underline">/report/abuse</Link>) unter Angabe relevanter IPs, Zeitstempel und Nachweise.
+                  (oder über <Link to="/report/abuse" className="s-link">/report/abuse</Link>) unter Angabe relevanter IPs, Zeitstempel und Nachweise.
                 </>
               ) : (
                 <>
                   To report abuse, spam, or network attacks originating from VaultScope infrastructure, contact{' '}
-                  <a href="mailto:administration@vaultscope.de" className="text-foreground hover:underline">
+                  <a href="mailto:administration@vaultscope.de" className="s-link">
                     administration@vaultscope.de
                   </a>{' '}
-                  (or via <Link to="/report/abuse" className="text-foreground hover:underline">/report/abuse</Link>) with relevant IP addresses, timestamps, and evidence.
+                  (or via <Link to="/report/abuse" className="s-link">/report/abuse</Link>) with relevant IP addresses, timestamps, and evidence.
                 </>
               )}
             </p>
@@ -352,15 +350,15 @@ export const Aup = () => {
 
           {/* 7. Enforcement */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '7. Durchsetzung und Sanktionen' : '7. Enforcement'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe
                 ? 'Verstöße gegen diese AUP können je nach Schwere zu folgenden Maßnahmen führen:'
                 : "Violations of this AUP may result in one or more of the following actions at VaultScope's reasonable discretion:"}
             </p>
-            <ul className="flex flex-col gap-3 text-sm mb-4">
+            <ul className="flex flex-col gap-3 mb-4">
               {(isDe
                 ? [
                     'Formale Abmahnung mit Frist zur Behebung des Verstoßes',
@@ -378,12 +376,12 @@ export const Aup = () => {
                   ]
               ).map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="w-px h-4 bg-foreground/20 block shrink-0 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--link)] shrink-0 mt-[11px]" />
                   {item}
                 </li>
               ))}
             </ul>
-            <p className="text-sm">
+            <p>
               {isDe
                 ? 'Bei rechtswidrigen Inhalten, aktiven Netzwerkangriffen oder CSAM behält sich VaultScope die sofortige Sperrung ohne Vorankündigung vor. In anderen Fällen wird dem Kunden grundsätzlich vorab Gelegenheit zur Abhilfe gegeben.'
                 : 'In cases involving illegal content, active network attacks, or CSAM, VaultScope reserves the right to suspend services immediately without prior notice. For other violations, VaultScope will generally notify the customer and allow a reasonable opportunity to remedy.'}
@@ -392,10 +390,10 @@ export const Aup = () => {
 
           {/* 8. Changes */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '8. Änderungen dieser Nutzungsrichtlinie' : '8. Changes to This Policy'}
             </h2>
-            <p className="text-sm">
+            <p>
               {isDe
                 ? 'Änderungen dieser AUP richten sich nach den Änderungsregelungen in Abschnitt 8 der AGB bzw. Abschnitt 12 der Besonderen Hosting-Geschäftsbedingungen.'
                 : 'Amendments to this AUP follow the modification rules set out in section 8 of the Terms of Service and section 12 of the Hosting Terms.'}

@@ -1,34 +1,28 @@
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { t } from '../i18n/pair';
+import { Btn } from './site';
 
-/** Inline error card for a failed load, so an outage never looks like an empty list. */
+/** Stands in for something that couldn't be loaded, so an outage never looks like an empty list. */
 export function LoadError({
   what,
+  one,
   onRetry,
-  className = '',
 }: {
-  /** e.g. "your services" → "Could not load your services." */
+  /** In the reader's language: "your services" → "Could not load your services." */
   what: string;
+  /** It is a single thing. German needs to know. */
+  one?: boolean;
   onRetry?: () => void;
-  className?: string;
 }) {
   return (
-    <div
-      role="alert"
-      className={`rounded-xl border border-red-500/30 bg-red-500/[0.06] p-6 flex flex-col sm:flex-row sm:items-center gap-3 justify-between ${className}`}
-    >
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="w-4 h-4 text-red-500 mt-0.5 shrink-0" aria-hidden="true" />
-        <div className="space-y-0.5">
-          <p className="text-sm font-medium text-[var(--fg)]">Could not load {what}.</p>
-          <p className="text-xs text-[var(--fg-muted)]">
-            This is a connection or server problem, not your data. Try again in a moment.
-          </p>
-        </div>
+    <div role="alert" className="s-band" data-tone="warn">
+      <div>
+        <h2>{t(`Could not load ${what}.`, `${what[0].toUpperCase()}${what.slice(1)} ${one ? 'konnte' : 'konnten'} nicht geladen werden.`)}</h2>
+        <p>{t('This is a connection or server problem, not your data. Try again in a moment.', 'Das liegt an der Verbindung oder am Server, nicht an Ihren Daten. Bitte versuchen Sie es gleich noch einmal.')}</p>
       </div>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="vs-btn-secondary px-3.5 py-1.5 text-xs font-medium self-start sm:self-auto">
-          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Try again
-        </button>
+        <div className="s-btns">
+          <Btn soft small onClick={onRetry}>{t('Try again', 'Erneut versuchen')}</Btn>
+        </div>
       )}
     </div>
   );

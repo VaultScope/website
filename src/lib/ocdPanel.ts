@@ -9,5 +9,6 @@ export const OCD_PANEL_DEFAULT_URL = 'https://ocd.vaultscope.de';
  */
 export function ocdPanelLoginUrl(panelUrl?: string | null): string {
   const base = sanitizeSafeUrl(panelUrl ?? undefined, false, ['https:', 'http:']) || OCD_PANEL_DEFAULT_URL;
-  return `${base.replace(/\/+$/, '')}/auth/oauth/redirect/authentik`;
+  // The API gives the address of the server's own page there; the sign-in stands at the panel's root.
+  return `${base.replace(/\/server\/[^/]*\/?$/, '').replace(/\/+$/, '')}/auth/oauth/redirect/authentik`;
 }

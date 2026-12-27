@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, KeyRound, Mail } from 'lucide-react';
-import { Button } from '../components/Shared';
+import { useSearchParams } from 'react-router-dom';
+import { Btn, Field } from '../components/site';
+import { AuthPanel, FormError } from '../components/site/AuthPage';
+import { PixelMark } from '../components/site/PixelMark';
 import { useLanguage } from '../i18n';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
@@ -27,10 +28,10 @@ async function postJson(path: string, body: unknown): Promise<{ ok: boolean; dat
  */
 export function ResetPassword() {
   const [searchParams] = useSearchParams();
-  const { locale, localePath } = useLanguage();
+  const { locale } = useLanguage();
   const isDe = locale === 'de';
   // Keep the token in memory only and drop it from the address bar and history.
-  const [token] = useState(() => searchParams.get('token') ?? '');
+  const [token, setToken] = useState(() => searchParams.get('token') ?? '');
 
   useDocumentMeta({
     title: isDe ? 'Passwort zurücksetzen — VaultScope' : 'Reset Password — VaultScope',
@@ -114,72 +115,59 @@ export function ResetPassword() {
     }
   };
 
-  const labelCls = 'block text-xs font-medium text-[var(--fg-muted)] mb-1.5';
-
   return (
-    <div className="flex-1 flex flex-col w-full min-h-[calc(100dvh-4rem)] justify-center items-center px-6 py-16 bg-[var(--bg)] text-[var(--fg)]">
-      <div className="max-w-md w-full rounded-[var(--radius-lg)] vs-squircle ring-1 ring-[var(--line)] p-8 bg-[var(--bg-elevated)] space-y-5">
-        <div className="w-10 h-10 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] flex items-center justify-center text-[var(--accent-bright)]">
-          {done ? <CheckCircle2 className="w-5 h-5 text-[var(--ok)]" /> : token ? <KeyRound className="w-5 h-5" /> : <Mail className="w-5 h-5" />}
-        </div>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.025em] mb-2">
-            {token ? (isDe ? 'Neues Passwort festlegen' : 'Choose a new password') : isDe ? 'Passwort vergessen?' : 'Forgot your password?'}
-          </h1>
-          {!done && (
-            <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-              {token
+    <AuthPanel
+      step={done ? 'done' : token ? 'password' : 'email'}
+      mark={<PixelMark picture={!token ? 'mail' : done ? 'check' : 'key'} busy={busy} />}
+      title={
+        done
+          ? token
+            ? isDe ? 'Passwort geändert' : 'Password changed'
+            : isDe ? 'Sehen Sie in Ihr Postfach' : 'Check your inbox'
+          : token
+            ? isDe ? 'Neues Passwort festlegen' : 'Choose a new password'
+            : isDe ? 'Passwort vergessen?' : 'Forgot your password?'
+      }
+      text={
+        done
+          ? done
+          : token
                 ? isDe
                   ? 'Nach dem Speichern werden alle Geräte abgemeldet. Die Zwei-Faktor-Authentifizierung bleibt aktiv.'
                   : 'Saving signs out all your devices. Two-factor authentication stays on.'
                 : isDe
                   ? 'Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden Ihnen einen Link zum Zurücksetzen.'
-                  : 'Enter the email address of your account and we will send you a reset link.'}
-            </p>
-          )}
-        </div>
-
-        {done ? (
-          <div className="space-y-4">
-            <p role="status" className="text-sm text-[var(--fg)] leading-relaxed">{done}</p>
-            <Link to={localePath('/login')}>
-              <Button className="w-full py-2.5">{isDe ? 'Zur Anmeldung' : 'Back to sign in'}</Button>
-            </Link>
+                  : 'Enter the email address of your account and we will send you a reset link.'
+      }
+    >
+      {done ? (
+        <div className="grid gap-2.5"><Btn href="/login">{isDe ? 'Zur Anmeldung' : 'Back to sign in'}</Btn></div>
+      ) : token ? (
+        <form onSubmit={setNewPassword} className="grid gap-4" noValidate>
+          <Field label={isDe ? 'Neues Passwort' : 'New password'}>
+            <input id="reset-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="vs-input" />
+          </Field>
+          <Field label={isDe ? 'Passwort wiederholen' : 'Repeat password'}>
+            <input id="reset-confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="vs-input" />
+          </Field>
+          {error && <FormError>{error}</FormError>}
+          <div className="grid gap-2.5 mt-1">
+            <Btn type="submit" disabled={busy}>{busy ? (isDe ? 'Speichern…' : 'Saving…') : isDe ? 'Passwort speichern' : 'Save password'}</Btn>
+            <Btn soft onClick={() => { setToken(''); setError(null); }}>{isDe ? 'Neuen Link anfordern' : 'Request a new link'}</Btn>
           </div>
-        ) : token ? (
-          <form onSubmit={setNewPassword} className="space-y-4" noValidate>
-            <div>
-              <label htmlFor="reset-password" className={labelCls}>{isDe ? 'Neues Passwort' : 'New password'}</label>
-              <input id="reset-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="vs-input" />
-            </div>
-            <div>
-              <label htmlFor="reset-confirm" className={labelCls}>{isDe ? 'Passwort wiederholen' : 'Repeat password'}</label>
-              <input id="reset-confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="vs-input" />
-            </div>
-            {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
-            <Button type="submit" disabled={busy} className="w-full py-2.5">
-              {busy ? (isDe ? 'Speichern…' : 'Saving…') : isDe ? 'Passwort speichern' : 'Save password'}
-            </Button>
-            <Link to={localePath('/reset-password')} className="block text-center text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]">
-              {isDe ? 'Neuen Link anfordern' : 'Request a new link'}
-            </Link>
-          </form>
-        ) : (
-          <form onSubmit={requestLink} className="space-y-4" noValidate>
-            <div>
-              <label htmlFor="reset-email" className={labelCls}>{isDe ? 'E-Mail-Adresse' : 'Email address'}</label>
-              <input id="reset-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="vs-input" />
-            </div>
-            {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
-            <Button type="submit" disabled={busy} className="w-full py-2.5">
-              {busy ? (isDe ? 'Senden…' : 'Sending…') : isDe ? 'Link senden' : 'Send reset link'}
-            </Button>
-            <Link to={localePath('/login')} className="block text-center text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]">
-              {isDe ? 'Zurück zur Anmeldung' : 'Back to sign in'}
-            </Link>
-          </form>
-        )}
-      </div>
-    </div>
+        </form>
+      ) : (
+        <form onSubmit={requestLink} className="grid gap-4" noValidate>
+          <Field label={isDe ? 'E-Mail-Adresse' : 'Email address'}>
+            <input id="reset-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isDe ? 'name@firma.de' : 'you@example.com'} className="vs-input" />
+          </Field>
+          {error && <FormError>{error}</FormError>}
+          <div className="grid gap-2.5 mt-1">
+            <Btn type="submit" disabled={busy}>{busy ? (isDe ? 'Senden…' : 'Sending…') : isDe ? 'Link senden' : 'Send reset link'}</Btn>
+            <Btn soft href="/login">{isDe ? 'Zurück zur Anmeldung' : 'Back to sign in'}</Btn>
+          </div>
+        </form>
+      )}
+    </AuthPanel>
   );
 }

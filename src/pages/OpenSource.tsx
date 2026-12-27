@@ -1,6 +1,7 @@
 import { PageHero } from '../components/Shared';
 import { ArrowUpRight, Check, X } from 'lucide-react';
 import { useLanguage } from '../i18n';
+import { Section, To } from '../components/site';
 import { SeoHead } from '../components/SeoHead';
 
 // Licences below match the LICENSE file of each repository. Change them only together with those files.
@@ -49,23 +50,20 @@ export const OpenSource = () => {
   const tr = ([en, de]: Text) => (locale === 'de' ? de : en);
 
   const group = (title: string, licence: string, licenceUrl: string, summary: string, projects: Project[]) => (
-    <div className="flex flex-col">
-      <h2 className="text-display-m text-[var(--fg)]">{title}</h2>
-      <a href={licenceUrl} target="_blank" rel="noreferrer" className="vs-link mt-2 inline-flex items-center gap-1 text-sm font-semibold self-start">
-        {licence}
-        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-      </a>
-      <p className="mt-4 text-body-m text-[var(--fg-secondary)] max-w-[52ch]">{summary}</p>
-      <ul className="mt-6 border-t border-[var(--line)] divide-y divide-[var(--line)]">
+    <div>
+      <h2 className="s-h2">{title}</h2>
+      <p className="mt-1"><To className="s-link" href={licenceUrl}>{licence}</To></p>
+      <p className="s-dim mt-3 mb-5">{summary}</p>
+      <ul className="s-list">
         {projects.map((p) => (
-          <li key={p.repo}>
-            <a href={`https://github.com/${p.repo}`} target="_blank" rel="noreferrer" className="group flex items-start justify-between gap-4 py-4 hover:bg-[var(--bg-hover)] transition-colors px-2 -mx-2">
+          <li key={p.repo} className="s-go">
+            <To href={`https://github.com/${p.repo}`}>
               <span>
-                <span className="block text-sm font-semibold text-[var(--fg)]">{p.name}</span>
-                <span className="block text-sm text-[var(--fg-secondary)]">{tr(p.what)}</span>
+                <b>{p.name}</b>
+                <span className="block s-dim">{tr(p.what)}</span>
               </span>
-              <ArrowUpRight className="w-4 h-4 shrink-0 mt-0.5 text-[var(--fg-muted)] group-hover:text-[var(--fg)]" aria-hidden="true" />
-            </a>
+              <ArrowUpRight className="w-[18px] h-[18px] shrink-0 text-[var(--fg-secondary)]" aria-hidden="true" />
+            </To>
           </li>
         ))}
       </ul>
@@ -73,16 +71,16 @@ export const OpenSource = () => {
   );
 
   const answer = ([allowed, text]: [boolean, Text]) => (
-    <td className="py-4 pr-4 align-top">
+    <td>
       <span className="inline-flex items-start gap-2">
-        {allowed ? <Check className="w-4 h-4 mt-0.5 shrink-0 text-[var(--link)]" aria-hidden="true" /> : <X className="w-4 h-4 mt-0.5 shrink-0 text-[var(--fg-muted)]" aria-hidden="true" />}
+        {allowed ? <Check className="w-[18px] h-[18px] mt-0.5 shrink-0 text-[var(--ok)]" aria-hidden="true" /> : <X className="w-[18px] h-[18px] mt-0.5 shrink-0 text-[var(--fg-muted)]" aria-hidden="true" />}
         <span>{tr(text)}</span>
       </span>
     </td>
   );
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
+    <>
       <SeoHead
         title={tr(['Open source and source-available software', 'Open Source und quelloffene Software'])}
         description={tr([
@@ -99,11 +97,10 @@ export const OpenSource = () => {
           'We publish the source of our software, but not all of it under the same terms. Some of it is open source. Some of it is source-available: you can read and use it, but not commercially.',
           'Wir veröffentlichen den Quellcode unserer Software, aber nicht alles zu denselben Bedingungen. Ein Teil ist Open Source. Ein Teil ist quelloffen: Sie dürfen ihn lesen und nutzen, aber nicht kommerziell.',
         ])}
-        align="left"
       />
 
-      <section className="py-20 border-b border-[var(--line)]">
-        <div className="vs-container grid lg:grid-cols-2 gap-x-16 gap-y-16">
+      <section className="s-sec">
+        <div className="vs-container s-half">
           {group(
             tr(['Open source', 'Open Source']),
             'GNU AGPL-3.0-only',
@@ -127,22 +124,20 @@ export const OpenSource = () => {
         </div>
       </section>
 
-      <section className="py-20 border-b border-[var(--line)]">
-        <div className="vs-container">
-          <h2 className="text-display-m text-[var(--fg)]">{tr(['Side by side', 'Im Vergleich'])}</h2>
-          <div className="mt-8 overflow-x-auto">
-            <table className="w-full min-w-[34rem] text-sm text-left">
+      <Section title={tr(['Side by side', 'Im Vergleich'])}>
+          <div className="overflow-x-auto">
+            <table className="vs-table w-full min-w-[34rem] text-left">
               <thead>
-                <tr className="border-b border-[var(--line)] text-[var(--fg)]">
-                  <th scope="col" className="py-3 pr-4 font-semibold">{tr(['May I…', 'Darf ich …'])}</th>
-                  <th scope="col" className="py-3 pr-4 font-semibold">AGPL-3.0</th>
-                  <th scope="col" className="py-3 pr-4 font-semibold">PolyForm Noncommercial</th>
+                <tr>
+                  <th scope="col">{tr(['May I…', 'Darf ich …'])}</th>
+                  <th scope="col">AGPL-3.0</th>
+                  <th scope="col">PolyForm Noncommercial</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--line)] text-[var(--fg-secondary)]">
+              <tbody>
                 {RIGHTS.map((r) => (
                   <tr key={r.question[0]}>
-                    <th scope="row" className="py-4 pr-4 font-medium text-[var(--fg)] align-top">{tr(r.question)}</th>
+                    <td className="font-semibold">{tr(r.question)}</td>
                     {answer(r.open)}
                     {answer(r.available)}
                   </tr>
@@ -150,37 +145,31 @@ export const OpenSource = () => {
               </tbody>
             </table>
           </div>
-          <p className="mt-6 text-[13px] text-[var(--fg-muted)] max-w-[70ch]">
+          <p className="s-note mt-4 px-7 max-w-[90ch]">
             {tr([
               'This is a summary. The LICENSE file in each repository is what counts. Our documentation and knowledgebase repositories have their own content licence: public to read and to contribute articles to, but not open source. Commercial licensing questions: ',
               'Dies ist eine Zusammenfassung. Verbindlich ist die LICENSE-Datei im jeweiligen Repository. Unsere Dokumentations- und Wissensdatenbank-Repositories haben eine eigene Inhaltslizenz: öffentlich lesbar und für Artikelbeiträge offen, aber kein Open Source. Fragen zur kommerziellen Lizenzierung: ',
             ])}
-            <a href="mailto:opensource@vaultscope.de" className="vs-link">opensource@vaultscope.de</a>
+            <a href="mailto:opensource@vaultscope.de" className="s-link">opensource@vaultscope.de</a>
           </p>
-        </div>
-      </section>
+      </Section>
 
-      <section className="py-20">
-        <div className="vs-container">
-          <h2 className="text-display-m text-[var(--fg)]">{tr(['Software we run on', 'Software, auf der wir aufbauen'])}</h2>
-          <p className="mt-4 text-body-m text-[var(--fg-secondary)] max-w-[70ch]">
-            {tr([
+      <Section
+        title={tr(['Software we run on', 'Software, auf der wir aufbauen'])}
+        text={tr([
               'These are other people’s projects, each under its own licence. Not everything we depend on is open source: payments run through Stripe and DNS through Cloudflare, for example, which are commercial services.',
               'Das sind Projekte anderer, jedes mit eigener Lizenz. Nicht alles, worauf wir aufbauen, ist Open Source: Zahlungen laufen zum Beispiel über Stripe und DNS über Cloudflare, beides kommerzielle Dienste.',
             ])}
-          </p>
-          <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
-            {TOOLS.map((tool) => (
-              <li key={tool.name} className="border-t border-[var(--line)]">
-                <a href={tool.url} target="_blank" rel="noreferrer" className="flex items-baseline justify-between gap-4 py-3.5 text-sm hover:text-[var(--fg)]">
-                  <span className="font-semibold text-[var(--fg)]">{tool.name}</span>
-                  <span className="text-[var(--fg-secondary)] text-right">{tr(tool.use)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </div>
+      >
+        <ul className="s-cols" style={{ '--col': '260px' } as React.CSSProperties}>
+          {TOOLS.map((tool) => (
+            <li key={tool.name}>
+              <To className="s-link" href={tool.url}>{tool.name}</To>
+              <span className="block s-dim">{tr(tool.use)}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </>
   );
 };

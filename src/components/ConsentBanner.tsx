@@ -43,7 +43,7 @@ export function ConsentBanner() {
       role="dialog"
       aria-modal="false"
       aria-label={isDe ? 'Datenschutz- und Cookie-Einstellungen' : 'Privacy and Cookie Settings'}
-      className="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-[var(--radius-lg)] vs-squircle border border-[var(--line-strong)] bg-[var(--bg-elevated)] p-5 shadow-xl"
+      className="s-consent fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-[var(--radius-lg)] vs-squircle border border-[var(--line-strong)] bg-[var(--bg-elevated)] p-5 shadow-xl"
     >
       <div className="flex items-start justify-between gap-3 mb-2">
         <h2 className="text-xs font-semibold text-[var(--fg)]">

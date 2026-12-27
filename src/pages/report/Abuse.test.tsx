@@ -37,10 +37,10 @@ describe('ReportAbuse', () => {
     expect(screen.getByText('Submit Report')).toBeDefined();
   });
 
-  it('shows success message after form submission', () => {
+  it('says that the report waits in the email program', () => {
     renderComponent();
     const form = screen.getByText('Submit Report').closest('form')!;
     fireEvent.submit(form);
-    expect(screen.getByText(/abuse report has been submitted/)).toBeDefined();
+    expect(screen.getByText(/abuse report is ready in your email program/)).toBeDefined();
   });
 });

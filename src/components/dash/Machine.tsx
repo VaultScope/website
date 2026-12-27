@@ -1,0 +1,373 @@
+import { useId, useState, type ReactNode } from 'react';
+import { Pencil, Plus } from 'lucide-react';
+import { t } from '../../i18n/pair';
+import { api } from '../../lib/api';
+import { load, useData } from '../../lib/live';
+import { problem } from '../../lib/problem';
+import { prefixOf, serverPath, type Server } from '../../lib/server';
+import type { Service } from '../../lib/services';
+import { ConfirmModal, Modal } from '../Modal';
+import { Btn } from '../site';
+import { useToast } from '../Toast';
+import { Ask } from './Ask';
+import { CopyIcon, Def, Defs, Panel, Wait } from './index';
+import { Plan } from './Plan';
+
+interface Login {
+  username: string;
+  password: string;
+}
+interface Named {
+  id: string;
+  name: string;
+}
+interface Images {
+  systems: Named[];
+  /** Installation images that can be put into the drive. */
+  isos: Named[];
+}
+
+interface Props {
+  service: Service;
+  name: string;
+  server?: Server;
+  plan: ReactNode;
+  /** Something is being done to the server, so nothing else can be. */
+  busy: boolean;
+  onCancelled: () => void;
+}
+
+const askSupport = (s: Service) => `/dashboard/support/new?service=${encodeURIComponent(s.id)}`;
+
+/** What can be changed about a VPS or a dedicated server. */
+export function Machine({ service: s, name, server, plan, busy, onCancelled }: Props) {
+  const can = new Set(server?.can ?? []);
+  const byHand = server?.unavailable === 'not_connected';
+  const names = can.has('reverse_dns') && !!server?.addresses.length;
+  return (
+    <div className="d-two">
+      <div className="d-panels">
+        {!server ? (
+          <Panel title="System"><Wait rows={3} what={t('Loading the settings', 'Die Einstellungen werden geladen')} /></Panel>
+        ) : byHand ? (
+          <Panel
+            title={t('Restart or reinstall', 'Neu starten oder neu installieren')}
+            text={t('Our team does this for you. Write down what should happen and when.', 'Das übernimmt unser Team für Sie. Schreiben Sie uns, was wann passieren soll.')}
+            side={<Btn small soft href={askSupport(s)}>{t('Write to support', 'Support schreiben')}</Btn>}
+          />
+        ) : (
+          <System service={s} name={name} server={server} busy={busy} />
+        )}
+        {names && <Names id={s.id} server={server!} />}
+      </div>
+      <div className="d-panels">
+        <Plan service={s} name={name} plan={plan} onCancelled={onCancelled} />
+      </div>
+    </div>
+  );
+}
+
+/** Asks the server's data center to do something, and shows right away what it does. */
+function useDoing(id: string) {
+  const { success, error: failed } = useToast();
+  const [busy, setBusy] = useState('');
+  const run = async <T,>(what: string, work: () => Promise<T>, said?: string): Promise<T | undefined> => {
+    setBusy(what);
+    try {
+      const answer = await work();
+      await load(serverPath(id)).catch(() => {});
+      if (said) success(said);
+      return answer;
+    } catch (e) {
+      failed(problem(e, t('That did not work. Try again in a moment.', 'Das hat nicht geklappt. Bitte versuchen Sie es gleich noch einmal.')));
+    } finally {
+      setBusy('');
+    }
+  };
+  return { busy, run };
+}
+
+/* ── The system on it ──────────────────────────────────────────────────────── */
+
+function System({ service: s, name, server, busy: working }: { service: Service; name: string; server: Server; busy: boolean }) {
+  const can = new Set(server.can);
+  const { busy, run } = useDoing(s.id);
+  const [asking, setAsking] = useState<'password' | 'rescue' | 'own' | 'iso' | 'reinstall' | null>(null);
+  const [shown, setShown] = useState<{ title: string; text: string; login: Login } | null>(null);
+  const path = serverPath(s.id);
+  const close = () => setAsking(null);
+  const blocked = working || !!busy;
+  const cloud = can.has('usage');
+
+  const password = async () => {
+    const login = await run('password', () => api.post<Login>(`${path}/root-password`, {}));
+    if (!login) return;
+    close();
+    setShown({ title: t('New root password', 'Neues Root-Passwort'), text: t('It works from now on. You also find it in the overview under “Connect”.', 'Es gilt ab sofort. Sie finden es auch in der Übersicht unter „Verbinden“.'), login });
+  };
+  const rescue = async () => {
+    const login = await run('rescue', () => api.post<Login>(`${path}/rescue`, {}));
+    if (!login) return;
+    close();
+    setShown({
+      title: t('The rescue system is starting', 'Das Rescue-System startet'),
+      text: t('In about a minute you can sign in over SSH at the same address. This password only works in the rescue system and is not shown again.', 'In etwa einer Minute können Sie sich per SSH unter derselben Adresse anmelden. Dieses Passwort gilt nur im Rescue-System und wird nicht noch einmal angezeigt.'),
+      login,
+    });
+  };
+
+  const lines: { id: string; title: string; text: ReactNode; act: ReactNode }[] = [];
+  if (cloud) {
+    lines.push({
+      id: 'password',
+      title: t('Root password', 'Root-Passwort'),
+      text: can.has('root_password') ? t('Sets a new one without a restart. The old one stops working.', 'Setzt ohne Neustart ein neues. Das alte gilt dann nicht mehr.') : t('Can be set while the server is running.', 'Lässt sich setzen, während der Server läuft.'),
+      act: <Btn small soft disabled={blocked || !can.has('root_password')} onClick={() => setAsking('password')}>{t('New password', 'Neues Passwort')}</Btn>,
+    });
+  }
+  if (can.has('rescue')) {
+    lines.push({
+      id: 'rescue',
+      title: t('Rescue system', 'Rescue-System'),
+      text: server.rescue ? t('It is running now. Your own system starts again with a restart.', 'Es läuft gerade. Ihr eigenes System startet mit einem Neustart wieder.') : t('A small Linux that starts instead of yours, to repair a system that no longer boots.', 'Ein kleines Linux, das statt Ihres Systems startet, zum Beispiel wenn dieses nicht mehr bootet.'),
+      act: server.rescue ? <Btn small soft disabled={blocked} onClick={() => setAsking('own')}>{t('Start my own system', 'Eigenes System starten')}</Btn> : <Btn small soft disabled={blocked} onClick={() => setAsking('rescue')}>{t('Start it', 'Starten')}</Btn>,
+    });
+  }
+  if (can.has('iso')) {
+    lines.push({
+      id: 'iso',
+      title: t('ISO image', 'ISO-Image'),
+      text: server.iso ? t(`“${server.iso}” is in the drive. The server starts from it at the next restart.`, `„${server.iso}“ liegt im Laufwerk. Beim nächsten Neustart startet der Server davon.`) : t('An installation disc for a system that is not in our list.', 'Eine Installations-CD für ein System, das nicht in unserer Liste steht.'),
+      act: server.iso ? (
+        <Btn small soft disabled={blocked} onClick={() => void run('iso', () => api.put(`${path}/iso`, { iso: null }), t('The drive is empty again.', 'Das Laufwerk ist wieder leer.'))}>{t('Take it out', 'Auswerfen')}</Btn>
+      ) : (
+        <Btn small soft disabled={blocked} onClick={() => setAsking('iso')}>{t('Choose one', 'Auswählen')}</Btn>
+      ),
+    });
+  }
+  if (can.has('reinstall')) {
+    lines.push({
+      id: 'reinstall',
+      title: t('Reinstall', 'Neu installieren'),
+      text: t('Deletes everything on the server and installs a fresh system.', 'Löscht alles auf dem Server und installiert ein frisches System.'),
+      act: <button type="button" className="vs-btn-secondary s-btn small" data-danger disabled={blocked} onClick={() => setAsking('reinstall')}>{t('Reinstall', 'Neu installieren')}</button>,
+    });
+  }
+
+  return (
+    <Panel title="System">
+      {lines.length ? (
+        <ul className="d-lines">
+          {lines.map((line) => (
+            <li key={line.id}>
+              <div>
+                <b>{line.title}</b>
+                <small>{line.text}</small>
+              </div>
+              {line.act}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="s-dim">{t('The data center doesn’t answer right now. Try again in a moment.', 'Das Rechenzentrum antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal.')}</p>
+      )}
+
+      {asking === 'password' && (
+        <ConfirmModal open onClose={close} onConfirm={() => void password()} title={t('Set a new root password?', 'Neues Root-Passwort setzen?')} confirmLabel={t('Set it', 'Setzen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy === 'password'}>
+          {t('We make one for you and show it to you. SSH keys and open connections stay as they are.', 'Wir erzeugen eines und zeigen es Ihnen an. SSH-Schlüssel und offene Verbindungen bleiben, wie sie sind.')}
+        </ConfirmModal>
+      )}
+      {asking === 'rescue' && (
+        <ConfirmModal open danger onClose={close} onConfirm={() => void rescue()} title={t('Start the rescue system?', 'Rescue-System starten?')} confirmLabel={t('Restart into it', 'Jetzt neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy === 'rescue'}>
+          {t(`${name} restarts at once, and its own system stands still until you start it again. Your files stay on the drive, where you can mount them.`, `${name} startet sofort neu, und das eigene System steht still, bis Sie es wieder starten. Ihre Dateien bleiben auf dem Laufwerk und lassen sich dort einbinden.`)}
+        </ConfirmModal>
+      )}
+      {asking === 'own' && (
+        <ConfirmModal open onClose={close} onConfirm={() => void run('own', () => api.delete(`${path}/rescue`), t(`${name} starts into its own system.`, `${name} startet in das eigene System.`)).then(close)} title={t('Start your own system again?', 'Eigenes System wieder starten?')} confirmLabel={t('Restart', 'Neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy === 'own'}>
+          {t('The rescue system ends. Unmount the drives there first, so that nothing is lost.', 'Das Rescue-System wird beendet. Hängen Sie dort vorher die Laufwerke aus, damit nichts verloren geht.')}
+        </ConfirmModal>
+      )}
+      {asking === 'iso' && (
+        <Choose
+          path={path}
+          what="isos"
+          title={t('Put an ISO image into the drive', 'ISO-Image einlegen')}
+          label={t('Image', 'Image')}
+          text={t('It is used at the next restart. The installation itself runs in the console.', 'Es wird beim nächsten Neustart verwendet. Die Installation selbst läuft in der Konsole.')}
+          act={t('Put it in', 'Einlegen')}
+          doing={t('One moment…', 'Einen Moment …')}
+          busy={busy === 'iso'}
+          onClose={close}
+          onChoose={(iso) => void run('iso', () => api.put(`${path}/iso`, { iso: iso.id }), t(`“${iso.name}” is in the drive.`, `„${iso.name}“ ist eingelegt.`)).then((done) => done && close())}
+        />
+      )}
+      {asking === 'reinstall' && (
+        <Choose
+          path={path}
+          what="systems"
+          danger
+          title={t(`Reinstall ${name}`, `${name} neu installieren`)}
+          label={t('System', 'Betriebssystem')}
+          now={server.system}
+          text={
+            cloud
+              ? t('It takes a minute or two. Afterwards you sign in with a new root password, which stands in the overview, or with the SSH key that the server was ordered with.', 'Das dauert ein bis zwei Minuten. Danach melden Sie sich mit einem neuen Root-Passwort an, das in der Übersicht steht, oder mit dem SSH-Schlüssel, mit dem Sie den Server bestellt haben.')
+              : t('It takes up to half an hour. Afterwards you sign in with a new root password, which stands in the overview.', 'Das dauert bis zu einer halben Stunde. Danach melden Sie sich mit einem neuen Root-Passwort an, das in der Übersicht steht.')
+          }
+          sure={t(`I understand that all data on ${name} is deleted.`, `Mir ist klar, dass alle Daten auf ${name} gelöscht werden.`)}
+          act={t('Delete all and reinstall', 'Alles löschen und neu installieren')}
+          doing={t('Starting…', 'Wird gestartet …')}
+          busy={busy === 'reinstall'}
+          onClose={close}
+          onChoose={(system) => void run('reinstall', () => api.post(`/storefront/services/${s.id}/reinstall`, { os: system.id }), t(`${system.name} is being installed on ${name}.`, `${system.name} wird auf ${name} installiert.`)).then((done) => done && close())}
+        />
+      )}
+      {shown && (
+        <Modal open size="sm" onClose={() => setShown(null)} title={shown.title} description={shown.text} footer={<Btn onClick={() => setShown(null)}>{t('Done', 'Fertig')}</Btn>}>
+          <Defs>
+            <Def label={t('User', 'Benutzer')} acts={<CopyIcon text={shown.login.username} what={t('the user', 'Benutzer')} />}>{shown.login.username}</Def>
+            <Def label={t('Password', 'Passwort')} acts={<CopyIcon text={shown.login.password} what={t('the password', 'Passwort')} />}><span className="d-code">{shown.login.password}</span></Def>
+          </Defs>
+        </Modal>
+      )}
+    </Panel>
+  );
+}
+
+interface ChooseProps {
+  path: string;
+  what: keyof Images;
+  title: string;
+  label: string;
+  text: string;
+  /** The one it has now. */
+  now?: string | null;
+  /** What has to be confirmed before. */
+  sure?: string;
+  act: string;
+  doing: string;
+  danger?: boolean;
+  busy: boolean;
+  onClose: () => void;
+  onChoose: (one: Named) => void;
+}
+
+/** Asks for one of the systems or images that the data center has. */
+function Choose({ path, what, title, label, text, now, sure, act, doing, danger, busy, onClose, onChoose }: ChooseProps) {
+  const id = useId();
+  const { data, error } = useData<Images>(`${path}/images`);
+  const list = data?.[what] ?? [];
+  const [picked, setPicked] = useState('');
+  const [confirmed, setConfirmed] = useState(!sure);
+  const chosen = list.find((one) => one.id === picked) ?? list.find((one) => one.name === now) ?? (what === 'systems' ? list[0] : undefined);
+  return (
+    <Modal
+      open
+      size="sm"
+      onClose={onClose}
+      busy={busy}
+      title={title}
+      description={text}
+      footer={
+        <>
+          <Btn soft onClick={onClose} disabled={busy}>{t('Cancel', 'Abbrechen')}</Btn>
+          <Btn danger={danger} onClick={() => chosen && onChoose(chosen)} disabled={!chosen || !confirmed || busy}>{busy ? doing : act}</Btn>
+        </>
+      }
+    >
+      {!data ? (
+        error ? <p role="alert" className="s-wrong !mx-0">{problem(error, t('The list could not be loaded. Try again in a moment.', 'Die Liste konnte nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.'))}</p> : <Wait rows={1} />
+      ) : !list.length ? (
+        <p className="s-dim">{t('There is nothing to choose from right now.', 'Gerade steht nichts zur Auswahl.')}</p>
+      ) : (
+        <div className="grid gap-4">
+          <div className="s-field">
+            <label htmlFor={id}>{label}</label>
+            <select id={id} className="vs-input w-full" data-autofocus value={chosen?.id ?? ''} onChange={(e) => setPicked(e.target.value)} disabled={busy}>
+              {!chosen && <option value="">{t('Choose', 'Bitte wählen')}</option>}
+              {list.map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}
+            </select>
+          </div>
+          {sure && (
+            <label className="s-check">
+              <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} disabled={busy} />
+              <span>{sure}</span>
+            </label>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+/* ── The names its addresses lead back to ──────────────────────────────────── */
+
+const HOST = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/i;
+
+function Names({ id, server }: { id: string; server: Server }) {
+  const { success } = useToast();
+  const { busy, run } = useDoing(id);
+  const [asking, setAsking] = useState<{ address: string; name: string; network?: string } | null>(null);
+  const path = `${serverPath(id)}/reverse-dns`;
+  const nameField = {
+    key: 'name',
+    label: t('Name', 'Name'),
+    max: 253,
+    check: (v: string) => (HOST.test(v.trim().replace(/\.$/, '')) ? undefined : t('Enter a full name, such as mail.example.com.', 'Bitte geben Sie einen vollständigen Namen ein, zum Beispiel mail.example.com.')),
+    empty: t('Enter the name.', 'Bitte geben Sie den Namen ein.'),
+  };
+  const rows = server.addresses.flatMap((a) => {
+    const network = a.address.includes('/');
+    if (!network) return [{ address: a.address, name: a.names[0]?.name ?? '', network: undefined as string | undefined, free: false }];
+    return [...a.names.map((n) => ({ ...n, network: undefined as string | undefined, free: false })), { address: a.address, name: '', network: a.address, free: true }];
+  });
+  return (
+    <Panel title="Reverse DNS" text={t('The name an address leads back to. Mail servers need one, or others refuse their mail.', 'Der Name, zu dem eine Adresse zurückführt. Mailserver brauchen ihn, sonst weisen andere ihre Mails ab.')}>
+      <ul className="d-lines">
+        {rows.map((row) => (
+          <li key={row.address}>
+            <div>
+              <b className="d-code">{row.address}</b>
+              <small className={row.free ? undefined : 'd-cut'}>{row.free ? t('Every address in this network can have a name', 'Jede Adresse in diesem Netz kann einen Namen haben') : row.name || t('No name', 'Kein Name')}</small>
+            </div>
+            <button type="button" className="s-icon" disabled={!!busy} onClick={() => setAsking({ address: row.address, name: row.name, network: row.network })} aria-label={row.free ? t('Add a name', 'Namen hinzufügen') : t(`Change the name of ${row.address}`, `Namen von ${row.address} ändern`)} title={row.free ? t('Add a name', 'Namen hinzufügen') : t('Change', 'Ändern')}>
+              {row.free ? <Plus aria-hidden="true" /> : <Pencil aria-hidden="true" />}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {asking && (
+        <Ask
+          title={asking.network ? t('Name for an IPv6 address', 'Name für eine IPv6-Adresse') : t(`Name of ${asking.address}`, `Name von ${asking.address}`)}
+          text={t('Create a record with this name that points to the address, too. It can take some hours until everyone sees the change.', 'Legen Sie zu diesem Namen auch einen DNS-Eintrag an, der auf die Adresse zeigt. Bis die Änderung überall ankommt, können einige Stunden vergehen.')}
+          fields={
+            asking.network
+              ? [
+                  { key: 'address', label: t('Address', 'Adresse'), start: `${prefixOf(asking.network)}1`, max: 45, check: (v) => (/^[0-9a-f:]+$/i.test(v.trim()) && v.includes(':') ? undefined : t(`Enter a single address from ${asking.network}.`, `Bitte geben Sie eine einzelne Adresse aus ${asking.network} ein.`)), empty: t('Enter the address.', 'Bitte geben Sie die Adresse ein.') },
+                  nameField,
+                ]
+              : [{ ...nameField, start: asking.name }]
+          }
+          act={t('Save', 'Speichern')}
+          doing={t('Saving…', 'Wird gespeichert …')}
+          failed={t('The name could not be saved.', 'Der Name konnte nicht gespeichert werden.')}
+          onClose={() => setAsking(null)}
+          onSubmit={async (v) => {
+            const name = v.name.trim().replace(/\.$/, '').toLowerCase();
+            await api.put(path, { address: (v.address ?? asking.address).trim(), name });
+            await load(serverPath(id)).catch(() => {});
+            success(t('The name is saved.', 'Der Name ist gespeichert.'));
+            setAsking(null);
+          }}
+        >
+          {!asking.network && asking.name && (
+            <p className="s-dim">
+              {t('Without a name of your own, the data center’s applies. ', 'Ohne eigenen Namen gilt der des Rechenzentrums. ')}
+              <button type="button" className="s-link" disabled={!!busy} onClick={() => void run('remove', () => api.put(path, { address: asking.address, name: null }), t('The name is removed.', 'Der Name ist entfernt.')).then(() => setAsking(null))}>{t('Remove mine', 'Eigenen entfernen')}</button>
+            </p>
+          )}
+        </Ask>
+      )}
+    </Panel>
+  );
+}

@@ -1,22 +1,11 @@
-import { useState } from 'react';
-import {
-  Check,
-  Copy,
-  Download,
-  FileArchive,
-  Mail,
-  Palette,
-  ShieldCheck,
-  XCircle,
-  CheckCircle2,
-  ArrowUpRight,
-} from 'lucide-react';
-import { PageHero, Button } from '../components/Shared';
+import { useState, type CSSProperties } from 'react';
+import { Check, Copy, X } from 'lucide-react';
+import { PageHero } from '../components/Shared';
+import { Band, Btn, Field, Section, Seg, Px } from '../components/site';
 import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../i18n';
-import { LocaleLink } from '../i18n/LocaleLink';
 import { buildUncompressedZip, type ZipEntryInput } from '../lib/zipBundle';
-import { DEPLOY_BUTTONS, DEPLOY_BUTTON_ALT, buildDeployButtonSnippet } from '../lib/deployButton';
+import { DEPLOY_BUTTONS, buildDeployButtonSnippet } from '../lib/deployButton';
 
 interface LogoAsset {
   id: string;
@@ -415,9 +404,6 @@ export const PressKit = () => {
     URL.revokeObjectURL(url);
   };
 
-  const brandColors = BRAND_COLORS.filter((c) => c.group === 'brand');
-  const neutralColors = BRAND_COLORS.filter((c) => c.group === 'neutral');
-
   const boilerplateShort = isDe
     ? 'VaultScope entwickelt und betreibt europäische Cloud-Infrastruktur, dedizierte Bare-Metal-Server, verschlüsselten SFTP-Speicher sowie Open-Source-Software aus Deutschland.'
     : 'VaultScope builds and operates European cloud infrastructure, dedicated bare-metal servers, encrypted SFTP storage, and open-source software engineered in Germany.';
@@ -454,18 +440,16 @@ export const PressKit = () => {
         'Do not place the dark lockup on light surfaces or the light lockup on dark surfaces.',
       ];
 
-  const getStageClass = (mode: 'dark' | 'light' | 'grid') => {
-    if (mode === 'dark') {
-      return 'bg-[#000000] text-white';
-    }
-    if (mode === 'light') {
-      return 'bg-[#FFFFFF] text-[#141418]';
-    }
-    return 'bg-[#18181B] text-white';
-  };
+  const zip = downloadingAll ? (isDe ? 'Wird gepackt…' : 'Bundling…') : isDe ? 'Alle Assets (.zip)' : 'Download All (.zip)';
+  const copyBtn = (key: string, text: string, label = isDe ? 'Kopieren' : 'Copy', done = isDe ? 'Kopiert' : 'Copied') => (
+    <Btn soft small className="gap-2 w-fit" onClick={() => handleCopy(key, text)}>
+      {copiedId === key ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+      <span aria-live="polite">{copiedId === key ? done : label}</span>
+    </Btn>
+  );
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
+    <>
       <SeoHead
         title={isDe ? 'Presse-Kit & Markenrichtlinien' : 'Press Kit & Brand Assets'}
         description={
@@ -476,735 +460,256 @@ export const PressKit = () => {
         path="/company/press-kit"
       />
 
-      {/* ─── HERO ─── */}
       <PageHero
-        breadcrumbs={[
-          { label: t.nav.company, href: '/company/about/' },
-          { label: t.nav.pressKit },
-        ]}
-        title={
-          isDe
-            ? 'Offizielle Logos, Farben & Medien-Assets.'
-            : 'Official Logos, Brand Colors & Press Assets.'
-        }
+        breadcrumbs={[{ label: t.nav.company, href: '/company/about/' }, { label: t.nav.pressKit }]}
+        title={isDe ? 'Offizielle Logos, Farben & Medien-Assets.' : 'Official Logos, Brand Colors & Press Assets.'}
         description={
           isDe
-            ? 'Alles, was Redaktionen, Partner und Entwickler benötigen, um VaultScope konsistent und präzise darzustellen – direkt zum Herunterladen.'
-            : 'Everything journalists, partners, and developers need to represent VaultScope accurately across editorial coverage, integrations, and events.'
+            ? 'Für Redaktionen, Partner und Entwickler: Logos, Farbwerte, Schriften und fertige Texte zum Herunterladen und Kopieren.'
+            : 'For journalists, partners and developers: logos, colour values, typefaces and ready-made copy to download or paste.'
         }
-        align="left"
       >
-        {/* Quick Press Summary Panel — Pure Page Surface inside Purple Band */}
-        <div className="vs-surface-page rounded-[var(--radius-md)] vs-squircle ring-1 ring-[var(--line)] p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
-            <span className="text-[13px] font-semibold text-[var(--fg)]">
-              {isDe ? 'Presse-Paket' : 'Press Bundle'}
-            </span>
-            <span className="text-xs text-[var(--fg-secondary)]">PNG, JSON, CSS</span>
-          </div>
-          <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
-            {isDe
-              ? 'Enthält alle drei hochauflösenden PNG-Logos, offizielle Farb-Tokens und Nutzungsrichtlinien in einem Archiv.'
-              : 'Includes all three high-resolution transparent PNG logo files, color tokens, and brand guidelines in a single archive.'}
+        <div className="s-panel">
+          <h2 className="s-h3">{isDe ? 'Presse-Paket' : 'Press bundle'}</h2>
+          <p className="s-dim mt-1">
+            {isDe ? 'Alle drei Logos als PNG, die Farbwerte als JSON und CSS und die Richtlinien in einem Archiv.' : 'All three logos as PNG, the colours as JSON and CSS, and the guidelines in one archive.'}
           </p>
-          <div className="flex flex-wrap items-center gap-4 pt-1">
-            <Button
-              variant="primary"
-              size="md"
-              onClick={handleDownloadAll}
-              disabled={downloadingAll}
-            >
-              <FileArchive className="w-4 h-4" />
-              <span>
-                {downloadingAll
-                  ? isDe
-                    ? 'Wird gepackt…'
-                    : 'Bundling…'
-                  : isDe
-                    ? 'Alle Assets (.zip)'
-                    : 'Download All (.zip)'}
-              </span>
-            </Button>
-            <a href="#colors" className="vs-link text-sm font-medium inline-flex items-center gap-1.5">
-              <Palette className="w-4 h-4" aria-hidden="true" />
-              <span>{isDe ? 'Markenfarben' : 'Brand Colors'}</span>
-            </a>
+          <div className="s-btns">
+            <Btn onClick={handleDownloadAll} disabled={downloadingAll}>{zip}</Btn>
           </div>
         </div>
       </PageHero>
 
-      {/* ─── SECTION 1: DOWNLOADABLE LOGO ASSETS ─── */}
-      <section id="assets" className="py-20 lg:py-28 border-b border-[var(--line)]">
-        <div className="vs-container">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl space-y-2.5">
-              <h2 className="text-display-m text-[var(--fg)]">
-                {isDe ? 'Offizielle VaultScope-Logos' : 'Official VaultScope Logos'}
-              </h2>
-              <p className="text-body-m text-[var(--fg-secondary)]">
-                {isDe
-                  ? 'Hochauflösende PNG-Dateien mit transparentem Hintergrund für dunkle und helle Umgebungen.'
-                  : 'High-resolution PNG files with transparent backgrounds, engineered for crisp rendering on dark and light canvases.'}
-              </p>
-            </div>
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={handleDownloadAll}
-              disabled={downloadingAll}
-            >
-              <Download className="w-4 h-4" />
-              <span>
-                {isDe ? 'Komplettpaket (.zip)' : 'Download Full Pack (.zip)'}
-              </span>
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {LOGO_ASSETS.map((asset) => {
-              const backdrop = asset.supportsBackdropSwitch ? markBackdrop : asset.defaultBackdrop;
-              const copyUrlKey = `url-${asset.id}`;
-              const fullAssetUrl = `https://vaultscope.de${asset.src}`;
-
-              return (
-                <article
-                  key={asset.id}
-                  className="border border-[var(--line)] bg-[var(--bg-surface)] rounded-md overflow-hidden flex flex-col"
-                >
-                  {/* Visual Stage */}
-                  <div
-                    className={`relative h-56 flex items-center justify-center p-8 border-b border-[var(--line)] transition-colors ${getStageClass(backdrop)}`}
-                    style={
-                      backdrop === 'grid'
-                        ? {
-                            backgroundImage:
-                              'linear-gradient(45deg, #27272A 25%, transparent 25%), linear-gradient(-45deg, #27272A 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #27272A 75%), linear-gradient(-45deg, transparent 75%, #27272A 75%)',
-                            backgroundSize: '20px 20px',
-                            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-                          }
-                        : undefined
-                    }
-                  >
-                    <img
-                      src={asset.src}
-                      alt={isDe ? asset.titleDe : asset.titleEn}
-                      className="max-h-20 max-w-full w-auto object-contain select-none"
-                    />
-
-                    {/* Stage surface badge / switcher */}
-                    <div className="absolute top-3 right-3 flex items-center gap-1">
-                      {asset.supportsBackdropSwitch ? (
-                        <div
-                          role="group"
-                          aria-label={isDe ? 'Vorschau-Hintergrund' : 'Preview surface'}
-                          className="inline-flex items-center rounded border border-white/25 bg-black p-0.5 text-xs text-white"
-                        >
-                          {(['dark', 'light', 'grid'] as const).map((mode) => (
-                            <button
-                              key={mode}
-                              type="button"
-                              onClick={() => setMarkBackdrop(mode)}
-                              className={`px-2 py-0.5 rounded-sm capitalize cursor-pointer transition-colors ${
-                                markBackdrop === mode
-                                  ? 'bg-white text-black font-medium'
-                                  : 'text-white/75 hover:text-white'
-                              }`}
-                            >
-                              {mode === 'grid' ? (isDe ? 'Raster' : 'Grid') : mode}
-                            </button>
-                          ))}
-                        </div>
-                      ) : (
-                        <span
-                          className={`px-2 py-0.5 rounded text-xs border ${
-                            backdrop === 'light'
-                              ? 'bg-white border-black/20 text-[#09090B]'
-                              : 'bg-black border-white/25 text-white'
-                          }`}
-                        >
-                          {backdrop === 'light'
-                            ? isDe
-                              ? 'Heller Grund'
-                              : 'Light canvas'
-                            : isDe
-                              ? 'Dunkler Grund'
-                              : 'Dark canvas'}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Metadata & Actions */}
-                  <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-base font-semibold text-[var(--fg)] tracking-tight">
-                          {isDe ? asset.titleDe : asset.titleEn}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-[var(--fg-faint)]">
-                        {isDe ? asset.subtitleDe : asset.subtitleEn}
-                      </p>
-                      <p className="text-sm text-[var(--fg-secondary)] leading-relaxed pt-1">
-                        {isDe ? asset.usageDe : asset.usageEn}
-                      </p>
-                    </div>
-
-                    <div className="space-y-3 pt-2 border-t border-[var(--line)]">
-                      <div className="flex items-center justify-between text-xs font-mono text-[var(--fg-faint)]">
-                        <span>{asset.dimensions}</span>
-                        <span>{asset.format}</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <a
-                          href={asset.src}
-                          download={asset.filename}
-                          className="vs-btn-primary flex-1 justify-center text-xs py-2"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>{isDe ? 'PNG laden' : 'Download PNG'}</span>
-                        </a>
+      <Section
+        id="assets"
+        title={isDe ? 'Offizielle VaultScope-Logos' : 'Official VaultScope logos'}
+        text={isDe ? 'PNG-Dateien mit transparentem Hintergrund, für dunkle und für helle Flächen.' : 'PNG files with a transparent background, for dark and for light surfaces.'}
+      >
+        <div className="grid lg:grid-cols-3 gap-x-3 gap-y-9">
+          {LOGO_ASSETS.map((asset) => {
+            const backdrop = asset.supportsBackdropSwitch ? markBackdrop : asset.defaultBackdrop;
+            const urlKey = `url-${asset.id}`;
+            return (
+              <article key={asset.id} className="flex flex-col">
+                <div className={`relative h-60 grid place-items-center p-8 rounded-[var(--radius-xl)] ${STAGE[backdrop]}`} style={backdrop === 'grid' ? CHECKER : undefined}>
+                  <img src={asset.src} alt={isDe ? asset.titleDe : asset.titleEn} className="max-h-20 max-w-full w-auto object-contain select-none" />
+                  {asset.supportsBackdropSwitch && (
+                    <div role="group" aria-label={isDe ? 'Vorschau-Hintergrund' : 'Preview surface'} className="absolute bottom-3 inline-flex rounded-full bg-[#242428] p-1 text-[14px] text-white">
+                      {(['dark', 'light', 'grid'] as const).map((mode) => (
                         <button
+                          key={mode}
                           type="button"
-                          onClick={() => handleCopy(copyUrlKey, fullAssetUrl)}
-                          className="vs-btn-secondary px-3 py-2 text-xs"
-                          title={isDe ? 'Asset-URL kopieren' : 'Copy asset URL'}
-                          aria-label={isDe ? `${asset.filename} URL kopieren` : `Copy ${asset.filename} URL`}
+                          aria-pressed={markBackdrop === mode}
+                          onClick={() => setMarkBackdrop(mode)}
+                          className={`px-3.5 py-1 rounded-full cursor-pointer transition-colors ${markBackdrop === mode ? 'bg-white text-black font-medium' : 'text-white/80 hover:text-white'}`}
                         >
-                          {copiedId === copyUrlKey ? (
-                            <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
+                          {{ dark: isDe ? 'Dunkel' : 'Dark', light: isDe ? 'Hell' : 'Light', grid: isDe ? 'Raster' : 'Grid' }[mode]}
                         </button>
-                      </div>
+                      ))}
                     </div>
+                  )}
+                </div>
+                <div className="px-3 pt-5 flex-1 flex flex-col">
+                  <h3 className="s-h3">{(isDe ? asset.titleDe : asset.titleEn).replace(' — ', ', ')}</h3>
+                  <p className="s-dim mt-1">{isDe ? asset.usageDe : asset.usageEn}</p>
+                  <p className="s-note mt-2">{asset.dimensions}, {isDe ? 'PNG, transparent' : 'transparent PNG'}</p>
+                  <div className="flex flex-wrap gap-2 mt-auto pt-4">
+                    <a href={asset.src} download={asset.filename} className="vs-btn-primary s-btn small"><Px>{isDe ? 'PNG laden' : 'Download PNG'}</Px></a>
+                    {copyBtn(urlKey, `https://vaultscope.de${asset.src}`, isDe ? 'URL kopieren' : 'Copy URL')}
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── SECTION 1b: DEPLOY BUTTON FOR READMES ─── */}
-      <section id="deploy-button" className="py-20 lg:py-28 border-b border-[var(--line)]">
-        <div className="vs-container">
-          <div className="max-w-2xl space-y-2.5 mb-12">
-            <h2 className="text-display-m text-[var(--fg)]">
-              {isDe ? '„Deploy on OCD“-Button für Ihr README' : '"Deploy on OCD" button for your README'}
-            </h2>
-            <p className="text-body-m text-[var(--fg-secondary)]">
-              {isDe
-                ? 'Zeigen Sie in Ihrem Projekt, dass es auf VaultScope One-Click Deploy läuft. Button wählen, Snippet kopieren, in Ihr README einfügen. Der Link bleibt leer, damit Sie ihn auf Ihre eigene Seite setzen können.'
-                : 'Show that your project runs on VaultScope One-Click Deploy. Pick a button, copy the snippet and paste it into your README. The link is left empty so you can point it wherever you want.'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Button picker + live preview */}
-            <div className="border border-[var(--line)] bg-[var(--bg-surface)] rounded-md overflow-hidden flex flex-col">
-              <div
-                className={`h-48 flex items-center justify-center p-8 border-b border-[var(--line)] ${getStageClass(deployButton.backdrop)}`}
-              >
-                <img
-                  src={deployButton.src}
-                  srcSet={`${deployButton.src2x} 2x`}
-                  alt={DEPLOY_BUTTON_ALT}
-                  height={40}
-                  className="h-10 w-auto select-none"
-                />
-              </div>
-              <fieldset className="p-6 space-y-3">
-                <legend className="text-sm font-semibold text-[var(--fg)] mb-3">
-                  {isDe ? 'Button wählen' : 'Choose a button'}
-                </legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {DEPLOY_BUTTONS.map((button) => {
-                    const selected = button.id === deployButton.id;
-                    return (
-                      <label
-                        key={button.id}
-                        className={`flex flex-col gap-2 rounded-md border p-3 cursor-pointer transition-colors ${
-                          selected
-                            ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]'
-                            : 'border-[var(--line)] hover:border-[var(--fg-faint)]'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="deploy-button"
-                          value={button.id}
-                          checked={selected}
-                          onChange={() => setDeployButtonId(button.id)}
-                          className="sr-only"
-                        />
-                        <span className={`flex items-center justify-center rounded h-14 p-2 ${getStageClass(button.backdrop)}`}>
-                          <img src={button.src} srcSet={`${button.src2x} 2x`} alt="" className="h-8 w-auto" />
-                        </span>
-                        <span className="text-xs text-[var(--fg-secondary)]">{isDe ? button.labelDe : button.labelEn}</span>
-                      </label>
-                    );
-                  })}
                 </div>
-              </fieldset>
-            </div>
+              </article>
+            );
+          })}
+        </div>
+      </Section>
 
-            {/* Snippet */}
-            <div className="border border-[var(--line)] bg-[var(--bg-surface)] rounded-md p-6 flex flex-col gap-5">
-              <div
-                role="group"
-                aria-label={isDe ? 'Snippet-Format' : 'Snippet format'}
-                className="inline-flex self-start items-center rounded border border-[var(--line)] p-0.5 text-xs"
-              >
-                {(['markdown', 'html'] as const).map((format) => (
-                  <button
-                    key={format}
-                    type="button"
-                    aria-pressed={deploySnippetFormat === format}
-                    onClick={() => setDeploySnippetFormat(format)}
-                    className={`px-3 py-1 rounded-sm cursor-pointer transition-colors ${
-                      deploySnippetFormat === format
-                        ? 'bg-[var(--fg)] text-[var(--bg)] font-medium'
-                        : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
-                    }`}
-                  >
-                    {format === 'markdown' ? 'Markdown' : 'HTML'}
-                  </button>
-                ))}
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="deploy-button-link" className="text-sm font-medium text-[var(--fg)]">
-                  {isDe ? 'Link (optional)' : 'Link (optional)'}
-                </label>
-                <input
-                  id="deploy-button-link"
-                  type="url"
-                  inputMode="url"
-                  value={deployLink}
-                  onChange={(e) => setDeployLink(e.target.value)}
-                  placeholder="https://"
-                  className="vs-input w-full"
-                  aria-describedby="deploy-button-link-help"
-                />
-                <p id="deploy-button-link-help" className="text-xs text-[var(--fg-faint)]">
-                  {deployLinkLooksWrong
-                    ? isDe
-                      ? 'Der Link sollte mit https:// beginnen.'
-                      : 'The link should start with https://.'
-                    : isDe
-                      ? 'Leer lassen und später im README eintragen, oder hier Ihren eigenen Link einfügen.'
-                      : 'Leave it empty and fill it in later in your README, or paste your own link here.'}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[var(--fg)]">
-                    {deploySnippetFormat === 'markdown' ? 'README.md' : 'HTML'}
+      <Section
+        id="deploy-button"
+        title={isDe ? '„Deploy on OCD“-Button für Ihr README' : '“Deploy on OCD” button for your README'}
+        text={
+          isDe
+            ? 'Zeigen Sie, dass Ihr Projekt auf VaultScope One-Click Deploy läuft: Button wählen, Snippet kopieren, ins README einfügen.'
+            : 'Show that your project runs on VaultScope One-Click Deploy: pick a button, copy the snippet, paste it into your README.'
+        }
+      >
+        <div className="grid lg:grid-cols-2 gap-x-14 gap-y-8 items-start">
+          <fieldset>
+            <legend className="s-h3 mb-3">{isDe ? 'Button wählen' : 'Choose a button'}</legend>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              {DEPLOY_BUTTONS.map((button) => (
+                <label
+                  key={button.id}
+                  className="rounded-[28px] bg-[var(--panel)] p-2 pb-3 text-center text-[15px] cursor-pointer outline-2 outline-transparent hover:bg-[var(--soft)] has-checked:outline-[var(--link)] has-focus-visible:outline-[var(--fg)] transition-colors"
+                >
+                  <input type="radio" name="deploy-button" value={button.id} checked={button.id === deployButton.id} onChange={() => setDeployButtonId(button.id)} className="sr-only" />
+                  <span className={`grid place-items-center rounded-[20px] h-24 p-3 mb-2.5 ${STAGE[button.backdrop]}`}>
+                    <img src={button.src} srcSet={`${button.src2x} 2x`} alt="" className="h-10 w-auto" />
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy('deploy-snippet', deploySnippet)}
-                    className="vs-btn-secondary px-3 py-1.5 text-xs"
-                  >
-                    {copiedId === 'deploy-snippet' ? (
-                      <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                    <span>
-                      {copiedId === 'deploy-snippet'
-                        ? isDe
-                          ? 'Kopiert'
-                          : 'Copied'
-                        : isDe
-                          ? 'Snippet kopieren'
-                          : 'Copy snippet'}
-                    </span>
-                  </button>
-                </div>
-                <pre
-                  data-testid="deploy-button-snippet"
-                  className="rounded-md border border-[var(--line)] bg-[var(--bg)] p-4 text-xs font-mono text-[var(--fg)] whitespace-pre-wrap break-all"
-                >
-                  {deploySnippet}
-                </pre>
-                <p className="text-xs text-[var(--fg-faint)]">
-                  {deploySnippetFormat === 'markdown'
-                    ? isDe
-                      ? 'Funktioniert überall, wo Markdown gerendert wird. Der Button erscheint 40 px hoch.'
-                      : 'Works anywhere Markdown is rendered. The button shows 40 px tall.'
-                    : isDe
-                      ? 'Nutzt die doppelt aufgelöste Datei, damit der Button auf hochauflösenden Displays scharf bleibt.'
-                      : 'Uses the double-resolution file, so the button stays sharp on high-density screens.'}
-                </p>
-                <a
-                  href={deployButton.original}
-                  download
-                  className="vs-link text-xs inline-flex items-center gap-1.5"
-                >
-                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{isDe ? 'Original-PNG in voller Auflösung' : 'Full-resolution original PNG'}</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── SECTION 2: BRAND COLORS ─── */}
-      <section id="colors" className="py-20 lg:py-28 border-b border-[var(--line)]">
-        <div className="vs-container">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl space-y-2.5">
-              <h2 className="text-display-m text-[var(--fg)]">
-                {isDe ? 'Offizielle Markenfarben' : 'Official Brand Colors'}
-              </h2>
-              <p className="text-body-m text-[var(--fg-secondary)]">
-                {isDe
-                  ? 'VaultScope kombiniert eine tiefviolette Markenidentität (#3A01A9 & #8152F5) mit einer kompromisslosen Schwarz-Weiß-Architektur. Klicken Sie auf einen Wert zum Kopieren.'
-                  : 'VaultScope pairs a signature violet identity (#3A01A9 & #8152F5) with a restrained true-black and white architectural palette. Click any value to copy.'}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleCopy('css-tokens', CSS_TOKENS_SNIPPET)}
-              >
-                {copiedId === 'css-tokens' ? (
-                  <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                <span>{copiedId === 'css-tokens' ? (isDe ? 'CSS kopiert' : 'Copied CSS') : 'Copy CSS Tokens'}</span>
-              </Button>
-              <Button variant="secondary" size="sm" onClick={handleDownloadJsonTokens}>
-                <Download className="w-3.5 h-3.5" />
-                <span>tokens.json</span>
-              </Button>
-            </div>
-          </div>
-
-          {/* Brand Violet Group */}
-          <div className="mb-12">
-            <h3 className="text-sm font-medium text-[var(--fg)] mb-4">
-              {isDe ? 'Marken-Violett & Interaktive Akzente' : 'Signature Violets & Interactive Accents'}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-l border-[var(--line)]">
-              {brandColors.map((color) => (
-                <ColorSwatchCard
-                  key={color.id}
-                  color={color}
-                  isDe={isDe}
-                  copiedId={copiedId}
-                  onCopy={handleCopy}
-                />
+                  {isDe ? button.labelDe : button.labelEn}
+                </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          {/* True-Black & Neutral Palette Group */}
-          <div>
-            <h3 className="text-sm font-medium text-[var(--fg)] mb-4">
-              {isDe ? 'True-Black-Flächen & Monochrom-Skala' : 'True-Black Surfaces & Monochrome Scale'}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[var(--line)]">
-              {neutralColors.map((color) => (
-                <ColorSwatchCard
-                  key={color.id}
-                  color={color}
-                  isDe={isDe}
-                  copiedId={copiedId}
-                  onCopy={handleCopy}
-                />
-              ))}
+          <div className="grid gap-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Seg
+                label={isDe ? 'Snippet-Format' : 'Snippet format'}
+                value={deploySnippetFormat}
+                onChange={setDeploySnippetFormat}
+                items={[['markdown', 'Markdown'], ['html', 'HTML']]}
+              />
+              {copyBtn('deploy-snippet', deploySnippet, isDe ? 'Snippet kopieren' : 'Copy snippet')}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── SECTION 3: TYPOGRAPHY & BOILERPLATE ─── */}
-      <section id="typography" className="py-20 lg:py-28 border-b border-[var(--line)]">
-        <div className="vs-container">
-          <div className="mb-12 max-w-2xl">
-            <h2 className="text-display-m text-[var(--fg)]">
-              {isDe ? 'Schriften, Slogan & Kurzbeschreibungen' : 'Typeface, Slogan & Copy'}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
-            {/* Sans Specimen */}
-            <div className="border border-[var(--line)] bg-[var(--bg-surface)] rounded-md p-8 flex flex-col justify-between gap-6">
-              <div>
-                <div className="flex items-center justify-between text-xs font-mono text-[var(--fg-faint)] mb-4">
-                  <span>PRIMARY SANS / DISPLAY</span>
-                  <span>Geist Sans · Inter</span>
-                </div>
-                <p className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--fg)] mb-3">
-                  Aa Bb Cc 0123456789
-                </p>
-                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
-                  {isDe
-                    ? 'Verwendet für Überschriften, Navigation und Benutzeroberflächen mit enger Laufweite (-0.038em bei Display-Größen).'
-                    : 'Used across headings, editorial copy, and product UI with tight architectural tracking (-0.038em on display scales).'}
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[var(--line)] text-xs font-mono text-[var(--fg-faint)]">
-                font-family: &apos;Geist Sans&apos;, &apos;Inter&apos;, sans-serif
-              </div>
-            </div>
-
-            {/* Mono Specimen */}
-            <div className="border border-[var(--line)] bg-[var(--bg-surface)] rounded-md p-8 flex flex-col justify-between gap-6">
-              <div>
-                <div className="flex items-center justify-between text-xs font-mono text-[var(--fg-faint)] mb-4">
-                  <span>TECHNICAL MONOSPACE</span>
-                  <span>Geist Mono · JetBrains Mono</span>
-                </div>
-                <p className="font-mono text-2xl sm:text-3xl font-medium tracking-tight text-[var(--fg)] mb-3">
-                  01 / #3A01A9 · 10 Gbps
-                </p>
-                <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
-                  {isDe
-                    ? 'Verwendet für Hardwarespezifikationen, Hex-Farbcodes, API-Endpunkte und Infrastruktur-Telemetrie.'
-                    : 'Used for hardware specifications, hex color codes, API endpoints, and infrastructure telemetry.'}
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[var(--line)] text-xs font-mono text-[var(--fg-faint)]">
-                font-family: &apos;Geist Mono&apos;, &apos;JetBrains Mono&apos;, monospace
-              </div>
-            </div>
-          </div>
-
-          {/* Slogan + Boilerplate */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 border-t border-l border-[var(--line)]">
-            <div className="p-7 border-r border-b border-[var(--line)] flex flex-col justify-between gap-4">
-              <div>
-                <span className="font-mono text-xs text-[var(--fg-faint)] block mb-2">
-                  {isDe ? 'OFFIZIELLER SLOGAN' : 'OFFICIAL SLOGAN'}
-                </span>
-                <p className="text-lg font-semibold text-[var(--fg)] tracking-tight">
-                  Beyond Today. Built For What&apos;s Next.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy('slogan', "Beyond Today. Built For What's Next.")}
-                className="vs-btn-secondary self-start text-xs py-1.5 px-3"
-              >
-                {copiedId === 'slogan' ? (
-                  <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                <span>{copiedId === 'slogan' ? (isDe ? 'Kopiert' : 'Copied') : isDe ? 'Kopieren' : 'Copy'}</span>
-              </button>
-            </div>
-
-            <div className="p-7 border-r border-b border-[var(--line)] flex flex-col justify-between gap-4">
-              <div>
-                <span className="font-mono text-xs text-[var(--fg-faint)] block mb-2">
-                  {isDe ? 'KURZPROFIL (1 SATZ)' : 'SHORT DESCRIPTION'}
-                </span>
-                <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
-                  {boilerplateShort}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy('bp-short', boilerplateShort)}
-                className="vs-btn-secondary self-start text-xs py-1.5 px-3"
-              >
-                {copiedId === 'bp-short' ? (
-                  <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                <span>{copiedId === 'bp-short' ? (isDe ? 'Kopiert' : 'Copied') : isDe ? 'Kopieren' : 'Copy'}</span>
-              </button>
-            </div>
-
-            <div className="p-7 border-r border-b border-[var(--line)] flex flex-col justify-between gap-4">
-              <div>
-                <span className="font-mono text-xs text-[var(--fg-faint)] block mb-2">
-                  {isDe ? 'PRESSETEXT (BOILERPLATE)' : 'PRESS BOILERPLATE'}
-                </span>
-                <p className="text-sm text-[var(--fg-secondary)] leading-relaxed">
-                  {boilerplateLong}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy('bp-long', boilerplateLong)}
-                className="vs-btn-secondary self-start text-xs py-1.5 px-3"
-              >
-                {copiedId === 'bp-long' ? (
-                  <Check className="w-3.5 h-3.5 text-[var(--ok)]" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                <span>{copiedId === 'bp-long' ? (isDe ? 'Kopiert' : 'Copied') : isDe ? 'Kopieren' : 'Copy'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── SECTION 4: USAGE GUIDELINES ─── */}
-      <section id="guidelines" className="py-20 lg:py-28 border-b border-[var(--line)]">
-        <div className="vs-container">
-          <div className="mb-12 max-w-2xl space-y-2.5">
-            <h2 className="text-display-m text-[var(--fg)]">
-              {isDe ? 'Richtlinien zur Verwendung' : 'Usage Guidelines'}
-            </h2>
-            <p className="text-body-m text-[var(--fg-secondary)]">
-              {isDe
-                ? 'Bitte beachten Sie diese Grundregeln bei der Einbindung unserer Marken-Assets in Artikeln, Vorträgen oder Partner-Integrationen.'
-                : 'Follow these core rules when placing VaultScope brand assets in editorial coverage, presentations, or partner integrations.'}
+            <pre data-testid="deploy-button-snippet" className="bg-[var(--panel)] px-7 py-6 text-[14px] leading-relaxed font-mono whitespace-pre-wrap break-all">{deploySnippet}</pre>
+            <Field label="Link (optional)">
+              <input id="deploy-button-link" type="url" inputMode="url" value={deployLink} onChange={(e) => setDeployLink(e.target.value)} placeholder="https://" className="vs-input" aria-describedby="deploy-button-link-help" />
+            </Field>
+            <p id="deploy-button-link-help" className="s-note px-5 -mt-2.5">
+              {deployLinkLooksWrong
+                ? isDe ? 'Der Link sollte mit https:// beginnen.' : 'The link should start with https://.'
+                : isDe ? 'Ihre eigene Adresse. Sie können sie auch später im README eintragen.' : 'Your own address. You can also fill it in later in your README.'}
             </p>
+            <a href={deployButton.original} download className="s-link w-fit">{isDe ? 'Original-PNG in voller Auflösung' : 'Full-resolution original PNG'}</a>
           </div>
+        </div>
+      </Section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[var(--line)]">
-            <div className="p-8 lg:p-10 border-r border-b border-[var(--line)] space-y-4">
-              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ok)]">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{isDe ? 'Richtig (Do)' : 'Do'}</span>
-              </div>
-              <ul className="space-y-3 text-sm text-[var(--fg-secondary)] leading-relaxed">
-                {doRules.map((rule) => (
-                  <li key={rule} className="flex items-start gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-[var(--ok)] shrink-0 mt-0.5" />
-                    <span>{rule}</span>
+      <Section
+        id="colors"
+        title={isDe ? 'Offizielle Markenfarben' : 'Official brand colors'}
+        text={isDe ? 'Klicken Sie auf einen Wert, um ihn zu kopieren.' : 'Click a value to copy it.'}
+        aside={
+          <div className="flex flex-wrap gap-2">
+            {copyBtn('css-tokens', CSS_TOKENS_SNIPPET, isDe ? 'CSS-Tokens kopieren' : 'Copy CSS tokens')}
+            <Btn soft small onClick={handleDownloadJsonTokens}>{isDe ? 'tokens.json laden' : 'Download tokens.json'}</Btn>
+          </div>
+        }
+      >
+        {(
+          [
+            ['brand', isDe ? 'Violett und Akzente' : 'Violets and accents'],
+            ['neutral', isDe ? 'Schwarz, Weiß und Grau' : 'Black, white and grey'],
+          ] as const
+        ).map(([group, name]) => (
+          <div key={group} className="mt-9 first:mt-0">
+            <h3 className="s-h3 mb-4">{name}</h3>
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-x-3 gap-y-7">
+              {BRAND_COLORS.filter((color) => color.group === group).map((color) => (
+                <Swatch key={color.id} color={color} isDe={isDe} copiedId={copiedId} onCopy={handleCopy} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </Section>
+
+      <Section id="typography" title={isDe ? 'Schriften, Slogan & Kurzbeschreibungen' : 'Typefaces, slogan & copy'}>
+        <div className="grid lg:grid-cols-2 gap-3 mb-10">
+          <div className="s-panel">
+            <p className="text-[clamp(28px,3.4vw,44px)] font-semibold tracking-tight leading-tight">Aa Bb Cc 0123456789</p>
+            <h3 className="s-h3 mt-5">Geist Sans, Inter</h3>
+            <p className="s-dim mt-1">{isDe ? 'Für Überschriften, Fließtext, Navigation und Oberflächen.' : 'For headings, body text, navigation and user interfaces.'}</p>
+            <code className="s-note block mt-3 font-mono">font-family: &apos;Geist Sans&apos;, &apos;Inter&apos;, sans-serif</code>
+          </div>
+          <div className="s-panel">
+            <p className="font-mono text-[clamp(24px,3vw,40px)] font-medium tracking-tight leading-tight">#3A01A9 10 Gbps</p>
+            <h3 className="s-h3 mt-5">Geist Mono, JetBrains Mono</h3>
+            <p className="s-dim mt-1">{isDe ? 'Für Code, Hex-Farbwerte und API-Endpunkte.' : 'For code, hex colour values and API endpoints.'}</p>
+            <code className="s-note block mt-3 font-mono">font-family: &apos;Geist Mono&apos;, &apos;JetBrains Mono&apos;, monospace</code>
+          </div>
+        </div>
+        <div className="s-cols" style={{ '--col': '300px' } as CSSProperties}>
+          {[
+            ['slogan', isDe ? 'Slogan' : 'Slogan', "Beyond Today. Built For What's Next."],
+            ['bp-short', isDe ? 'Kurzprofil in einem Satz' : 'One-sentence description', boilerplateShort],
+            ['bp-long', isDe ? 'Pressetext' : 'Press boilerplate', boilerplateLong],
+          ].map(([key, name, text]) => (
+            <div key={key} className="flex flex-col">
+              <h3>{name}</h3>
+              <p className="mb-4">{text}</p>
+              {copyBtn(key, text)}
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        id="guidelines"
+        title={isDe ? 'Richtlinien zur Verwendung' : 'Usage guidelines'}
+        text={isDe ? 'Für Artikel, Vorträge und Partner-Integrationen.' : 'For articles, talks and partner integrations.'}
+      >
+        <div className="grid md:grid-cols-2 gap-x-14 gap-y-8">
+          {(
+            [
+              [isDe ? 'Richtig' : 'Do', doRules, Check, 'text-[var(--ok)]'],
+              [isDe ? 'Bitte vermeiden' : 'Don’t', dontRules, X, 'text-[var(--err)]'],
+            ] as const
+          ).map(([name, rules, Icon, color]) => (
+            <div key={name}>
+              <h3 className="s-h3 mb-3">{name}</h3>
+              <ul className="grid gap-3">
+                {rules.map((rule) => (
+                  <li key={rule} className="flex items-start gap-3 s-dim">
+                    <Icon className={`w-[18px] h-[18px] shrink-0 mt-[3px] ${color}`} aria-hidden="true" />
+                    {rule}
                   </li>
                 ))}
               </ul>
             </div>
-
-            <div className="p-8 lg:p-10 border-r border-b border-[var(--line)] space-y-4">
-              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--err)]">
-                <XCircle className="w-4 h-4" />
-                <span>{isDe ? 'Vermeiden (Don’t)' : 'Don’t'}</span>
-              </div>
-              <ul className="space-y-3 text-sm text-[var(--fg-secondary)] leading-relaxed">
-                {dontRules.map((rule) => (
-                  <li key={rule} className="flex items-start gap-2.5">
-                    <XCircle className="w-4 h-4 text-[var(--err)] shrink-0 mt-0.5" />
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* ─── SECTION 5: MEDIA CONTACT CTA ─── */}
-      <section className="py-16 lg:py-24">
-        <div className="vs-container flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div>
-            <h2 className="text-display-m text-[var(--fg)] mb-2">
-              {isDe ? 'Presse- & Markenanfragen' : 'Press & Brand Inquiries'}
-            </h2>
-            <p className="text-body-m text-[var(--fg-muted)] max-w-[56ch]">
-              {isDe
-                ? 'Benötigen Sie zusätzliche Formate, hochauflösende Produkt-Screenshots oder ein Interview mit dem Engineering-Team?'
-                : 'Need additional vector formats, product screenshots, or an interview with our engineering team?'}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <a
-              href="mailto:administration@vaultscope.de?subject=Press%20%26%20Brand%20Inquiry"
-              className="vs-btn-primary inline-flex items-center gap-2"
-            >
-              <Mail className="w-4 h-4" />
-              <span>administration@vaultscope.de</span>
-            </a>
-            <LocaleLink
-              to="/company/contact/"
-              className="vs-btn-secondary inline-flex items-center gap-2"
-            >
-              <span>{isDe ? 'Kontaktseite' : 'Contact Page'}</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </LocaleLink>
-          </div>
-        </div>
-      </section>
-    </div>
+      <Section>
+        <Band
+          title={isDe ? 'Presse- und Markenanfragen' : 'Press and brand inquiries'}
+          text={
+            isDe
+              ? 'Sie brauchen andere Formate, Produkt-Screenshots oder ein Gespräch mit dem Team? Schreiben Sie an administration@vaultscope.de.'
+              : 'Need other formats, product screenshots or a conversation with the team? Write to administration@vaultscope.de.'
+          }
+        >
+          <Btn href="mailto:administration@vaultscope.de?subject=Press%20%26%20Brand%20Inquiry">{isDe ? 'E-Mail schreiben' : 'Write an email'}</Btn>
+          <Btn soft href="/company/contact/">{isDe ? 'Kontaktseite' : 'Contact page'}</Btn>
+        </Band>
+      </Section>
+    </>
   );
 };
 
-function ColorSwatchCard({
-  color,
-  isDe,
-  copiedId,
-  onCopy,
-}: {
-  color: BrandColor;
-  isDe: boolean;
-  copiedId: string | null;
-  onCopy: (key: string, value: string) => void;
-}) {
-  const hexKey = `hex-${color.id}`;
-  const rgbKey = `rgb-${color.id}`;
+/** What a logo or button is shown on. */
+const STAGE = {
+  dark: 'bg-black text-white ring-1 ring-inset ring-[var(--line)]',
+  light: 'bg-white text-[#141418] ring-1 ring-inset ring-[var(--line)]',
+  grid: 'bg-[#18181B] text-white',
+};
 
+const CHECKER: CSSProperties = {
+  backgroundImage:
+    'linear-gradient(45deg, #27272A 25%, transparent 25%), linear-gradient(-45deg, #27272A 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #27272A 75%), linear-gradient(-45deg, transparent 75%, #27272A 75%)',
+  backgroundSize: '20px 20px',
+  backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+};
+
+function Swatch({ color, isDe, copiedId, onCopy }: { color: BrandColor; isDe: boolean; copiedId: string | null; onCopy: (key: string, value: string) => void }) {
   return (
-    <div className="border-r border-b border-[var(--line)] bg-[var(--bg)] flex flex-col justify-between">
-      <div>
-        <div
-          className="h-24 w-full p-3.5 flex items-end justify-between border-b border-[var(--line)]"
-          style={{ backgroundColor: color.hex }}
-        >
-          <span
-            className={`font-mono text-xs px-1.5 py-0.5 rounded ${
-              color.lightText
-                ? 'bg-black/70 text-white'
-                : 'bg-white/90 text-[#09090B]'
-            }`}
-          >
-            {color.token}
-          </span>
+    <div>
+      <div className="h-28 rounded-[28px] ring-1 ring-inset ring-[var(--line)]" style={{ backgroundColor: color.hex }} />
+      <div className="px-2 pt-3">
+        <h4 className="font-semibold">{isDe ? color.nameDe : color.nameEn}</h4>
+        <p className="s-note">{isDe ? color.roleDe : color.roleEn}</p>
+        <div className="grid justify-items-start gap-0.5 mt-2 font-mono text-[14px]">
+          {[
+            [`hex-${color.id}`, color.hex],
+            [`rgb-${color.id}`, `rgb(${color.rgb})`],
+          ].map(([key, value]) => (
+            <button key={key} type="button" onClick={() => onCopy(key, value)} className="group inline-flex items-center gap-2 -mx-2 px-2 py-1 rounded-full hover:bg-[var(--soft)] cursor-pointer transition-colors">
+              {value}
+              {copiedId === key ? <Check className="w-3.5 h-3.5 text-[var(--ok)]" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5 text-[var(--fg-secondary)]" aria-hidden="true" />}
+            </button>
+          ))}
         </div>
-
-        <div className="p-4 space-y-1.5">
-          <h4 className="text-sm font-semibold text-[var(--fg)] tracking-tight">
-            {isDe ? color.nameDe : color.nameEn}
-          </h4>
-          <p className="text-xs text-[var(--fg-faint)] leading-relaxed">
-            {isDe ? color.roleDe : color.roleEn}
-          </p>
-        </div>
-      </div>
-
-      <div className="px-4 pb-4 pt-2 space-y-1.5">
-        <button
-          type="button"
-          onClick={() => onCopy(hexKey, color.hex)}
-          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded border border-[var(--line)] bg-[var(--bg-surface)] hover:border-[var(--line-strong)] transition-colors text-xs font-mono text-[var(--fg)] cursor-pointer"
-        >
-          <span>{color.hex}</span>
-          {copiedId === hexKey ? (
-            <Check className="w-3 h-3 text-[var(--ok)]" />
-          ) : (
-            <Copy className="w-3 h-3 text-[var(--fg-faint)]" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onCopy(rgbKey, `rgb(${color.rgb})`)}
-          className="w-full flex items-center justify-between px-2.5 py-1.5 rounded border border-[var(--line-control)] bg-[var(--bg-input)] hover:border-[var(--fg)] transition-colors text-xs font-mono text-[var(--fg-secondary)] cursor-pointer"
-        >
-          <span>rgb({color.rgb})</span>
-          {copiedId === rgbKey ? (
-            <Check className="w-3 h-3 text-[var(--ok)]" />
-          ) : (
-            <Copy className="w-3 h-3 text-[var(--fg-faint)]" />
-          )}
-        </button>
       </div>
     </div>
   );

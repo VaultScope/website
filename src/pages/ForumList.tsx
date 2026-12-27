@@ -1,30 +1,15 @@
 import { useState } from 'react';
-import { LocaleLink } from '../i18n';
+import { useLanguage } from '../i18n';
 import { SeoHead } from '../components/SeoHead';
 import { PageHero } from '../components/Shared';
-import {
-  Search,
-  X,
-  Server,
-  HardDrive,
-  Network,
-  ShieldCheck,
-  Terminal,
-  Cpu,
-  MessageSquareQuote,
-  ArrowRight,
-  Users,
-  ExternalLink,
-  FileText,
-  Headphones,
-  Activity,
-} from 'lucide-react';
+import { Btn, Notice, Rows, Search, Section, To } from '../components/site';
 
 export interface ForumCategory {
   slug: string;
   name: string;
   description: string;
-  icon: typeof Server;
+  nameDe: string;
+  descriptionDe: string;
   topics: string[];
 }
 
@@ -33,54 +18,63 @@ export const FORUM_CATEGORIES: ForumCategory[] = [
     slug: 'infrastructure',
     name: 'Infrastructure',
     description: 'Cloud VPS, dedicated servers, hypervisors, KVM tuning, and deployment questions.',
-    icon: Server,
+    nameDe: 'Infrastruktur',
+    descriptionDe: 'Cloud VPS, dedizierte Server, Hypervisoren, KVM-Tuning und Fragen zur Bereitstellung.',
     topics: ['Cloud VPS', 'Bare Metal', 'KVM', 'Kernel Tuning', 'Proxmox'],
   },
   {
     slug: 'storage',
     name: 'Storage Protocols',
     description: 'Sovereign SFTP, ZFS storage pools, Borg/Restic, and backup workflows.',
-    icon: HardDrive,
+    nameDe: 'Speicher-Protokolle',
+    descriptionDe: 'SFTP, ZFS-Speicherpools, Borg/Restic und Backup-Abläufe.',
     topics: ['SFTP', 'ZFS', 'BorgBackup', 'Restic', 'POSIX Quotas'],
   },
   {
     slug: 'networking',
     name: 'Networking & Routing',
     description: 'IPv4/IPv6 allocation, WireGuard, DNS configuration, and latency tuning.',
-    icon: Network,
+    nameDe: 'Netzwerk & Routing',
+    descriptionDe: 'IPv4/IPv6-Vergabe, WireGuard, DNS-Konfiguration und Latenz.',
     topics: ['IPv4', 'IPv6 /64', 'WireGuard', 'DNS', 'Firewall'],
   },
   {
     slug: 'operations',
     name: 'Operations & SRE',
     description: 'Monitoring, Uptime Kuma telemetry, backup retention, incident procedures, and automation.',
-    icon: Cpu,
+    nameDe: 'Betrieb & SRE',
+    descriptionDe: 'Monitoring, Uptime Kuma, Aufbewahrung von Backups, Störungen und Automatisierung.',
     topics: ['Uptime Kuma', 'Backup Retention', 'Monitoring', 'Disaster Recovery'],
   },
   {
     slug: 'security',
     name: 'Security & Compliance',
     description: 'Audit trails, GDPR data protection, EU infrastructure residency, and zero-trust access.',
-    icon: ShieldCheck,
+    nameDe: 'Sicherheit & Compliance',
+    descriptionDe: 'Audit-Protokolle, DSGVO, Datenhaltung in der EU und Zero-Trust-Zugriff.',
     topics: ['GDPR', 'Audit Logging', 'SSH Keys', 'Zero-Trust'],
   },
   {
     slug: 'automation',
     name: 'API & Automation',
     description: 'Storefront REST API, infrastructure automation scripts, and webhook events.',
-    icon: Terminal,
+    nameDe: 'API & Automatisierung',
+    descriptionDe: 'Storefront-REST-API, Skripte zur Automatisierung und Webhooks.',
     topics: ['REST API', 'Automation', 'Webhooks', 'CLI', 'Rust Axum'],
   },
   {
     slug: 'feedback',
     name: 'Community Feedback & RFCs',
     description: 'Feature requests, platform proposals, developer suggestions, and roadmap ideas.',
-    icon: MessageSquareQuote,
+    nameDe: 'Community-Feedback & RFCs',
+    descriptionDe: 'Funktionswünsche, Vorschläge für die Plattform und Ideen für die Roadmap.',
     topics: ['Feature Requests', 'Roadmap', 'RFCs', 'Wishlist'],
   },
 ];
 
 export function ForumList() {
+  const { locale } = useLanguage();
+  const isDe = locale === 'de';
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredCategories = FORUM_CATEGORIES.filter((cat) => {
@@ -89,6 +83,7 @@ export function ForumList() {
     return (
       cat.name.toLowerCase().includes(q) ||
       cat.description.toLowerCase().includes(q) ||
+      (isDe && `${cat.nameDe} ${cat.descriptionDe}`.toLowerCase().includes(q)) ||
       cat.topics.some((t) => t.toLowerCase().includes(q))
     );
   });
@@ -101,176 +96,69 @@ export function ForumList() {
         path="/resources/forum"
       />
 
-      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pb-24">
-        <PageHero
-          breadcrumbs={[
-            { label: 'Resources', href: 'https://docs.vaultscope.de' },
-            { label: 'Forum' },
-          ]}
-          title="Technical Forum & Architecture"
-          description="Open discussions, infrastructure topology sharing, operational best practices, and direct feedback channels with the VaultScope core team."
-          align="left"
-        />
+      <PageHero
+        breadcrumbs={[{ label: isDe ? 'Ressourcen' : 'Resources', href: 'https://docs.vaultscope.de' }, { label: 'Forum' }]}
+        title={isDe ? 'Technisches Forum' : 'Technical forum'}
+        description={
+          isDe
+            ? 'Fragen stellen, Setups und Erfahrungen teilen und dem VaultScope-Team direkt Rückmeldung geben.'
+            : 'Ask questions, share setups and experience, and give feedback straight to the VaultScope team.'
+        }
+      />
 
-        <div className="vs-container pt-14 lg:pt-16">
+      <Section
+        title={isDe ? 'Kategorien' : 'Categories'}
+        aside={
+          <Search
+            id="forum-search"
+            label={isDe ? 'Kategorien und Themen suchen' : 'Search categories & topics'}
+            value={searchQuery}
+            onChange={setSearchQuery}
+            clear={isDe ? 'Suche leeren' : 'Clear search'}
+          />
+        }
+      >
+        {filteredCategories.length === 0 ? (
+          <Notice
+            text={isDe ? `Keine Kategorie passt zu „${searchQuery}“.` : `No category matches “${searchQuery}”.`}
+            retry={{ label: isDe ? 'Suche leeren' : 'Clear search', onClick: () => setSearchQuery('') }}
+          />
+        ) : (
+          <Rows items={filteredCategories} cols="1fr 1.6fr 1.1fr auto" rowKey={(category) => category.slug}>
+            {(category) => (
+              <>
+                <h3><To href={`/resources/forum/${category.slug}`}>{isDe ? category.nameDe : category.name}</To></h3>
+                <span className="full">{isDe ? category.descriptionDe : category.description}</span>
+                <span>{category.topics.slice(0, 3).join(', ')}</span>
+                <Btn small soft href={`/resources/forum/${category.slug}`}>{isDe ? 'Öffnen' : 'Open'}</Btn>
+              </>
+            )}
+          </Rows>
+        )}
+        <p className="s-note mt-5 px-8 max-w-[100ch]">
+          {isDe
+            ? 'Entfernen Sie Passwörter, private Schlüssel und interne IP-Adressen, bevor Sie Konfigurationen oder Logs veröffentlichen.'
+            : 'Remove passwords, private keys and internal IP addresses before you post configurations or logs.'}
+        </p>
+      </Section>
 
-          {/* Ecosystem Quick Links */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 mb-10">
-            <a
-              href="https://github.com/VaultScope/VaultScope"
-              target="_blank"
-              rel="noreferrer"
-              className="pt-4 border-t border-[var(--line)] hover:border-[var(--accent-bright)] transition-colors group flex flex-col justify-between space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-medium text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors">GitHub Discussions</span>
-                <ExternalLink className="w-3.5 h-3.5 text-[var(--text-faint)] group-hover:text-[var(--accent-bright)] transition-colors" />
-              </div>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Code snippets, RFCs, and open-source tooling contributions.
-              </p>
-            </a>
-
-            <LocaleLink
-              to="https://docs.vaultscope.de"
-              className="pt-4 border-t border-[var(--line)] hover:border-[var(--accent-bright)] transition-colors group flex flex-col justify-between space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-medium text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors">Documentation</span>
-                <FileText className="w-3.5 h-3.5 text-[var(--text-faint)] group-hover:text-[var(--accent-bright)] transition-colors" />
-              </div>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Guides for SFTP setup, IPv6 routing, and API integration.
-              </p>
-            </LocaleLink>
-
-            <LocaleLink
-              to="/company/contact"
-              className="pt-4 border-t border-[var(--line)] hover:border-[var(--accent-bright)] transition-colors group flex flex-col justify-between space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-medium text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors">Technical Support</span>
-                <Headphones className="w-3.5 h-3.5 text-[var(--text-faint)] group-hover:text-[var(--accent-bright)] transition-colors" />
-              </div>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Direct tickets for billing, service diagnostics, and technical support.
-              </p>
-            </LocaleLink>
-
-            <a
-              href="https://status.vaultscope.de/status/vs"
-              target="_blank"
-              rel="noreferrer"
-              className="pt-4 border-t border-[var(--line)] hover:border-[var(--accent-bright)] transition-colors group flex flex-col justify-between space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-medium text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors">Network Status</span>
-                <Activity className="w-3.5 h-3.5 text-[var(--text-faint)] group-hover:text-[var(--accent-bright)] transition-colors" />
-              </div>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Real-time service and infrastructure availability status via Uptime Kuma.
-              </p>
-            </a>
-          </div>
-
-          {/* Search Controls */}
-          <div className="mb-8">
-            <div className="relative max-w-md">
-              <Search className="w-4 h-4 text-[var(--text-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="forum-search"
-                type="text"
-                placeholder="Search categories & topics..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-9 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] hover:text-[var(--text)] cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+      <Section title={isDe ? 'Weitere Anlaufstellen' : 'Other places to look'}>
+        <div className="s-cols">
+          {(
+            [
+              ['GitHub Discussions', isDe ? 'Code, Vorschläge und Beiträge zu unseren Open-Source-Werkzeugen.' : 'Code, proposals and contributions to our open-source tools.', 'https://github.com/VaultScope/VaultScope'],
+              [isDe ? 'Dokumentation' : 'Documentation', isDe ? 'Anleitungen zu SFTP, IPv6 und zur API.' : 'Guides for SFTP, IPv6 and the API.', 'https://docs.vaultscope.de'],
+              [isDe ? 'Technischer Support' : 'Technical support', isDe ? 'Hilfe zu Abrechnung und Ihren Diensten.' : 'Help with billing and your services.', '/company/contact'],
+              [isDe ? 'Service-Status' : 'Service status', isDe ? 'Verfügbarkeit aller Dienste in Echtzeit.' : 'Live availability of all services.', 'https://status.vaultscope.de/status/vs'],
+            ] as const
+          ).map(([name, text, href]) => (
+            <div key={href}>
+              <To className="s-link" href={href}>{name}</To>
+              <p>{text}</p>
             </div>
-          </div>
-
-          {/* Categories Grid */}
-          {filteredCategories.length === 0 ? (
-            <div className="text-center py-16 space-y-3">
-              <p className="text-sm font-semibold text-[var(--text)]">No categories match your search</p>
-              <p className="text-xs text-[var(--text-muted)] font-mono">
-                No discussion channel matching &ldquo;{searchQuery}&rdquo;.
-              </p>
-              <button
-                onClick={() => setSearchQuery('')}
-                className="px-3.5 py-1.5 border border-[var(--line)] text-xs font-mono hover:border-[var(--accent-bright)] transition-colors cursor-pointer"
-              >
-                Clear filter
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
-              {filteredCategories.map((category) => {
-                const IconComponent = category.icon;
-                return (
-                  <LocaleLink
-                    key={category.slug}
-                    to={`/resources/forum/${category.slug}`}
-                    className="pt-6 border-t border-[var(--line)] hover:border-[var(--accent-bright)] transition-colors flex flex-col justify-between group space-y-5"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 bg-[var(--accent)]/10 border border-[var(--accent)]/30 flex items-center justify-center text-[var(--accent-bright)]">
-                            <IconComponent className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <h2 className="text-base font-semibold text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors">
-                              {category.name}
-                            </h2>
-                            <span className="text-xs font-mono text-[var(--text-faint)]">
-                              /resources/forum/{category.slug}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                        {category.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--text-faint)]">
-                        {category.topics.slice(0, 3).join(' · ')}
-                      </div>
-
-                      <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-muted)] group-hover:text-[var(--accent-bright)] transition-colors shrink-0">
-                        <span>Enter channel</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                      </span>
-                    </div>
-                  </LocaleLink>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Conduct notice */}
-          <div className="mt-16 pt-6 text-xs font-mono text-[var(--text-muted)] space-y-2">
-            <div className="flex items-center gap-2 text-[var(--text)] font-semibold">
-              <Users className="w-4 h-4 text-[var(--accent-bright)]" />
-              <span>Operator Community Guidelines</span>
-            </div>
-            <p className="leading-relaxed">
-              VaultScope Forum is a collaborative technical space. Before posting configurations or kernel logs, ensure all sensitive credentials, private keys, and internal IP address spaces have been sanitized.
-            </p>
-          </div>
+          ))}
         </div>
-      </div>
+      </Section>
     </>
   );
 }

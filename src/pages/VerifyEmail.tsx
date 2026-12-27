@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { CheckCircle2, XCircle, Loader2, ArrowRight } from 'lucide-react';
-import { Button } from '../components/Shared';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Btn, Field } from '../components/site';
+import { AuthPanel, FormError } from '../components/site/AuthPage';
+import { fill } from '../components/site/catalog';
+import { PixelMark, type Picture } from '../components/site/PixelMark';
 import { useLanguage } from '../i18n';
+import { isAuthenticated } from '../lib/auth';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const API_BASE =
@@ -12,170 +15,156 @@ const API_BASE =
     ? '/api'
     : import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+const TEXT = {
+  en: {
+    meta: { title: 'Verify Email — VaultScope', description: 'Confirm your email address for your VaultScope account.' },
+    checking: ['Checking your link…', 'This only takes a moment.'],
+    confirmed: ['Email address confirmed', 'You can now order servers, apps and storage.'],
+    billing: ['Billing email confirmed', 'Invoices for this account are now also sent to this address.'],
+    missing: ['Confirm your email address', 'Open the link in the email we sent you. If it didn’t arrive, we send you a new one.'],
+    expired: ['This link no longer works', 'A link is valid for 24 hours and works once. If your address is already confirmed, just sign in.'],
+    expiredBilling: ['This link no longer works', 'A link is valid for 24 hours and works once. Whoever manages the account can send a new one from its billing settings.'],
+    offline: ['Your address is not confirmed yet', 'We couldn’t reach our server. Check your internet connection and try again.'],
+    busy: ['Your address is not confirmed yet', 'Too many attempts. Wait a minute, then try again.'],
+    sent: ['Check your inbox', 'If {email} has an account that isn’t confirmed yet, a new link is on its way. It is valid for 24 hours. Look in your spam folder too.'],
+    email: 'Email address',
+    example: 'you@example.com',
+    invalid: 'Please enter a valid email address.',
+    notSent: 'The email couldn’t be sent. Try again in a moment.',
+    tooMany: 'Too many attempts. Wait a minute, then try again.',
+    send: 'Send new link',
+    sending: 'Sending…',
+    signIn: 'Sign in',
+    dashboard: 'Go to dashboard',
+    home: 'To the home page',
+    retry: 'Try again',
+    contact: 'Contact support',
+    other: 'Use another address',
+  },
+  de: {
+    meta: { title: 'E-Mail bestätigen — VaultScope', description: 'Bestätigen Sie Ihre E-Mail-Adresse für Ihr VaultScope-Konto.' },
+    checking: ['Ihr Link wird geprüft …', 'Das dauert nur einen Moment.'],
+    confirmed: ['E-Mail-Adresse bestätigt', 'Sie können jetzt Server, Apps und Speicher bestellen.'],
+    billing: ['E-Mail für Rechnungen bestätigt', 'Rechnungen für dieses Konto gehen jetzt auch an diese Adresse.'],
+    missing: ['E-Mail-Adresse bestätigen', 'Öffnen Sie den Link in unserer E-Mail. Falls sie nicht angekommen ist, senden wir Ihnen eine neue.'],
+    expired: ['Dieser Link funktioniert nicht mehr', 'Ein Link gilt 24 Stunden und funktioniert einmal. Ist Ihre Adresse schon bestätigt, melden Sie sich einfach an.'],
+    expiredBilling: ['Dieser Link funktioniert nicht mehr', 'Ein Link gilt 24 Stunden und funktioniert einmal. Wer das Konto verwaltet, kann in den Rechnungseinstellungen einen neuen senden.'],
+    offline: ['Ihre Adresse ist noch nicht bestätigt', 'Wir konnten unseren Server nicht erreichen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.'],
+    busy: ['Ihre Adresse ist noch nicht bestätigt', 'Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es dann noch einmal.'],
+    sent: ['Sehen Sie in Ihr Postfach', 'Falls es zu {email} ein unbestätigtes Konto gibt, ist ein neuer Link unterwegs. Er gilt 24 Stunden. Sehen Sie auch im Spam-Ordner nach.'],
+    email: 'E-Mail-Adresse',
+    example: 'name@firma.de',
+    invalid: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+    notSent: 'Die E-Mail konnte nicht gesendet werden. Versuchen Sie es gleich noch einmal.',
+    tooMany: 'Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es dann noch einmal.',
+    send: 'Neuen Link senden',
+    sending: 'Wird gesendet…',
+    signIn: 'Anmelden',
+    dashboard: 'Zum Dashboard',
+    home: 'Zur Startseite',
+    retry: 'Noch einmal versuchen',
+    contact: 'Support kontaktieren',
+    other: 'Andere Adresse verwenden',
+  },
+};
+
+const PICTURE = {
+  checking: 'mail', missing: 'mail', sent: 'mail', confirmed: 'check', billing: 'check',
+  expired: 'expired', expiredBilling: 'expired', offline: 'offline', busy: 'expired',
+} satisfies Record<string, Picture>;
+type Step = keyof typeof PICTURE;
+
+const post = (path: string, body: unknown) =>
+  fetch(`${API_BASE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+/** A link works only once, so it is sent only once: also if the page opens again, in the other language for example. */
+const answers = new Map<string, Promise<Step>>();
+
+function check(token: string, billing: boolean): Promise<Step> {
+  const answer = post('/auth/verify-email', { token }).then(
+    async (res): Promise<Step> => {
+      if (res.status === 429) return 'busy';
+      if (res.status >= 500) return 'offline';
+      if (!res.ok) return billing ? 'expiredBilling' : 'expired';
+      const { message } = await res.json().catch(() => ({}));
+      return billing || /billing/i.test(message ?? '') ? 'billing' : 'confirmed';
+    },
+    (): Step => 'offline',
+  );
+  // At least this long, so that the page doesn't flicker.
+  const calm = new Promise((done) => setTimeout(done, 700)).then(() => answer);
+  answers.set(token, calm);
+  return calm;
+}
+
 export function VerifyEmail() {
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
-  const { locale, localePath } = useLanguage();
-  const isDe = locale === 'de';
+  const { locale } = useLanguage();
+  const text = TEXT[locale];
+  // The token stays in memory only: it is dropped from the address bar and the history.
+  const [{ token, billing }] = useState(() => ({ token: searchParams.get('token'), billing: searchParams.get('type') === 'billing' }));
+  const [step, setStep] = useState<Step>(token ? 'checking' : 'missing');
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
 
-  useDocumentMeta({
-    title: isDe ? 'E-Mail bestätigen — VaultScope' : 'Verify Email — VaultScope',
-    description: isDe
-      ? 'Bestätigen Sie Ihre E-Mail-Adresse für Ihr VaultScope-Konto.'
-      : 'Confirm your email address for your VaultScope account.',
-  });
+  useDocumentMeta(text.meta);
 
-  const [loading, setLoading] = useState(true);
-  const [success, setSuccess] = useState(false);
-  const [message, setMessage] = useState('');
-  const [resendEmail, setResendEmail] = useState('');
-  const [resending, setResending] = useState(false);
-  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const verify = useCallback((again?: boolean) => {
+    if (!token) return;
+    setStep('checking');
+    void ((!again && answers.get(token)) || check(token, billing)).then(setStep);
+  }, [token, billing]);
 
   useEffect(() => {
-    if (!token) {
-      setLoading(false);
-      setSuccess(false);
-      setMessage('No verification token provided in the URL.');
-      return;
-    }
-
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState({}, '', window.location.pathname);
-    }
-
-    const verify = async () => {
-      try {
-        const res = await fetch(`${API_BASE}/auth/verify-email`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token }),
-        });
-
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          setSuccess(true);
-          setMessage(data.message || 'Your email has been successfully verified.');
-        } else {
-          setSuccess(false);
-          setMessage(data.error || 'Verification failed or link has expired.');
-        }
-      } catch {
-        setSuccess(false);
-        setMessage('Network error while verifying email. Please check your connection.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
+    if (!token) return;
+    window.history.replaceState({}, '', window.location.pathname);
     verify();
-  }, [token]);
+  }, [token, verify]);
 
-  const handleResend = async (e: React.FormEvent) => {
+  const resend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resendEmail.trim() || !resendEmail.includes('@')) return;
-
-    setResending(true);
-    setResendMessage(null);
+    setError('');
+    if (!/^\S+@\S+$/.test(email.trim())) return setError(text.invalid);
+    setSending(true);
     try {
-      const res = await fetch(`${API_BASE}/auth/resend-verification`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: resendEmail.trim() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      setResendMessage(
-        data.message || 'If an account exists, a new verification link was sent.',
-      );
+      const res = await post('/auth/resend-verification', { email: email.trim() });
+      if (res.ok) setStep('sent');
+      else setError(res.status === 429 ? text.tooMany : res.status === 400 ? text.invalid : text.notSent);
     } catch {
-      setResendMessage('Failed to resend verification email.');
+      setError(text.notSent);
     } finally {
-      setResending(false);
+      setSending(false);
     }
   };
 
+  const [title, detail] = text[step];
+  const actions = {
+    checking: null,
+    confirmed: isAuthenticated() ? <Btn href="/dashboard">{text.dashboard}</Btn> : <Btn href="/login">{text.signIn}</Btn>,
+    billing: <Btn href="/">{text.home}</Btn>,
+    expiredBilling: <Btn href="/">{text.home}</Btn>,
+    offline: <><Btn onClick={() => verify(true)}>{text.retry}</Btn><Btn soft href="/company/contact/">{text.contact}</Btn></>,
+    busy: <><Btn onClick={() => verify(true)}>{text.retry}</Btn><Btn soft href="/company/contact/">{text.contact}</Btn></>,
+    sent: <><Btn href="/login">{text.signIn}</Btn><Btn soft onClick={() => setStep('missing')}>{text.other}</Btn></>,
+    missing: null,
+    expired: null,
+  }[step];
+
   return (
-    <div className="flex-1 flex flex-col w-full min-h-[calc(100dvh-4rem)] justify-center items-center px-6 py-16 bg-[var(--bg)] text-[var(--fg)]">
-      <div className="max-w-md w-full rounded-[var(--radius-lg)] vs-squircle ring-1 ring-[var(--line)] p-8 bg-[var(--bg-elevated)]">
-        {loading ? (
-          <div className="py-10 space-y-4 text-center">
-            <Loader2 className="w-8 h-8 text-[var(--accent-bright)] mx-auto animate-spin" />
-            <h2 className="text-lg font-semibold tracking-tight">Verifying your email...</h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Please wait while we confirm your email address.
-            </p>
+    <AuthPanel step={step} mark={<PixelMark picture={PICTURE[step]} busy={step === 'checking'} />} title={title} text={fill(detail, { email: email.trim() })}>
+      {step === 'missing' || step === 'expired' ? (
+        <form onSubmit={resend} className="grid gap-4" noValidate>
+          <Field label={text.email}>
+            <input type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} placeholder={text.example} className="vs-input" />
+          </Field>
+          {error && <FormError>{error}</FormError>}
+          <div className="grid gap-2.5 mt-1">
+            <Btn type="submit" disabled={sending}>{sending ? text.sending : text.send}</Btn>
+            <Btn soft href="/login">{text.signIn}</Btn>
           </div>
-        ) : success ? (
-          <div className="space-y-5">
-            <div className="w-10 h-10 rounded-[var(--radius-sm)] vs-squircle border border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok)] flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-mono text-[var(--accent-bright)] mb-1.5">Identity Confirmed</div>
-              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-2">
-                Email Verified!
-              </h2>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">{message}</p>
-            </div>
-            <div className="pt-2 flex flex-col gap-3">
-              <Link to={localePath('/dashboard')}>
-                <Button className="w-full flex items-center justify-center gap-2 py-2.5">
-                  Go to Dashboard <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-              <Link to={localePath('/dashboard/profile')}>
-                <Button variant="outline" className="w-full py-2.5">
-                  View Profile
-                </Button>
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-5">
-            <div className="w-10 h-10 border border-red-500/30 bg-red-500/10 text-red-400 flex items-center justify-center">
-              <XCircle className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-mono text-red-400 mb-1.5">Verification Error</div>
-              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[var(--text)] mb-2">
-                Verification Failed
-              </h2>
-              <p className="text-xs text-red-400 leading-relaxed">{message}</p>
-            </div>
-            <div className="border-t border-[var(--line)] pt-5 mt-5">
-              <h3 className="font-mono text-xs text-[var(--text)] mb-1.5">
-                Need a new verification link?
-              </h3>
-              <p className="text-xs text-[var(--text-muted)] mb-3">
-                Enter your email address to receive a fresh verification link. Don't forget to check
-                your Spam folder!
-              </p>
-              <form onSubmit={handleResend} className="space-y-3">
-                <input
-                  type="email"
-                  value={resendEmail}
-                  onChange={(e) => setResendEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  className="vs-input"
-                />
-                <Button type="submit" disabled={resending} className="w-full text-xs py-2">
-                  {resending ? 'Sending...' : 'Resend Verification Email'}
-                </Button>
-                {resendMessage && (
-                  <p className="text-xs text-[var(--ok)] mt-2">{resendMessage}</p>
-                )}
-              </form>
-            </div>
-            <div className="pt-2">
-              <Link to={localePath('/login')}>
-                <Button variant="outline" className="w-full text-xs py-2">
-                  Back to Sign in
-                </Button>
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+        </form>
+      ) : actions && <div className="grid gap-2.5">{actions}</div>}
+    </AuthPanel>
   );
 }

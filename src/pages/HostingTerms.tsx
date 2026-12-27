@@ -16,7 +16,7 @@ export const HostingTerms = () => {
   }, [title]);
 
   return (
-    <div className="flex flex-col w-full">
+    <div>
       <SeoHead
         title={isDe ? 'Hosting-AGB' : 'Hosting Terms'}
         description={
@@ -28,51 +28,49 @@ export const HostingTerms = () => {
       />
 
       <PageHero
-        surface="page"
         title={isDe ? 'Hosting-Geschäftsbedingungen' : 'Hosting Terms'}
         description={
           isDe
             ? 'Besondere Vertragsbedingungen für Cloud VPS, Dedizierte Server, SFTP Storage und One-Click Deploy.'
             : 'General Terms and Conditions for VaultScope Cloud VPS, Dedicated Server, SFTP Storage, and One-Click Deploy services.'
         }
-        align="left"
       />
 
       <LegalDocumentLayout>
-        <div className="flex flex-col gap-16 text-[var(--text-muted)] leading-relaxed">
+        <div className="flex flex-col gap-10">
 
           <div>
-            <div className="text-xs font-medium text-foreground/30 uppercase tracking-widest mb-3">
+            <div className="s-h3 mb-2">
               {isDe ? 'Stand' : 'Version'}
             </div>
-            <p className="text-sm text-foreground/50">
+            <p>
               {isDe ? 'Zuletzt aktualisiert: Dezember 2026' : 'Last updated: December 2026'}
             </p>
-            <p className="text-sm mt-4">
+            <p className="mt-4">
               {isDe ? (
                 <>
                   Diese Besonderen Hosting-Geschäftsbedingungen („Hosting-AGB“) regeln das Vertragsverhältnis zwischen VaultScope (Anton Schmidt, Einzelunternehmen) und Kunden über den Bezug von Infrastruktur- und Speicherprodukten. Sie ergänzen die allgemeinen{' '}
-                  <Link to="/legal/terms/" className="text-foreground hover:underline">Nutzungsbedingungen</Link>. Im Konfliktfall gehen diese Hosting-AGB vor.
+                  <Link to="/legal/terms/" className="s-link">Nutzungsbedingungen</Link>. Im Konfliktfall gehen diese Hosting-AGB vor.
                 </>
               ) : (
                 <>
                   These General Terms and Conditions ("Hosting Terms") govern the contractual relationship between VaultScope (Anton Schmidt, Einzelunternehmen) and customers purchasing infrastructure and storage services. They supplement the general{' '}
-                  <Link to="/legal/terms/" className="text-foreground hover:underline">Terms of Service</Link>. In case of conflict, these Hosting Terms take precedence for hosting services.
+                  <Link to="/legal/terms/" className="s-link">Terms of Service</Link>. In case of conflict, these Hosting Terms take precedence for hosting services.
                 </>
               )}
             </p>
-            <p className="text-sm mt-3">
+            <p className="mt-3">
               {isDe ? (
                 <>
                   Verbrauchern steht zusätzlich das gesetzliche Widerrufsrecht gemäß der{' '}
-                  <Link to="/legal/cancellation/" className="text-foreground hover:underline">Widerrufsbelehrung</Link> zu. Für alle Kunden gilt ergänzend die{' '}
-                  <Link to="/legal/aup/" className="text-foreground hover:underline">Nutzungsrichtlinie (AUP)</Link>.
+                  <Link to="/legal/cancellation/" className="s-link">Widerrufsbelehrung</Link> zu. Für alle Kunden gilt ergänzend die{' '}
+                  <Link to="/legal/aup/" className="s-link">Nutzungsrichtlinie (AUP)</Link>.
                 </>
               ) : (
                 <>
                   Consumers additionally benefit from the statutory rights in the{' '}
-                  <Link to="/legal/cancellation/" className="text-foreground hover:underline">Cancellation Policy</Link>. All customers are subject to the{' '}
-                  <Link to="/legal/aup/" className="text-foreground hover:underline">Acceptable Use Policy</Link>.
+                  <Link to="/legal/cancellation/" className="s-link">Cancellation Policy</Link>. All customers are subject to the{' '}
+                  <Link to="/legal/aup/" className="s-link">Acceptable Use Policy</Link>.
                 </>
               )}
             </p>
@@ -80,10 +78,10 @@ export const HostingTerms = () => {
 
           {/* 1. Definitions */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '1. Begriffsbestimmungen' : '1. Definitions'}
             </h2>
-            <div className="flex flex-col gap-3 text-sm">
+            <div className="flex flex-col gap-3">
               {(isDe
                 ? [
                     { term: '„VaultScope“', def: 'Anton Schmidt, handelnd als VaultScope (Einzelunternehmen), Gottlob-Spieß-Straße 2, 74343 Sachsenheim, Deutschland.' },
@@ -103,7 +101,7 @@ export const HostingTerms = () => {
                   ]
               ).map((item) => (
                 <div key={item.term} className="flex items-start gap-4">
-                  <span className="text-foreground/70 font-medium shrink-0 w-40">{item.term}</span>
+                  <span className="font-medium shrink-0 w-40">{item.term}</span>
                   <span>{item.def}</span>
                 </div>
               ))}
@@ -112,47 +110,47 @@ export const HostingTerms = () => {
 
           {/* 2. Services & Provisioning */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '2. Leistungsgegenstand & Bereitstellung' : '2. Services & Provisioning Lead Times'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe
                 ? 'VaultScope stellt die folgenden Infrastruktur- und Speicherprodukte auf eigener oder angemieteter Partner-Hardware bereit:'
                 : 'VaultScope provides the following infrastructure and storage services on sovereign and upstream partner hardware:'}
             </p>
             <div className="flex flex-col gap-5">
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   Cloud VPS &amp; One-Click Deploy (OCD)
                 </h3>
-                <p className="text-sm">
+                <p>
                   {isDe
                     ? 'Virtuelle Serverinstanzen und vorkonfigurierte Container-Anwendungen mit isolierten Rechenressourcen, in der Regel automatisiert innerhalb weniger Minuten nach Bestellabschluss bereitgestellt.'
                     : 'Virtual private server instances and pre-configured container applications providing isolated compute resources, typically provisioned automatically within minutes of order completion.'}
                 </p>
               </div>
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Dedizierte Bare-Metal-Server' : 'Dedicated Bare-Metal Servers'}
                 </h3>
-                <p className="text-sm">
+                <p>
                   {isDe
                     ? 'Exklusiv einem Kunden zugewiesene physische Server-Hardware am jeweils ausgewählten Rechenzentrumsstandort. Bei individuell konfigurierbaren dedizierten Servern beträgt die reguläre Bereitstellungszeit bis zu sieben (7) Werktage nach Zahlungseingang.'
                     : 'Physical server hardware allocated exclusively to a single customer at the selected datacenter location. For configurable dedicated servers, regular provisioning takes up to seven (7) business days after payment succeeds.'}
                 </p>
               </div>
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   SFTP Storage
                 </h3>
-                <p className="text-sm">
+                <p>
                   {isDe
                     ? 'Chroot-isolierter SFTP-Speicher auf redundanten ZFS-Storage-Systemen (über SFTPGo) für Backups und automatisierte Datei-Workflows.'
                     : 'Chroot-isolated SFTP storage vaults operated on redundant ZFS storage nodes (powered by SFTPGo) for backups and automated file workflows.'}
                 </p>
               </div>
             </div>
-            <p className="text-sm mt-5">
+            <p className="mt-5">
               {isDe
                 ? 'Die konkreten technischen Spezifikationen, Kontingente, Standorte und Preise ergeben sich aus der jeweiligen Produktbeschreibung und Bestellübersicht im Kundenportal.'
                 : 'Specific hardware configurations, quotas, datacenter locations, and prices are set out in the product specification and order summary at checkout.'}
@@ -161,15 +159,15 @@ export const HostingTerms = () => {
 
           {/* 3. Contract Conclusion */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '3. Vertragsschluss' : '3. Contract Conclusion'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe
                 ? 'Ein verbindlicher Vertrag kommt im Kundenportal zustande, wenn:'
                 : 'A binding contract is formed in the customer portal when:'}
             </p>
-            <ul className="flex flex-col gap-3 text-sm mb-4">
+            <ul className="flex flex-col gap-3 mb-4">
               {(isDe
                 ? [
                     'Der Kunde den Bestellvorgang einschließlich der erforderlichen Vertrags- und Widerrufserklärungen abschließt und auf die verbindliche Bestellschaltfläche („zahlungspflichtig bestellen“ bzw. „Deploy Now“ bei kostenfreien/Test-Tarifen) klickt.',
@@ -183,12 +181,12 @@ export const HostingTerms = () => {
                   ]
               ).map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="w-px h-4 bg-foreground/20 block shrink-0 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--link)] shrink-0 mt-[11px]" />
                   {item}
                 </li>
               ))}
             </ul>
-            <p className="text-sm">
+            <p>
               {isDe
                 ? 'VaultScope behält sich vor, Bestellungen bei begründetem Verdacht auf Betrug, Missbrauch oder Verstoß gegen die AUP abzulehnen.'
                 : 'VaultScope reserves the right to refuse any order where there are reasonable grounds to suspect fraud, misuse, or violation of the Acceptable Use Policy.'}
@@ -197,13 +195,13 @@ export const HostingTerms = () => {
 
           {/* 4. Pricing, Tax Status and Payment */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '4. Preise, Steuern und Zahlung' : '4. Pricing, Taxation and Payment'}
             </h2>
 
-            <div className="flex flex-col gap-5 text-sm">
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+            <div className="flex flex-col gap-5">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Preise & Umsatzsteuer' : 'Prices & VAT'}
                 </h3>
                 <p>
@@ -213,8 +211,8 @@ export const HostingTerms = () => {
                 </p>
               </div>
 
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Abrechnungszyklen & Testzeiträume' : 'Billing Cycles & Trials'}
                 </h3>
                 <p>
@@ -224,8 +222,8 @@ export const HostingTerms = () => {
                 </p>
               </div>
 
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Zahlungsabwicklung (Stripe)' : 'Payment Processing (Stripe)'}
                 </h3>
                 <p>
@@ -235,8 +233,8 @@ export const HostingTerms = () => {
                 </p>
               </div>
 
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Zahlungsverzug' : 'Failed Payments & Grace Period'}
                 </h3>
                 <p>
@@ -250,13 +248,13 @@ export const HostingTerms = () => {
 
           {/* 5. Contract Duration and Termination */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '5. Laufzeit und Kündigung' : '5. Contract Duration and Termination'}
             </h2>
 
-            <div className="flex flex-col gap-5 text-sm">
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+            <div className="flex flex-col gap-5">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Mindestlaufzeit & Verlängerung' : 'Minimum Term & Renewal'}
                 </h3>
                 <p>
@@ -266,27 +264,27 @@ export const HostingTerms = () => {
                 </p>
               </div>
 
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Ordentliche Kündigung durch den Kunden' : 'Cancellation by Customer'}
                 </h3>
                 <p>
                   {isDe ? (
                     <>
                       Der Kunde kann jeden Dienst jederzeit über die Kündigungsfunktion im Kundenportal oder per E-Mail an{' '}
-                      <a href="mailto:administration@vaultscope.de" className="text-foreground hover:underline">administration@vaultscope.de</a> kündigen. Im Portal stehen dabei zwei Optionen zur Verfügung: (1) <strong>Zum Laufzeitende („At Period End“)</strong> – der Dienst läuft bis zum Ende des bereits bezahlten Zeitraums weiter; oder (2) <strong>Sofortige Kündigung („Immediately“)</strong> auf ausdrücklichen Wunsch des Kunden – der Dienst wird sofort beendet und sämtliche Daten unwiderruflich gelöscht. Nach Ablauf eines gesetzlichen Widerrufsrechts erfolgt bei vorzeitiger Selbstkündigung keine anteilige Erstattung bereits bezahlter laufender Perioden.
+                      <a href="mailto:administration@vaultscope.de" className="s-link">administration@vaultscope.de</a> kündigen. Im Portal stehen dabei zwei Optionen zur Verfügung: (1) <strong>Zum Laufzeitende („At Period End“)</strong> – der Dienst läuft bis zum Ende des bereits bezahlten Zeitraums weiter; oder (2) <strong>Sofortige Kündigung („Immediately“)</strong> auf ausdrücklichen Wunsch des Kunden – der Dienst wird sofort beendet und sämtliche Daten unwiderruflich gelöscht. Nach Ablauf eines gesetzlichen Widerrufsrechts erfolgt bei vorzeitiger Selbstkündigung keine anteilige Erstattung bereits bezahlter laufender Perioden.
                     </>
                   ) : (
                     <>
                       The Customer may cancel any Service at any time via the customer portal or by email to{' '}
-                      <a href="mailto:administration@vaultscope.de" className="text-foreground hover:underline">administration@vaultscope.de</a>. The portal offers two modes: (1) <strong>At Period End</strong> – the Service remains active until the end of the current paid Billing Period; or (2) <strong>Immediate Cancellation</strong> at the Customer&apos;s explicit request – terminating the Service and permanently deleting all data right away. Once any statutory withdrawal period has expired, no refunds are issued for unused time within an active Billing Period.
+                      <a href="mailto:administration@vaultscope.de" className="s-link">administration@vaultscope.de</a>. The portal offers two modes: (1) <strong>At Period End</strong> – the Service remains active until the end of the current paid Billing Period; or (2) <strong>Immediate Cancellation</strong> at the Customer&apos;s explicit request – terminating the Service and permanently deleting all data right away. Once any statutory withdrawal period has expired, no refunds are issued for unused time within an active Billing Period.
                     </>
                   )}
                 </p>
               </div>
 
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Ordentliche & außerordentliche Kündigung durch VaultScope' : 'Termination by VaultScope'}
                 </h3>
                 <p>
@@ -296,20 +294,20 @@ export const HostingTerms = () => {
                 </p>
               </div>
 
-              <div className="border-l border-foreground/10 pl-6">
-                <h3 className="text-sm font-medium text-foreground uppercase tracking-tight mb-2">
+              <div>
+                <h3 className="s-h3 mb-1">
                   {isDe ? 'Verbraucher-Widerrufsrecht' : 'Consumer Withdrawal Right'}
                 </h3>
                 <p>
                   {isDe ? (
                     <>
                       Verbrauchern steht ein 14-tägiges gesetzliches Widerrufsrecht zu. Einzelheiten ergeben sich aus der{' '}
-                      <Link to="/legal/cancellation/" className="text-foreground hover:underline">Widerrufsbelehrung</Link>.
+                      <Link to="/legal/cancellation/" className="s-link">Widerrufsbelehrung</Link>.
                     </>
                   ) : (
                     <>
                       Consumers have a 14-day statutory right of withdrawal. Full details are set out in the{' '}
-                      <Link to="/legal/cancellation/" className="text-foreground hover:underline">Cancellation Policy</Link>.
+                      <Link to="/legal/cancellation/" className="s-link">Cancellation Policy</Link>.
                     </>
                   )}
                 </p>
@@ -319,13 +317,13 @@ export const HostingTerms = () => {
 
           {/* 6. Data on Termination */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '6. Datenlöschung bei Vertragsende' : '6. Data on Termination'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe ? 'Mit Beendigung eines Dienstes:' : 'Upon termination or expiry of a Service:'}
             </p>
-            <ul className="flex flex-col gap-3 text-sm">
+            <ul className="flex flex-col gap-3">
               {(isDe
                 ? [
                     'Serverinstanzen, Container, SFTP-Speicherinhalte und Zugangsdaten werden unmittelbar nach dem Beendigungszeitpunkt (bei Sofort-Kündigung sofort) unwiderruflich gelöscht.',
@@ -339,7 +337,7 @@ export const HostingTerms = () => {
                   ]
               ).map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="w-px h-4 bg-foreground/20 block shrink-0 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--link)] shrink-0 mt-[11px]" />
                   {item}
                 </li>
               ))}
@@ -348,15 +346,15 @@ export const HostingTerms = () => {
 
           {/* 7. Service Availability */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '7. Verfügbarkeit & Wartung' : '7. Service Availability & Maintenance'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe
                 ? 'VaultScope strebt eine hohe Verfügbarkeit im Rahmen der Leistungszusagen der jeweiligen vorgelagerten Rechenzentrums- und Infrastrukturpartner (insbesondere Hetzner Online GmbH, OVH SAS und ReliableSite.net LLC) an. Eine darüber hinausgehende selbständige Verfügbarkeitsgarantie (SLA) übernimmt VaultScope nur, soweit ausdrücklich schriftlich vereinbart (z. B. bei Managed Infrastructure).'
                 : 'VaultScope targets high infrastructure availability consistent with the service commitments of our respective upstream datacenter partners (including Hetzner Online GmbH, OVH SAS, and ReliableSite.net LLC). VaultScope does not provide an independent uptime SLA beyond upstream commitments unless expressly agreed in writing (e.g. Managed Infrastructure).'}
             </p>
-            <p className="text-sm">
+            <p>
               {isDe
                 ? 'Geplante Wartungsarbeiten werden betroffenen Kunden nach Möglichkeit vorab angekündigt. Dringende Sicherheits- oder Notfallwartungen können ohne Vorankündigung durchgeführt werden.'
                 : 'Planned maintenance is communicated in advance where practicable. Emergency security or stability maintenance may be carried out without prior notice.'}
@@ -365,10 +363,10 @@ export const HostingTerms = () => {
 
           {/* 8. Customer Obligations */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '8. Pflichten des Kunden' : '8. Customer Obligations'}
             </h2>
-            <ul className="flex flex-col gap-3 text-sm">
+            <ul className="flex flex-col gap-3">
               {(isDe
                 ? [
                     'Angabe wahrheitsgemäßer und aktueller Kontakt- sowie Rechnungsdaten.',
@@ -384,7 +382,7 @@ export const HostingTerms = () => {
                   ]
               ).map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="w-px h-4 bg-foreground/20 block shrink-0 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--link)] shrink-0 mt-[11px]" />
                   {item}
                 </li>
               ))}
@@ -393,15 +391,15 @@ export const HostingTerms = () => {
 
           {/* 9. Sub-contractors */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '9. Infrastrukturpartner & Unterauftragnehmer' : '9. Infrastructure Partners & Sub-contractors'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe
                 ? 'VaultScope erbringt Hosting- und Speicherleistungen unter Einbindung ausgewählter Infrastrukturpartner, darunter Hetzner Online GmbH (Gunzenhausen, Deutschland / Finnland), OVH SAS (Roubaix, Frankreich / EU) sowie für bestimmte dedizierte Bare-Metal-Angebote ReliableSite.net LLC (Rechenzentrumsstandort je nach Produktauswahl, z. B. Amsterdam/NL oder USA).'
                 : 'VaultScope delivers hosting and storage services using infrastructure operated by upstream partners including Hetzner Online GmbH (Germany / Finland, EU), OVH SAS (France / EU), and, for applicable dedicated server plans, ReliableSite.net LLC (datacenter location as selected per product, e.g. Amsterdam/NL or USA).'}
             </p>
-            <p className="text-sm">
+            <p>
               {isDe
                 ? 'Vertragspartner des Kunden ist ausschließlich VaultScope; ein direktes Vertragsverhältnis zwischen dem Kunden und dem jeweiligen Upstream-Provider entsteht nicht.'
                 : 'VaultScope acts as the sole contractual counterparty to the Customer; no direct contractual relationship is created with the upstream infrastructure provider.'}
@@ -410,15 +408,15 @@ export const HostingTerms = () => {
 
           {/* 10. Liability */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '10. Haftung' : '10. Liability'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe
                 ? 'Es gelten die Haftungsregelungen aus Abschnitt 6 der allgemeinen AGB:'
                 : 'The liability provisions of section 6 of the Terms of Service apply:'}
             </p>
-            <ul className="flex flex-col gap-3 text-sm mb-4">
+            <ul className="flex flex-col gap-3 mb-4">
               {(isDe
                 ? [
                     'Unbeschränkte Haftung bei Vorsatz, grober Fahrlässigkeit sowie bei Schäden an Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz.',
@@ -434,15 +432,15 @@ export const HostingTerms = () => {
                   ]
               ).map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="w-px h-4 bg-foreground/20 block shrink-0 mt-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--link)] shrink-0 mt-[11px]" />
                   {item}
                 </li>
               ))}
             </ul>
-            <h3 id="container-updates" className="text-sm font-medium text-foreground uppercase tracking-tight mb-2 mt-6">
+            <h3 id="container-updates" className="font-medium text-foreground mb-2 mt-6">
               {isDe ? 'Container-Updates und Datenintegrität' : 'Container Updates and Data Integrity'}
             </h3>
-            <div className="flex flex-col gap-3 text-sm">
+            <div className="flex flex-col gap-3">
               {(isDe
                 ? [
                     'Container-Updates können Änderungen an Anwendungsversionen, Abhängigkeiten, Konfigurationen, Datenbankschemata und Formaten persistenter Speicher umfassen. Solche Änderungen können zu Dienstunterbrechungen, Anwendungsfehlern, Datenbeschädigung oder Datenverlust führen.',
@@ -466,33 +464,33 @@ export const HostingTerms = () => {
 
           {/* 11. Data Processing */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '11. Datenschutz & Auftragsverarbeitung (AVV)' : '11. Data Protection & DPA'}
             </h2>
-            <p className="text-sm mb-4">
+            <p className="mb-4">
               {isDe ? (
                 <>
                   Informationen zur Verarbeitung von Kunden- und Accountdaten enthält die{' '}
-                  <Link to="/legal/privacy/" className="text-foreground hover:underline">Datenschutzerklärung</Link>.
+                  <Link to="/legal/privacy/" className="s-link">Datenschutzerklärung</Link>.
                 </>
               ) : (
                 <>
                   Personal data processed for account and billing administration is described in the{' '}
-                  <Link to="/legal/privacy/" className="text-foreground hover:underline">Privacy Policy</Link>.
+                  <Link to="/legal/privacy/" className="s-link">Privacy Policy</Link>.
                 </>
               )}
             </p>
-            <p className="text-sm">
+            <p>
               {isDe ? (
                 <>
                   Soweit der Kunde auf VaultScope-Infrastruktur personenbezogene Daten Dritter verarbeitet, schließt der Kunde mit VaultScope den{' '}
-                  <Link to="/legal/dpa/" className="text-foreground hover:underline">Auftragsverarbeitungsvertrag (AVV / DPA)</Link>{' '}
+                  <Link to="/legal/dpa/" className="s-link">Auftragsverarbeitungsvertrag (AVV / DPA)</Link>{' '}
                   gemäß Art. 28 DSGVO ab.
                 </>
               ) : (
                 <>
                   Where the Customer processes personal data of third parties on VaultScope infrastructure, VaultScope acts as processor under the{' '}
-                  <Link to="/legal/dpa/" className="text-foreground hover:underline">Data Processing Agreement (DPA)</Link>{' '}
+                  <Link to="/legal/dpa/" className="s-link">Data Processing Agreement (DPA)</Link>{' '}
                   pursuant to Art. 28 GDPR.
                 </>
               )}
@@ -501,10 +499,10 @@ export const HostingTerms = () => {
 
           {/* 12. Changes */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '12. Änderungen dieser Hosting-AGB' : '12. Changes to These Terms'}
             </h2>
-            <p className="text-sm">
+            <p>
               {isDe
                 ? 'Geplante Änderungen werden dem Kunden mindestens 30 Tage vor Wirksamwerden per E-Mail mitgeteilt. Für geringfügige, nicht die Hauptleistung oder Entgelte betreffende Änderungen gilt die Zustimmung als erteilt, wenn der Kunde nicht innerhalb von 30 Tagen widerspricht und hierauf ausdrücklich hingewiesen wurde (§ 308 Nr. 5 BGB). Wesentliche Preis- oder Leistungsänderungen bei bestehenden Verbraucherverträgen bedürfen stets der ausdrücklichen Zustimmung.'
                 : 'Proposed changes will be notified by email at least 30 days before their effective date. Minor, non-essential amendments not affecting core obligations or pricing take effect if the Customer does not object within 30 days, provided this consequence was highlighted in the notice (§ 308 Nr. 5 BGB). Material changes to pricing or core service obligations for Consumers always require explicit consent.'}
@@ -513,10 +511,10 @@ export const HostingTerms = () => {
 
           {/* 13. Governing Law */}
           <div>
-            <h2 className="text-lg font-medium text-foreground tracking-tight mb-5">
+            <h2 className="s-h2 mb-3">
               {isDe ? '13. Recht & Salvatorische Klausel' : '13. Governing Law & Severability'}
             </h2>
-            <p className="text-sm">
+            <p>
               {isDe
                 ? 'Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts (CISG); zwingende Verbraucherschutzvorschriften des EU-Wohnsitzstaates bleiben unberührt. Sollte eine Bestimmung dieser Bedingungen unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.'
                 : 'These Hosting Terms are governed by the laws of the Federal Republic of Germany excluding the UN CISG; mandatory consumer protection laws of EU residents remain unaffected. If any provision is held invalid, the remaining provisions remain in full force.'}

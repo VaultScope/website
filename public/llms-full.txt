@@ -39,4 +39,4 @@ API Base: https://api.vaultscope.de/api
 
 ## 4. Official MCP Server (`https://mcp.vaultscope.dev/mcp`)
 
-Use the Streamable HTTP endpoint (`POST https://mcp.vaultscope.dev/mcp`, JSON-RPC 2.0) to query live pricing, filter the app catalog by minimum supported tier (`starter`, `standard`, `pro`), validate hardware compatibility, or manage a customer's services, OCD apps, domains, orders, invoices and tickets with a VaultScope API key (`Authorization: Bearer vs_live_...`, created under Dashboard > API keys).
+Use the Streamable HTTP endpoint (`POST https://mcp.vaultscope.dev/mcp`, JSON-RPC 2.0) to query live pricing, filter the app catalog by minimum supported tier (`starter`, `standard`, `pro`), validate hardware compatibility, or manage a customer's services, OCD apps, domains, orders, invoices and tickets after signing in with the MCP client (OAuth 2.1) or with a VaultScope API key (`Authorization: Bearer vs_live_...`, created under Dashboard > API keys).

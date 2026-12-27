@@ -12,6 +12,7 @@ function renderLogin(initialEntry = '/login') {
         <LanguageProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/de/login" element={<Login />} />
             <Route path="/dashboard" element={<div>Dashboard Home</div>} />
             <Route path="/dashboard/vps" element={<div>Dashboard VPS</div>} />
             <Route path="/dashboard/profile" element={<div>Dashboard Profile</div>} />
@@ -93,5 +94,38 @@ describe('Login page security & redirects', () => {
     const savedClaims = JSON.parse(localStorage.getItem('vs_claims') || '{}');
     expect(savedClaims.sub).toBe('u-1');
     expect(savedClaims.name).toBe('Test_User?>');
+  });
+
+  it('shows a failed sign-in as an error, and the second step when the account asks for a code', async () => {
+    const answer = (ok: boolean, body: object) => ({ ok, status: ok ? 200 : 401, json: async () => body }) as Response;
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(answer(false, { error: 'Invalid credentials' })).mockResolvedValueOnce(answer(true, { mfa_required: true }));
+    renderLogin();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Email or Username/i), { target: { value: 'user1' } });
+    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'Password123!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid credentials');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Two-factor sign-in' })).toBeInTheDocument();
+    expect(screen.getByLabelText('6-digit code or recovery code')).toBeInTheDocument();
+  });
+
+  const refused = (status: number, error?: string) => () => Promise.resolve({ ok: false, status, json: async () => ({ error }) } as Response);
+  it.each<[string, string, () => Promise<Response>, RegExp]>([
+    ['a wrong password', '/login', refused(401, 'unauthorized'), /^Sign-in failed\. Please check/],
+    ['a wrong password, in German', '/de/login', refused(401, 'unauthorized'), /^Anmeldung fehlgeschlagen\. Bitte prüfen/],
+    ['an unconfirmed address', '/login', refused(400, 'Please verify your email address before signing in.'), /^Please verify your email address/],
+    ['an unconfirmed address, in German', '/de/login', refused(400, 'Please verify your email address before signing in.'), /^Bitte bestätigen Sie zuerst/],
+    ['a fault on the server', '/login', refused(500, 'internal server error'), /^Signing in isn’t possible right now/],
+    ['an answer without a reason', '/login', refused(502), /^Signing in isn’t possible right now/],
+    ['a server that can’t be reached', '/de/login', () => Promise.reject(new TypeError('Failed to fetch')), /^Die Anmeldung ist gerade nicht möglich/],
+    ['a reason it doesn’t know, unchanged', '/de/login', refused(400, 'Something new'), /^Something new$/],
+  ])('explains %s', async (_, path, answer, text) => {
+    vi.spyOn(globalThis, 'fetch').mockImplementationOnce(answer);
+    const { container } = renderLogin(path);
+    fireEvent.change(container.querySelector('#login-email')!, { target: { value: 'user1' } });
+    fireEvent.change(container.querySelector('#login-password')!, { target: { value: 'Password123!' } });
+    fireEvent.submit(container.querySelector('form')!);
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
   });
 });

@@ -1,8 +1,8 @@
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { DiscordCard, DiscordCallback, type DiscordStatus } from './Discord';
-import { isDiscordAuthorizeUrl } from '../../lib/discord';
+import { MemoryRouter } from 'react-router-dom';
+import { DiscordCard } from './Discord';
+import { isDiscordAuthorizeUrl, type DiscordStatus } from '../../lib/discord';
 import { api } from '../../lib/api';
 
 const linked: DiscordStatus = {
@@ -21,7 +21,7 @@ describe('Discord linking', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     assign = vi.fn();
-    vi.stubGlobal('location', { ...window.location, assign, pathname: '/dashboard/discord/callback' });
+    vi.stubGlobal('location', { ...window.location, assign });
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -82,34 +82,5 @@ describe('Discord linking', () => {
     const { container } = render(<MemoryRouter><DiscordCard /></MemoryRouter>);
     await waitFor(() => expect(get).toHaveBeenCalled());
     expect(container.textContent).toBe('');
-  });
-
-  it('completes the link once from the callback', async () => {
-    const replace = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
-    const post = vi.spyOn(api, 'post').mockResolvedValue(linked);
-    render(
-      <MemoryRouter initialEntries={['/dashboard/discord/callback?code=c1&state=s1']}>
-        <Routes>
-          <Route path="/dashboard/discord/callback" element={<DiscordCallback />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    expect(await screen.findByText(/Discord linked/)).toBeDefined();
-    expect(post).toHaveBeenCalledTimes(1);
-    expect(post).toHaveBeenCalledWith('/storefront/discord/link/complete', { code: 'c1', state: 's1' });
-    expect(replace).toHaveBeenCalled();
-  });
-
-  it('reports a cancelled authorization without calling the API', async () => {
-    const post = vi.spyOn(api, 'post');
-    render(
-      <MemoryRouter initialEntries={['/dashboard/discord/callback?error=access_denied&state=s1']}>
-        <Routes>
-          <Route path="/dashboard/discord/callback" element={<DiscordCallback />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    expect(await screen.findByText(/cancelled/)).toBeDefined();
-    expect(post).not.toHaveBeenCalled();
   });
 });

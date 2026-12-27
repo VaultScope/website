@@ -1,3 +1,4 @@
+import { t } from '../i18n/pair';
 import type { CustomSelectOption } from '../components/Shared';
 import { classifyService, SERVICE_KIND_LABEL, type ServiceKind } from './serviceKind';
 
@@ -24,10 +25,10 @@ export function serviceOptions(services: ServiceSummary[]): CustomSelectOption[]
         (a.s.name || a.s.hostname || '').localeCompare(b.s.name || b.s.hostname || ''),
     );
   return [
-    { value: '', label: 'No specific service', description: 'General question' },
+    { value: '', label: t('No particular service', 'Kein bestimmter Dienst'), description: t('A general question', 'Allgemeine Frage') },
     ...live.map(({ s, kind }) => {
-      const title = s.name || s.hostname || `Service ${s.id.slice(0, 8)}`;
-      const host = s.hostname && s.hostname !== title ? ` · ${s.hostname}` : '';
+      const title = s.name || s.hostname || `${t('Service', 'Dienst')} ${s.id.slice(0, 8)}`;
+      const host = s.hostname && s.hostname !== title ? `, ${s.hostname}` : '';
       return { value: s.id, label: title, description: `${SERVICE_KIND_LABEL[kind]}${host}` };
     }),
   ];

@@ -11,6 +11,8 @@ export const waitlistForm = {
   notifyMe: 'Abonnieren',
   sending: 'Wird abonniert...',
   subscribedLabel: 'Fast geschafft — prüfen Sie Ihr Postfach',
+  doneLabel: 'Sie sind angemeldet.',
+  doneMessage: 'Sie erhalten unseren nächsten Newsletter per E-Mail.',
   successHeading: 'Fast geschafft — prüfen Sie Ihr Postfach.',
   successBody: 'Wir haben einen Bestätigungslink gesendet an',
   successNote: 'Klicken Sie auf den Link in der E-Mail, um Ihr Abonnement zu bestätigen.',
@@ -22,7 +24,7 @@ export const waitlistForm = {
     'Server nicht erreichbar. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
   errorInvalidEmail: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
   errorMissingName: 'Bitte geben Sie Ihren Namen ein.',
-  disclaimer: 'Double-Opt-In. Kein Spam. Jederzeit abmeldbar.',
-  privacyNote: 'Double-Opt-In. Kein Spam. Jederzeit abmeldbar.',
+  disclaimer: 'Kein Spam. Jederzeit abmeldbar.',
+  privacyNote: 'Kein Spam. Jederzeit abmeldbar.',
   privacyLinkLabel: 'Datenschutzerklärung',
 };

@@ -1,7 +1,7 @@
-import { PageHero, Button } from '../components/Shared';
-import { Check, Circle, ArrowRight } from 'lucide-react';
+import { PageHero } from '../components/Shared';
+import { Check, Circle } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
-import { LocaleLink } from '../i18n/LocaleLink';
+import { Band, Btn, Section } from '../components/site';
 import { useLanguage } from '../i18n';
 
 interface RoadmapItem {
@@ -289,14 +289,8 @@ export const Roadmap = () => {
   const { locale, t } = useLanguage();
   const isDe = locale === 'de';
 
-  const totalItems = ROADMAP_QUARTERS.reduce((sum, q) => sum + q.items.length, 0);
-  const completedItems = ROADMAP_QUARTERS.reduce(
-    (sum, q) => sum + q.items.filter((i) => i.completed).length,
-    0
-  );
-
   return (
-    <div className="flex flex-col w-full bg-transparent text-[var(--fg)]">
+    <>
       <SeoHead
         title={
           isDe
@@ -326,195 +320,54 @@ export const Roadmap = () => {
         primaryLink="https://status.vaultscope.de/status/vs"
         secondaryCta={t.common.getInTouch}
         secondaryLink="/company/contact/"
-        align="left"
       />
 
-      {/* Overall Progress Strip */}
-      <section className="py-8">
-        <div className="vs-container">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-8 py-6 border-t border-b border-[var(--line)]">
-            <div>
-              <div className="text-xs text-[var(--fg-secondary)] mb-1">
-                {isDe ? 'Aktuelle Phase' : 'Current Phase'}
-              </div>
-              <div className="text-base sm:text-lg font-semibold text-[var(--link)] tabular-nums">
-                Q4 2026
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-secondary)] mb-1">
-                {isDe ? 'Abgeschlossen (Q4)' : 'Completed (Q4)'}
-              </div>
-              <div className="text-base sm:text-lg font-semibold text-[var(--fg)] tabular-nums">
-                {completedItems} / {ROADMAP_QUARTERS[0].items.length}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-secondary)] mb-1">
-                {isDe ? 'Meilensteine Gesamt' : 'Total Milestones'}
-              </div>
-              <div className="text-base sm:text-lg font-semibold text-[var(--fg)] tabular-nums">
-                {totalItems}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-[var(--fg-secondary)] mb-1">
-                {isDe ? 'Zeithorizont' : 'Planning Horizon'}
-              </div>
-              <div className="text-sm sm:text-lg font-semibold text-[var(--fg)] tabular-nums">
-                Q4 2026 — Q3 2027
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Quarterly Roadmap Milestones */}
-      <section className="py-10 lg:py-14">
-        <div className="vs-container space-y-16 lg:space-y-20">
+      <Section>
+        <div className="grid gap-3">
           {ROADMAP_QUARTERS.map((phase) => {
-            const doneCount = phase.items.filter((i) => i.completed).length;
-            const totalCount = phase.items.length;
-            const progressPct = Math.round((doneCount / totalCount) * 100);
-
+            const done = phase.items.filter((i) => i.completed).length;
             return (
-              <div
-                key={phase.quarter}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
-              >
-                {/* Quarter Header Column */}
-                <div className="lg:col-span-4 lg:sticky lg:top-24">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="text-sm font-semibold text-[var(--link)] tabular-nums">
-                      {phase.quarter}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                        phase.active
-                          ? 'text-[var(--fg)]'
-                          : 'text-[var(--fg-secondary)]'
-                      }`}
-                    >
-                      {phase.active && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--ok)]" aria-hidden="true" />
-                      )}
-                      {isDe ? phase.statusLabelDe : phase.statusLabel}
-                    </span>
-                  </div>
-
-                  <h2 className="text-display-m text-[var(--fg)] tracking-tight mb-3">
+              <article key={phase.quarter} className="s-panel s-stage">
+                <div className="lg:sticky lg:top-[100px]">
+                  <h2 className="s-h2">
                     {phase.quarter} — {isDe ? phase.titleDe : phase.title}
                   </h2>
-
-                  <div className="space-y-2 max-w-xs">
-                    <div className="flex items-center justify-between font-mono text-xs text-[var(--fg-muted)]">
-                      <span>
-                        {doneCount} / {totalCount}{' '}
-                        {isDe ? 'abgeschlossen' : 'completed'}
-                      </span>
-                      <span>{progressPct}%</span>
-                    </div>
-                    <div className="h-1 w-full bg-[var(--bg-subtle)] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[var(--accent-bright)] transition-all duration-300"
-                        style={{ width: `${progressPct}%` }}
-                      />
-                    </div>
+                  <p className="s-dim mt-2">
+                    {isDe ? phase.statusLabelDe : phase.statusLabel}, {isDe ? `${done} von ${phase.items.length} fertig` : `${done} of ${phase.items.length} done`}
+                  </p>
+                  <div aria-hidden="true" className="mt-4 h-2.5 max-w-[280px] rounded-full bg-[var(--soft)] overflow-hidden">
+                    <div className="h-full rounded-full bg-[var(--cta-hover)]" style={{ width: `${(done / phase.items.length) * 100}%` }} />
                   </div>
                 </div>
-
-                {/* Quarter Checklist Items Column */}
-                <div className="lg:col-span-8">
-                  <ul className="divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
-                    {phase.items.map((item) => (
-                      <li
-                        key={item.label}
-                        data-testid={item.completed ? 'roadmap-item-completed' : 'roadmap-item-planned'}
-                        className="py-3.5 flex items-start justify-between gap-4"
-                      >
-                        <div className="flex items-start gap-3.5 min-w-0">
-                          {item.completed ? (
-                            <span
-                              aria-label="Completed"
-                              className="mt-0.5 w-5 h-5 rounded bg-[var(--ok)]/15 text-[var(--ok)] flex items-center justify-center shrink-0"
-                            >
-                              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                            </span>
-                          ) : (
-                            <span
-                              aria-label="Planned"
-                              className="mt-0.5 w-5 h-5 rounded bg-[var(--bg-elevated)] text-[var(--fg-faint)] flex items-center justify-center shrink-0"
-                            >
-                              <Circle className="w-3 h-3" />
-                            </span>
-                          )}
-                          <span
-                            className={`text-sm leading-relaxed ${
-                              item.completed
-                                ? 'text-[var(--fg)] font-medium'
-                                : 'text-[var(--fg-muted)]'
-                            }`}
-                          >
-                            {isDe ? item.labelDe : item.label}
-                          </span>
-                        </div>
-
-                        <span
-                          className={`font-mono text-xs shrink-0 pt-0.5 ${
-                            item.completed
-                              ? 'text-[var(--ok)]'
-                              : 'text-[var(--fg-faint)]'
-                          }`}
-                        >
-                          {item.completed
-                            ? isDe
-                              ? 'Erledigt'
-                              : 'Done'
-                            : isDe
-                              ? 'Geplant'
-                              : 'Planned'}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+                <ul className="grid md:grid-cols-2 gap-x-8 gap-y-3">
+                  {phase.items.map((item) => (
+                    <li key={item.label} data-testid={item.completed ? 'roadmap-item-completed' : 'roadmap-item-planned'} className={`flex items-start gap-3 ${item.completed ? '' : 's-dim'}`}>
+                      {item.completed ? <Check className="w-5 h-5 mt-0.5 shrink-0 text-[var(--ok)]" aria-hidden="true" /> : <Circle className="w-5 h-5 mt-0.5 shrink-0 text-[var(--line-control)]" aria-hidden="true" />}
+                      <span>{isDe ? item.labelDe : item.label}</span>
+                      <span className="sr-only">{item.completed ? (isDe ? '(fertig)' : '(done)') : isDe ? '(geplant)' : '(planned)'}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
             );
           })}
         </div>
-      </section>
+      </Section>
 
-      {/* Bottom CTA */}
-      <section className="py-14 lg:py-16">
-        <div className="vs-container flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div>
-            <h2 className="text-lg font-semibold text-[var(--fg)] mb-1">
-              {isDe
-                ? 'Haben Sie Funktionswünsche oder Fragen zu kommenden Produkten?'
-                : 'Have feature requests or questions about upcoming infrastructure?'}
-            </h2>
-            <p className="text-sm text-[var(--fg-muted)]">
-              {isDe
-                ? 'Teilen Sie Ihr Feedback im Community-Forum oder kontaktieren Sie unser Engineering-Team direkt.'
-                : 'Share feedback in our community forum or reach out directly to our engineering team.'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <LocaleLink to="/resources/forum/">
-              <Button variant="outline">
-                {isDe ? 'Zum Forum' : 'Community Forum'}
-              </Button>
-            </LocaleLink>
-            <LocaleLink to="/company/contact/">
-              <Button variant="primary">
-                <span>{t.common.getInTouch}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Button>
-            </LocaleLink>
-          </div>
-        </div>
-      </section>
-    </div>
+      <Section>
+        <Band
+          title={isDe ? 'Haben Sie Funktionswünsche oder Fragen zu kommenden Produkten?' : 'Have feature requests or questions about upcoming infrastructure?'}
+          text={
+            isDe
+              ? 'Teilen Sie Ihr Feedback im Community-Forum oder schreiben Sie uns direkt.'
+              : 'Share feedback in our community forum or write to us directly.'
+          }
+        >
+          <Btn soft href="/resources/forum/">{isDe ? 'Zum Forum' : 'Community forum'}</Btn>
+          <Btn href="/company/contact/">{t.common.getInTouch}</Btn>
+        </Band>
+      </Section>
+    </>
   );
 };
 

@@ -1,0 +1,379 @@
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
+import { RefreshCw, Star, Trash2 } from 'lucide-react';
+import { t } from '../../i18n/pair';
+import { api } from '../../lib/api';
+import { day, euro } from '../../lib/format';
+import { joinAddress } from '../../lib/gameServers';
+import { changed, load, useData } from '../../lib/live';
+import { problem, Told } from '../../lib/problem';
+import type { Purchase } from '../../lib/purchase';
+import { LoadError } from '../LoadError';
+import { ConfirmModal, Modal } from '../Modal';
+import { Btn } from '../site';
+import { useToast } from '../Toast';
+import { Choice, CopyIcon, Def, Defs, Menu, Panel, Status, Table, Wait } from './index';
+import { orderConsents } from './legal';
+
+const Pay = lazy(() => import('./Pay'));
+
+interface Domain {
+  id: string;
+  domain: string;
+  domain_type: 'vaultscope_subdomain' | 'custom_domain' | string;
+  target_port: number;
+  routing_target: string;
+  srv_service?: string | null;
+  dns_verified: boolean;
+  verification_record_name: string;
+  verification_record_value: string;
+}
+
+interface Answer {
+  domains?: Domain[];
+  quota?: { subdomain_base?: string; free_subdomains_included?: number; total_subdomain_limit?: number; used_subdomains?: number; remaining_subdomains?: number } | null;
+  addon?: {
+    active?: boolean;
+    price_eur?: string | number;
+    subscription?: { cancel_at_period_end?: boolean; next_due?: string; price_eur?: string | number } | null;
+    partner_grant?: { active?: boolean; expires_at?: string } | null;
+  } | null;
+}
+
+interface Props {
+  service: { id: string; hostname?: string | null; ip?: string | null };
+  game: boolean;
+  /** Of a game server: its main port, and the DNS service that lets players leave it out. */
+  port?: number | null;
+  srv?: string | null;
+}
+
+const ADDON = '/storefront/ocd/domains/addon';
+
+/** Where an app or a game server is reached, and its own domains. */
+export function Domains({ service, game, port, srv }: Props) {
+  const { success, error: failed } = useToast();
+  const path = `/storefront/ocd/domains?service_id=${service.id}`;
+  const { data, error, reload } = useData<Answer>(path, { every: 60_000 });
+  const [busy, setBusy] = useState('');
+  const [removing, setRemoving] = useState<Domain | null>(null);
+  const [own, setOwn] = useState(false);
+  const [name, setName] = useState('');
+  const [to, setTo] = useState('');
+  const [paying, setPaying] = useState(false);
+
+  /** Runs a request, then shows what is new here and in the lists. */
+  const run = async (what: string, work: () => Promise<string>) => {
+    setBusy(what);
+    try {
+      const done = await work();
+      await Promise.all([load(path), load(`/storefront/services/${service.id}`)]).catch(() => {});
+      changed('/storefront/ocd/domains');
+      changed('/storefront/services');
+      success(done);
+      setRemoving(null);
+      return true;
+    } catch (e) {
+      failed(problem(e, t('That did not work. Try again in a moment.', 'Das hat nicht geklappt. Bitte versuchen Sie es gleich noch einmal.')));
+      return false;
+    } finally {
+      setBusy('');
+    }
+  };
+
+  if (!data) return error ? <LoadError what={t('the addresses', 'die Adressen')} onRetry={reload} /> : <Wait rows={4} what={t('Loading the addresses', 'Die Adressen werden geladen')} />;
+
+  const quota = data.quota ?? {};
+  const base = quota.subdomain_base || 'vaultscope.dev';
+  const addon = data.addon;
+  const left = quota.remaining_subdomains ?? 0;
+  const price = euro(addon?.price_eur ?? 1.99);
+  const locked = own ? !addon?.active : left <= 0;
+  const list = [...(data.domains ?? [])].sort((a, b) => Number(b.domain === service.hostname) - Number(a.domain === service.hostname));
+  const addressOf = (d: Domain) => (game ? joinAddress(d.domain, d.target_port || port, d.srv_service ?? srv) : d.domain);
+
+  const add = (e: FormEvent) => {
+    e.preventDefault();
+    const domain = name.trim();
+    if (!domain || locked) return;
+    const wanted = !game && to.trim() ? Number(to) : undefined;
+    void run('add', async () => {
+      const made = await api.post<{ domain?: string }>('/storefront/ocd/domains', { service_id: service.id, domain_type: own ? 'custom_domain' : 'vaultscope_subdomain', domain, target_port: wanted });
+      setName('');
+      setTo('');
+      const what = made?.domain || domain;
+      return own ? t(`${what} is added. Now create the DNS records shown below.`, `${what} ist hinzugefügt. Legen Sie jetzt die DNS-Einträge an, die unten stehen.`) : t(`${what} is added.`, `${what} ist hinzugefügt.`);
+    });
+  };
+  const check = (d: Domain) =>
+    run(d.id, async () => {
+      const res = await api.post<{ verified?: boolean; message?: string }>(`/storefront/ocd/domains/${d.id}/verify`, { set_as_primary_hostname: false });
+      if (!res?.verified) throw new Told(t(`The DNS records of ${d.domain} are not visible yet. After a change that can take up to an hour.`, `Die DNS-Einträge von ${d.domain} sind noch nicht sichtbar. Nach einer Änderung kann das bis zu einer Stunde dauern.`));
+      return t(`${d.domain} works.`, `${d.domain} funktioniert.`);
+    });
+
+  return (
+    <div className="d-two">
+      <div className="d-panels">
+        <Panel
+          title={t('Addresses', 'Adressen')}
+          text={
+            game
+              ? srv
+                ? t('Players join with the name alone. DNS tells the game the port.', 'Zum Beitreten genügt der Name. Den Port erfährt das Spiel über DNS.')
+                : t('Players join with the name and the port.', 'Zum Beitreten braucht man den Namen und den Port.')
+              : t('With HTTPS. The certificate is made and renewed for you.', 'Mit HTTPS. Das Zertifikat wird automatisch erstellt und erneuert.')
+          }
+        >
+          {list.length ? (
+            <Table
+              label={t('Addresses', 'Adressen')}
+              rows={list}
+              id={(d) => d.id}
+              columns={[
+                {
+                  name: t('Address', 'Adresse'),
+                  width: 'minmax(180px, 2fr)',
+                  cell: (d) => (
+                    <span className="d-where">
+                      {!game && d.dns_verified ? (
+                        <a href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className="d-link"><span>{addressOf(d)}</span></a>
+                      ) : (
+                        <span className="d-link"><span>{addressOf(d)}</span></span>
+                      )}
+                      <CopyIcon text={addressOf(d)} what={d.domain} />
+                    </span>
+                  ),
+                },
+                {
+                  name: 'Status',
+                  width: 'minmax(max-content, 1fr)',
+                  cell: (d) => (
+                    <Status tone={d.dns_verified ? 'ok' : 'wait'}>
+                      {d.dns_verified ? (d.domain === service.hostname ? t('Main address', 'Hauptadresse') : t('Works', 'Funktioniert')) : d.domain_type === 'custom_domain' ? t('Needs your DNS records', 'Ihre DNS-Einträge fehlen') : t('DNS is not set up yet', 'DNS noch nicht eingerichtet')}
+                    </Status>
+                  ),
+                },
+                { name: 'Port', width: '64px', from: 'm', end: true, cell: (d) => d.target_port || port || '–' },
+                {
+                  name: t('Actions', 'Aktionen'),
+                  width: '36px',
+                  quiet: true,
+                  end: true,
+                  cell: (d) => (
+                    <Menu
+                      label={t(`Actions for ${d.domain}`, `Aktionen für ${d.domain}`)}
+                      items={[
+                        { label: t('Check DNS', 'DNS prüfen'), icon: RefreshCw, onClick: () => void check(d), disabled: !!busy },
+                        d.dns_verified && d.domain !== service.hostname && {
+                          label: t('Make it the main address', 'Zur Hauptadresse machen'),
+                          icon: Star,
+                          disabled: !!busy,
+                          onClick: () =>
+                            void run(d.id, async () => {
+                              await api.post(`/storefront/ocd/domains/${d.id}/primary`, {});
+                              return t(`${d.domain} is the main address now.`, `${d.domain} ist jetzt die Hauptadresse.`);
+                            }),
+                        },
+                        'line',
+                        { label: t('Remove', 'Entfernen'), icon: Trash2, danger: true, disabled: !!busy, onClick: () => setRemoving(d) },
+                      ]}
+                    />
+                  ),
+                },
+              ]}
+            />
+          ) : (
+            <p className="s-dim">{t('There is no address yet. Add a subdomain.', 'Es gibt noch keine Adresse. Legen Sie eine Subdomain an.')}</p>
+          )}
+        </Panel>
+
+        {list.filter((d) => d.domain_type === 'custom_domain' && !d.dns_verified).map((d) => (
+          <Records key={d.id} domain={d} game={game} base={base} port={d.target_port || port} srv={d.srv_service ?? srv} ip={(service.ip || d.routing_target).split(':')[0]} busy={busy === d.id} onCheck={() => void check(d)} />
+        ))}
+      </div>
+
+      <div className="d-panels">
+        <Panel title={t('Add an address', 'Adresse hinzufügen')}>
+          <form className="grid gap-4" onSubmit={add}>
+            <Choice
+              label={t('Kind of address', 'Art der Adresse')}
+              value={own ? 'own' : 'sub'}
+              onChange={(kind) => setOwn(kind === 'own')}
+              items={[['sub', t(`Under ${base}`, `Unter ${base}`)], ['own', t('Your own domain', 'Eigene Domain')]]}
+            />
+            <div className="s-field">
+              <label htmlFor="new-domain">{own ? 'Domain' : 'Subdomain'}</label>
+              <div className={own ? undefined : 'd-ending'}>
+                <input id="new-domain" className="vs-input w-full" value={name} onChange={(e) => setName(e.target.value)} placeholder={own ? (game ? 'play.example.com' : 'app.example.com') : game ? 'my-server' : 'my-app'} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={253} disabled={locked} />
+                {!own && <span aria-hidden="true">.{base}</span>}
+              </div>
+              <p className="d-help">
+                {locked
+                  ? own
+                    ? t('Your own domains come with the Domain Add-On.', 'Eigene Domains gibt es mit dem Domain-Add-on.')
+                    : addon?.active
+                      ? t('All subdomains of your account are used. Remove one, or use your own domain.', 'Alle Subdomains Ihres Kontos sind vergeben. Entfernen Sie eine oder nutzen Sie eine eigene Domain.')
+                      : t('All subdomains of your account are used. Remove one, or book the Domain Add-On for 5 more.', 'Alle Subdomains Ihres Kontos sind vergeben. Entfernen Sie eine oder buchen Sie das Domain-Add-on für 5 weitere.')
+                  : own
+                    ? t('You then create two or three DNS records where you manage the domain.', 'Danach legen Sie dort, wo Sie die Domain verwalten, zwei bis drei DNS-Einträge an.')
+                    : t(`${left} of ${quota.total_subdomain_limit ?? left} left on your account. Every app and game server brings one.`, `Noch ${left} von ${quota.total_subdomain_limit ?? left} in Ihrem Konto frei. Jede App und jeder Gameserver bringt eine mit.`)}
+              </p>
+            </div>
+            {!game && (
+              <div className="s-field">
+                <label htmlFor="new-port">Port<small> (optional)</small></label>
+                <input id="new-port" type="number" className="vs-input d-short" min={1} max={65535} value={to} onChange={(e) => setTo(e.target.value)} placeholder={t('automatic', 'automatisch')} disabled={locked} />
+              </div>
+            )}
+            <div><Btn type="submit" disabled={locked || !name.trim() || !!busy}>{busy === 'add' ? t('Adding…', 'Wird hinzugefügt …') : t('Add', 'Hinzufügen')}</Btn></div>
+          </form>
+        </Panel>
+
+        <Panel
+          title={t('Domain Add-On', 'Domain-Add-on')}
+          text={t('Your own domains and 5 more subdomains, for all apps and game servers of your account.', 'Eigene Domains und 5 weitere Subdomains für alle Apps und Gameserver Ihres Kontos.')}
+        >
+          {addon?.active ? (
+            <Defs>
+              {addon.subscription ? (
+                <>
+                  <Def label={t('Price', 'Preis')}>{t(`${euro(addon.subscription.price_eur ?? addon.price_eur ?? 1.99)} a month`, `${euro(addon.subscription.price_eur ?? addon.price_eur ?? 1.99)} pro Monat`)}</Def>
+                  <Def
+                    label={addon.subscription.cancel_at_period_end ? t('Ends', 'Endet') : t('Next payment', 'Nächste Zahlung')}
+                    acts={
+                      <Btn
+                        small
+                        soft
+                        disabled={busy === 'addon'}
+                        onClick={() =>
+                          void run('addon', async () => {
+                            if (addon.subscription?.cancel_at_period_end) {
+                              await api.post(ADDON, {});
+                              return t('The Domain Add-On continues.', 'Das Domain-Add-on läuft weiter.');
+                            }
+                            await api.delete(ADDON);
+                            return t('The Domain Add-On ends with the current period.', 'Das Domain-Add-on endet mit dem laufenden Zeitraum.');
+                          })
+                        }
+                      >
+                        {addon.subscription.cancel_at_period_end ? t('Keep it', 'Behalten') : t('Cancel', 'Kündigen')}
+                      </Btn>
+                    }
+                  >
+                    {day(addon.subscription.next_due)}
+                  </Def>
+                </>
+              ) : (
+                <Def label={t('Free until', 'Kostenlos bis')}>{day(addon.partner_grant?.expires_at)}</Def>
+              )}
+            </Defs>
+          ) : (
+            <div className="d-inset-box">
+              <div><b>{t(`${price} a month`, `${price} pro Monat`)}</b><small>{t('Can be cancelled to the end of each month.', 'Zum Ende jedes Monats kündbar.')}</small></div>
+              <Btn small soft onClick={() => setPaying(true)}>{t('Book it', 'Buchen')}</Btn>
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      {removing && (
+        <ConfirmModal
+          open
+          danger
+          onClose={() => setRemoving(null)}
+          onConfirm={() =>
+            void run(removing.id, async () => {
+              await api.delete(`/storefront/ocd/domains/${removing.id}`);
+              return t(`${removing.domain} is removed.`, `${removing.domain} ist entfernt.`);
+            })
+          }
+          title={t(`Remove ${removing.domain}?`, `${removing.domain} entfernen?`)}
+          confirmLabel={t('Remove', 'Entfernen')}
+          busyLabel={t('Removing…', 'Wird entfernt …')}
+          busy={busy === removing.id}
+        >
+          {list.length === 1
+            ? t('It is the only address. Until you add another one, nobody can open it by name.', 'Es ist die einzige Adresse. Bis Sie eine neue anlegen, ist der Dienst unter keinem Namen erreichbar.')
+            : t('It stops leading here right away. The other addresses stay.', 'Sie führt ab sofort nicht mehr hierher. Die anderen Adressen bleiben.')}
+        </ConfirmModal>
+      )}
+      {paying && <BookAddon back={`/dashboard/${game ? 'games' : 'odp'}/${service.id}?tab=domains`} onClose={() => setPaying(false)} onDone={() => { setPaying(false); changed('/storefront/ocd/domains'); changed('/storefront/billing'); success(t('The Domain Add-On is active.', 'Das Domain-Add-on ist aktiv.')); }} />}
+    </div>
+  );
+}
+
+/** What the customer has to enter where the domain is managed. */
+function Records({ domain: d, game, base, port, srv, ip, busy, onCheck }: { domain: Domain; game: boolean; base: string; port?: number | null; srv?: string | null; ip: string; busy: boolean; onCheck: () => void }) {
+  const records = [
+    { type: 'TXT', name: d.verification_record_name, value: d.verification_record_value },
+    ...(game
+      ? [{ type: 'A', name: d.domain, value: ip }, ...(srv && port ? [{ type: 'SRV', name: `${srv}.${d.domain}`, value: `0 5 ${port} ${d.domain}` }] : [])]
+      : [{ type: 'CNAME', name: d.domain, value: `fsn1.${base}` }]),
+  ];
+  const cell = (text: string, what: string) => (
+    <span className="d-where d-keep"><span className="d-cut d-code" title={text}>{text}</span><CopyIcon text={text} what={what} /></span>
+  );
+  return (
+    <Panel
+      title={t(`DNS records for ${d.domain}`, `DNS-Einträge für ${d.domain}`)}
+      text={t('Create them where you manage the domain, then check them here.', 'Legen Sie sie dort an, wo Sie die Domain verwalten, und prüfen Sie sie dann hier.')}
+      side={<Btn small onClick={onCheck} disabled={busy}>{busy ? t('Checking…', 'Wird geprüft …') : t('Check now', 'Jetzt prüfen')}</Btn>}
+    >
+      <Table
+        label={t(`DNS records for ${d.domain}`, `DNS-Einträge für ${d.domain}`)}
+        rows={records}
+        id={(r) => r.type}
+        columns={[
+          { name: t('Type', 'Typ'), width: '64px', cell: (r) => r.type },
+          { name: 'Name', width: 'minmax(120px, 1fr)', cell: (r) => cell(r.name, t(`the name of the ${r.type} record`, `Name des ${r.type}-Eintrags`)) },
+          { name: t('Value', 'Wert'), width: 'minmax(120px, 1fr)', cell: (r) => cell(r.value, t(`the value of the ${r.type} record`, `Wert des ${r.type}-Eintrags`)) },
+        ]}
+      />
+    </Panel>
+  );
+}
+
+interface Intent {
+  client_secret: string;
+  payment_intent_id: string;
+  publishable_key?: string | null;
+  total: string;
+  tax_rate?: string;
+}
+
+/** Booking the add-on: it is paid at once, for a month at a time. */
+export function BookAddon({ back, onClose, onDone }: { back: string; onClose: () => void; onDone: () => void }) {
+  const [intent, setIntent] = useState<Intent | null>(null);
+  const [error, setError] = useState('');
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current) return;
+    asked.current = true;
+    api.post<Intent>(`${ADDON}/payment-intent`, {}).then(
+      (made) => (made?.client_secret && made.publishable_key ? setIntent(made) : setError(t('Payments are not available right now. Please try again later.', 'Zahlungen sind gerade nicht möglich. Bitte versuchen Sie es später noch einmal.'))),
+      (e) => setError(problem(e, t('The payment could not be prepared. Try again.', 'Die Zahlung konnte nicht vorbereitet werden. Bitte versuchen Sie es noch einmal.'))),
+    );
+  }, []);
+  const purchase: Purchase = { path: ADDON, body: {}, back, done: t('The Domain Add-On is active.', 'Das Domain-Add-on ist aktiv.') };
+  return (
+    <Modal open onClose={onClose} title={t('Domain Add-On', 'Domain-Add-on')} description={t('For all apps and game servers of your account', 'Für alle Apps und Gameserver Ihres Kontos')}>
+      <div className="grid gap-4">
+        <ul className="d-points">
+          <li>{t('Your own domains, as many as you like', 'Beliebig viele eigene Domains')}</li>
+          <li>{t('5 more subdomains', '5 weitere Subdomains')}</li>
+          <li>{t('Paid by the month, and it can be cancelled to the end of each', 'Monatliche Zahlung, zum Ende jedes Monats kündbar')}</li>
+        </ul>
+        {error ? (
+          <p role="alert" className="s-wrong !mx-0">{error}</p>
+        ) : !intent ? (
+          <Wait rows={3} what={t('Preparing the payment', 'Die Zahlung wird vorbereitet')} />
+        ) : (
+          <Suspense fallback={<Wait rows={3} what={t('Loading the payment form', 'Das Zahlungsformular wird geladen')} />}>
+            <p className="d-sum">{t('To pay now', 'Jetzt zu zahlen')}<b>{euro(intent.total)}</b></p>
+            <Pay stripeKey={intent.publishable_key!} clientSecret={intent.client_secret} purchase={purchase} label={`${t('Order with obligation to pay', 'Zahlungspflichtig bestellen')} (${euro(intent.total)})`} consents={orderConsents()} onDone={onDone} />
+          </Suspense>
+        )}
+      </div>
+    </Modal>
+  );
+}

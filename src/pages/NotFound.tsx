@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Button } from '../components/Shared';
+import { Btn } from '../components/site';
 import { NotFoundBlackHoleScene } from '../components/NotFoundBlackHoleScene';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
@@ -33,28 +33,22 @@ export const NotFound = () => {
         </h1>
 
         <p className="mt-3 text-base sm:text-lg text-[var(--link)] max-w-[44ch]">
-          {isDe ? 'Ein Schwarzes Loch hat sie wohl verschluckt...' : 'A black hole might got it...'}
+          {isDe ? 'Ein Schwarzes Loch hat sie wohl verschluckt …' : 'A black hole might have got it…'}
         </p>
 
         {/* Attempted Route Badge */}
-        <div className="mt-5 inline-flex items-center px-3.5 py-1.5 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line-control)] bg-[var(--bg-input)] font-mono text-xs text-[var(--fg)] max-w-full overflow-hidden">
+        <div className="mt-5 inline-flex items-center px-5 py-2 rounded-full bg-[var(--soft,var(--bg-input))] font-mono text-[15px] text-[var(--fg)] max-w-full overflow-hidden">
           <span className="truncate">{location.pathname || '/'}</span>
         </div>
 
         {/* Primary Recovery Actions */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-4 w-full sm:w-auto">
-          <LocaleLink to="/" className="w-full sm:w-auto">
-            <Button className="w-full sm:w-auto">
-              {isDe ? 'Zur Startseite' : 'Go Home'}
-            </Button>
-          </LocaleLink>
-          <LocaleLink to="/company/contact/" className="vs-link text-[15px] font-medium py-1">
-            {isDe ? 'Kontakt' : 'Contact Us'}
-          </LocaleLink>
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          <Btn href="/">{isDe ? 'Zur Startseite' : 'Go Home'}</Btn>
+          <Btn soft href="/company/contact/">{isDe ? 'Kontakt' : 'Contact Us'}</Btn>
         </div>
 
         {/* Discrete Quick Links */}
-        <div className="mt-8 pt-6 border-t border-[var(--line)] flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[16px]">
           <span className="text-[var(--fg-secondary)]">
             {isDe ? 'Schnellzugriff:' : 'Try instead:'}
           </span>

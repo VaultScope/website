@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Fingerprint } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Button } from '../components/Shared';
+import { Btn, Field, To } from '../components/site';
+import { AuthPanel, FormError } from '../components/site/AuthPage';
 import { useLanguage } from '../i18n';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { setStoredUsername } from '../lib/quickNav';
@@ -14,6 +15,40 @@ const API_BASE =
     window.location.hostname.endsWith('.vaultscope.de'))
     ? '/api'
     : import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+
+/** Sentences the API writes for people, for the German page. */
+const IN_GERMAN: [part: string, german: string][] = [
+  ['verify your email', 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.'],
+  ['two-factor', 'Dieser Code ist nicht gültig.'],
+  ['sign-in expired', 'Die Anmeldung ist abgelaufen. Bitte versuchen Sie es noch einmal.'],
+  ['Too many requests', 'Zu viele Versuche. Bitte warten Sie einen Moment.'],
+];
+
+/**
+ * What the page says when signing in fails. For a wrong name, password or passkey the API only answers
+ * "unauthorized", also for a locked account, so the text must not say which of them it was.
+ */
+function explain(err: unknown, isDe: boolean, passkey = false): string {
+  const said = err instanceof Error ? err.message : '';
+  const refused = /^unauthorized$/i.test(said);
+  if (passkey && (refused || err instanceof DOMException)) {
+    return isDe
+      ? 'Die Anmeldung mit diesem Passkey hat nicht geklappt. Bitte nutzen Sie Ihr Passwort.'
+      : 'Signing in with this passkey didn’t work. Please use your password.';
+  }
+  if (refused) {
+    return isDe
+      ? 'Anmeldung fehlgeschlagen. Bitte prüfen Sie E-Mail oder Benutzername und Passwort.'
+      : 'Sign-in failed. Please check your email or username and your password.';
+  }
+  // Not reachable, or a fault on the server.
+  if (!said || err instanceof TypeError || /(server|database|provider) error|communication error|\(5\d\d\)/i.test(said)) {
+    return isDe
+      ? 'Die Anmeldung ist gerade nicht möglich. Bitte versuchen Sie es gleich noch einmal.'
+      : 'Signing in isn’t possible right now. Please try again in a moment.';
+  }
+  return (isDe && IN_GERMAN.find(([part]) => said.includes(part))?.[1]) || said;
+}
 
 export function Login() {
   const navigate = useNavigate();
@@ -107,10 +142,10 @@ export function Login() {
         if (data) completeSignInRef.current(data, '');
       })
       .catch((err) => {
-        if (!isPasskeyCancel(err)) setError(err instanceof Error ? err.message : 'Passkey sign-in failed.');
+        if (!isPasskeyCancel(err)) setError(explain(err, isDe, true));
       });
     return () => cancelPasskeyRequest();
-  }, [canUsePasskey]);
+  }, [canUsePasskey, isDe]);
 
   const handlePasskey = async () => {
     setPasskeyBusy(true);
@@ -119,7 +154,7 @@ export function Login() {
       const data = await signInWithPasskey();
       if (data) completeSignIn(data, '');
     } catch (err) {
-      if (!isPasskeyCancel(err)) setError(err instanceof Error ? err.message : 'Passkey sign-in failed.');
+      if (!isPasskeyCancel(err)) setError(explain(err, isDe, true));
     } finally {
       setPasskeyBusy(false);
     }
@@ -183,7 +218,7 @@ export function Login() {
 
       completeSignIn(data, identifier);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed.');
+      setError(explain(err, isDe));
     } finally {
       setSubmitting(false);
     }
@@ -193,212 +228,102 @@ export function Login() {
     ? `${localePath('/register')}?redirect=${encodeURIComponent(redirectParam)}`
     : localePath('/register');
 
-  const inputCls = 'vs-input';
-  const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-secondary)] mb-1.5';
-
   return (
-    <div className="flex-1 w-full min-h-[calc(100dvh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)] text-[var(--fg)]">
-      {/* Left Architectural Column */}
-      <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg-secondary)] px-6 py-10 sm:px-12 sm:py-14 lg:px-14 lg:py-16 xl:px-20 overflow-hidden">
-
-        <div className="relative z-10 space-y-5">
-          <h1 className="text-3xl sm:text-4xl xl:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--fg)]">
-            {mfaRequired
-              ? isDe
-                ? 'Zwei-Faktor-Authentifizierung'
-                : 'Two-Factor Challenge'
-              : isDe
-                ? 'Bei VaultScope anmelden'
-                : 'Sign in to VaultScope'}
-          </h1>
-
-          <p className="max-w-[40ch] text-sm sm:text-[15px] text-[var(--fg-muted)] leading-relaxed">
-            {mfaRequired
-              ? isDe
-                ? 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein, um die Sitzung zu autorisieren.'
-                : 'Enter the 6-digit code from your authenticator app to authorize this session.'
-              : isDe
-                ? 'Verwalten Sie Cloud-VPS, dedizierte Hardware, SFTP-Speicher, OCD-Container, Rechnungen und Support-Tickets.'
-                : 'Manage Cloud VPS, dedicated bare metal, SFTP storage, OCD containers, billing, and engineering support.'}
-          </p>
-        </div>
-
-        <div className="relative z-10 mt-10 lg:mt-0 pt-6 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--fg-faint)]">
-          <div className="flex items-center gap-4">
-            <Link to={localePath('/legal/privacy')} className="hover:text-[var(--fg)] transition-colors">
-              {isDe ? 'Datenschutz' : 'Privacy'}
-            </Link>
-            <Link to={localePath('/legal/terms')} className="hover:text-[var(--fg)] transition-colors">
-              {isDe ? 'AGB' : 'Terms'}
-            </Link>
-            <Link to={localePath('/legal/imprint')} className="hover:text-[var(--fg)] transition-colors">
-              {isDe ? 'Impressum' : 'Imprint'}
-            </Link>
-          </div>
-          <span className="text-xs text-[var(--fg-secondary)]">
-            {isDe ? 'Deutschland / EU (DSGVO)' : 'Germany / EU (GDPR)'}
-          </span>
-        </div>
-      </div>
-
-      {/* Right Workspace Column */}
-      <div className="lg:col-span-7 flex flex-col justify-center bg-[var(--bg-secondary)] px-6 py-12 sm:px-12 lg:px-16 xl:px-24">
-        <div className="w-full max-w-[440px] mx-auto space-y-7">
-          <div className="pb-5 border-b border-[var(--line)] flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--fg)]">
-                {mfaRequired
-                  ? isDe
-                    ? 'Sicherheitscode bestätigen'
-                    : 'Verify Authenticator Code'
-                  : isDe
-                    ? 'Konto-Anmeldedaten'
-                    : 'Account Credentials'}
-              </h2>
-              <p className="text-xs text-[var(--fg-muted)] mt-1">
-                {mfaRequired
-                  ? isDe
-                    ? 'Zwei-Faktor-Schutz ist für dieses Konto aktiviert.'
-                    : 'Two-factor protection is active on this account.'
-                  : isDe
-                    ? 'Geben Sie Ihre E-Mail-Adresse oder Ihren Benutzernamen ein.'
-                    : 'Enter your email address or username to continue.'}
+    <AuthPanel
+      step={mfaRequired ? 'code' : 'password'}
+      title={mfaRequired ? (isDe ? 'Zwei-Faktor-Anmeldung' : 'Two-factor sign-in') : isDe ? 'Bei VaultScope anmelden' : 'Sign in to VaultScope'}
+      text={
+        mfaRequired
+          ? isDe
+            ? 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.'
+            : 'Enter the 6-digit code from your authenticator app.'
+          : isDe
+            ? 'Hier verwalten Sie Server, Apps, Speicher, Rechnungen und Support-Tickets.'
+            : 'Manage your servers, apps, storage, invoices and support tickets.'
+      }
+    >
+      <form onSubmit={handleSubmit} className="grid gap-4">
+        {!mfaRequired ? (
+          <>
+            <Field label={isDe ? 'E-Mail oder Benutzername' : 'Email or username'}>
+              <input
+                id="login-email"
+                type="text"
+                value={form.email}
+                onChange={(e) => update('email', e.target.value)}
+                placeholder={isDe ? 'name@firma.de' : 'name@company.eu'}
+                autoComplete="username webauthn"
+                className="vs-input"
+              />
+            </Field>
+            <div className="relative">
+              <Field label={isDe ? 'Passwort' : 'Password'}>
+                <input
+                  id="login-password"
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => update('password', e.target.value)}
+                  autoComplete="current-password"
+                  className="vs-input"
+                />
+              </Field>
+              <p className="s-note absolute top-0 right-5">
+                <To className="hover:underline underline-offset-4" href="/reset-password">{isDe ? 'Passwort vergessen?' : 'Forgot password?'}</To>
               </p>
             </div>
-            <span className="font-mono text-xs text-[var(--fg-faint)] shrink-0">
-              TLS 1.3
-            </span>
-          </div>
+          </>
+        ) : (
+          <Field label={isDe ? '6-stelliger Code oder Wiederherstellungscode' : '6-digit code or recovery code'}>
+            <input
+              id="login-totp"
+              type="text"
+              maxLength={16}
+              value={totpCode}
+              onChange={(e) => {
+                setTotpCode(e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase());
+                if (error) setError('');
+              }}
+              placeholder="123456"
+              autoComplete="one-time-code"
+              autoFocus
+              className="vs-input text-center font-mono tracking-widest !text-[20px]"
+            />
+          </Field>
+        )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-4">
-              {!mfaRequired ? (
-                <>
-                  <div>
-                    <label htmlFor="login-email" className={labelCls}>
-                      {isDe ? 'E-Mail oder Benutzername' : 'Email or Username'}
-                    </label>
-                    <input
-                      id="login-email"
-                      type="text"
-                      value={form.email}
-                      onChange={(e) => update('email', e.target.value)}
-                      placeholder={
-                        isDe ? 'benutzername oder name@company.eu' : 'username or name@company.eu'
-                      }
-                      autoComplete="username webauthn"
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <label htmlFor="login-password" className={labelCls}>
-                        {isDe ? 'Passwort' : 'Password'}
-                      </label>
-                      <Link
-                        to={localePath('/reset-password')}
-                        className="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] underline-offset-4 hover:underline"
-                      >
-                        {isDe ? 'Passwort vergessen?' : 'Forgot password?'}
-                      </Link>
-                    </div>
-                    <input
-                      id="login-password"
-                      type="password"
-                      value={form.password}
-                      onChange={(e) => update('password', e.target.value)}
-                      placeholder={isDe ? 'Ihr Passwort' : 'Your password'}
-                      autoComplete="current-password"
-                      className={inputCls}
-                    />
-                  </div>
-                </>
-              ) : (
-                <div>
-                  <label htmlFor="login-totp" className={labelCls}>
-                    {isDe
-                      ? '6-stelliger Authenticator-Code oder Wiederherstellungscode'
-                      : '6-Digit Authenticator Code or Recovery Code'}
-                  </label>
-                  <input
-                    id="login-totp"
-                    type="text"
-                    maxLength={16}
-                    value={totpCode}
-                    onChange={(e) => {
-                      setTotpCode(e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase());
-                      if (error) setError('');
-                    }}
-                    placeholder="123456 or A1B2-C3D4"
-                    autoFocus
-                    className="w-full rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] px-4 py-3 text-center text-xl font-mono tracking-widest focus:outline-none focus:border-[var(--fg)] transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMfaRequired(false);
-                      setTotpCode('');
-                    }}
-                    className="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] mt-3 block cursor-pointer"
-                  >
-                    ← {isDe ? 'Zurück zur Passworteingabe' : 'Back to credentials'}
-                  </button>
-                </div>
-              )}
+        {error && <FormError>{error}</FormError>}
 
-              {error && (
-                <div
-                  className="rounded-[var(--radius-sm)] vs-squircle border border-[var(--err-border)] bg-[var(--err-bg)] px-4 py-3 text-xs text-[var(--err)]"
-                  role="alert"
-                >
-                  {error}
-                </div>
-              )}
-
-              <div className="pt-1">
-                <Button type="submit" disabled={submitting} className="w-full justify-center h-11">
-                  {submitting
-                    ? isDe
-                      ? 'Wird überprüft...'
-                      : 'Verifying...'
-                    : mfaRequired
-                      ? isDe
-                        ? 'Code bestätigen & anmelden'
-                        : 'Verify & Sign In'
-                      : isDe
-                        ? 'Anmelden'
-                        : 'Sign In'}
-                </Button>
-                {!mfaRequired && canUsePasskey && (
-                  <button
-                    type="button"
-                    onClick={handlePasskey}
-                    disabled={passkeyBusy || submitting}
-                    className="mt-3 w-full h-11 inline-flex items-center justify-center gap-2 rounded-[var(--radius-sm)] vs-squircle border border-[var(--line)] text-sm text-[var(--fg)] hover:border-[var(--fg)] transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    <Fingerprint className="w-4 h-4" aria-hidden="true" />
-                    {passkeyBusy
-                      ? isDe ? 'Warte auf Ihr Gerät…' : 'Waiting for your device…'
-                      : isDe ? 'Mit Passkey anmelden' : 'Sign in with a passkey'}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs">
-              <span className="text-[var(--fg-muted)]">
-                {isDe ? 'Noch kein Konto?' : "Don't have an account?"}
-              </span>
-              <Link
-                to={registerHref}
-                className="text-[var(--fg)] hover:text-[var(--accent-bright)] underline underline-offset-4 font-medium transition-colors"
-              >
-                {isDe ? 'Konto erstellen →' : 'Create one →'}
-              </Link>
-            </div>
-          </form>
+        <div className="grid gap-2.5 mt-1">
+          <Btn type="submit" disabled={submitting}>
+            {submitting
+              ? isDe ? 'Wird überprüft…' : 'Checking…'
+              : mfaRequired
+                ? isDe ? 'Code bestätigen und anmelden' : 'Verify and sign in'
+                : isDe ? 'Anmelden' : 'Sign in'}
+          </Btn>
+          {!mfaRequired && canUsePasskey && (
+            <Btn soft onClick={handlePasskey} disabled={passkeyBusy || submitting} className="gap-2">
+              <Fingerprint className="w-[18px] h-[18px]" aria-hidden="true" />
+              {passkeyBusy ? (isDe ? 'Warte auf Ihr Gerät…' : 'Waiting for your device…') : isDe ? 'Mit Passkey anmelden' : 'Sign in with a passkey'}
+            </Btn>
+          )}
+          {mfaRequired && (
+            <Btn
+              soft
+              onClick={() => {
+                setMfaRequired(false);
+                setTotpCode('');
+              }}
+            >
+              {isDe ? 'Zurück zur Passworteingabe' : 'Back to password'}
+            </Btn>
+          )}
         </div>
-      </div>
-    </div>
+      </form>
+      <p className="mt-6">
+        <span className="s-dim">{isDe ? 'Noch kein Konto?' : 'No account yet?'}</span>{' '}
+        <Link to={registerHref} className="s-link">{isDe ? 'Konto erstellen' : 'Create one'}</Link>
+      </p>
+    </AuthPanel>
   );
 }

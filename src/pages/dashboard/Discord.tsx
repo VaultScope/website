@@ -1,30 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Link2, RefreshCw, Unlink } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useLanguage } from '../../i18n/context';
-import { isDiscordAuthorizeUrl } from '../../lib/discord';
-
-export interface DiscordRoleState {
-  ocd: number;
-  vps: number;
-  dedicated: number;
-  sftp: number;
-  game_servers: number;
-  verified_customer: boolean;
-  partner: boolean;
-}
-
-export interface DiscordStatus {
-  available: boolean;
-  link: {
-    discord_username: string;
-    linked_at: string;
-    last_synced_at: string | null;
-    last_error: string | null;
-    synced: DiscordRoleState | null;
-  } | null;
-}
+import { startDiscordLink, type DiscordStatus } from '../../lib/discord';
 
 const STRINGS = {
   en: {
@@ -41,12 +19,7 @@ const STRINGS = {
     verified: 'Verified Customer',
     partner: 'Partner',
     counts: { ocd: 'OCD', vps: 'VPS', dedicated: 'Dedicated', sftp: 'SFTP', game_servers: 'Game servers' },
-    callbackWorking: 'Linking your Discord account…',
-    callbackDone: 'Discord linked. Your roles update within a few minutes.',
-    callbackDenied: 'Discord linking was cancelled.',
     callbackFailed: 'Discord linking failed.',
-    back: 'Back to account',
-    retry: 'Try again',
   },
   de: {
     title: 'Discord',
@@ -62,24 +35,13 @@ const STRINGS = {
     verified: 'Verifizierter Kunde',
     partner: 'Partner',
     counts: { ocd: 'OCD', vps: 'VPS', dedicated: 'Dedicated', sftp: 'SFTP', game_servers: 'Gameserver' },
-    callbackWorking: 'Discord-Account wird verknüpft…',
-    callbackDone: 'Discord verknüpft. Deine Rollen werden in wenigen Minuten aktualisiert.',
-    callbackDenied: 'Die Discord-Verknüpfung wurde abgebrochen.',
     callbackFailed: 'Die Discord-Verknüpfung ist fehlgeschlagen.',
-    back: 'Zurück zum Konto',
-    retry: 'Erneut versuchen',
   },
 } as const;
 
 function useStrings() {
   const { locale } = useLanguage();
   return locale === 'de' ? STRINGS.de : STRINGS.en;
-}
-
-async function startDiscordLink(): Promise<void> {
-  const res = await api.post<{ url: string }>('/storefront/discord/link', {});
-  if (!isDiscordAuthorizeUrl(res?.url)) throw new Error('Unexpected link');
-  window.location.assign(res.url);
 }
 
 function errorText(err: unknown): string {
@@ -190,94 +152,4 @@ export function DiscordCard() {
       {message && <p className="text-xs text-[var(--err)]" role="alert">{message}</p>}
     </div>
   );
-}
-
-/** /dashboard/discord/callback: Discord sends the customer back here. */
-export function DiscordCallback() {
-  const s = useStrings();
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const [state, setState] = useState<'working' | 'done' | 'failed'>('working');
-  const [detail, setDetail] = useState('');
-  const ran = useRef(false);
-
-  useEffect(() => {
-    if (ran.current) return; // the code and state work only once
-    ran.current = true;
-    const code = params.get('code');
-    const st = params.get('state');
-    if (params.get('error') || !code || !st) {
-      setState('failed');
-      setDetail(params.get('error') === 'access_denied' ? s.callbackDenied : s.callbackFailed);
-      return;
-    }
-    // Drop code and state from the address bar and history.
-    window.history.replaceState(null, '', window.location.pathname);
-    api
-      .post<DiscordStatus>('/storefront/discord/link/complete', { code, state: st })
-      .then(() => {
-        setState('done');
-        window.setTimeout(() => navigate('/dashboard/profile', { replace: true }), 1500);
-      })
-      .catch((err) => {
-        setState('failed');
-        setDetail(errorText(err) || s.callbackFailed);
-      });
-  }, [params, navigate, s]);
-
-  return (
-    <div className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-8 text-center space-y-4" role="status">
-      <h2 className="text-base font-semibold text-[var(--fg)]">{s.title}</h2>
-      <p className={`text-sm ${state === 'failed' ? 'text-[var(--err)]' : 'text-[var(--fg-muted)]'}`}>
-        {state === 'working' ? s.callbackWorking : state === 'done' ? s.callbackDone : detail}
-      </p>
-      {state === 'failed' && (
-        <div className="flex justify-center gap-2">
-          <button type="button" className="vs-btn-secondary" onClick={() => navigate('/dashboard/profile')}>
-            {s.back}
-          </button>
-          <button
-            type="button"
-            className="vs-btn-primary"
-            onClick={() => {
-              startDiscordLink().catch((err) => setDetail(errorText(err) || s.callbackFailed));
-            }}
-          >
-            {s.retry}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** /dashboard/discord/link: started from Discord ("Linked Roles"); goes straight to Discord. */
-export function DiscordLinkStart() {
-  const s = useStrings();
-  const navigate = useNavigate();
-  const [error, setError] = useState('');
-  const ran = useRef(false);
-
-  useEffect(() => {
-    if (ran.current) return;
-    ran.current = true;
-    startDiscordLink().catch((err) => setError(errorText(err) || s.unavailable));
-  }, [s]);
-
-  return (
-    <div className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-8 text-center space-y-4" role="status">
-      <h2 className="text-base font-semibold text-[var(--fg)]">{s.title}</h2>
-      <p className={`text-sm ${error ? 'text-[var(--err)]' : 'text-[var(--fg-muted)]'}`}>{error || s.connecting}</p>
-      {error && (
-        <button type="button" className="vs-btn-secondary" onClick={() => navigate('/dashboard/profile')}>
-          {s.back}
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** /discord/link (the Linked Roles Verification URL in Discord's portal). */
-export function DiscordLinkRedirect() {
-  return <Navigate to="/dashboard/discord/link" replace />;
 }

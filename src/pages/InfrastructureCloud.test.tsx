@@ -28,7 +28,8 @@ describe('InfrastructureCloud', () => {
     await waitFor(() => {
       expect(api.get).toHaveBeenCalled();
     });
-    expect(container).toBeDefined();
+    expect(container).toHaveTextContent('It can’t be ordered yet.');
+    expect(container.querySelector('#waitlist')).toBeInTheDocument();
   });
 
   it('sets document title', async () => {
@@ -75,11 +76,12 @@ describe('InfrastructureCloud', () => {
       expect(container.textContent).toContain('VS-Cloud-4');
     });
 
-    const tableText = container.querySelector('table')?.textContent ?? '';
+    const tableText = container.textContent ?? '';
     expect(tableText).toContain('€10.00');
     expect(tableText).toContain('§ 19 UStG');
     expect(tableText).not.toContain('€€');
     expect(tableText).not.toContain('[object Object]');
     expect(tableText).not.toContain('bandwidth');
+    expect(tableText).not.toMatch(/ordered yet|waitlist/i);
   });
 });

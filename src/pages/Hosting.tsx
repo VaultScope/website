@@ -114,7 +114,6 @@ export const Hosting = () => {
         primaryLink="#waitlist"
         secondaryCta={t.common.getInTouch}
         secondaryLink="/company/contact/"
-        align="left"
       />
 
       {/* Two Core Hosting Offerings — Flat Hairline Two-Column Split */}

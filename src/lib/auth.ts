@@ -91,6 +91,10 @@ export function sanitizeRedirectPath(
   }
 }
 
+/** For links to sign-in and sign-up on a page of the account: they lead back to it afterwards. */
+export const wayBack = ({ pathname, search }: { pathname: string; search: string }) =>
+  `?redirect=${encodeURIComponent(sanitizeRedirectPath(pathname + search, '/dashboard'))}`;
+
 /**
  * Validates external or relative URLs against an explicit protocol allowlist before
  * rendering in href/src attributes or passing to window.open.

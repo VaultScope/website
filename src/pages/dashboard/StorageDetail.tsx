@@ -1,0 +1,374 @@
+import { useEffect, useState } from 'react';
+import { Copy, LifeBuoy, Trash2 } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Tabs, Wait } from '../../components/dash';
+import { Ask } from '../../components/dash/Ask';
+import { Bands, lifeOf } from '../../components/dash/Bands';
+import { Plan } from '../../components/dash/Plan';
+import { Meter } from '../../components/dash/ServerUsage';
+import { LoadError } from '../../components/LoadError';
+import { ConfirmModal } from '../../components/Modal';
+import { ServiceName } from '../../components/ServiceName';
+import { Btn, useCopy } from '../../components/site';
+import { useToast } from '../../components/Toast';
+import { useLanguage } from '../../i18n';
+import { t } from '../../i18n/pair';
+import { api } from '../../lib/api';
+import { bytes, day, num, percent, time } from '../../lib/format';
+import { errorStatus } from '../../lib/httpError';
+import { changed, known, put, useData } from '../../lib/live';
+import { problem, Told } from '../../lib/problem';
+import { managePath } from '../../lib/serviceKind';
+import { isNew, isOver, kindOf, parts, serviceState, type Service } from '../../lib/services';
+
+interface Key {
+  /** The whole line, as it goes back to the API. */
+  key: string;
+  kind: string;
+  comment: string | null;
+  fingerprint: string;
+}
+
+/** `GET /storefront/services/{id}/storage` */
+interface Storage {
+  host: string;
+  port: number;
+  username: string;
+  used_bytes: number | null;
+  quota_bytes: number | null;
+  files: number | null;
+  last_login_at: string | null;
+  keys: Key[];
+  unavailable: 'not_connected' | 'unreachable' | null;
+}
+
+const MOST_KEYS = 10;
+const BACK: [string, () => string] = ['/dashboard/sftp', () => t('SFTP storage', 'SFTP-Speicher')];
+
+/** Space for files, reached over SFTP. */
+export function StorageDetail() {
+  const { id = '' } = useParams();
+  return <Detail key={id} id={id} />;
+}
+
+function Detail({ id }: { id: string }) {
+  const { localePath } = useLanguage();
+  const navigate = useNavigate();
+  const path = `/storefront/services/${encodeURIComponent(id)}`;
+  const listed = known<Service[]>('/storefront/services');
+  const before = known<Service>(path) ?? (Array.isArray(listed) ? listed.find((one) => one.id === id) : undefined);
+  const { data, error, reload } = useData<Service>(path, { every: before && isNew(before) ? 5000 : 60_000 });
+  const s = data ?? before;
+  const kind = s && kindOf(s);
+  const other = kind && kind !== 'storage' && kind !== 'unknown' ? localePath(managePath(kind, id)) : '';
+  useEffect(() => {
+    if (other) navigate(other, { replace: true });
+  }, [other, navigate]);
+
+  const back: [string, string] = [BACK[0], BACK[1]()];
+  if (!s) {
+    const gone = errorStatus(error) === 404 || errorStatus(error) === 400;
+    return (
+      <Page title={gone ? t('Service not found', 'Dienst nicht gefunden') : back[1]} back={back}>
+        {!error ? (
+          <Wait rows={5} what={t('Loading the service', 'Der Dienst wird geladen')} />
+        ) : gone ? (
+          <None title={t('There is no service at this address', 'Unter dieser Adresse gibt es keinen Dienst')} act={<Btn soft href="/dashboard">{t('All services', 'Alle Dienste')}</Btn>}>
+            {t('It may belong to another account.', 'Vielleicht gehört er zu einem anderen Konto.')}
+          </None>
+        ) : (
+          <LoadError one what={t('the service', 'der Dienst')} onRetry={reload} />
+        )}
+      </Page>
+    );
+  }
+  return <Box service={s} back={back} />;
+}
+
+function Box({ service: s, back }: { service: Service; back: [string, string] }) {
+  const navigate = useNavigate();
+  const { localePath } = useLanguage();
+  const { name, plan } = parts(s);
+  const active = s.status === 'running';
+  const path = `/storefront/services/${s.id}/storage`;
+  const { data: box, error, reload } = useData<Storage>(active ? path : null, { every: 60_000 });
+  const state = serviceState(active ? { ...s, status: 'active' } : s);
+  const { copy } = useCopy(box?.host ?? '');
+  const quota = box?.quota_bytes || (s.quota_gb ? s.quota_gb * 1024 ** 3 : null);
+  const planText = <>{plan || s.product_name || '–'}{quota && <small>{bytes(quota)}</small>}</>;
+  const support = `/dashboard/support/new?service=${encodeURIComponent(s.id)}`;
+
+  return (
+    <Page
+      title={name}
+      back={back}
+      icon={<Kind kind="storage" big />}
+      heading={<ServiceName serviceId={s.id} name={s.name} fallback={name} canRename={!isOver(s)} onRenamed={(next) => { put<Service>(`/storefront/services/${s.id}`, (old) => ({ ...old, name: next })); changed('/storefront/services'); }} />}
+      text={
+        <span className="d-at">
+          <Status tone={state.tone}>{state.text}</Status>
+          {box && <span>{box.host}</span>}
+        </span>
+      }
+      side={
+        active && box && (
+          <>
+            <Btn href={`https://${box.host}/web/client`}>{t('Open files', 'Dateien öffnen')}</Btn>
+            <Menu
+              label={t('More', 'Mehr')}
+              items={[
+                { label: t('Copy the address', 'Adresse kopieren'), icon: Copy, onClick: copy },
+                { label: t('Ask support', 'Support fragen'), icon: LifeBuoy, href: support },
+              ]}
+            />
+          </>
+        )
+      }
+    >
+      <Bands
+        items={[
+          ...lifeOf(s, name, ''),
+          (box?.unavailable === 'unreachable' || (!!error && !box)) && {
+            id: 'unreachable',
+            title: t('The storage doesn’t answer right now', 'Der Speicher antwortet gerade nicht'),
+            text: t('Your files are not affected. Try again in a moment.', 'Ihre Dateien sind davon nicht betroffen. Bitte versuchen Sie es gleich noch einmal.'),
+            act: <Btn small soft onClick={reload}>{t('Try again', 'Erneut versuchen')}</Btn>,
+          },
+        ]}
+      />
+      {isNew(s) ? (
+        <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a minute. The page shows it as soon as it is ready.', 'Das dauert meist nur eine Minute. Sobald alles bereit ist, erscheint es hier von selbst.')} />
+      ) : !active ? (
+        !isOver(s) && (
+          <Panel title="Details">
+            <Defs>
+              <Def label={t('Plan', 'Tarif')}>{planText}</Def>
+              <Def label={new Date(s.next_due ?? 0) < new Date() ? t('Paid until', 'Bezahlt bis') : t('Next payment', 'Nächste Zahlung')}>{day(s.next_due)}</Def>
+              <IdDef id={s.id} />
+            </Defs>
+          </Panel>
+        )
+      ) : !box ? (
+        !error && <Wait rows={5} what={t('Loading the storage', 'Der Speicher wird geladen')} />
+      ) : (
+        <div className="d-two">
+          <div className="d-panels">
+            <Space box={box} quota={quota} />
+            <Connect service={s} box={box} />
+          </div>
+          <div className="d-panels">
+            {!box.unavailable && <Keys path={path} keys={box.keys} />}
+            <Plan service={s} name={name} plan={planText} onCancelled={() => navigate(localePath(back[0]))} />
+            <Panel title="Details">
+              <Defs>
+                {!box.unavailable && <Def label={t('Last sign-in', 'Letzte Anmeldung')}>{box.last_login_at ? time(box.last_login_at) : t('None yet', 'Noch keine')}</Def>}
+                <Def label={t('Ordered', 'Bestellt')}>{day(s.created_at)}</Def>
+                <IdDef id={s.id} />
+              </Defs>
+            </Panel>
+          </div>
+        </div>
+      )}
+    </Page>
+  );
+}
+
+/** How much of the space is used. */
+function Space({ box, quota }: { box: Storage; quota: number | null }) {
+  const used = box.used_bytes;
+  const share = used !== null && quota ? (used / quota) * 100 : null;
+  const left = used !== null && quota ? Math.max(0, quota - used) : null;
+  return (
+    <Panel className="d-space" title={t('Space', 'Speicherplatz')}>
+      <p>
+        <b>{bytes(used)}</b> {quota && <span>{t(`of ${bytes(quota)}`, `von ${bytes(quota)}`)}</span>}
+      </p>
+      {share !== null && <Meter value={share} label={t(`${percent(share, 1)} used`, `${percent(share, 1)} belegt`)} />}
+      <p>
+        {left !== null && <span>{share! >= 100 ? t('Full. Delete files to upload more.', 'Voll. Löschen Sie Dateien, um weitere hochzuladen.') : t(`${bytes(left)} free`, `${bytes(left)} frei`)}</span>}
+        {box.files !== null && <span>{`${num(box.files)} ${box.files === 1 ? t('file', 'Datei') : t('files', 'Dateien')}`}</span>}
+      </p>
+    </Panel>
+  );
+}
+
+type Tool = 'rclone' | 'terminal' | 'sshfs' | 'program' | 'fthr';
+
+/** Its address and login, and the same as commands for the usual programs. */
+function Connect({ service: s, box }: { service: Service; box: Storage }) {
+  const { success, error: failed } = useToast();
+  const [tool, setTool] = useState<Tool>('program');
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [fresh, setFresh] = useState('');
+  const { host, port, username } = box;
+  const at = `${username}@${host}`;
+
+  const password = async () => {
+    const login = await api.get<{ password?: string | null }>(`/storefront/services/${s.id}/credentials`);
+    if (login?.password) return login.password;
+    throw new Told(t('No password is stored for this storage. Make a new one.', 'Für diesen Speicher ist kein Passwort gespeichert. Erstellen Sie ein neues.'));
+  };
+  const renew = async () => {
+    setBusy(true);
+    try {
+      const login = await api.post<{ password: string }>(`/storefront/services/${s.id}/storage/password`, {});
+      setFresh(login.password);
+      success(t('The new password works from now on.', 'Das neue Passwort gilt ab sofort.'));
+      setAsking(false);
+    } catch (e) {
+      failed(problem(e, t('The password could not be changed.', 'Das Passwort konnte nicht geändert werden.')));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const fthr = async () => {
+    try {
+      const config = { username, password: fresh || (await password()), port, domain: host, providerName: 'VaultScope' };
+      await navigator.clipboard.writeText(JSON.stringify(config, null, 2));
+      success(t('Copied, with your password in it. Paste it only into FTHR.', 'Kopiert, mit Ihrem Passwort darin. Fügen Sie es nur in FTHR ein.'));
+    } catch (e) {
+      failed(problem(e, t('The settings could not be copied.', 'Die Einstellungen konnten nicht kopiert werden.')));
+    }
+  };
+
+  const commands: Partial<Record<Tool, [string, string]>> = {
+    rclone: [
+      `rclone config create vaultscope sftp \\\n  host=${host} port=${port} user=${username} \\\n  pass="$(rclone obscure '${t('YOUR_PASSWORD', 'IHR_PASSWORT')}')"\nrclone sync ./backups vaultscope:backups --progress`,
+      t('The first command saves the connection. The second makes the folder “backups” here the same as yours, and also deletes what you no longer have.', 'Der erste Befehl speichert die Verbindung. Der zweite gleicht den Ordner „backups“ hier an Ihren an und löscht dabei auch, was Sie nicht mehr haben.'),
+    ],
+    terminal: [`sftp -P ${port} ${at}`, t('For single files. Folders are easier with rclone.', 'Für einzelne Dateien. Mit ganzen Ordnern geht es mit rclone leichter.')],
+    sshfs: [`mkdir -p ~/vaultscope\nsshfs -p ${port} ${at}:/ ~/vaultscope`, t('The storage then looks like a folder on your computer. This works on Linux and macOS.', 'Der Speicher erscheint dann wie ein Ordner auf Ihrem Rechner. Das geht unter Linux und macOS.')],
+  };
+  const command = commands[tool];
+
+  return (
+    <Panel title={t('Connect', 'Verbinden')} text={t('Set the port in your program: most of them try 22 otherwise.', 'Stellen Sie den Port in Ihrem Programm ein, sonst versuchen es die meisten mit 22.')}>
+      <Defs>
+        <Def label="Host" acts={<CopyIcon text={host} what="Host" />}>{host}</Def>
+        <Def label="Port" acts={<CopyIcon text={String(port)} what="Port" />}>{port}</Def>
+        <Def label={t('User', 'Benutzer')} acts={<CopyIcon text={username} what={t('the user', 'Benutzer')} />}>{username}</Def>
+        <SecretDef key={fresh} label={t('Password', 'Passwort')} what={t('the password', 'Passwort')} value={fresh || undefined} load={password} acts={<Btn small soft onClick={() => setAsking(true)} disabled={!!box.unavailable}>{t('Make a new one', 'Neu erstellen')}</Btn>} />
+      </Defs>
+      <div className="mt-4">
+        <Tabs<Tool>
+          label={t('Program', 'Programm')}
+          value={tool}
+          onChange={setTool}
+          items={[
+            { id: 'program', name: t('Desktop', 'Desktop') },
+            { id: 'rclone', name: 'rclone' },
+            { id: 'sshfs', name: 'SSHFS' },
+            { id: 'terminal', name: 'sftp' },
+            { id: 'fthr', name: 'FTHR' },
+          ]}
+        />
+        {command ? (
+          <>
+            <div className="d-file mt-2">
+              <CopyIcon text={command[0]} what={t('the command', 'Befehl')} />
+              <pre tabIndex={0}>{command[0]}</pre>
+            </div>
+            <p className="s-note mt-2">{command[1]}</p>
+          </>
+        ) : tool === 'fthr' ? (
+          <div className="d-inset-box mt-2">
+            <div>
+              <b>{t('Settings for FTHR', 'Einstellungen für FTHR')}</b>
+              <small>{t('FTHR uploads game clips on its own. The settings have your password in them.', 'FTHR lädt Spielclips von selbst hoch. Die Einstellungen enthalten Ihr Passwort.')}</small>
+            </div>
+            <Btn small soft onClick={() => void fthr()}>{t('Copy them', 'Kopieren')}</Btn>
+          </div>
+        ) : (
+          <p className="s-dim mt-2 px-1">{t('FileZilla, WinSCP and Cyberduck work with the values above. Choose SFTP as the protocol; plain FTP is not offered.', 'FileZilla, WinSCP und Cyberduck funktionieren mit den Werten oben. Wählen Sie als Protokoll SFTP. Einfaches FTP gibt es nicht.')}</p>
+        )}
+      </div>
+      {asking && (
+        <ConfirmModal open onClose={() => setAsking(false)} onConfirm={() => void renew()} title={t('Make a new password?', 'Neues Passwort erstellen?')} confirmLabel={t('Make one', 'Erstellen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy}>
+          {t('The old one stops working at once, and open connections end. Enter the new one in all programs that use this storage.', 'Das alte gilt sofort nicht mehr, und offene Verbindungen werden beendet. Tragen Sie das neue in allen Programmen ein, die diesen Speicher nutzen.')}
+        </ConfirmModal>
+      )}
+    </Panel>
+  );
+}
+
+/** SSH keys that open the storage without its password. */
+function Keys({ path, keys }: { path: string; keys: Key[] }) {
+  const { success, error: failed } = useToast();
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<Key | null>(null);
+  const [busy, setBusy] = useState(false);
+  const save = async (lines: string[]) => {
+    const next = await api.put<Storage>(`${path}/keys`, { keys: lines });
+    put<Storage>(path, () => next);
+  };
+  const nameOf = (k: Key) => k.comment || k.kind;
+  return (
+    <Panel
+      title={t('SSH keys', 'SSH-Schlüssel')}
+      text={t('With a key, programs open the storage without a password, for example for nightly backups.', 'Damit öffnen Programme den Speicher ohne Passwort, zum Beispiel für nächtliche Backups.')}
+      side={keys.length < MOST_KEYS && <Btn small soft onClick={() => setAdding(true)}>{t('Add', 'Hinzufügen')}</Btn>}
+    >
+      {keys.length > 0 ? (
+        <ul className="d-lines">
+          {keys.map((k) => (
+            <li key={k.fingerprint}>
+              <div>
+                <b>{nameOf(k)}</b>
+                <small className="d-cut" title={k.fingerprint}>{`${k.kind}, ${k.fingerprint}`}</small>
+              </div>
+              <button type="button" className="s-icon" onClick={() => setRemoving(k)} aria-label={t(`Remove ${nameOf(k)}`, `${nameOf(k)} entfernen`)} title={t('Remove', 'Entfernen')}><Trash2 aria-hidden="true" /></button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="s-dim">{t('There is none yet.', 'Es gibt noch keinen.')}</p>
+      )}
+      {adding && (
+        <Ask
+          title={t('Add an SSH key', 'SSH-Schlüssel hinzufügen')}
+          text={<>{t('Paste the public key: the one line in the file that ends in ', 'Fügen Sie den öffentlichen Schlüssel ein: die eine Zeile aus der Datei, die auf ')}<span className="d-code">.pub</span>{t('.', ' endet.')}</>}
+          fields={[
+            {
+              key: 'key',
+              label: t('Public key', 'Öffentlicher Schlüssel'),
+              max: 4000,
+              help: t('It begins with ssh-ed25519 or ssh-rsa.', 'Er beginnt mit ssh-ed25519 oder ssh-rsa.'),
+              check: (v) => (/PRIVATE KEY/.test(v) ? t('That is a private key, which should never leave your computer. Paste the public one.', 'Das ist ein privater Schlüssel, der Ihren Rechner nie verlassen sollte. Fügen Sie den öffentlichen ein.') : undefined),
+              empty: t('Paste the key.', 'Bitte fügen Sie den Schlüssel ein.'),
+            },
+          ]}
+          act={t('Add', 'Hinzufügen')}
+          doing={t('Saving…', 'Wird gespeichert …')}
+          failed={t('The key could not be saved.', 'Der Schlüssel konnte nicht gespeichert werden.')}
+          onClose={() => setAdding(false)}
+          onSubmit={async (v) => {
+            await save([...keys.map((k) => k.key), v.key.trim()]);
+            success(t('The key is added.', 'Der Schlüssel ist hinzugefügt.'));
+            setAdding(false);
+          }}
+        />
+      )}
+      {removing && (
+        <ConfirmModal
+          open
+          danger
+          onClose={() => setRemoving(null)}
+          onConfirm={() => {
+            setBusy(true);
+            save(keys.filter((k) => k !== removing).map((k) => k.key))
+              .then(() => { success(t('The key is removed.', 'Der Schlüssel ist entfernt.')); setRemoving(null); })
+              .catch((e) => failed(problem(e, t('The key could not be removed.', 'Der Schlüssel konnte nicht entfernt werden.'))))
+              .finally(() => setBusy(false));
+          }}
+          title={t(`Remove “${nameOf(removing)}”?`, `„${nameOf(removing)}“ entfernen?`)}
+          confirmLabel={t('Remove', 'Entfernen')}
+          busyLabel={t('One moment…', 'Einen Moment …')}
+          busy={busy}
+        >
+          {t('Whatever signs in with this key can no longer reach the storage.', 'Was sich mit diesem Schlüssel anmeldet, erreicht den Speicher dann nicht mehr.')}
+        </ConfirmModal>
+      )}
+    </Panel>
+  );
+}

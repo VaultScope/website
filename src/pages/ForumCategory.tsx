@@ -1,21 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { LocaleLink } from '../i18n';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { useLanguage } from '../i18n';
 import { Helmet } from 'react-helmet-async';
-import {
-  ArrowLeft,
-  MessageSquare,
-  Plus,
-  Search,
-  X,
-  Clock,
-  User,
-  CheckCircle2,
-  Lock,
-  Send,
-  FileQuestion,
-} from 'lucide-react';
-import { getStoredUsername, setStoredUsername } from '../lib/quickNav';
+import { Back, Band, Btn, Field, Missing, Notice, Rows, Search, Section, State, To } from '../components/site';
+import { FORUM_CATEGORIES } from './ForumList';
+import { useForumUser } from '../lib/forumUser';
 
 export interface Thread {
   id: string;
@@ -91,56 +80,42 @@ function saveStoredThreads(category: string, threads: Thread[]) {
 }
 
 export function ForumCategory() {
+  const { locale } = useLanguage();
+  const isDe = locale === 'de';
   const { category } = useParams<{ category: string }>();
   const [searchQuery, setSearchQuery] = useState('');
   const [threads, setThreads] = useState<Thread[]>([]);
-  const [showNewThreadModal, setShowNewThreadModal] = useState(false);
+  const { signedIn, username, signIn } = useForumUser();
+  // `?new` is where the sign-in leads back to.
+  const [searchParams] = useSearchParams();
+  const [showNewThreadModal, setShowNewThreadModal] = useState(signedIn && searchParams.has('new'));
   const [newTitle, setNewTitle] = useState('');
-  const [newAuthor, setNewAuthor] = useState(() => getStoredUsername());
   const [newContent, setNewContent] = useState('');
 
   useEffect(() => {
     if (category) {
       setThreads(getStoredThreads(category));
     }
-    const storedUname = getStoredUsername();
-    if (storedUname) {
-      setNewAuthor((prev) => prev || storedUname);
-    }
   }, [category]);
 
   if (!category || !Object.prototype.hasOwnProperty.call(CATEGORY_INFO, category)) {
     return (
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-        <div className="vs-container">
-          <div className="py-20 text-center border-t border-b border-[var(--line)] space-y-4">
-            <FileQuestion className="w-6 h-6 text-[var(--text-faint)] mx-auto" />
-            <h1 className="text-xl font-semibold text-[var(--text)]">Category not found</h1>
-            <p className="text-xs text-[var(--text-muted)] font-mono">
-              The requested forum category does not exist or has been relocated.
-            </p>
-            <LocaleLink
-              to="/resources/forum"
-              className="inline-flex items-center gap-1.5 px-4 py-2 border border-[var(--line)] text-xs font-mono hover:border-[var(--accent-bright)] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Return to forum overview</span>
-            </LocaleLink>
-          </div>
-        </div>
-      </div>
+      <Missing
+        title={isDe ? 'Kategorie nicht gefunden' : 'Category not found'}
+        text={isDe ? 'Diese Forum-Kategorie gibt es nicht.' : 'This forum category does not exist.'}
+      >
+        <Btn href="/resources/forum">{isDe ? 'Zum Forum' : 'Back to the forum'}</Btn>
+      </Missing>
     );
   }
 
   const categoryInfo = CATEGORY_INFO[category];
+  const german = isDe ? FORUM_CATEGORIES.find((entry) => entry.slug === category) : undefined;
+  const name = german?.nameDe ?? categoryInfo.name;
 
   const handleCreateThread = (e: React.FormEvent) => {
     e.preventDefault();
-    const authorUsername = newAuthor.trim() || getStoredUsername();
-    if (!newTitle.trim() || !authorUsername || !newContent.trim()) return;
-    if (!getStoredUsername() && authorUsername) {
-      setStoredUsername(authorUsername);
-    }
+    if (!newTitle.trim() || !signedIn || !username || !newContent.trim()) return;
 
     const threadId =
       newTitle
@@ -155,12 +130,12 @@ export function ForumCategory() {
       id: threadId,
       category,
       title: newTitle.trim(),
-      author: authorUsername,
+      author: username,
       timestamp: now,
       replyCount: 0,
       viewCount: 1,
       lastActivity: now,
-      lastActivityAuthor: authorUsername,
+      lastActivityAuthor: username,
       content: newContent.trim(),
     };
 
@@ -191,7 +166,6 @@ export function ForumCategory() {
     }
 
     setNewTitle('');
-    setNewAuthor(getStoredUsername());
     setNewContent('');
     setShowNewThreadModal(false);
   };
@@ -206,6 +180,12 @@ export function ForumCategory() {
     );
   });
 
+  const start = signedIn ? (
+    <Btn onClick={() => setShowNewThreadModal(true)}>{isDe ? 'Thema eröffnen' : 'Start a discussion'}</Btn>
+  ) : (
+    <Btn href={signIn('?new')}>{isDe ? 'Anmelden und Thema eröffnen' : 'Sign in to start a discussion'}</Btn>
+  );
+
   return (
     <>
       <Helmet>
@@ -213,242 +193,91 @@ export function ForumCategory() {
         <meta name="description" content={categoryInfo.description} />
       </Helmet>
 
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
+      <section className="s-plain !pt-7">
         <div className="vs-container">
-          <LocaleLink
-            to="/resources/forum"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text)] mb-8 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to All Categories</span>
-          </LocaleLink>
-
-          <header className="border-b border-[var(--line)] pb-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-mono text-[var(--accent-bright)] tabular-nums">
-                Channel · {threads.length} {threads.length === 1 ? 'thread' : 'threads'}
-              </p>
-              <h1 className="text-3xl lg:text-4xl font-semibold tracking-tight text-[var(--text)]">
-                {categoryInfo.name}
-              </h1>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                {categoryInfo.description}
-              </p>
+          <Back href="/resources/forum">{isDe ? 'Alle Kategorien' : 'All categories'}</Back>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <h1 className="s-h1">{name}</h1>
+              <p className="s-lead">{german?.descriptionDe ?? categoryInfo.description}</p>
             </div>
-
-            <button
-              onClick={() => setShowNewThreadModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent)] text-white font-mono text-xs font-medium hover:bg-[var(--accent-bright)] transition-colors shrink-0 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Start Discussion</span>
-            </button>
-          </header>
-
-          {showNewThreadModal && (
-            <div className="mb-10 py-6 border-t-2 border-[var(--accent)] border-b border-[var(--line)] space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[var(--text)] flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-[var(--accent-bright)]" />
-                  <span>Start New Technical Discussion</span>
-                </h3>
-                <button
-                  onClick={() => setShowNewThreadModal(false)}
-                  className="text-[var(--text-faint)] hover:text-[var(--text)] p-1 cursor-pointer"
-                  aria-label="Close dialog"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <form onSubmit={handleCreateThread} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-xs font-mono text-[var(--text-muted)] block">
-                      Discussion Title
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Dual-stack BGP announce with BIRD2 on Debian"
-                      value={newTitle}
-                      onChange={(e) => setNewTitle(e.target.value)}
-                      className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-mono text-[var(--text-muted)] block">
-                      Username
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. sysadmin_mark"
-                      value={newAuthor}
-                      onChange={(e) => setNewAuthor(e.target.value)}
-                      className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-mono text-[var(--text-muted)] block">
-                    Message Body (Technical details, logs, config snippets)
-                  </label>
-                  <textarea
-                    required
-                    rows={4}
-                    placeholder="Describe your architecture question or operational workflow..."
-                    value={newContent}
-                    onChange={(e) => setNewContent(e.target.value)}
-                    className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowNewThreadModal(false)}
-                    className="px-3.5 py-1.5 border border-[var(--line)] text-xs font-mono hover:border-[var(--accent-bright)] transition-colors cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[var(--accent)] text-white font-mono text-xs font-medium hover:bg-[var(--accent-bright)] transition-colors cursor-pointer"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Publish Discussion</span>
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {/* Search Bar */}
-          <div className="mb-8">
-            <div className="relative max-w-md">
-              <Search className="w-4 h-4 text-[var(--text-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="thread-search"
-                type="text"
-                placeholder="Search threads in this channel..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-9 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] hover:text-[var(--text)] cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+            {!showNewThreadModal && threads.length > 0 && start}
           </div>
-
-          {/* Threads Listing / Empty State */}
-          {threads.length === 0 ? (
-            <div className="text-center py-20 border-y border-[var(--line)] space-y-5">
-              <div className="w-10 h-10 border border-[var(--accent)]/30 bg-[var(--accent)]/10 flex items-center justify-center mx-auto text-[var(--accent-bright)]">
-                <MessageSquare className="w-4 h-4" />
-              </div>
-              <div className="space-y-1.5 max-w-md mx-auto">
-                <h3 className="text-base font-semibold text-[var(--text)]">
-                  No discussions in this channel yet
-                </h3>
-                <p className="text-xs text-[var(--text-muted)] font-mono leading-relaxed">
-                  Be the first operator to initiate a discussion, ask a question, or share an architecture setup in {categoryInfo.name}.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button
-                  onClick={() => setShowNewThreadModal(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--accent)] text-white font-mono text-xs font-medium hover:bg-[var(--accent-bright)] transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Start First Discussion</span>
-                </button>
-                <LocaleLink
-                  to="https://docs.vaultscope.de"
-                  className="px-4 py-2 border border-[var(--line)] font-mono text-xs text-[var(--text-muted)] hover:border-[var(--accent-bright)] transition-colors"
-                >
-                  View Documentation
-                </LocaleLink>
-              </div>
-            </div>
-          ) : filteredThreads.length === 0 ? (
-            <div className="text-center py-16 border-y border-[var(--line)] space-y-3">
-              <p className="text-sm font-semibold text-[var(--text)]">No threads match your search</p>
-              <p className="text-xs text-[var(--text-muted)] font-mono">
-                No discussions matching &ldquo;{searchQuery}&rdquo;.
-              </p>
-              <button
-                onClick={() => setSearchQuery('')}
-                className="px-3.5 py-1.5 border border-[var(--line)] text-xs font-mono hover:border-[var(--accent-bright)] transition-colors cursor-pointer"
-              >
-                Clear search
-              </button>
-            </div>
-          ) : (
-            <div className="border-t border-b border-[var(--line)] divide-y divide-[var(--line)]">
-              {filteredThreads.map((thread) => (
-                <LocaleLink
-                  key={thread.id}
-                  to={`/resources/forum/${category}/${thread.id}`}
-                  className="py-5 transition-colors flex items-center justify-between gap-6 group block"
-                >
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <div className="flex items-center gap-3">
-                      <h3 className="text-sm font-semibold text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors truncate">
-                        {thread.title}
-                      </h3>
-                      {thread.status === 'solved' && (
-                        <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--ok)] uppercase tracking-wider shrink-0">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Solved
-                        </span>
-                      )}
-                      {thread.status === 'locked' && (
-                        <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-faint)] uppercase tracking-wider shrink-0">
-                          <Lock className="w-3 h-3" />
-                          Locked
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3 text-xs font-mono text-[var(--text-faint)]">
-                      <span className="flex items-center gap-1 text-[var(--text-muted)]">
-                        <User className="w-3 h-3" />
-                        {thread.author}
-                      </span>
-                      <span>&bull;</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {new Date(thread.timestamp).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-right text-xs font-mono text-[var(--text-muted)] shrink-0 tabular-nums">
-                    <div>
-                      {thread.replyCount} {thread.replyCount === 1 ? 'reply' : 'replies'}
-                    </div>
-                    <div className="text-xs text-[var(--text-faint)]">{thread.viewCount} views</div>
-                  </div>
-                </LocaleLink>
-              ))}
-            </div>
-          )}
         </div>
-      </div>
+      </section>
+
+      {showNewThreadModal && (
+        <Section>
+          <form onSubmit={handleCreateThread} className="s-panel grid gap-4">
+            <h2 className="s-h2">{isDe ? 'Neues Thema' : 'New discussion'}</h2>
+            <Field label={isDe ? 'Titel' : 'Title'}>
+              <input type="text" required className="vs-input" placeholder={isDe ? 'z. B. BGP mit BIRD2 unter Debian' : 'e.g. Dual-stack BGP announce with BIRD2 on Debian'} value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
+            </Field>
+            <Field label={isDe ? 'Nachricht (technische Details, Logs, Konfiguration)' : 'Message (technical details, logs, configuration)'}>
+              <textarea required rows={5} className="vs-input" value={newContent} onChange={(e) => setNewContent(e.target.value)} />
+            </Field>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Btn type="submit" disabled={!username}>{isDe ? 'Thema veröffentlichen' : 'Publish discussion'}</Btn>
+              <Btn soft onClick={() => setShowNewThreadModal(false)}>{isDe ? 'Abbrechen' : 'Cancel'}</Btn>
+              <p className="s-note sm:ml-3">
+                {username ? (
+                  <>{isDe ? 'Sie schreiben als' : 'Posting as'} <b className="font-semibold text-[var(--fg)]">{username}</b></>
+                ) : (
+                  <>{isDe ? 'Ihr Konto hat noch keinen Benutzernamen.' : 'Your account has no username yet.'} <To href="/dashboard/profile" className="s-link">{isDe ? 'Im Profil festlegen' : 'Set one in your profile'}</To></>
+                )}
+              </p>
+            </div>
+          </form>
+        </Section>
+      )}
+
+      <Section>
+        {threads.length === 0 ? (
+          !showNewThreadModal && (
+            <Band
+              title={isDe ? 'Hier gibt es noch keine Themen' : 'No discussions in this channel yet'}
+              text={isDe ? 'Stellen Sie die erste Frage oder teilen Sie Ihr Setup.' : 'Ask the first question or share your setup.'}
+            >
+              {start}
+              <Btn soft href="https://docs.vaultscope.de">{isDe ? 'Dokumentation' : 'Documentation'}</Btn>
+            </Band>
+          )
+        ) : (
+          <>
+            <div className="mb-5">
+              <Search
+                id="thread-search"
+                label={isDe ? 'Themen in dieser Kategorie suchen' : 'Search discussions in this category'}
+                value={searchQuery}
+                onChange={setSearchQuery}
+                clear={isDe ? 'Suche leeren' : 'Clear search'}
+              />
+            </div>
+            {filteredThreads.length === 0 ? (
+              <Notice
+                text={isDe ? `Kein Thema passt zu „${searchQuery}“.` : `No discussion matches “${searchQuery}”.`}
+                retry={{ label: isDe ? 'Suche leeren' : 'Clear search', onClick: () => setSearchQuery('') }}
+              />
+            ) : (
+              <Rows items={filteredThreads} cols="2.4fr 1fr auto auto" rowKey={(thread) => thread.id}>
+                {(thread) => (
+                  <>
+                    <h3>
+                      <To href={`/resources/forum/${category}/${thread.id}`}>{thread.title}</To>
+                      <small>
+                        {thread.author}, {new Date(thread.timestamp).toLocaleDateString(isDe ? 'de-DE' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      </small>
+                    </h3>
+                    <span>{thread.status && <State ok={thread.status === 'solved'}>{thread.status === 'solved' ? (isDe ? 'Gelöst' : 'Solved') : isDe ? 'Geschlossen' : 'Locked'}</State>}</span>
+                    <span className="tabular-nums">{isDe ? `${thread.replyCount} ${thread.replyCount === 1 ? 'Antwort' : 'Antworten'}` : `${thread.replyCount} ${thread.replyCount === 1 ? 'reply' : 'replies'}`}</span>
+                    <Btn small soft href={`/resources/forum/${category}/${thread.id}`}>{isDe ? 'Lesen' : 'Read'}</Btn>
+                  </>
+                )}
+              </Rows>
+            )}
+          </>
+        )}
+      </Section>
     </>
   );
 }

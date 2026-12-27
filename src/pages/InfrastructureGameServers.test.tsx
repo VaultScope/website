@@ -77,19 +77,19 @@ describe('InfrastructureGameServers', () => {
   it('says plans launch soon while none are on sale', async () => {
     mockApi([]);
     await renderPage();
-    expect(await screen.findByText('Game server plans launch soon')).toBeInTheDocument();
+    expect(await screen.findByText(/^Game server plans launch soon/)).toBeInTheDocument();
   });
 
   it('shows each plan with the games it runs and an order link', async () => {
     mockApi([plan('p2', 2, '3.00'), plan('p10', 10, '15.00')]);
     await renderPage();
-    const small = (await screen.findByText('Game 2 GB')).closest('tr')!;
+    const small = (await screen.findByRole('heading', { name: /^2.GB RAM/ })).parentElement!;
     expect(await within(small).findByText('Minecraft')).toBeInTheDocument();
     expect(within(small).getByRole('link', { name: 'Order' })).toHaveAttribute(
       'href',
       '/dashboard/new?category=gameserver&product=p2',
     );
-    const big = screen.getByText('Game 10 GB').closest('tr')!;
+    const big = screen.getByRole('heading', { name: /^10.GB RAM/ }).parentElement!;
     expect(within(big).getByText('Minecraft, Rust')).toBeInTheDocument();
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/storefront/ocd/games'));
   });

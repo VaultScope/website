@@ -1,3 +1,5 @@
+import { t } from '../i18n/pair';
+
 export interface CouponPreview {
   code: string;
   description?: string | null;
@@ -12,9 +14,10 @@ export interface CouponPreview {
   duration_cycles?: number | null;
 }
 
-/** Plain-language duration of a coupon discount. */
+/** How long a discount lasts, in words after its amount. */
 export function couponDurationText(p: Pick<CouponPreview, 'duration' | 'duration_cycles'>): string {
-  if (p.duration === 'forever') return 'on every payment while the service runs';
-  if (p.duration === 'repeating') return `on the first ${p.duration_cycles ?? 2} payments`;
-  return 'on the first payment';
+  if (p.duration === 'forever') return t('on every payment while the service runs', 'bei jeder Zahlung, solange der Dienst läuft');
+  const times = p.duration_cycles ?? 2;
+  if (p.duration === 'repeating' && times > 1) return t(`on the first ${times} payments`, `bei den ersten ${times} Zahlungen`);
+  return t('on the first payment', 'bei der ersten Zahlung');
 }

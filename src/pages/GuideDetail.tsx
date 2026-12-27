@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
-import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock } from 'lucide-react';
-import { LocaleLink, useLanguage } from '../i18n';
+import { useLanguage } from '../i18n';
+import { Back, Btn, Missing, To } from '../components/site';
 import { SeoHead } from '../components/SeoHead';
 import { findStaticGuide, SEO_GUIDES } from '../data/seoGuides';
 import { api } from '../lib/api';
@@ -13,6 +13,7 @@ export function GuideDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { locale } = useLanguage();
   const isDe = locale === 'de';
+  const date = (iso: string) => new Date(iso).toLocaleDateString(isDe ? 'de-DE' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
   const staticGuide = slug ? findStaticGuide(slug) : undefined;
   const [dynamicArticle, setDynamicArticle] = useState<BlogArticle | null>(null);
@@ -92,143 +93,70 @@ export function GuideDetail() {
           ]}
         />
 
-        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-          <div className="vs-container max-w-4xl">
-            <div className="mb-8">
-              <LocaleLink
-                to="/guides"
-                className="inline-flex items-center gap-2 text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{isDe ? 'Alle technischen Guides' : 'All technical guides'}</span>
-              </LocaleLink>
-            </div>
-
-            <article className="space-y-10">
-              <header className="space-y-4 border-b border-[var(--line)] pb-8">
-                <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--text-faint)]">
-                  <span className="text-[var(--accent-bright)]">{content.category}</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5" />
-                    {content.readingTimeMin} min
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" />
-                    {staticGuide.publishedAt}
-                  </span>
-                </div>
-
-                <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--text)] leading-tight">
-                  {content.title}
-                </h1>
-                <p className="text-base sm:text-lg text-[var(--text-muted)] leading-relaxed">
-                  {content.excerpt}
-                </p>
-              </header>
-
-              <div className="space-y-10">
-                {content.sections.map((sec) => (
-                  <section key={sec.heading} className="space-y-4">
-                    <h2 className="text-xl font-semibold text-[var(--text)] tracking-tight">
-                      {sec.heading}
-                    </h2>
-                    {sec.paragraphs.map((p, idx) => (
-                      <p key={idx} className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-                        {p}
-                      </p>
-                    ))}
-                    {sec.bullets && sec.bullets.length > 0 && (
-                      <ul className="space-y-2 pt-1 text-sm text-[var(--text-muted)]">
-                        {sec.bullets.map((b, idx) => (
-                          <li key={idx} className="flex items-start gap-2.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-bright)] mt-2 shrink-0" />
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                ))}
-              </div>
-
-              <div className="rounded-xl ring-1 ring-[var(--line)] bg-[var(--bg-card)] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <h3 className="text-sm font-semibold text-[var(--text)]">
-                    {isDe ? 'Bereit für den produktiven Einsatz?' : 'Ready to deploy on VaultScope?'}
-                  </h3>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {isDe
-                      ? 'Transparente Infrastruktur mit EU-Datenhaltung und direktem Support.'
-                      : 'Transparent European infrastructure with GDPR compliance and direct engineering support.'}
+        <section className="s-plain !pt-7">
+          <div className="vs-container">
+            <Back href="/guides">{isDe ? 'Alle technischen Guides' : 'All technical guides'}</Back>
+            <div className="s-read">
+              <article className="min-w-0">
+                <header>
+                  <h1 className="s-h1">{content.title}</h1>
+                  <p className="s-lead wide">{content.excerpt}</p>
+                  <p className="s-meta mt-4 mb-9">
+                    <span>{content.category}</span>
+                    <span>{content.readingTimeMin} min</span>
+                    <span>{date(staticGuide.publishedAt)}</span>
                   </p>
+                </header>
+                <div className="s-prose">
+                  {content.sections.map((sec) => (
+                    <section key={sec.heading}>
+                      <h2 className="s-h2">{sec.heading}</h2>
+                      {sec.paragraphs.map((p, idx) => <p key={idx}>{p}</p>)}
+                      {sec.bullets && sec.bullets.length > 0 && (
+                        <ul>
+                          {sec.bullets.map((b, idx) => <li key={idx}>{b}</li>)}
+                        </ul>
+                      )}
+                    </section>
+                  ))}
                 </div>
-                <LocaleLink
-                  to={content.ctaHref}
-                  className="vs-btn-primary inline-flex items-center gap-2 shrink-0"
-                >
-                  <span>{content.ctaLabel}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </LocaleLink>
-              </div>
+              </article>
 
-              {related.length > 0 && (
-                <div className="pt-4 space-y-4">
-                  <h3 className="text-xs font-mono uppercase tracking-wider text-[var(--text-faint)]">
-                    {isDe ? 'Weitere Guides' : 'Related Guides'}
-                  </h3>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    {related.map((r) => {
-                      const rc = isDe ? r.de : r.en;
-                      return (
-                        <LocaleLink
-                          key={r.slug}
-                          to={`/guides/${r.slug}`}
-                          className="rounded-lg border border-[var(--line)] p-4 hover:border-[var(--accent-bright)] transition-colors block space-y-1.5"
-                        >
-                          <span className="text-xs font-medium text-[var(--link)]">
-                            {rc.category}
-                          </span>
-                          <div className="text-sm font-semibold text-[var(--text)]">{rc.title}</div>
-                        </LocaleLink>
-                      );
-                    })}
-                  </div>
+              <aside>
+                <div className="s-panel">
+                  <h2 className="s-h3">{isDe ? 'Passend zum Thema' : 'The matching product'}</h2>
+                  <p className="s-dim text-[16px] mt-1 mb-5">
+                    {isDe ? 'Pläne, Preise und technische Daten finden Sie auf der Produktseite.' : 'Plans, prices and technical details are on the product page.'}
+                  </p>
+                  <Btn small href={content.ctaHref}>{content.ctaLabel}</Btn>
                 </div>
-              )}
-            </article>
+                {related.length > 0 && (
+                  <div className="s-panel">
+                    <h2 className="s-h3 mb-3">{isDe ? 'Weitere Guides' : 'Related guides'}</h2>
+                    <ul className="grid gap-3 text-[16px]">
+                      {related.map((r) => (
+                        <li key={r.slug}>
+                          <To className="s-link" href={`/guides/${r.slug}`}>{(isDe ? r.de : r.en).title}</To>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </aside>
+            </div>
           </div>
-        </div>
+        </section>
       </>
     );
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-        <div className="vs-container py-20 text-center font-mono text-xs text-[var(--text-muted)]">
-          {isDe ? 'Guide wird geladen...' : 'Loading guide...'}
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <Missing title={isDe ? 'Guide wird geladen …' : 'Loading guide…'} />;
 
   if (error || !dynamicArticle) {
     return (
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-        <div className="vs-container py-20 text-center space-y-4">
-          <BookOpen className="w-6 h-6 text-[var(--text-faint)] mx-auto" />
-          <h1 className="text-xl font-semibold text-[var(--text)]">
-            {isDe ? 'Guide nicht gefunden.' : 'Guide not found.'}
-          </h1>
-          <LocaleLink
-            to="/guides"
-            className="inline-flex items-center gap-1.5 px-4 py-2 border border-[var(--line)] text-xs font-mono hover:border-[var(--accent-bright)] transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{isDe ? 'Zur Guide-Übersicht' : 'Back to guides'}</span>
-          </LocaleLink>
-        </div>
-      </div>
+      <Missing title={isDe ? 'Guide nicht gefunden.' : 'Guide not found.'}>
+        <Btn href="/guides">{isDe ? 'Zur Guide-Übersicht' : 'Back to guides'}</Btn>
+      </Missing>
     );
   }
 
@@ -253,34 +181,18 @@ export function GuideDetail() {
           mainEntityOfPage: `https://vaultscope.de${dynPath}`,
         }}
       />
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-        <div className="vs-container max-w-4xl space-y-8">
-          <LocaleLink
-            to="/guides"
-            className="inline-flex items-center gap-2 text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{isDe ? 'Alle technischen Guides' : 'All technical guides'}</span>
-          </LocaleLink>
-
-          <article className="space-y-8">
-            <header className="space-y-3 border-b border-[var(--line)] pb-6">
-              <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--text)]">
-                {dynamicArticle.title}
-              </h1>
-              {dynamicArticle.excerpt && (
-                <p className="text-base text-[var(--text-muted)] leading-relaxed">
-                  {dynamicArticle.excerpt}
-                </p>
-              )}
+      <section className="s-plain !pt-7">
+        <div className="vs-container">
+          <Back href="/guides">{isDe ? 'Alle technischen Guides' : 'All technical guides'}</Back>
+          <article className="max-w-[760px]">
+            <header>
+              <h1 className="s-h1">{dynamicArticle.title}</h1>
+              {dynamicArticle.excerpt && <p className="s-lead wide">{dynamicArticle.excerpt}</p>}
             </header>
-            <div
-              className="markdown-preview max-w-none text-[var(--text-muted)] leading-relaxed text-sm sm:text-base"
-              dangerouslySetInnerHTML={{ __html: dynamicHtml }}
-            />
+            <div className="markdown-preview max-w-none mt-8 s-dim" dangerouslySetInnerHTML={{ __html: dynamicHtml }} />
           </article>
         </div>
-      </div>
+      </section>
     </>
   );
 }

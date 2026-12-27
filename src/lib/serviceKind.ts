@@ -1,14 +1,16 @@
+import { t } from '../i18n/pair';
+
 /** What kind of product a customer service is. Decides its list, icon and management page. */
 export type ServiceKind = 'vps' | 'dedicated' | 'ocd' | 'game' | 'storage' | 'unknown';
 
 /** What each kind is called in lists and forms. */
 export const SERVICE_KIND_LABEL: Record<ServiceKind, string> = {
   vps: 'Cloud VPS',
-  dedicated: 'Dedicated server',
-  ocd: 'OCD app',
-  game: 'Game server',
-  storage: 'SFTP storage',
-  unknown: 'Other',
+  get dedicated() { return t('Dedicated server', 'Dedizierter Server'); },
+  get ocd() { return t('OCD app', 'OCD-App'); },
+  get game() { return t('Game server', 'Gameserver'); },
+  get storage() { return t('SFTP storage', 'SFTP-Speicher'); },
+  get unknown() { return t('Other', 'Sonstiges'); },
 };
 
 interface ServiceLike {
@@ -26,7 +28,7 @@ interface ProductLike {
 }
 
 const DEDICATED_CATEGORIES = new Set(['ds', 'dedicated', 'dedicated servers', 'bare-metal']);
-const DEDICATED_PROVIDERS = new Set(['reliablesite', 'vaultscope_dedicated']);
+const DEDICATED_PROVIDERS = new Set(['reliablesite', 'hetzner_robot', 'vaultscope_dedicated']);
 const STORAGE_CATEGORIES = new Set(['sftp', 'storage']);
 const OCD_CATEGORIES = new Set(['odp', 'ocd']);
 const GAME_CATEGORIES = new Set(['gameserver', 'game', 'games']);
@@ -56,7 +58,7 @@ export function classifyService(service: ServiceLike, product?: ProductLike | nu
 export function managePath(kind: ServiceKind, serviceId: string): string {
   switch (kind) {
     case 'storage':
-      return '/dashboard/sftp';
+      return `/dashboard/sftp/${serviceId}`;
     case 'dedicated':
       return `/dashboard/ds/${serviceId}`;
     case 'ocd':
@@ -66,6 +68,6 @@ export function managePath(kind: ServiceKind, serviceId: string): string {
     case 'vps':
       return `/dashboard/vps/${serviceId}`;
     default:
-      return '/dashboard/orders';
+      return '/dashboard/billing';
   }
 }

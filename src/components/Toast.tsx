@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { X, CheckCircle2, AlertCircle, Info } from 'lucide-react';
+import { t } from '../i18n/pair';
 
 type ToastType = 'success' | 'error' | 'info';
 
@@ -39,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       }
       const id = `toast-${Date.now()}-${Math.random()}`;
       setTimeout(() => {
-        setToasts(curr => curr.filter(t => t.id !== id));
+        setToasts(curr => curr.filter(toast => toast.id !== id));
       }, 5000);
       return [...prev.slice(-3), { id, message, type }];
     });
@@ -50,7 +51,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const info = useCallback((message: string) => showToast(message, 'info'), [showToast]);
 
   const removeToast = useCallback((id: string) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
+    setToasts(prev => prev.filter(toast => toast.id !== id));
   }, []);
 
   const value = useMemo(
@@ -63,33 +64,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="region"
-        aria-label="Notifications"
+        aria-label={t('Notifications', 'Meldungen')}
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md"
+        className="s-toasts"
       >
-        {toasts.map(toast => (
-          <div
-            key={toast.id}
-            role={toast.type === 'error' ? 'alert' : 'status'}
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg animate-in slide-in-from-right-5 ${
-              toast.type === 'success'
-                ? 'bg-[var(--bg-card)] border-[var(--ok)]/40 text-[var(--ok)]'
-                : toast.type === 'error'
-                ? 'bg-[var(--bg-card)] border-[var(--err)]/40 text-[var(--err)]'
-                : 'bg-[var(--bg-card)] border-[var(--line-strong)] text-foreground'
-            }`}
-          >
-            {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 shrink-0" />}
-            {toast.type === 'error' && <AlertCircle className="w-5 h-5 shrink-0" />}
-            {toast.type === 'info' && <Info className="w-5 h-5 shrink-0" />}
-            <span className="text-sm flex-1 text-foreground">{toast.message}</span>
-            <button
-              type="button"
-              aria-label="Dismiss notification"
-              onClick={() => removeToast(toast.id)}
-              className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-[var(--bg-subtle)] shrink-0 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
+        {toasts.map(({ id, message, type }) => (
+          <div key={id} role={type === 'error' ? 'alert' : 'status'} className="s-toast" data-type={type}>
+            {type === 'success' && <CheckCircle2 aria-hidden="true" />}
+            {type === 'error' && <AlertCircle aria-hidden="true" />}
+            {type === 'info' && <Info aria-hidden="true" />}
+            <span>{message}</span>
+            <button type="button" aria-label={t('Dismiss notification', 'Meldung schließen')} onClick={() => removeToast(id)}>
+              <X aria-hidden="true" />
             </button>
           </div>
         ))}

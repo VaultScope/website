@@ -32,7 +32,7 @@ describe('DashboardLayout auth & session hygiene', () => {
 
     renderLayout();
 
-    expect(screen.getByText('VaultScope Dashboard')).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Sign in to continue' })).toBeDefined();
     expect(screen.queryByText('Dashboard Content')).toBeNull();
   });
 
@@ -52,7 +52,7 @@ describe('DashboardLayout auth & session hygiene', () => {
 
     renderLayout();
 
-    expect(screen.getByText('VaultScope Dashboard')).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Sign in to continue' })).toBeDefined();
     expect(screen.queryByText('Dashboard Content')).toBeNull();
     expect(localStorage.getItem('vs_token')).toBeNull();
   });

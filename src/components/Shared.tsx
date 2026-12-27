@@ -1,5 +1,5 @@
 import { twMerge } from 'tailwind-merge';
-import React, { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect, Fragment } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, Fragment } from 'react';
 import {
   Gamepad2,
   Menu,
@@ -36,14 +36,17 @@ import {
 } from 'lucide-react';
 import { DOCS_URL, KB_URL } from '../lib/docsSite';
 import { Link, useLocation, useNavigationType } from 'react-router-dom';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
-import { getStoredClaims, logout, sanitizeSafeUrl } from '../lib/auth';
+import { getStoredClaims, logout, sanitizeSafeUrl, wayBack } from '../lib/auth';
 import { api } from '../lib/api';
 import { openConsentPreferences } from '../lib/analytics';
-import { BackdropHeroSection } from './ParallaxBackdrop';
-import type { Backdrop } from '../assets/backgrounds';
+import { Band, Btn, Photo, Section } from './site';
+import { Logo } from './Logo';
+import { NavDrop } from './site/NavDrop';
+import { photo, type PhotoName } from './site/photos';
 
 // ─── Highlight Parser ───────────────────────────────────────────────────────
 
@@ -178,7 +181,7 @@ const ThemeToggle = ({ dark, toggle }: { dark: boolean; toggle: () => void }) =>
       onClick={toggle}
       aria-label={dark ? t.common.switchToLight : t.common.switchToDark}
       title={dark ? t.common.switchToLight : t.common.switchToDark}
-      className="w-9 h-9 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors duration-140 cursor-pointer shrink-0 touch-manipulation"
+      className="s-icon shrink-0 touch-manipulation"
     >
       {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </button>
@@ -214,20 +217,11 @@ const LanguageSwitcher = ({
         aria-label={t.common.selectLanguage}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`h-9 px-2.5 rounded-[var(--radius-sm)] vs-squircle inline-flex items-center justify-center transition-colors duration-140 cursor-pointer gap-1.5 text-xs font-medium shrink-0 touch-manipulation ${
-          open
-            ? 'text-[var(--fg)] bg-[var(--bg-hover)]'
-            : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
-        }`}
+        className={`s-icon !w-auto px-3 gap-1.5 text-[15px] font-medium shrink-0 touch-manipulation ${open ? 'text-[var(--fg)] bg-[var(--soft)]' : ''}`}
         title={t.common.language}
       >
-        <Globe className="w-3.5 h-3.5 shrink-0" />
+        <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>{locale.toUpperCase()}</span>
-        <ChevronDown
-          className={`w-3 h-3 shrink-0 transition-transform duration-140 ${
-            open ? 'rotate-180 text-[var(--fg)]' : 'text-[var(--fg-faint)]'
-          }`}
-        />
       </button>
 
       {open && (
@@ -250,7 +244,7 @@ const LanguageSwitcher = ({
                       switchLocale(lang.code);
                       onClose();
                     }}
-                    className={`w-full px-3 py-2 rounded-[var(--radius-xs)] flex items-center justify-between gap-2 text-[13px] font-sans transition-colors duration-140 cursor-pointer ${
+                    className={`w-full px-3 py-2 rounded-[var(--radius-xs)] flex items-center justify-between gap-2 text-[15px] font-sans transition-colors duration-140 cursor-pointer ${
                       active
                         ? 'bg-[var(--bg-hover)] text-[var(--fg)] font-medium'
                         : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
@@ -274,33 +268,6 @@ const LanguageSwitcher = ({
   );
 };
 
-// ─── Logo (Official Transparent VaultScope Lockup — Dark & Light Variants) ──
-
-export const Logo = ({
-  className = '',
-  imgClassName = '',
-}: {
-  className?: string;
-  imgClassName?: string;
-}) => (
-  <span className={twMerge('inline-flex items-center select-none shrink-0', className)}>
-    <img
-      src="/logos/vaultscope-lockup-dark.png"
-      alt="VaultScope"
-      width={1705}
-      height={370}
-      className={twMerge('h-[24px] w-auto aspect-[1705/370] hidden dark:block object-contain shrink-0', imgClassName)}
-    />
-    <img
-      src="/logos/vaultscope-lockup-light.png"
-      alt="VaultScope"
-      width={1705}
-      height={370}
-      className={twMerge('h-[24px] w-auto aspect-[1705/370] block dark:hidden object-contain shrink-0', imgClassName)}
-    />
-  </span>
-);
-
 // ─── Breadcrumbs (Clean Sans-Serif, No Monospace Noise) ─────────────────────
 
 export type BreadcrumbItem = string | { label: string; href?: string; path?: string };
@@ -308,8 +275,8 @@ export type BreadcrumbItem = string | { label: string; href?: string; path?: str
 export const Breadcrumbs = ({ items }: { items: BreadcrumbItem[] }) => {
   const { localePath } = useLanguage();
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
-      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--fg-secondary)]">
+    <nav aria-label="Breadcrumb" className="s-crumbs">
+      <ol className="flex flex-wrap items-center gap-2 text-[var(--fg-secondary)]">
         {items.map((raw, i) => {
           const item =
             typeof raw === 'string'
@@ -318,7 +285,7 @@ export const Breadcrumbs = ({ items }: { items: BreadcrumbItem[] }) => {
           return (
             <li key={i} className="flex items-center gap-2">
               {i > 0 && (
-                <span aria-hidden="true" className="text-[var(--line-strong)]">
+                <span aria-hidden="true" className="opacity-50">
                   /
                 </span>
               )}
@@ -554,8 +521,8 @@ interface MegaMenuSection {
   id: string;
   label: string;
   matchPrefixes: string[];
-  /** The one highlighted destination of this menu. */
-  feature?: MegaMenuItem;
+  /** The products we lead with, each with its photo. */
+  tiles?: (MegaMenuItem & { photo: PhotoName })[];
   groups: MegaMenuGroup[];
 }
 
@@ -587,15 +554,23 @@ const MenuLink = ({
 
 // ─── Navbar (header, full-width menu sheet, mobile drawer) ──────────────────
 
+/**
+ * A mouse or pen reaches this name from outside it. For "over" events only: React loses the "enter"
+ * when the closed menu has just been removed from under the pointer.
+ */
+const arrives = (e: React.PointerEvent) => e.pointerType !== 'touch' && !e.currentTarget.contains(e.relatedTarget as Node | null);
+
 export const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>('nav-hosting');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [marker, setMarker] = useState<{ left: number; width: number } | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const location = useLocation();
+  // In front of the account, signing in from here also leads on to the page that was asked for.
+  const back = /^(\/de)?\/dashboard(\/|$)/.test(location.pathname) ? wayBack(location) : '';
   const navigationType = useNavigationType();
   const navRef = useRef<HTMLElement>(null);
   const megaPanelRef = useRef<HTMLDivElement>(null);
@@ -609,7 +584,7 @@ export const Navbar = () => {
   const aimSwitchTimerRef = useRef<number | null>(null);
 
   const { isDark, toggleTheme } = useTheme();
-  const { t, locale, stripLocale } = useLanguage();
+  const { t, stripLocale } = useLanguage();
   const currentPath = stripLocale(location.pathname);
 
   const [user, setUser] = useState<{ name: string; email: string } | null>(() => {
@@ -628,15 +603,16 @@ export const Navbar = () => {
         id: 'nav-hosting',
         label: t.nav.hosting,
         matchPrefixes: ['/infrastructure', '/deploy', '/apps'],
-        feature: { label: t.nav.mega.ocdTitle, desc: t.nav.mega.ocdDesc, href: '/deploy/', icon: Cpu },
+        tiles: [
+          { label: t.nav.mega.ocdTitle, desc: t.nav.mega.ocdDesc, href: '/deploy/', icon: Cpu, photo: 'code' },
+          { label: t.nav.dedicatedServers, desc: t.nav.mega.dedicatedDesc, href: '/infrastructure/dedicated/', icon: HardDrive, photo: 'rack' },
+        ],
         groups: [
           {
             heading: t.nav.mega.serversGroup,
-            wide: true,
             items: [
-              { label: t.nav.cloudVps, desc: t.nav.mega.vpsDesc, href: '/infrastructure/cloud/', icon: Server },
-              { label: t.nav.dedicatedServers, desc: t.nav.mega.dedicatedDesc, href: '/infrastructure/dedicated/', icon: HardDrive },
               { label: t.nav.gameServers, desc: t.nav.mega.gameDesc, href: '/infrastructure/gameservers/', icon: Gamepad2 },
+              { label: t.nav.cloudVps, desc: t.nav.mega.vpsDesc, href: '/infrastructure/cloud/', icon: Server },
               { label: t.nav.sftpStorage, desc: t.nav.mega.sftpDesc, href: '/infrastructure/storage/', icon: FolderLock },
             ],
           },
@@ -654,12 +630,12 @@ export const Navbar = () => {
         id: 'nav-resources',
         label: t.nav.resources,
         matchPrefixes: ['/resources', '/report', '/guides'],
-        feature: { label: t.nav.knowledgebase, desc: t.nav.mega.knowledgebaseDesc, href: KB_URL, icon: BookOpen, external: true },
         groups: [
           {
             heading: t.nav.mega.resourcesGroup,
             wide: true,
             items: [
+              { label: t.nav.knowledgebase, desc: t.nav.mega.knowledgebaseDesc, href: KB_URL, icon: BookOpen, external: true },
               { label: t.nav.blog, desc: t.nav.mega.blogDesc, href: '/resources/blog/', icon: FileText },
               { label: t.nav.forum, desc: t.nav.mega.forumDesc, href: '/resources/forum/', icon: Users },
             ],
@@ -714,23 +690,13 @@ export const Navbar = () => {
 
   useEffect(() => clearAllTimers, [clearAllTimers]);
 
-  // The violet marker sits under the open menu, otherwise under the current section.
+  // The drop covers the name under the pointer, otherwise the open menu's, otherwise the current section's.
   const activeId =
+    hoveredId ??
     openMenuId ??
     MEGA_MENUS.find((m) => m.matchPrefixes.some((p) => currentPath.startsWith(p)))?.id ??
     (currentPath.startsWith('/docs') ? 'nav-docs' : null);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = activeId ? triggerRefs.current[activeId] : null;
-      setMarker(el ? { left: el.offsetLeft + 8, width: Math.max(el.offsetWidth - 16, 0) } : null);
-    };
-    measure();
-    // Widths change once the web font is in, and with the window.
-    void document.fonts?.ready.then(measure);
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [activeId, locale]);
+  const navIds = [...MEGA_MENUS.map((m) => m.id), 'nav-docs'];
 
   const handleHeaderMouseMove = useCallback((e: React.MouseEvent) => {
     const now = performance.now();
@@ -760,16 +726,25 @@ export const Navbar = () => {
     setLangMenuOpen(false);
     setUserMenuOpen(false);
     setOpenMenuId(id);
+    setHoveredId(null);
   }, []);
 
-  const handleTriggerPointerEnter = useCallback(
+  const handleTriggerPointerOver = useCallback(
     (id: string, e: React.PointerEvent) => {
-      if (e.pointerType === 'touch') return;
+      if (!arrives(e)) return;
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
       }
-      if (openMenuId === id) return;
+      // The name before this one may still be waiting to open its menu.
+      for (const timer of [openTimerRef, aimSwitchTimerRef]) {
+        if (timer.current !== null) window.clearTimeout(timer.current);
+        timer.current = null;
+      }
+      if (openMenuId === id) {
+        setHoveredId(null);
+        return;
+      }
 
       // Moving diagonally towards the open sheet must not switch menus on the way.
       if (openMenuId !== null && isAimingAtOpenPanel(e.clientX, e.clientY)) {
@@ -781,6 +756,7 @@ export const Navbar = () => {
         return;
       }
 
+      setHoveredId(id);
       if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
       openTimerRef.current = window.setTimeout(
         () => {
@@ -791,6 +767,23 @@ export const Navbar = () => {
       );
     },
     [openMenuId, isAimingAtOpenPanel, showMenu],
+  );
+
+  // Docs has no menu: an open one goes at once, unless the pointer is only passing on its way down to it.
+  const handleDocsPointerOver = useCallback(
+    (e: React.PointerEvent) => {
+      if (!arrives(e)) return;
+      const aiming = isAimingAtOpenPanel(e.clientX, e.clientY);
+      clearAllTimers();
+      const leave = () => {
+        setOpenMenuId(null);
+        setHoveredId('nav-docs');
+        aimSwitchTimerRef.current = null;
+      };
+      if (aiming) aimSwitchTimerRef.current = window.setTimeout(leave, 230);
+      else leave();
+    },
+    [clearAllTimers, isAimingAtOpenPanel],
   );
 
   const scheduleMenuClose = useCallback(() => {
@@ -932,24 +925,17 @@ export const Navbar = () => {
 
   const activeMegaSection = MEGA_MENUS.find((m) => m.id === openMenuId) || null;
 
-  const triggerClass = (id: string) =>
-    `relative h-full px-2 xl:px-3 inline-flex items-center gap-1.5 text-sm transition-colors duration-140 cursor-pointer touch-manipulation focus-visible:rounded-[var(--radius-sm)] ${
-      activeId === id ? 'text-[var(--fg)]' : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
-    }`;
-
   const accountLink =
-    'flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-[13px] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors';
+    'flex items-center gap-2.5 px-3 py-2 text-[15px] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors';
 
   return (
     <header
       ref={navRef}
       onMouseMove={handleHeaderMouseMove}
-      className={`sticky top-0 left-0 right-0 h-[68px] sm:h-[72px] z-50 border-b border-[var(--line)] ${
-        activeMegaSection ? 'bg-[var(--bg-menu)]' : 'bg-[var(--bg)]'
-      }`}
+      className="s-nav"
     >
       <div className="vs-container h-full flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 xl:gap-10 h-full min-w-0">
+        <div className="flex items-center gap-4 xl:gap-8 h-full min-w-0">
           <LocaleLink
             to="/"
             aria-label="VaultScope Home"
@@ -960,8 +946,11 @@ export const Navbar = () => {
 
           <nav
             aria-label={t.nav.mainNavigation}
-            className="relative hidden lg:flex items-stretch h-full"
-            onPointerLeave={scheduleMenuClose}
+            className="relative hidden lg:flex items-center h-full"
+            onPointerLeave={() => {
+              setHoveredId(null);
+              scheduleMenuClose();
+            }}
             onPointerEnter={cancelMenuClose}
           >
             {MEGA_MENUS.map((menu, idx) => {
@@ -976,18 +965,12 @@ export const Navbar = () => {
                   aria-expanded={isOpen}
                   aria-haspopup="menu"
                   aria-controls={`mega-panel-${menu.id}`}
-                  onPointerEnter={(e) => handleTriggerPointerEnter(menu.id, e)}
+                  onPointerOver={(e) => handleTriggerPointerOver(menu.id, e)}
                   onClick={() => handleTriggerClick(menu.id)}
                   onKeyDown={(e) => handleTriggerKeyDown(e, idx, menu.id)}
-                  className={triggerClass(menu.id)}
+                  className="s-nav-link"
                 >
                   <span>{menu.label}</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={`hidden xl:block w-3.5 h-3.5 text-[var(--fg-subtle)] transition-transform duration-200 motion-reduce:transition-none ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
                 </button>
               );
             })}
@@ -1000,24 +983,14 @@ export const Navbar = () => {
             >
               <LocaleLink
                 to="/docs"
-                onPointerEnter={() => {
-                  if (!isAimingAtOpenPanel(0, 0)) scheduleMenuClose();
-                }}
-                className={triggerClass('nav-docs')}
+                onPointerOver={handleDocsPointerOver}
+                className="s-nav-link"
               >
                 {t.nav.docsShort}
               </LocaleLink>
             </span>
 
-            <span
-              aria-hidden="true"
-              className="absolute bottom-[-1px] left-0 h-[2px] rounded-full bg-[var(--link)] transition-[transform,width,opacity] duration-200 ease-out motion-reduce:transition-none"
-              style={{
-                width: marker?.width ?? 0,
-                transform: `translateX(${marker?.left ?? 0}px)`,
-                opacity: marker ? 1 : 0,
-              }}
-            />
+            <NavDrop labels={[...MEGA_MENUS.map((m) => m.label), t.nav.docsShort]} active={activeId ? navIds.indexOf(activeId) : -1} open={openMenuId} menu={megaPanelRef} />
           </nav>
         </div>
 
@@ -1035,9 +1008,7 @@ export const Navbar = () => {
 
           <ThemeToggle dark={isDark} toggle={toggleTheme} />
 
-          <div className="hidden lg:block h-5 w-px bg-[var(--line)] mx-1.5" aria-hidden="true" />
-
-          <div className="hidden lg:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-1 ml-1">
             {user ? (
               <div className="relative">
                 <button
@@ -1051,7 +1022,7 @@ export const Navbar = () => {
                   aria-expanded={userMenuOpen}
                   aria-haspopup="menu"
                   aria-label="Account menu"
-                  className="h-9 pl-1.5 pr-3 rounded-full inline-flex items-center gap-2 text-[13px] font-medium border border-[var(--line-control)] hover:border-[var(--line-control-hover)] hover:bg-[var(--bg-hover)] text-[var(--fg)] cursor-pointer transition-colors touch-manipulation"
+                  className="h-[42px] pl-2 pr-4 rounded-full inline-flex items-center gap-2.5 text-[15px] font-medium bg-[var(--soft)] hover:bg-[var(--soft-hover)] text-[var(--fg)] cursor-pointer transition-colors touch-manipulation"
                 >
                   <span className="w-6 h-6 rounded-full bg-[var(--brand)] text-[var(--brand-fg)] text-[11px] inline-flex items-center justify-center uppercase" aria-hidden="true">
                     {user.name.charAt(0)}
@@ -1063,9 +1034,9 @@ export const Navbar = () => {
                 {userMenuOpen && (
                   <div role="menu" className="absolute right-0 top-full pt-2 z-50 w-56">
                     <div className="vs-dropdown-panel vs-menu-motion-right p-1.5 space-y-1">
-                      <div className="px-3 py-2 border-b border-[var(--line)]">
-                        <p className="text-[13px] font-medium text-[var(--fg)] truncate">{user.name}</p>
-                        <p className="text-xs text-[var(--fg-secondary)] truncate">{user.email}</p>
+                      <div className="px-3 pt-2 pb-1">
+                        <p className="text-[15px] font-medium text-[var(--fg)] truncate">{user.name}</p>
+                        <p className="text-sm text-[var(--fg-secondary)] truncate">{user.email}</p>
                       </div>
                       {[
                         { to: '/dashboard', label: t.nav.dashboard, icon: LayoutDashboard },
@@ -1078,7 +1049,7 @@ export const Navbar = () => {
                           <span>{label}</span>
                         </Link>
                       ))}
-                      <div className="border-t border-[var(--line)] pt-1">
+                      <div>
                         <button
                           type="button"
                           role="menuitem"
@@ -1086,7 +1057,7 @@ export const Navbar = () => {
                             setUserMenuOpen(false);
                             logout();
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-xs)] text-[13px] text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-[15px] text-[var(--err)] hover:bg-[var(--err-bg)] transition-colors cursor-pointer"
                         >
                           <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Sign out</span>
@@ -1099,12 +1070,12 @@ export const Navbar = () => {
             ) : (
               <>
                 <LocaleLink
-                  to="/login"
-                  className="h-9 px-3 inline-flex items-center text-[13px] font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors whitespace-nowrap"
+                  to={`/login${back}`}
+                  className="s-nav-link hover:bg-[var(--soft)] transition-colors"
                 >
                   {t.nav.signIn}
                 </LocaleLink>
-                <LocaleLink to="/register" className="vs-btn-primary min-h-[36px] h-9 px-4 text-[13px] whitespace-nowrap">
+                <LocaleLink to={`/register${back}`} className="vs-btn-primary s-btn small">
                   {t.nav.getStarted}
                 </LocaleLink>
               </>
@@ -1117,106 +1088,94 @@ export const Navbar = () => {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden w-11 h-11 rounded-[var(--radius-sm)] inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--bg-hover)] cursor-pointer touch-manipulation"
+            className="lg:hidden w-11 h-11 rounded-full inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--bg-hover)] cursor-pointer touch-manipulation"
           >
             {mobileOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* Desktop menu: a full-width sheet that continues the header, with the page dimmed below. */}
-      {activeMegaSection && (
-        <>
-          <div aria-hidden="true" className="hidden lg:block absolute inset-x-0 top-full h-screen bg-[var(--bg-overlay)] pointer-events-none" />
-          <div
-            id={`mega-panel-${activeMegaSection.id}`}
-            ref={megaPanelRef}
-            role="menu"
-            aria-label={activeMegaSection.label}
-            onPointerEnter={cancelMenuClose}
-            onPointerLeave={scheduleMenuClose}
-            onKeyDown={handlePanelKeyDown}
-            className="hidden lg:block absolute inset-x-0 top-full z-50 bg-[var(--bg-menu)] border-b border-[var(--line)] shadow-[var(--shadow-md)] max-h-[calc(100dvh-72px)] overflow-y-auto"
-          >
-            <div key={activeMegaSection.id} className="vs-container vs-menu-motion py-7 grid grid-cols-12 gap-6">
-              {activeMegaSection.feature && (() => {
-                const item = activeMegaSection.feature;
-                const Icon = item.icon;
-                return (
-                  <MenuLink
-                    item={item}
-                    role="menuitem"
-                    onClick={() => setOpenMenuId(null)}
-                    className="group col-span-3 flex flex-col justify-between gap-8 p-5 rounded-[var(--radius-lg)] bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--brand-fg)] transition-colors"
-                  >
-                    <span className="flex items-center justify-between">
-                      <Icon className="w-6 h-6" />
-                      <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none" aria-hidden="true" />
-                    </span>
-                    <span>
-                      <span className="block text-lg font-semibold leading-tight">{item.label}</span>
-                      <span className="block mt-1.5 text-[13px] leading-relaxed text-[var(--brand-fg-secondary)]">{item.desc}</span>
-                    </span>
-                  </MenuLink>
-                );
-              })()}
-
-              {activeMegaSection.groups.map((group) => {
-                const span = group.wide ? (activeMegaSection.feature ? 'col-span-6' : 'col-span-8') : activeMegaSection.feature ? 'col-span-3' : 'col-span-4';
-                return (
-                  <div key={group.heading} className={span}>
-                    <div className="text-[13px] text-[var(--fg-subtle)] pb-2 mb-2 px-3 border-b border-[var(--line)]">{group.heading}</div>
-                    <div className={`grid gap-x-3 gap-y-1 ${group.wide ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                      {group.items.map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <MenuLink
-                            key={item.href}
-                            item={item}
-                            role="menuitem"
-                            onClick={() => setOpenMenuId(null)}
-                            className="group flex items-start gap-3 p-3 rounded-[var(--radius-md)] hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--bg-hover)] transition-colors"
-                          >
-                            <span className="w-8 h-8 shrink-0 rounded-[var(--radius-sm)] border border-[var(--line)] inline-flex items-center justify-center text-[var(--fg-secondary)] group-hover:text-[var(--link)] group-hover:border-[var(--line-accent)] transition-colors">
-                              <Icon className="w-4 h-4" />
-                            </span>
-                            <span className="min-w-0">
-                              <span className="flex items-center gap-1.5 text-sm font-medium text-[var(--fg)]">
-                                {item.label}
-                                {item.external && <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-subtle)]" aria-hidden="true" />}
-                              </span>
-                              <span className="block mt-0.5 text-[13px] leading-snug text-[var(--fg-secondary)] line-clamp-2">{item.desc}</span>
-                            </span>
-                          </MenuLink>
-                        );
-                      })}
+      {/* Desktop menu. NavDrop uncovers it, starting at the drop. */}
+      <AnimatePresence>
+        {activeMegaSection && (
+          <div key="menu" className="s-menu-place">
+            <div className="vs-container">
+              <motion.div
+                initial={{ opacity: 1 }}
+                animate={{ opacity: 1, transition: { duration: 0.1 } }}
+                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                id={`mega-panel-${activeMegaSection.id}`}
+                ref={megaPanelRef}
+                role="menu"
+                aria-label={activeMegaSection.label}
+                onPointerEnter={cancelMenuClose}
+                onPointerLeave={scheduleMenuClose}
+                onKeyDown={handlePanelKeyDown}
+                className="s-menu pointer-events-auto"
+              >
+                <div key={activeMegaSection.id} className={`s-menu-in max-h-[calc(100dvh-92px)] overflow-y-auto grid gap-4 ${activeMegaSection.tiles ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                  {activeMegaSection.tiles && (
+                    <div className="col-span-2 grid grid-cols-2 gap-3">
+                      {activeMegaSection.tiles.map((item) => (
+                        <MenuLink key={item.href} item={item} role="menuitem" onClick={() => setOpenMenuId(null)} className="s-menu-tile">
+                          <img src={photo(item.photo).small} alt="" decoding="async" />
+                          <span className="p-5">
+                            <span className="block text-lg font-semibold leading-tight">{item.label}</span>
+                            <span className="block mt-1 text-[15px] leading-snug text-[#dcd2f7]">{item.desc}</span>
+                          </span>
+                        </MenuLink>
+                      ))}
                     </div>
-                  </div>
-                );
-              })}
+                  )}
+
+                  {activeMegaSection.groups.map((group) => (
+                    <div key={group.heading} className={group.wide ? 'col-span-2' : ''}>
+                      <div className="text-[15px] text-[var(--fg-secondary)] px-[18px] pt-2 pb-1">{group.heading}</div>
+                      <div className={`grid gap-x-2 ${group.wide ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <MenuLink key={item.href} item={item} role="menuitem" onClick={() => setOpenMenuId(null)} className="s-menu-item">
+                              <Icon className="w-5 h-5 shrink-0 text-[var(--link)]" />
+                              <span className="min-w-0">
+                                <span className="flex items-center gap-1.5 text-base font-semibold text-[var(--fg)]">
+                                  {item.label}
+                                  {item.external && <ArrowUpRight className="w-3.5 h-3.5 text-[var(--fg-subtle)]" aria-hidden="true" />}
+                                </span>
+                                <span className="block text-[15px] leading-snug text-[var(--fg-secondary)] line-clamp-2">{item.desc}</span>
+                              </span>
+                            </MenuLink>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
             </div>
           </div>
-        </>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Mobile drawer: sections fold open, account actions stay in reach at the bottom. */}
       {mobileOpen && (
         <nav
           aria-label={t.nav.mobileNavigation}
-          className="lg:hidden fixed inset-x-0 top-[68px] sm:top-[72px] bottom-0 z-50 bg-[var(--bg)] flex flex-col"
+          data-lenis-prevent
+          className="lg:hidden fixed inset-x-0 top-[68px] sm:top-[76px] bottom-0 z-50 bg-[var(--bg)] flex flex-col"
         >
           <div className="flex-1 overflow-y-auto overscroll-contain">
-            <div className="vs-container py-2 divide-y divide-[var(--line)]">
+            <div className="vs-container py-2 grid gap-2">
               {MEGA_MENUS.map((section) => {
                 const expanded = mobileExpanded === section.id;
-                const items = [...(section.feature ? [section.feature] : []), ...section.groups.flatMap((g) => g.items)];
+                const items: MegaMenuItem[] = [...(section.tiles ?? []), ...section.groups.flatMap((g) => g.items)];
                 return (
-                  <div key={section.id}>
+                  <div key={section.id} className="rounded-[28px] bg-[var(--panel)]">
                     <button
                       type="button"
                       aria-expanded={expanded}
                       onClick={() => setMobileExpanded(expanded ? null : section.id)}
-                      className="w-full min-h-[56px] flex items-center justify-between text-lg font-medium text-[var(--fg)] cursor-pointer touch-manipulation"
+                      className="w-full min-h-[56px] px-6 flex items-center justify-between text-lg font-semibold text-[var(--fg)] cursor-pointer touch-manipulation"
                     >
                       <span>{section.label}</span>
                       <ChevronDown
@@ -1225,7 +1184,7 @@ export const Navbar = () => {
                       />
                     </button>
                     {expanded && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 pb-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 px-2.5 pb-3">
                         {items.map((item) => {
                           const Icon = item.icon;
                           return (
@@ -1233,7 +1192,7 @@ export const Navbar = () => {
                               key={item.href}
                               item={item}
                               onClick={() => setMobileOpen(false)}
-                              className="flex items-center gap-3 min-h-[44px] px-2 rounded-[var(--radius-sm)] text-[15px] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]"
+                              className="flex items-center gap-3 min-h-[46px] px-3.5 rounded-full text-base text-[var(--fg)] hover:bg-[var(--bg-hover)]"
                             >
                               <Icon className="w-4 h-4 shrink-0 text-[var(--link)]" />
                               <span>{item.label}</span>
@@ -1249,18 +1208,18 @@ export const Navbar = () => {
               <LocaleLink
                 to="/docs"
                 onClick={() => setMobileOpen(false)}
-                className="min-h-[56px] flex items-center text-lg font-medium text-[var(--fg)]"
+                className="min-h-[56px] px-6 rounded-[28px] bg-[var(--panel)] flex items-center text-lg font-semibold text-[var(--fg)]"
               >
                 {t.nav.documentation}
               </LocaleLink>
             </div>
           </div>
 
-          <div className="border-t border-[var(--line)] py-4">
+          <div className="py-4">
             <div className="vs-container flex gap-2.5">
               {user ? (
                 <>
-                  <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="vs-btn-primary flex-1 text-sm">
+                  <Link to="/dashboard" onClick={() => setMobileOpen(false)} className="vs-btn-primary s-btn flex-1">
                     <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
                     <span>{t.nav.dashboard}</span>
                   </Link>
@@ -1270,7 +1229,7 @@ export const Navbar = () => {
                       setMobileOpen(false);
                       logout();
                     }}
-                    className="vs-btn-secondary text-sm text-[var(--err)]"
+                    className="vs-btn-secondary s-btn !text-[var(--err)]"
                   >
                     <LogOut className="w-4 h-4" aria-hidden="true" />
                     <span>Sign out</span>
@@ -1278,10 +1237,10 @@ export const Navbar = () => {
                 </>
               ) : (
                 <>
-                  <LocaleLink to="/login" onClick={() => setMobileOpen(false)} className="vs-btn-secondary flex-1 text-sm">
+                  <LocaleLink to={`/login${back}`} onClick={() => setMobileOpen(false)} className="vs-btn-secondary s-btn flex-1">
                     {t.nav.signIn}
                   </LocaleLink>
-                  <LocaleLink to="/register" onClick={() => setMobileOpen(false)} className="vs-btn-primary flex-1 text-sm">
+                  <LocaleLink to={`/register${back}`} onClick={() => setMobileOpen(false)} className="vs-btn-primary s-btn flex-1">
                     {t.nav.getStarted}
                   </LocaleLink>
                 </>
@@ -1353,7 +1312,7 @@ const SOCIAL_LINKS = [
 
 type FooterLink = { label: string; href: string; beta?: boolean };
 
-const footerLinkClass = 'inline-flex items-center gap-1.5 text-[var(--fg-secondary)] hover:text-[var(--fg)] transition-colors';
+const footerLinkClass = 'inline-flex items-center gap-1.5';
 
 export const Footer = () => {
   const { t, localePath, locale } = useLanguage();
@@ -1372,31 +1331,40 @@ export const Footer = () => {
       </Link>
     );
 
-  // Same three groups as the navbar.
-  const columns: Array<{ heading: string; links: FooterLink[] }> = [
+  const groups: { heading: string; links: FooterLink[] }[] = [
     {
       heading: t.nav.hosting,
       links: [
         { label: t.nav.mega.ocdTitle, href: '/deploy/' },
-        { label: t.nav.cloudVps, href: '/infrastructure/cloud/' },
-        { label: t.nav.dedicatedServers, href: '/infrastructure/dedicated/' },
         { label: t.nav.gameServers, href: '/infrastructure/gameservers/' },
+        { label: t.nav.dedicatedServers, href: '/infrastructure/dedicated/' },
+        { label: t.nav.cloudVps, href: '/infrastructure/cloud/' },
         { label: t.nav.sftpStorage, href: '/infrastructure/storage/' },
         { label: t.nav.managedInfrastructure, href: '/infrastructure/managed/' },
-        { label: t.nav.apps, href: '/apps/' },
         { label: t.nav.overview, href: '/infrastructure/' },
-        { label: t.nav.pricing, href: '/#catalog' },
+        { label: t.nav.pricing, href: '/#ocd' },
       ],
     },
     {
-      heading: t.nav.resources,
+      heading: t.footer.support,
       links: [
         { label: t.nav.documentation, href: DOCS_URL },
         { label: t.nav.knowledgebase, href: KB_URL },
         { label: t.nav.technicalGuides, href: '/guides/' },
-        { label: t.nav.blog, href: '/resources/blog/' },
-        { label: t.nav.forum, href: '/resources/forum/' },
+        { label: t.nav.status, href: 'https://status.vaultscope.de/status/vs' },
+        { label: t.nav.apps, href: '/apps/' },
+        { label: t.nav.contact, href: '/company/contact/' },
         { label: t.nav.report, href: '/report/' },
+      ],
+    },
+    {
+      heading: t.footer.community,
+      links: [
+        { label: t.nav.forum, href: '/resources/forum/' },
+        { label: t.nav.blog, href: '/resources/blog/' },
+        { label: t.nav.roadmap, href: '/company/roadmap/' },
+        { label: t.nav.openSource, href: '/company/open-source/' },
+        { label: 'Forgejo', href: 'https://git.vaultscope.de' },
       ],
     },
     {
@@ -1404,114 +1372,77 @@ export const Footer = () => {
       links: [
         { label: t.nav.about, href: '/company/about/' },
         { label: t.nav.team, href: '/company/team/' },
-        { label: t.nav.openSource, href: '/company/open-source/' },
-        { label: t.nav.roadmap, href: '/company/roadmap/' },
         { label: t.nav.partners, href: '/company/partners/' },
         { label: t.nav.pressKit, href: '/company/press-kit/' },
-        { label: t.nav.contact, href: '/company/contact/' },
+      ],
+    },
+    {
+      heading: t.nav.legal,
+      links: [
+        { label: t.nav.imprint, href: '/legal/imprint' },
+        { label: t.nav.privacyPolicy, href: '/legal/privacy' },
+        { label: t.nav.termsOfService, href: '/legal/terms' },
+        { label: t.nav.hostingTerms, href: '/legal/hosting-terms' },
+        { label: t.nav.acceptableUse, href: '/legal/aup' },
+        { label: t.nav.dataProcessing, href: '/legal/dpa' },
+        { label: t.nav.cancellationPolicy, href: '/legal/cancellation' },
       ],
     },
   ];
 
-  const legal: FooterLink[] = [
-    { label: t.nav.imprint, href: '/legal/imprint' },
-    { label: t.nav.privacyPolicy, href: '/legal/privacy' },
-    { label: t.nav.termsOfService, href: '/legal/terms' },
-    { label: t.nav.hostingTerms, href: '/legal/hosting-terms' },
-    { label: t.nav.acceptableUse, href: '/legal/aup' },
-    { label: t.nav.dataProcessing, href: '/legal/dpa' },
-    { label: t.nav.cancellationPolicy, href: '/legal/cancellation' },
-  ];
-
   return (
-    <footer className="border-t border-[var(--line)] bg-[var(--bg)] text-[var(--fg-secondary)]">
-      {/* Closing band in the brand violet: the one loud element of the footer. */}
-      <div className="bg-[var(--brand)] text-white">
-        <div className="vs-container py-12 lg:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="space-y-2">
-            <p className="text-2xl lg:text-3xl font-semibold tracking-tight">Beyond Today. Built For What&apos;s Next.</p>
-            <p className="text-sm text-white/80">{t.footer.tagline}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to={localePath('/register')} className="px-5 py-2.5 rounded-[var(--radius-sm)] bg-white text-[#2A0180] text-sm font-semibold hover:bg-white/90 transition-colors">
-              {isDe ? 'Konto erstellen' : 'Create an account'}
-            </Link>
-            <Link to={localePath('/company/contact/')} className="px-5 py-2.5 rounded-[var(--radius-sm)] border border-white/40 text-sm font-semibold hover:bg-white/10 transition-colors">
-              {isDe ? 'Mit uns sprechen' : 'Talk to us'}
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="vs-container pt-14 pb-10">
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-10">
-          <div className="col-span-2 md:col-span-3 space-y-5">
+    <footer className="s-foot">
+      <div className="s-foot-rise" aria-hidden="true"><i /><i /></div>
+      <div className="s-foot-slabs" aria-hidden="true" />
+      <div className="vs-container">
+        <div className="s-foot-groups">
+          <div className="s-foot-brand">
             <LocaleLink to="/" aria-label="VaultScope Home" className="inline-flex -ml-[5px]">
-              <Logo imgClassName="h-[28px] sm:h-[32px]" />
+              <Logo imgClassName="h-[36px]" />
             </LocaleLink>
-            <a href="https://status.vaultscope.de/status/vs" target="_blank" rel="noopener noreferrer" className={`${footerLinkClass} !flex w-fit text-[13px]`}>
-              <Activity className="w-4 h-4" aria-hidden="true" />
-              <span>{t.nav.status}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
-            </a>
-            <div className="flex flex-wrap items-center gap-1" aria-label={isDe ? 'Soziale Medien' : 'Social Media'}>
+            <p>Beyond Today. Built For What&apos;s Next.</p>
+            <div className="flex flex-wrap -ml-3" role="group" aria-label={isDe ? 'Soziale Medien' : 'Social Media'}>
               {SOCIAL_LINKS.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.label}
-                  title={social.name}
-                  className="w-10 h-10 -ml-0.5 inline-flex items-center justify-center rounded-[var(--radius-sm)] text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)] transition-colors"
-                >
+                <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label} title={social.name} className="s-icon">
                   {social.icon}
                 </a>
               ))}
             </div>
           </div>
 
-          {columns.map((col) => (
-            <div key={col.heading} className="md:col-span-3 min-w-0 space-y-4">
-              <h3 className="text-sm font-semibold text-[var(--fg)]">{col.heading}</h3>
-              <ul className="space-y-2.5 text-[13px]">
-                {col.links.map((link) => (
+          {groups.map(({ heading, links }) => (
+            <div key={heading} className="min-w-0">
+              <h3>{heading}</h3>
+              <ul>
+                {links.map((link) => (
                   <li key={link.href}>{anchor(link)}</li>
                 ))}
+                {heading === t.nav.legal && (
+                  <li>
+                    <button type="button" onClick={openConsentPreferences} className={`${footerLinkClass} cursor-pointer text-left`}>
+                      {t.nav.cookieSettings}
+                    </button>
+                  </li>
+                )}
               </ul>
             </div>
           ))}
         </div>
-
-        <ul className="mt-12 pt-6 border-t border-[var(--line)] flex flex-wrap gap-x-6 gap-y-2 text-[13px]" aria-label={t.nav.legal}>
-          {legal.map((link) => (
-            <li key={link.href}>{anchor(link)}</li>
-          ))}
-          <li>
-            <button type="button" onClick={openConsentPreferences} className={`${footerLinkClass} cursor-pointer`}>
-              {t.nav.cookieSettings}
-            </button>
-          </li>
-        </ul>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--fg-muted)]">
-          <p>{t.footer.copyright} {isDe ? 'Deutschland / EU (DSGVO).' : 'Germany / EU (GDPR).'}</p>
-          <a href="https://git.vaultscope.de" target="_blank" rel="noopener noreferrer" className={footerLinkClass}>
-            <span>Forgejo</span>
-            <ArrowUpRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
-          </a>
-        </div>
+        <p className="s-foot-end">
+          {t.footer.copyright} {isDe ? 'Deutschland / EU (DSGVO).' : 'Germany / EU (GDPR).'}
+        </p>
       </div>
     </footer>
   );
 };
 
-// ─── FeatureSection (Wide 1380px Asymmetric Editorial Grid) ─────────────────
+// ─── FeatureSection ─────────────────────────────────────────────────────────
 
+/** Heading and text at the left, facts (or a picture) at the right. */
 export const FeatureSection = ({
   title,
   description,
-  features,
+  features = [],
   reverse,
   ctaText,
   ctaLink,
@@ -1526,112 +1457,46 @@ export const FeatureSection = ({
   ctaLink?: string;
   visual?: React.ReactNode;
 }) => {
-  const { localePath } = useLanguage();
-
-  const textContent = (
-    <div className="flex flex-col space-y-8">
-      <div>
-        <h2 className="text-display-m text-[var(--fg)] mb-4">{parseHighlight(title)}</h2>
-        {description && (
-          <p className="text-body-l text-[var(--fg-secondary)] max-w-[60ch]">{description}</p>
-        )}
-      </div>
-
-      {features && features.length > 0 && (
-        <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
-          {features.map((f, i) => (
-            <div
-              key={i}
-              className="py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4"
-            >
-              <h3 className="text-base font-semibold text-[var(--fg)] shrink-0 sm:w-56">
-                {f.title}
-              </h3>
-              <p className="text-[15px] text-[var(--fg-secondary)] leading-relaxed flex-1">
-                {f.desc}
-              </p>
-            </div>
-          ))}
+  const list = features.length > 0 && (
+    <div className="s-list">
+      {features.map((f) => (
+        <div key={f.title} className="grid sm:grid-cols-[210px_1fr] gap-x-5 gap-y-0.5">
+          <h3 className="s-h3">{f.title}</h3>
+          <p className="text-body-m text-[var(--fg-secondary)]">{f.desc}</p>
         </div>
-      )}
-
-      {ctaText && ctaLink && (
-        <div>
-          <Link to={localePath(ctaLink)}>
-            <Button variant="outline">{ctaText}</Button>
-          </Link>
-        </div>
-      )}
+      ))}
     </div>
   );
-
-  if (visual) {
-    return (
-      <section className="py-20 lg:py-28 border-t border-[var(--line)]">
-        <div className="vs-container">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className={`lg:col-span-6 ${reverse ? 'lg:order-2' : 'lg:order-1'}`}>
-              {textContent}
-            </div>
-            <div className={`lg:col-span-6 ${reverse ? 'lg:order-1' : 'lg:order-2'}`}>
-              {visual}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (features && features.length > 0) {
-    return (
-      <section className="py-20 lg:py-28 border-t border-[var(--line)]">
-        <div className="vs-container">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-5">
-              <h2 className="text-display-m text-[var(--fg)] mb-4">{parseHighlight(title)}</h2>
-              {description && (
-                <p className="text-body-m text-[var(--fg-secondary)] mb-8">{description}</p>
-              )}
-              {ctaText && ctaLink && (
-                <Link to={localePath(ctaLink)}>
-                  <Button variant="outline">{ctaText}</Button>
-                </Link>
-              )}
-            </div>
-            <div className="lg:col-span-7 divide-y divide-[var(--line)] border-t border-[var(--line)] lg:border-t-0">
-              {features.map((f, i) => (
-                <div key={i} className="py-5 first:lg:pt-0 grid sm:grid-cols-12 gap-4 items-baseline">
-                  <h3 className="sm:col-span-4 text-base font-semibold text-[var(--fg)]">
-                    {f.title}
-                  </h3>
-                  <p className="sm:col-span-8 text-[15px] text-[var(--fg-secondary)] leading-relaxed">
-                    {f.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section className="py-20 lg:py-28 border-t border-[var(--line)]">
-      <div className="vs-container">
-        <div className="max-w-5xl">{textContent}</div>
+    <Section>
+      <div className="s-two">
+        <div className={reverse ? 'md:order-2' : ''}>
+          <h2 className="s-h2">{parseHighlight(title)}</h2>
+          {description && <p className="s-lead">{description}</p>}
+          {ctaText && ctaLink && (
+            <div className="s-btns">
+              <Btn soft href={ctaLink}>{ctaText}</Btn>
+            </div>
+          )}
+        </div>
+        <div className="grid gap-3">
+          {visual}
+          {list}
+        </div>
       </div>
-    </section>
+    </Section>
   );
 };
 
-// ─── PageHero (Monumental Wide 1380px Editorial Hero) ───────────────────────
+// ─── PageHero ───────────────────────────────────────────────────────────────
 
 export type CtaConfig = string | { label: string; href: string };
 
+/**
+ * Top of a page: heading, one paragraph and up to two actions. With `photo` they stand in the
+ * cut-out corner of that photo, otherwise on the page itself, with `children` beside them.
+ */
 export const PageHero = ({
-  eyebrow,
-  badge,
   title,
   description,
   subtitle,
@@ -1641,12 +1506,14 @@ export const PageHero = ({
   secondaryLink,
   breadcrumbs,
   children,
-  align = 'left',
-  surface = 'brand',
-  backdrop,
+  photo: name,
+  photoAlt = '',
+  corner = 'bl',
+  width,
+  height,
+  position,
+  shift,
 }: {
-  eyebrow?: string;
-  badge?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -1656,159 +1523,83 @@ export const PageHero = ({
   secondaryLink?: string;
   breadcrumbs?: BreadcrumbItem[];
   children?: React.ReactNode;
-  align?: 'center' | 'left';
-  surface?: 'brand' | 'page';
-  /** Photo behind the hero that scrolls slower than the page (see `BACKDROPS`). Brand surface only. */
-  backdrop?: Backdrop;
+  photo?: PhotoName;
+  photoAlt?: string;
+  corner?: 'tl' | 'tr' | 'bl' | 'br';
+  width?: number;
+  height?: number;
+  position?: string;
+  shift?: number;
 }) => {
-  const { localePath } = useLanguage();
-  const isExternal = (url?: string) => url?.startsWith('http');
-  const isAnchor = (url?: string) => url?.startsWith('#');
+  const cta = (config?: CtaConfig, link?: string) =>
+    typeof config === 'object' ? config : config && link ? { label: config, href: link } : null;
+  const primary = cta(primaryCta, primaryLink);
+  const secondary = cta(secondaryCta, secondaryLink);
+  const text = description ?? subtitle;
 
-  const resolvedTag = eyebrow ?? badge;
-  const resolvedDescription = description ?? subtitle;
-  const resolvedPrimaryLabel = typeof primaryCta === 'object' ? primaryCta.label : primaryCta;
-  const resolvedPrimaryHref = typeof primaryCta === 'object' ? primaryCta.href : primaryLink;
-  const resolvedSecondaryLabel =
-    typeof secondaryCta === 'object' ? secondaryCta.label : secondaryCta;
-  const resolvedSecondaryHref =
-    typeof secondaryCta === 'object' ? secondaryCta.href : secondaryLink;
-
-  const centered = align === 'center' && !children;
-  const isBrand = surface === 'brand';
-
-  const renderCta = (label: string, url: string, variant: 'primary' | 'outline') => {
-    const content =
-      variant === 'primary' ? (
-        <Button variant="primary" size="lg">
-          {label}
-        </Button>
-      ) : (
-        <span
-          className={
-            isBrand
-              ? 'inline-flex items-center py-2 text-[15px] font-medium text-[#FAFAFA] underline decoration-white/45 underline-offset-4 hover:decoration-white transition-colors'
-              : 'vs-link inline-flex items-center py-2 text-[15px] font-medium'
-          }
-        >
-          {label}
-        </span>
-      );
-
-    if (isExternal(url)) {
-      const safeExternal = sanitizeSafeUrl(url, false);
-      return (
-        <a href={safeExternal ?? '#'} target="_blank" rel="noopener noreferrer">
-          {content}
-        </a>
-      );
-    }
-    if (isAnchor(url)) {
-      const safeHash = /^#[A-Za-z0-9._-]+$/.test(url) ? url : '#';
-      return <a href={safeHash}>{content}</a>;
-    }
-    return <Link to={localePath(url)}>{content}</Link>;
-  };
-
-  const mainCopy = (
-    <div
-      className={`flex flex-col ${
-        centered ? 'items-center text-center mx-auto max-w-4xl' : 'items-start text-left'
-      }`}
-    >
-      {breadcrumbs && breadcrumbs.length > 0 ? (
-        <Breadcrumbs items={breadcrumbs} />
-      ) : resolvedTag ? (
-        <span className="vs-eyebrow mb-4">{resolvedTag}</span>
-      ) : null}
-
-      <h1 className="text-display-l text-[var(--fg)] mb-5 max-w-4xl">{parseHighlight(title)}</h1>
-
-      {resolvedDescription && (
-        <p
-          className={`text-body-l text-[var(--fg-secondary)] max-w-[60ch] ${
-            resolvedPrimaryLabel || resolvedSecondaryLabel ? 'mb-8' : ''
-          }`}
-        >
-          {resolvedDescription}
+  const copy = (
+    <>
+      {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
+      <h1 className="s-h1 s-rise">{parseHighlight(title)}</h1>
+      {text && (
+        <p className="s-lead s-rise" style={{ '--i': 1 } as React.CSSProperties}>
+          {text}
         </p>
       )}
-
-      {(resolvedPrimaryLabel || resolvedSecondaryLabel) && (
-        <div
-          className={`flex flex-wrap items-center gap-4 w-full ${
-            centered ? 'justify-center' : 'justify-start'
-          }`}
-        >
-          {resolvedPrimaryLabel &&
-            resolvedPrimaryHref &&
-            renderCta(resolvedPrimaryLabel, resolvedPrimaryHref, 'primary')}
-          {resolvedSecondaryLabel &&
-            resolvedSecondaryHref &&
-            renderCta(resolvedSecondaryLabel, resolvedSecondaryHref, 'outline')}
+      {(primary || secondary) && (
+        <div className="s-btns s-rise" style={{ '--i': 2 } as React.CSSProperties}>
+          {primary && <Btn href={primary.href}>{primary.label}</Btn>}
+          {secondary && <Btn soft href={secondary.href}>{secondary.label}</Btn>}
         </div>
       )}
-    </div>
+    </>
   );
 
-  const body = children ? (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-      <div className="lg:col-span-7">{mainCopy}</div>
-      <div className="lg:col-span-5">{children}</div>
-    </div>
-  ) : (
-    mainCopy
-  );
-
-  if (isBrand && backdrop) {
-    return <BackdropHeroSection backdrop={backdrop}>{body}</BackdropHeroSection>;
+  if (name) {
+    return (
+      <section className="s-top">
+        <div className="vs-container">
+          <Photo name={name} alt={photoAlt} corner={corner} width={width ?? 600} height={height} position={position} shift={shift} eager>
+            {copy}
+          </Photo>
+          {children && <div className="mt-6">{children}</div>}
+        </div>
+      </section>
+    );
   }
-
   return (
-    <section
-      className={
-        isBrand
-          ? 'vs-band-brand py-16 md:py-24'
-          : 'pt-14 pb-14 md:pt-20 md:pb-16 border-b border-[var(--line)] bg-[var(--bg)]'
-      }
-    >
-      <div className="vs-container">
-        {body}
+    <section className="s-plain">
+      <div className={`vs-container ${children ? 's-half' : ''}`}>
+        <div className="max-w-3xl">{copy}</div>
+        {children && <div>{children}</div>}
       </div>
     </section>
   );
 };
 
-// ─── SectionHeader (Bold Editorial Scale, Restraint on Eyebrows) ────────────
+// ─── SectionHeader ──────────────────────────────────────────────────────────
 
 export const SectionHeader = ({
-  eyebrow,
   title,
   subtitle,
   description,
-  align = 'left',
 }: {
-  eyebrow?: string;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   description?: React.ReactNode;
-  align?: 'left' | 'center';
 }) => {
   const copy = subtitle ?? description;
   return (
-    <div
-      className={`mb-10 lg:mb-14 max-w-4xl ${
-        align === 'center' ? 'mx-auto text-center' : 'text-left'
-      }`}
-    >
-      {eyebrow && <span className="block vs-eyebrow mb-3">{eyebrow}</span>}
-      <h2 className="text-display-m text-[var(--fg)]">{parseHighlight(title)}</h2>
-      {copy && <p className="text-body-l text-[var(--fg-secondary)] mt-4 max-w-[62ch]">{copy}</p>}
+    <div className="s-head">
+      <div>
+        <h2 className="s-h2">{parseHighlight(title)}</h2>
+        {copy && <p className="s-lead">{copy}</p>}
+      </div>
     </div>
   );
 };
 
-// ─── CatalogErrorState (Open Hairline Band — No Rounded SaaS Card) ──────────
+// ─── CatalogErrorState ──────────────────────────────────────────────────────
 
 export const CatalogErrorState = ({
   resourceLabel,
@@ -1835,7 +1626,7 @@ export const CatalogErrorState = ({
   locale?: string;
   isDe?: boolean;
 }) => {
-  const { locale: ctxLocale, localePath } = useLanguage();
+  const { locale: ctxLocale } = useLanguage();
   const isDe = isDeProp ?? (locale ?? ctxLocale) === 'de';
   const resolvedLabel =
     resourceLabel ??
@@ -1845,58 +1636,27 @@ export const CatalogErrorState = ({
   const resolvedError = errorDetail ?? error;
   const resolvedFallbackHref = waitlistHref ?? fallbackHref ?? '#waitlist';
   const resolvedFallbackLabel = fallbackLabel ?? (isDe ? 'Zur Warteliste' : 'Join Waitlist');
+  const target = resolvedFallbackHref.trim();
+  const fallback = /^#[A-Za-z0-9_-]+$/.test(target) ? target : (sanitizeSafeUrl(target, true) ?? '#');
 
   return (
-    <div role="alert" className="border-y border-[var(--line)] py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div className="lg:col-span-7 space-y-2">
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-[var(--warn)] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--warn)]" />
-              {isDe ? 'Vorübergehender API-Fehler' : 'Temporary Catalog Interruption'}
-            </span>
-            <span className="font-mono text-[var(--fg-faint)]">/api/storefront/catalog</span>
-          </div>
-
-          <h3 className="text-base font-semibold text-[var(--fg)]">
-            {isDe
-              ? `Live-Bestand und Preise für ${resolvedLabel} konnten nicht geladen werden`
-              : `Unable to load live ${resolvedLabel} pricing and inventory`}
-          </h3>
-
-          <p className="text-sm text-[var(--fg-secondary)] leading-relaxed max-w-2xl">
-            {isDe
-              ? 'Die Verbindung zum VAMOS-Katalogdienst ist vorübergehend unterbrochen. Alle technischen Spezifikationen, Dokumentationen und die Wartelisten-Registrierung auf dieser Seite bleiben vollständig nutzbar.'
-              : 'The connection to the live VAMOS catalog endpoint is temporarily unavailable. All technical specifications, architecture details, and waitlist registration on this page remain fully usable.'}
-            {resolvedError ? ` (${resolvedError})` : ''}
-          </p>
-        </div>
-
-        <div className="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-3">
-          <button
-            type="button"
-            onClick={onRetry}
-            className="vs-btn-secondary h-9.5 px-4 text-xs"
-          >
-            {isDe ? 'Erneut versuchen' : 'Retry Catalog'}
-          </button>
-          <a
-            href={
-              /^#[A-Za-z0-9_-]+$/.test(resolvedFallbackHref.trim())
-                ? resolvedFallbackHref.trim()
-                : sanitizeSafeUrl(resolvedFallbackHref, true) ?? '#'
-            }
-            className="vs-btn-primary h-9.5 px-4 text-xs"
-          >
-            {resolvedFallbackLabel}
-          </a>
-          <Link
-            to={localePath('/company/contact/')}
-            className="text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)] px-2 py-1.5 transition-colors"
-          >
-            {isDe ? 'Kontakt' : 'Contact Engineering'}
-          </Link>
-        </div>
+    <div role="alert" className="s-band">
+      <div>
+        <h3>
+          {isDe
+            ? `Live-Bestand und Preise für ${resolvedLabel} konnten nicht geladen werden`
+            : `Unable to load live ${resolvedLabel} pricing and inventory`}
+        </h3>
+        <p>
+          {isDe
+            ? 'Der Katalog antwortet gerade nicht. Versuchen Sie es gleich noch einmal.'
+            : 'The catalogue isn’t answering right now. Try again in a moment.'}
+          {resolvedError ? ` (${resolvedError})` : ''}
+        </p>
+      </div>
+      <div className="s-btns">
+        <Btn small onClick={onRetry}>{isDe ? 'Erneut versuchen' : 'Try again'}</Btn>
+        <Btn small soft href={fallback}>{resolvedFallbackLabel}</Btn>
       </div>
     </div>
   );
@@ -1912,29 +1672,19 @@ export const ComparisonTable = ({
   rows: React.ReactNode[][];
 }) => (
   <RuledTable>
-    <table className="w-full min-w-[560px] sm:min-w-full text-left border-collapse border-t border-[var(--line)]">
+    <table className="vs-table min-w-[560px] sm:min-w-full">
       <thead>
-        <tr className="border-b border-[var(--line)]">
+        <tr>
           {headers.map((h, i) => (
-            <th
-              key={i}
-              className="py-4 px-5 first:pl-0 last:pr-0 text-xs text-[var(--fg-faint)] font-medium"
-            >
-              {h}
-            </th>
+            <th key={i}>{h}</th>
           ))}
         </tr>
       </thead>
-      <tbody className="divide-y divide-[var(--line)] text-sm">
+      <tbody>
         {rows.map((row, rIdx) => (
-          <tr key={rIdx} className="hover:bg-[var(--bg-hover)] transition-colors">
+          <tr key={rIdx}>
             {row.map((cell, cIdx) => (
-              <td
-                key={cIdx}
-                className={`py-4 px-5 first:pl-0 last:pr-0 ${
-                  cIdx === 0 ? 'font-medium text-[var(--fg)]' : 'text-[var(--fg-secondary)]'
-                }`}
-              >
+              <td key={cIdx} className={cIdx === 0 ? 'font-semibold' : 'text-[var(--fg-secondary)]'}>
                 {cell}
               </td>
             ))}
@@ -1945,7 +1695,8 @@ export const ComparisonTable = ({
   </RuledTable>
 );
 
-// ─── CTABlock (Full-Width Architectural Action Split) ───────────────────────
+// ─── CTABlock: a line of text with its actions, at the end of a page ─────────
+
 
 export const CTABlock = ({
   title,
@@ -1961,40 +1712,25 @@ export const CTABlock = ({
   primaryHref: string;
   secondaryLabel?: string;
   secondaryHref?: string;
-}) => {
-  const { localePath } = useLanguage();
-  return (
-    <section className="py-20 lg:py-24 border-t border-[var(--line)] bg-[var(--bg)]">
-      <div className="vs-container flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
-        <div className="max-w-3xl">
-          <h2 className="text-display-m text-[var(--fg)] mb-3">{parseHighlight(title)}</h2>
-          {subtitle && <p className="text-body-l text-[var(--fg-secondary)]">{subtitle}</p>}
-        </div>
-        <div className="flex flex-wrap items-center gap-3.5 shrink-0">
-          <Link to={localePath(primaryHref)}>
-            <Button variant="primary" size="lg">{primaryLabel}</Button>
-          </Link>
-          {secondaryLabel && secondaryHref && (
-            <Link to={localePath(secondaryHref)}>
-              <Button variant="outline" size="lg">{secondaryLabel}</Button>
-            </Link>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-};
+}) => (
+  <Section>
+    <Band title={parseHighlight(title)} text={subtitle}>
+      <Btn href={primaryHref}>{primaryLabel}</Btn>
+      {secondaryLabel && secondaryHref && <Btn soft href={secondaryHref}>{secondaryLabel}</Btn>}
+    </Band>
+  </Section>
+);
 
-// ─── LegalDocumentLayout ────────────────────────────────────────────────────
+// ─── LegalDocumentLayout: list of documents beside the text ────────────────────────────────────────────────────
 
 const LEGAL_DOC_LINKS = [
-  { href: '/legal/imprint', en: 'Imprint (Impressum)', de: 'Impressum', code: 'DDG §5' },
-  { href: '/legal/privacy', en: 'Privacy Policy', de: 'Datenschutzerklärung', code: 'GDPR / DSGVO' },
-  { href: '/legal/terms', en: 'Terms of Service', de: 'Nutzungsbedingungen', code: 'AGB' },
-  { href: '/legal/hosting-terms', en: 'Hosting Terms', de: 'Hosting-AGB', code: 'AGB-Host' },
-  { href: '/legal/aup', en: 'Acceptable Use Policy', de: 'Nutzungsrichtlinie', code: 'AUP' },
-  { href: '/legal/dpa', en: 'Data Processing Agreement', de: 'Auftragsverarbeitung', code: 'Art. 28' },
-  { href: '/legal/cancellation', en: 'Cancellation Policy', de: 'Widerrufsbelehrung', code: 'Widerruf' },
+  { href: '/legal/imprint', en: 'Imprint (Impressum)', de: 'Impressum' },
+  { href: '/legal/privacy', en: 'Privacy Policy', de: 'Datenschutzerklärung' },
+  { href: '/legal/terms', en: 'Terms of Service', de: 'Nutzungsbedingungen' },
+  { href: '/legal/hosting-terms', en: 'Hosting Terms', de: 'Hosting-AGB' },
+  { href: '/legal/aup', en: 'Acceptable Use Policy', de: 'Nutzungsrichtlinie' },
+  { href: '/legal/dpa', en: 'Data Processing Agreement', de: 'Auftragsverarbeitung' },
+  { href: '/legal/cancellation', en: 'Cancellation Policy', de: 'Widerrufsbelehrung' },
 ];
 
 export const LegalDocumentLayout = ({ children }: { children: React.ReactNode }) => {
@@ -2004,82 +1740,36 @@ export const LegalDocumentLayout = ({ children }: { children: React.ReactNode })
   const currentPath = stripLocale(location.pathname).replace(/\/$/, '');
 
   return (
-    <section className="py-16 lg:py-24 bg-[var(--bg)]">
-      <div className="vs-container">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <aside className="lg:col-span-3 lg:sticky lg:top-24 lg:pr-8 lg:border-r border-[var(--line)] space-y-8">
-            <div className="space-y-4">
-              <div className="border-b border-[var(--line)] pb-3 flex items-center justify-between">
-                <span className="text-xs font-medium text-[var(--fg)]">
-                  {isDe ? 'Rechtliches' : 'Legal Directory'}
-                </span>
-                <span className="text-xs text-[var(--fg-faint)]">EU / DE</span>
-              </div>
-              <nav
-                aria-label={isDe ? 'Rechtliche Dokumente' : 'Legal documents'}
-                className="space-y-1"
+    <section className="s-sec">
+      <div className="vs-container grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-x-14 gap-y-8 items-start">
+        <aside className="lg:sticky lg:top-[92px]">
+          <nav aria-label={isDe ? 'Rechtliche Dokumente' : 'Legal documents'} className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+            {LEGAL_DOC_LINKS.map((doc) => (
+              <Link
+                key={doc.href}
+                to={localePath(doc.href)}
+                aria-current={currentPath === doc.href ? 'page' : undefined}
+                className="s-chip !min-h-[46px] !px-5 flex items-center"
               >
-                {LEGAL_DOC_LINKS.map((doc) => {
-                  const isActive = currentPath === doc.href;
-                  return (
-                    <Link
-                      key={doc.href}
-                      to={localePath(doc.href)}
-                      className={`flex items-center justify-between px-3 py-2 rounded-[var(--radius-xs)] text-[13px] transition-colors ${
-                        isActive
-                          ? 'bg-[var(--bg-hover)] text-[var(--link)] font-medium'
-                          : 'text-[var(--fg-secondary)] hover:text-[var(--fg)] hover:bg-[var(--bg-hover)]'
-                      }`}
-                    >
-                      <span>{isDe ? doc.de : doc.en}</span>
-                      <span className="text-xs text-[var(--fg-subtle)]">
-                        {doc.code}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <div className="pt-6 border-t border-[var(--line)] space-y-3 text-xs">
-              <span className="text-xs font-medium text-[var(--fg)] block">
-                {isDe ? 'Register & Kontakt' : 'Regulatory Ledger'}
-              </span>
-              <dl className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                  <dt className="text-[var(--fg-faint)]">
-                    {isDe ? 'Rechtsraum' : 'Jurisdiction'}
-                  </dt>
-                  <dd className="text-[var(--fg)]">
-                    {isDe ? 'Deutschland (BGB / DSGVO)' : 'Germany (BGB / GDPR)'}
-                  </dd>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                  <dt className="text-[var(--fg-faint)]">{isDe ? 'Anbieter' : 'Entity'}</dt>
-                  <dd className="text-[var(--fg)]">Anton Schmidt</dd>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                  <dt className="text-[var(--fg-faint)]">
-                    {isDe ? 'Datenschutz-E-Mail' : 'Privacy Contact'}
-                  </dt>
-                  <dd className="font-mono text-xs text-[var(--fg)] break-all sm:break-normal">
-                    data@vaultscope.de
-                  </dd>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                  <dt className="text-[var(--fg-faint)]">
-                    {isDe ? 'Rechts- & DSA-Kontakt' : 'Legal & DSA Contact'}
-                  </dt>
-                  <dd className="font-mono text-xs text-[var(--fg)] break-all sm:break-normal">
-                    administration@vaultscope.de
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </aside>
-
-          <div className="lg:col-span-9 [&_p]:max-w-[72ch] [&_li]:max-w-[72ch]">{children}</div>
-        </div>
+                {isDe ? doc.de : doc.en}
+              </Link>
+            ))}
+          </nav>
+          <dl className="s-note mt-5 px-5 grid gap-2">
+            {[
+              [isDe ? 'Anbieter' : 'Provider', 'Anton Schmidt'],
+              [isDe ? 'Rechtsraum' : 'Jurisdiction', isDe ? 'Deutschland (BGB / DSGVO)' : 'Germany (BGB / GDPR)'],
+              [isDe ? 'Datenschutz' : 'Privacy', 'data@vaultscope.de'],
+              [isDe ? 'Recht und DSA' : 'Legal and DSA', 'administration@vaultscope.de'],
+            ].map(([term, value]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd className="text-[var(--fg)] break-words">{value.includes('@') ? <a href={`mailto:${value}`} className="hover:underline underline-offset-4">{value}</a> : value}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+        <div className="s-legal min-w-0">{children}</div>
       </div>
     </section>
   );

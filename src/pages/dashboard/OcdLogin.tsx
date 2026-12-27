@@ -1,99 +1,79 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Btn } from '../../components/site';
+import { AccountPage } from '../../components/site/AccountPage';
+import { AuthPanel } from '../../components/site/AuthPage';
+import { Boxes, Slabs } from '../../components/site/marks';
+import { PixelMark } from '../../components/site/PixelMark';
+import { t } from '../../i18n/pair';
 import { api } from '../../lib/api';
-import { useLanguage } from '../../i18n/context';
+import { errorStatus } from '../../lib/httpError';
 import { OCD_PANEL_DEFAULT_URL } from '../../lib/ocdPanel';
+import { problem, Told } from '../../lib/problem';
+import { useDocumentMeta } from '../../lib/useDocumentMeta';
 
-const STRINGS = {
-  en: {
-    title: 'Signing you in to the OCD Panel',
-    working: 'Checking your VaultScope login…',
-    failed: 'The OCD Panel sign-in did not work.',
-    invalid: 'This sign-in link is incomplete. Open the OCD Panel and choose "Sign in with VaultScope" again.',
-    retry: 'Back to the OCD Panel',
-  },
-  de: {
-    title: 'Anmeldung im OCD Panel',
-    working: 'Ihre VaultScope-Anmeldung wird geprüft…',
-    failed: 'Die Anmeldung im OCD Panel hat nicht funktioniert.',
-    invalid: 'Dieser Anmeldelink ist unvollständig. Öffnen Sie das OCD Panel und wählen Sie erneut „Mit VaultScope anmelden“.',
-    retry: 'Zurück zum OCD Panel',
-  },
-} as const;
+const PANEL = new URL((import.meta.env.VITE_OCD_PANEL_URL as string | undefined) || OCD_PANEL_DEFAULT_URL);
+const PARTS = ['response_type', 'state', 'code_challenge', 'code_challenge_method'];
 
-function errorText(err: unknown): string {
-  if (err && typeof err === 'object' && 'message' in err && typeof (err as { message: unknown }).message === 'string') {
-    return (err as { message: string }).message;
-  }
-  return '';
+/** The panel's address with a one-time code goes only to the panel itself. */
+function atPanel(address: string): string {
+  const url = URL.canParse(address) ? new URL(address) : null;
+  if (url?.protocol !== 'https:' || url.origin !== PANEL.origin || url.username || url.password) throw new Told(t('The panel’s address isn’t right.', 'Die Adresse des Panels stimmt nicht.'));
+  return url.href;
 }
 
 /**
- * The OCD Panel's "Sign in with VaultScope" lands here (the dashboard layout already makes sure
- * the customer is logged in, with 2FA). The API checks the request, prepares the customer's
- * panel account and returns the panel callback with a one-time code.
+ * /dashboard/ocd-login: "Sign in with VaultScope" in the OCD panel leads here. The API checks the
+ * request, prepares the customer's account in the panel, and answers with the way back to it.
  */
 export function OcdLogin() {
-  const { locale } = useLanguage();
-  const s = STRINGS[locale === 'de' ? 'de' : 'en'];
-  const [params] = useSearchParams();
-  const [failed, setFailed] = useState('');
-  const ran = useRef(false);
+  const [query] = useSearchParams();
+  const [failed, setFailed] = useState<{ why: string; again: boolean } | null>(null);
+  const started = useRef(false);
+  useDocumentMeta({ title: `${t('OCD panel', 'OCD-Panel')} — VaultScope` });
 
-  useEffect(() => {
-    if (ran.current) return;
-    ran.current = true;
-    const clientId = params.get('client_id');
-    const redirectUri = params.get('redirect_uri');
-    if (!clientId || !redirectUri) {
-      setFailed(s.invalid);
-      return;
+  const signIn = async () => {
+    setFailed(null);
+    const [client_id, redirect_uri] = [query.get('client_id'), query.get('redirect_uri')];
+    if (!client_id || !redirect_uri) {
+      return setFailed({ why: t('This link is not complete. In the OCD panel, choose “Sign in with VaultScope” again.', 'Dieser Link ist unvollständig. Wählen Sie im OCD-Panel noch einmal „Mit VaultScope anmelden“.'), again: false });
     }
-    api
-      .post<{ redirect: string }>('/storefront/sso/ocd/authorize', {
-        client_id: clientId,
-        redirect_uri: redirectUri,
-        response_type: params.get('response_type') ?? undefined,
-        state: params.get('state') ?? undefined,
-        code_challenge: params.get('code_challenge') ?? undefined,
-        code_challenge_method: params.get('code_challenge_method') ?? undefined,
-      })
-      .then(({ redirect }) => {
-        // Validate the server-returned callback against the configured panel origin.
-        const panelOrigin = new URL(
-          (import.meta.env.VITE_OCD_PANEL_URL as string | undefined) || 'https://ocd.vaultscope.de',
-        ).origin;
-        let parsed: URL;
-        try {
-          parsed = new URL(redirect);
-        } catch {
-          throw new Error(s.failed);
-        }
-        if (
-          parsed.protocol !== 'https:' ||
-          parsed.origin !== panelOrigin ||
-          parsed.username ||
-          parsed.password
-        ) {
-          throw new Error(s.failed);
-        }
-        window.location.replace(parsed.href);
-      })
-      .catch((err) => setFailed(errorText(err) || s.failed));
-  }, [params, s]);
+    try {
+      const { redirect } = await api.post<{ redirect: string }>('/storefront/sso/ocd/authorize', {
+        client_id,
+        redirect_uri,
+        ...Object.fromEntries(PARTS.flatMap((key) => (query.has(key) ? [[key, query.get(key)]] : []))),
+      });
+      window.location.replace(atPanel(redirect));
+    } catch (e) {
+      // Asking again only helps if the question didn't arrive, or the API couldn't answer it.
+      const status = errorStatus(e);
+      setFailed({ why: problem(e, t('Signing in to the panel didn’t work.', 'Die Anmeldung im Panel hat nicht geklappt.')), again: !(e instanceof Told) && (!status || status >= 500 || status === 429) });
+    }
+  };
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void signIn();
+  });
 
   return (
-    <div
-      className="max-w-lg mx-auto rounded-xl bg-[var(--bg-card)] ring-1 ring-[var(--line)] p-8 text-center space-y-4"
-      role="status"
-    >
-      <h2 className="text-base font-semibold text-[var(--fg)]">{s.title}</h2>
-      <p className={`text-sm ${failed ? 'text-[var(--err)]' : 'text-[var(--fg-muted)]'}`}>{failed || s.working}</p>
-      {failed && (
-        <a className="vs-btn-secondary inline-flex" href={OCD_PANEL_DEFAULT_URL} rel="noopener noreferrer">
-          {s.retry}
-        </a>
-      )}
-    </div>
+    <AccountPage>
+      <AuthPanel
+        step={failed ? 'failed' : 'opening'}
+        mark={<PixelMark picture={failed ? 'broken' : 'open'} busy={!failed} before={<Slabs />} after={<Boxes />} />}
+        title={failed ? t('The OCD panel didn’t open', 'Das OCD-Panel hat sich nicht geöffnet') : t('Opening the OCD panel…', 'Das OCD-Panel wird geöffnet …')}
+        text={failed ? failed.why : t('You are signed in there with your VaultScope account.', 'Sie werden dort mit Ihrem VaultScope-Konto angemeldet.')}
+      >
+        {failed && (
+          <div className="grid gap-2.5">
+            {failed.again && <Btn onClick={() => void signIn()}>{t('Try again', 'Erneut versuchen')}</Btn>}
+            {/* In this tab: the page has nothing more to say. */}
+            <a className={`${failed.again ? 'vs-btn-secondary' : 'vs-btn-primary'} s-btn`} href={PANEL.href}>{failed.again ? t('Go to the OCD panel', 'Zum OCD-Panel') : <span className="s-px">{t('Go to the OCD panel', 'Zum OCD-Panel')}</span>}</a>
+            <Btn soft href="/dashboard">{t('Go to your services', 'Zu Ihren Diensten')}</Btn>
+          </div>
+        )}
+      </AuthPanel>
+    </AccountPage>
   );
 }

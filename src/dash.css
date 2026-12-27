@@ -1,0 +1,649 @@
+/* ==========================================================================
+   Dashboard. It takes the whole screen: the navigation stands at the left, the
+   page beside it up to the edge. The design is the public site's (site.css),
+   set closer and smaller, because it is worked with every day. Everything hangs
+   on `.dash`, which the dashboard's layout sets inside of `.site`.
+   ========================================================================== */
+
+.dash { font-size: 15px; line-height: 1.5; }
+.dash .s-h1 { font-size: 24px; line-height: 1.2; letter-spacing: -0.025em; }
+.dash .s-h2 { font-size: 17px; line-height: 1.3; letter-spacing: -0.015em; }
+.dash .s-h3 { font-size: 16px; }
+.dash .s-btn { min-height: 42px; padding: 0 19px; gap: 8px; font-size: 15px; }
+.dash .s-btn.small { min-height: 36px; padding: 0 15px; }
+.dash .s-btn svg { width: 16px; height: 16px; flex: none; }
+.dash .s-btn[data-danger] { color: var(--err); }
+.dash .s-btns { margin-top: 16px; }
+.site .dash .vs-input, .site.dash .vs-input { min-height: 42px; padding-inline: 18px; font-size: 15px; }
+.site .dash select.vs-input, .site.dash select.vs-input { padding-right: 40px; }
+.dash .s-note { font-size: 14px; }
+.dash .s-wrong { font-size: 14px; }
+.dash .s-field > :is(label, span) { font-size: 14px; margin-left: 18px; }
+.site :is(.vs-btn-primary, .vs-btn-secondary):disabled { opacity: 0.5; cursor: default; }
+
+/* ── Frame ────────────────────────────────────────────────────────────────── */
+
+.d-shell { flex: 1; display: grid; grid-template-columns: 252px minmax(0, 1fr); align-items: start; }
+.d-rail { position: sticky; top: 10px; z-index: 50; display: flex; flex-direction: column; gap: 12px; height: calc(100dvh - 20px); margin: 10px 0 10px 10px; padding: 14px 8px 8px; border-radius: 28px; background: var(--panel); }
+.d-logo { align-self: flex-start; display: inline-flex; margin-left: 3px; border-radius: 12px; }
+.d-skip { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 8px 16px; border-radius: 99px; background: var(--fg); color: var(--bg); font-weight: 600; }
+.d-skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.d-nav { position: relative; isolation: isolate; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: none; }
+.d-nav::-webkit-scrollbar { display: none; }
+.d-nav a { flex: none; display: flex; align-items: center; gap: 11px; height: 38px; padding: 0 14px 0 13px; border-radius: 19px; font-weight: 500; white-space: nowrap; transition: color 0.2s, background-color 0.15s; }
+.d-nav a > svg { flex: none; width: 18px; height: 18px; color: var(--fg-secondary); transition: color 0.2s; }
+.d-nav a.sub { height: 34px; padding-left: 42px; font-weight: 400; color: var(--fg-secondary); }
+@media (min-width: 961px) { .d-nav > .contents:has(> .sub) + .contents:not(:has(> .sub)) > a { margin-top: 8px; } }
+.d-nav a:hover { color: var(--fg); background: var(--soft); }
+.d-nav a:focus-visible { outline-offset: -2px; }
+.d-nav a[aria-current] { color: #fff; background: none; }
+.d-nav a[aria-current] > svg { color: var(--on-violet); }
+.d-nav small { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.d-nav a[aria-current] small { color: var(--on-violet); }
+.d-nav .d-mark { display: grid; place-items: center; min-width: 22px; height: 22px; margin-right: -5px; padding: 0 7px; border-radius: 11px; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.d-nav .d-mark[data-late] { background: var(--err-bg); color: var(--err); }
+.d-nav a[aria-current] .d-mark { background: rgb(255 255 255 / 0.18); color: #fff; }
+.d-nav .s-on { position: absolute; z-index: -1; left: 0; top: 0; width: var(--w, 0); height: var(--h, 0); border-radius: 19px; background: var(--cta-bg); transform: translate(var(--x, 0), var(--y, 0)); transition: transform 0.34s var(--ease), height 0.34s var(--ease), width 0.34s var(--ease); }
+.d-nav[data-still] .s-on { transition: none; }
+.d-nav[data-none] .s-on { opacity: 0; }
+.d-user { display: flex; align-items: center; gap: 2px; }
+.d-user > .d-menu-at { flex: 1; min-width: 0; }
+.d-user > .d-menu-at > button { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 12px 0 8px; border-radius: 22px; font-weight: 500; cursor: pointer; transition: background-color 0.15s; }
+.d-user > .d-menu-at > button:is(:hover, [aria-expanded='true']) { background: var(--soft); }
+.d-user > .d-menu-at > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-user > .d-menu-at > button > svg { flex: none; width: 15px; height: 15px; margin-left: auto; color: var(--fg-muted); }
+.d-user > .d-menu-at > button > b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--cta-bg); color: #fff; font-size: 13px; font-weight: 600; text-transform: uppercase; }
+.d-user .d-menu { left: 0; right: auto; top: auto; bottom: calc(100% + 8px); }
+.d-note { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 8px; padding: 9px 20px; border-radius: 22px; background: var(--warn-bg); color: var(--warn); }
+.d-note button { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; cursor: pointer; }
+
+.d-main { min-width: 0; padding: 10px 10px 40px; outline: 0; }
+.d-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 60px; padding: 5px 4px 9px 16px; }
+.d-head > .s-icon:first-child { margin-left: -10px; }
+.d-head > div:not(.d-acts) { flex: 1 1 260px; min-width: 0; }
+.d-head p { color: var(--fg-secondary); margin-top: 1px; }
+.d-head p b { font-weight: 600; color: var(--fg); }
+.d-title { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.d-title > h1 { overflow-wrap: anywhere; }
+.d-title > .vs-input { width: min(100%, 360px); font-weight: 600; }
+.d-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dash .s-search { max-width: none; width: 270px; }
+.site .dash .s-search .vs-input { padding-left: 44px; }
+.dash .s-search > svg { top: 12px; }
+/* State and address below the name of a service */
+.d-at { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.d-at > :nth-child(2) { overflow-wrap: anywhere; }
+.d-views { display: flex; gap: 2px; }
+.s-icon[aria-pressed='true'] { background: var(--soft); color: var(--fg); }
+/* A small choice that stands beside the page's tabs */
+.d-switcher { display: flex; padding: 3px; border-radius: 99px; background: var(--panel); }
+.d-switcher > button { min-height: 32px; padding: 0 14px; border-radius: 99px; font-weight: 500; color: var(--fg-secondary); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.d-switcher > button:hover { color: var(--fg); }
+.d-switcher > button[aria-pressed='true'] { background: var(--soft-hover); color: var(--fg); }
+.d-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.d-tools .d-tabs { margin: 0; }
+/* A page's content comes up once, softly: it never moves. */
+@media (prefers-reduced-motion: no-preference) { .d-in { animation: d-in 0.16s ease-out both; } }
+@keyframes d-in { from { opacity: 0; } }
+
+/* ── Tabs: the violet part slides to the chosen one ───────────────────────── */
+
+.d-tabs { margin-bottom: 10px; }
+.d-tabs .s-on { inset: 0 auto 0 0; width: var(--w, 0); transform: translateX(var(--x, 0)); transition: transform 0.32s var(--ease), width 0.32s var(--ease); }
+.d-tabs[data-still] .s-on { transition: none; }
+/* The ground lies in the list itself, so that it can move from one to the other. */
+.d-tabs.s-seg { position: relative; isolation: isolate; padding: 0; border: 4px solid var(--panel); }
+.d-tabs.s-seg button { isolation: auto; z-index: 0; min-height: 38px; padding: 0 17px; }
+.d-tabs.s-seg button::after { z-index: -2; }
+.d-tabs.s-seg button[aria-selected='true']::after, .d-tabs.s-seg button[aria-pressed='true']::after { content: none; }
+.d-tabs.s-seg button small { margin-left: 7px; font: 500 13px/1 var(--font-sans); opacity: 0.8; font-variant-numeric: tabular-nums; }
+
+/* ── Panels and what stands in them ───────────────────────────────────────── */
+
+.d-panel { border-radius: 26px; background: var(--panel); padding: 14px 20px 18px; min-width: 0; }
+.d-panel > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin-bottom: 8px; min-height: 36px; }
+.d-panel > header > div:first-child { flex: 1 1 240px; min-width: 0; }
+.d-panel > header p { color: var(--fg-secondary); font-size: 14px; }
+.d-panels { display: grid; gap: 10px; min-width: 0; }
+.d-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col, 420px)), 1fr)); gap: 10px; align-items: start; }
+.d-grid.even { align-items: stretch; }
+.d-grid + .d-grid, .d-panel + :is(.d-grid, .d-panel), .d-grid + .d-panel { margin-top: 10px; }
+:is(.d-panels, .d-grid, .d-metrics, .d-two, .d-order) > .d-panel + .d-panel { margin-top: 0; }
+
+.d-two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 10px; align-items: start; }
+/* The long one at the right, two parts beside it. On a narrow screen they follow in the order that they are written in. */
+.d-two:has(> .long) { grid-template-rows: auto 1fr; }
+.d-two > .long { grid-area: 1 / 2 / span 2; }
+.d-two > .long ~ * { margin-top: 0; }
+
+/* What something is, its value, and what can be done with it */
+.d-defs { display: grid; margin: 0; }
+.d-defs > div { display: grid; grid-template-columns: minmax(96px, 34%) minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 42px; padding: 4px 0; border-top: 1px solid var(--line); }
+.d-defs > div:first-child { border-top: 0; }
+.d-defs dt { color: var(--fg-secondary); }
+.d-defs dd { margin: 0; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.d-defs dd > small { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--fg-secondary); }
+.d-defs dd .d-cut { font-size: 13.5px; }
+.d-defs dd.acts { display: flex; gap: 0; margin-right: -10px; }
+.d-defs dd.acts:has(> .s-btn) { margin-right: 0; }
+/* Lines of a list inside of a dialog or a panel */
+.d-lines { display: grid; grid-template-columns: minmax(0, 1fr); }
+.d-lines > li { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 54px; padding: 7px 0; border-top: 1px solid var(--line); }
+.d-lines > li:first-child { border-top: 0; }
+.d-lines > li > div:first-child { min-width: 0; }
+.d-lines > li > .s-btn { flex: none; }
+.d-lines small { display: block; font-size: 14px; line-height: 1.4; color: var(--fg-secondary); }
+.d-lines b { font-weight: 600; }
+.d-lines b > span { font-weight: 400; color: var(--fg-secondary); }
+.d-cost { display: grid; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.s-quiet:hover { text-decoration: underline; text-underline-offset: 4px; }
+.d-points { display: grid; gap: 4px; margin: 6px 0 0; padding-left: 18px; list-style: disc; color: var(--fg-secondary); }
+.d-points ::marker { color: var(--fg-muted); }
+/* Something within a panel or a dialog that can be done right there */
+.d-inset-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px 10px 18px; border-radius: 22px; background: var(--soft); }
+.d-inset-box > div { flex: 1 1 200px; min-width: 0; }
+.d-inset-box b { font-weight: 600; }
+.d-inset-box small { display: block; font-size: 14px; line-height: 1.4; color: var(--fg-secondary); }
+.d-inset-box .vs-btn-secondary { background: var(--soft-hover); }
+.d-block { padding: 8px 0 6px; border-top: 1px solid var(--line); }
+.d-block > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.d-block > header .d-acts { margin-right: -10px; }
+.d-file { position: relative; border-radius: 22px; background: var(--bg-input); box-shadow: inset 0 0 0 1px var(--line); }
+.d-file pre { max-height: min(46dvh, 440px); overflow: auto; padding: 16px 56px 18px 20px; border-radius: inherit; font: 400 13.5px/1.6 var(--font-mono); overscroll-behavior: contain; }
+.d-file > .s-icon { position: absolute; right: 8px; top: 8px; background: var(--soft); }
+/* A single command is read as a whole, so it wraps instead of running out of sight. */
+.d-file.line pre { padding-block: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.d-file.line > .s-icon { top: 5px; }
+.d-code { font: 500 14px/1.5 var(--font-mono); letter-spacing: -0.01em; }
+/* What to do, one after the other */
+.d-todo { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: todo; }
+.d-todo > li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 6px 10px; counter-increment: todo; }
+.d-todo > li::before { content: counter(todo); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 26px; background: var(--soft); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.d-todo > li:only-child { grid-template-columns: minmax(0, 1fr); }
+.d-todo > li:only-child::before { content: none; }
+.d-todo p { align-self: center; }
+.d-todo .d-file { grid-column: -2 / -1; }
+.dash .s-icon { width: 36px; height: 36px; flex: none; }
+.dash .s-icon svg { width: 17px; height: 17px; }
+.dash .s-icon[data-done] { color: var(--ok); }
+
+/* ── Tables over the whole width ──────────────────────────────────────────── */
+
+.d-table { display: grid; grid-template-columns: var(--l); column-gap: 20px; }
+.d-panel:has(> .d-table) { padding: 4px 6px 6px; }
+.d-panel:has(> .d-table) > :not(.d-table) { margin-inline: 14px; }
+.d-panel:has(> .d-table) > header { margin-block: 8px 6px; }
+.d-panel:has(> .d-table) > .d-under { margin-block: 4px 10px; }
+.d-panel > header:only-child { margin-bottom: 0; }
+.d-table > * { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 0 8px 0 14px; }
+.d-th { min-height: 36px; font-size: 14px; color: var(--fg-secondary); }
+.d-tr { position: relative; isolation: isolate; min-height: 48px; background: linear-gradient(var(--line), var(--line)) 50% 0 / calc(100% - 28px) 1px no-repeat; }
+.d-tr::before { content: ''; position: absolute; inset: 1px 0 0; z-index: -1; border-radius: 24px; background: var(--soft); opacity: 0; transition: opacity 0.2s; }
+@media (hover: hover) { .d-tr:has(.d-over):hover::before { opacity: 1; transition-duration: 0.08s; } }
+.d-table > * > * { min-width: 0; }
+.d-tr > * { color: var(--fg-secondary); }
+.d-tr > :first-child, .d-tr b { color: var(--fg); font-weight: 600; }
+.d-table .end { justify-self: end; text-align: right; font-variant-numeric: tabular-nums; }
+.d-table .d-acts { flex-wrap: nowrap; justify-content: flex-end; }
+.d-cut { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-tr .d-kind { width: 32px; height: 32px; }
+.d-tr .d-kind svg { width: 17px; height: 17px; }
+@media (max-width: 1599px) { .d-table { grid-template-columns: var(--m); } .d-table .l { display: none; } }
+@media (max-width: 1199px) { .d-table { grid-template-columns: var(--s); } .d-table .m { display: none; } }
+
+/* ── State ────────────────────────────────────────────────────────────────── */
+
+.d-state { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--fg); }
+.d-state::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 8px; background: var(--tone, var(--fg-subtle)); }
+.d-state[data-tone='ok'] { --tone: var(--ok); }
+.d-state:is([data-tone='busy'], [data-tone='wait']) { --tone: var(--warn); }
+.d-state[data-tone='warn'] { --tone: var(--err); }
+@media (prefers-reduced-motion: no-preference) { .d-state[data-tone='busy']::before { animation: d-busy 0.9s ease-in-out infinite alternate; } }
+@keyframes d-busy { to { opacity: 0.25; } }
+
+/* ── Lists ────────────────────────────────────────────────────────────────── */
+
+.d-group { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin: 8px 8px 2px 16px; }
+.d-group h2 { color: var(--fg-secondary); font-size: 15px; font-weight: 600; }
+.d-rows { display: grid; gap: 6px; }
+.d-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.d-name > div { min-width: 0; }
+.d-name :is(h3, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-name small { color: var(--fg-secondary); font-size: 14px; font-weight: 400; }
+/* The whole row leads there; buttons in it stay on top. */
+.d-over::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.site .d-over:hover { text-decoration: none; }
+.d-over:focus-visible { outline: 0; }
+.d-over:focus-visible::after { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: 24px; }
+:is(.d-tr, .d-card) :is(button, .d-link) { position: relative; z-index: 1; }
+/* An open menu lies above the rows that follow. */
+:is(.d-tr, .d-card):has([aria-expanded='true']) { z-index: 2; }
+.d-where { display: flex; align-items: center; min-width: 0; }
+.d-where .s-icon { margin-block: -6px; opacity: 0; }
+:is(.d-tr, .d-card):is(:hover, :focus-within) .d-where .s-icon, .d-keep.d-where .s-icon, .d-where .s-icon[data-done] { opacity: 1; }
+@media (hover: none) { .d-where .s-icon { opacity: 1; } }
+a.d-link:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+.d-link { display: inline-flex; align-items: center; gap: 2px; min-width: 0; max-width: 100%; }
+.d-link > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-kind { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; background: var(--soft); color: var(--link); overflow: hidden; }
+.d-kind svg { width: 19px; height: 19px; }
+.d-kind img { width: 100%; height: 100%; object-fit: cover; }
+.d-kind.big { width: 46px; height: 46px; }
+.d-kind.big svg { width: 22px; height: 22px; }
+.d-more { display: flex; justify-content: center; margin-top: 12px; }
+
+/* ── The services as cards ────────────────────────────────────────────────── */
+
+.d-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px; }
+.d-card { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px 18px 11px; border-radius: 26px; background: var(--panel); transition: background-color 0.15s; }
+@media (hover: hover) { .d-card:hover { background: var(--soft); } .d-card:hover .d-kind { background: var(--soft-hover); } }
+.d-card .d-name > div:not(.d-menu-at) { flex: 1; }
+.d-card h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.d-card .d-menu-at { align-self: flex-start; margin: -4px -10px 0 -4px; }
+.d-card-at { display: grid; gap: 1px; min-width: 0; color: var(--fg-secondary); }
+.d-card-use dl { display: flex; justify-content: space-between; gap: 12px; margin: 6px 0 0; }
+.d-card-use dt { font-size: 14px; line-height: 1.35; color: var(--fg-secondary); }
+.d-card-use dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.d-card-foot { display: flex; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line-strong); font-size: 14px; white-space: nowrap; color: var(--fg-secondary); }
+
+/* ── Stands in while something loads. It only shows once that takes a moment. ── */
+
+.d-wait { display: grid; gap: 6px; animation: d-in 0.2s 0.18s both; }
+.d-wait > i { display: block; height: var(--h, 48px); border-radius: 24px; background: var(--panel); }
+.d-panel .d-wait > i { background: var(--soft); opacity: 0.6; }
+.dash .s-band { padding: 11px 12px 11px 20px; border-radius: 26px; gap: 8px 20px; }
+.dash .s-band :is(h2, h3) { font-size: 15px; }
+.dash .s-band p { font-size: 15px; }
+.dash .s-band .s-btns { margin: 0; }
+.dash .s-band[data-tone='warn'] { background: var(--err-bg); }
+.dash .s-band[data-tone='warn'] :is(h2, h3) { color: var(--err); }
+.d-none { padding: 30px 24px 32px; border-radius: 26px; background: var(--panel); text-align: center; }
+.d-none p { margin: 4px auto 0; max-width: 60ch; color: var(--fg-secondary); }
+.d-none .s-btns { justify-content: center; }
+
+/* ── Menus and dialogs ────────────────────────────────────────────────────── */
+
+.d-menu-at { position: relative; }
+.d-menu { position: absolute; z-index: 60; right: 0; top: calc(100% + 6px); display: grid; gap: 2px; min-width: 220px; padding: 7px; border-radius: 24px; background: var(--bg-menu); color: var(--fg); box-shadow: 0 24px 60px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line-strong); }
+html.light .d-menu { box-shadow: 0 20px 50px rgb(30 10 80 / 0.18), 0 0 0 1px var(--line); }
+@media (prefers-reduced-motion: no-preference) { .d-menu { animation: d-menu 0.14s var(--ease); } }
+@keyframes d-menu { from { opacity: 0; transform: translateY(-4px); } }
+.d-menu > :is(a, button) { display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 14px; border-radius: 19px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; }
+.d-menu > :is(a, button):is(:hover, :focus-visible) { background: var(--soft); outline: 0; }
+.d-menu > :is(a, button)[aria-disabled] { color: var(--fg-subtle); cursor: default; }
+.d-menu > [data-danger] { color: var(--err); }
+.d-menu svg { width: 17px; height: 17px; flex: none; color: var(--fg-secondary); }
+.d-menu > [data-danger] svg { color: inherit; }
+.d-menu > hr { margin: 5px 12px; border: 0; border-top: 1px solid var(--line); }
+.d-menu > p { padding: 7px 14px 9px; font-size: 14px; line-height: 1.4; color: var(--fg-secondary); overflow: hidden; text-overflow: ellipsis; max-width: 290px; }
+.d-menu > p b { display: block; font-size: 15px; font-weight: 600; color: var(--fg); }
+
+.d-veil { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 0.62); overflow: hidden; }
+html.light .d-veil { background: rgb(20 8 50 / 0.4); }
+.d-dialog { display: flex; flex-direction: column; width: 100%; max-width: var(--w, 520px); max-height: min(88dvh, 900px); border-radius: 32px; background: var(--bg-menu); box-shadow: 0 30px 90px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line); outline: 0; overflow: hidden; }
+.d-dialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 16px 0 26px; }
+.d-dialog > header h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; padding-top: 5px; }
+.d-dialog > header p { margin-top: 3px; color: var(--fg-secondary); line-height: 1.45; }
+.d-dialog-in { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 26px 24px; overscroll-behavior: contain; }
+.d-dialog-in > p { color: var(--fg-secondary); }
+.d-dialog > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0 22px 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  .d-veil { animation: d-in 0.14s ease-out; }
+  .d-dialog { animation: d-dialog 0.24s var(--ease); }
+  @keyframes d-dialog { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+}
+
+/* ── Forms ────────────────────────────────────────────────────────────────── */
+
+.d-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--form, 300px)), 1fr)); gap: 16px 12px; align-items: start; }
+.d-form > .wide { grid-column: 1 / -1; }
+.d-help { margin: 5px 18px 0; font-size: 14px; line-height: 1.4; color: var(--fg-secondary); }
+.d-inset { position: relative; }
+.site .d-inset .vs-input { padding-right: 54px; }
+.d-inset > .s-icon { position: absolute; right: 4px; top: 3px; }
+.dash .vs-input.d-short { width: 230px; max-width: 100%; }
+/* What is typed gets an ending: ".vaultscope.dev" */
+.d-ending { display: flex; align-items: center; gap: 8px; }
+.d-ending > span { flex: none; color: var(--fg-secondary); }
+/* A postal code and its city share one place. */
+.d-place { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: 12px; }
+/* A heading within a panel or a dialog */
+.d-sub { margin: 20px 0 10px; font-size: 16px; font-weight: 600; }
+/* The button of a form, and how it went */
+.d-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.d-save > p { flex: 1 1 220px; padding: 0 10px; color: var(--fg-secondary); }
+.d-save > p[data-bad] { color: var(--err); }
+/* Two-factor authentication: the picture for the phone, and what to do with it */
+.d-mfa { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+.d-mfa > img { width: 184px; height: 184px; padding: 6px; border-radius: 22px; background: #fff; }
+.d-mfa > div:only-child { grid-column: 1 / -1; }
+.d-mfa .s-dim { margin-top: 10px; }
+.d-mfa .s-field { margin-top: 14px; }
+.d-key { display: flex; align-items: center; gap: 4px; }
+.d-key > .d-code { min-width: 0; overflow-wrap: anywhere; }
+.d-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 20px; }
+.d-codes > li { padding: 7px 0; border-top: 1px solid var(--line); }
+/* On or off */
+.d-switch { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 42px; width: 100%; text-align: left; cursor: pointer; }
+.d-switch > span:first-child { font-weight: 600; }
+.d-switch small { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--fg-secondary); }
+.d-switch > i { position: relative; flex: none; width: 46px; height: 26px; border-radius: 26px; background: var(--soft-hover); transition: background-color 0.2s; }
+.d-switch > i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 20px; background: #fff; transition: transform 0.26s var(--ease); }
+.d-switch[aria-checked='true'] > i { background: var(--cta-hover); }
+.d-switch[aria-checked='true'] > i::after { transform: translateX(20px); }
+/* What something may do: a switch for each permission, in groups */
+.d-may { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px 32px; padding-top: 4px; }
+.d-may legend { margin-bottom: 2px; font-size: 14px; color: var(--fg-secondary); }
+:is(.d-may, .d-asked) .d-switch { padding: 6px 0; line-height: 1.35; }
+.d-asked { padding: 4px 20px; border-radius: 26px; background: var(--soft); }
+.d-asked > .d-switch + .d-switch { border-top: 1px solid var(--line-strong); }
+.d-asked .d-switch { padding: 10px 0; }
+.d-asked .d-switch[aria-checked='false'] > i { background: var(--line-control); }
+/* More of a form, folded in */
+.d-form + .d-fold { margin-top: 10px; }
+.d-fold > button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; font-weight: 600; cursor: pointer; }
+.s-field > .d-fold > button { margin-left: 18px; }
+.d-fold > button svg { width: 16px; height: 16px; transition: transform 0.3s var(--ease); }
+.d-fold > button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.d-fold > .s-a > div { margin: 0 -8px; padding: 0 8px; }
+.d-fold > .s-a[data-open] > div { padding-block: 8px 6px; }
+
+/* A few short choices next to each other */
+.d-choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.d-choice > label { position: relative; display: inline-flex; align-items: center; min-height: 42px; padding: 0 17px; border-radius: 99px; background: var(--soft); font-weight: 500; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.d-choice > label:hover { background: var(--soft-hover); }
+.d-choice > label:has(:checked) { background: var(--cta-bg); color: #fff; }
+.d-choice > label:has(:disabled) { opacity: 0.5; cursor: default; }
+.d-choice > label > svg { width: 16px; height: 16px; margin: 0 8px 0 -4px; }
+.d-choice > label:not(:has(:checked)) > svg { display: none; }
+.s-field > legend { margin: 0 0 6px 18px; font-size: 14px; font-weight: 600; }
+/* One of several, each with its own details */
+.d-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col, 230px)), 1fr)); gap: 8px; }
+.d-pick { position: relative; display: grid; align-content: center; gap: 1px; min-height: 66px; padding: 10px 20px; border-radius: 24px; background: var(--panel); text-align: left; cursor: pointer; transition: background-color 0.15s, box-shadow 0.15s; }
+.d-pick:hover { background: var(--soft); }
+.d-pick:has(:checked) { background: var(--soft); box-shadow: inset 0 0 0 2px var(--ring); }
+.d-pick:has(:disabled) { cursor: default; background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.d-pick:has(:disabled) > :not(small) { opacity: 0.6; }
+.d-pick b { font-weight: 600; line-height: 1.3; }
+.d-pick small { font-size: 14px; line-height: 1.4; color: var(--fg-secondary); }
+.d-pick > span:not(.d-kind) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.d-pick.icon { grid-template-columns: 40px minmax(0, 1fr); gap: 0 13px; padding: 9px 18px 9px 14px; }
+.d-pick.icon > .d-kind { grid-row: 1 / span 2; align-self: center; }
+.d-pick.icon small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.d-panel .d-pick:not(:has(:disabled)) { background: var(--soft); }
+.d-panel .d-pick:not(:has(:disabled)):hover { background: var(--soft-hover); }
+:is(.d-pick, .d-choice > label):has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.d-start h3 a { cursor: pointer; }
+.d-start .d-pick { padding: 16px 22px 16px 18px; grid-template-columns: 52px minmax(0, 1fr); gap: 0 16px; border-radius: 30px; }
+.d-start .d-pick .d-kind { width: 52px; height: 52px; }
+.d-start .d-pick .d-kind svg { width: 24px; height: 24px; }
+.d-start .d-pick small { font-size: 15px; }
+
+/* ── Ordering: what is chosen at the left, what it costs beside it ────────── */
+
+.d-order { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 10px; align-items: start; }
+.d-side { position: sticky; top: 10px; display: grid; min-width: 0; }
+.d-side > .d-panel:has(+ .d-total) { border-radius: 26px 26px 0 0; padding-bottom: 12px; }
+.d-panel + .d-total { border-radius: 0 0 26px 26px; box-shadow: inset 0 1px var(--line); }
+.d-side > .s-note { margin-top: 12px; }
+.d-what { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.d-what .d-kind { width: 36px; height: 36px; }
+.d-what .d-kind svg { width: 18px; height: 18px; }
+.d-costs > li { min-height: 0; padding: 7px 0; align-items: baseline; border: 0; }
+.d-costs > li:first-child { padding-top: 4px; }
+.d-costs > li > :last-child:not(.s-price) { min-width: 0; overflow-wrap: anywhere; }
+.d-costs .s-price { flex: none; }
+.d-code-line { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.d-code-line > :not(.d-fold) { padding-top: 6px; }
+.d-total { display: grid; gap: 10px; padding: 16px 20px 20px; border-radius: 26px; background: var(--panel); }
+.d-total .s-btn { width: 100%; min-height: 48px; }
+.d-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 16px; font-weight: 600; }
+.d-sum b { font-size: 25px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.d-panel > .d-sum { margin: 8px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.d-asking .s-price { opacity: 0.55; }
+.d-sizes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+
+/* The last day as a small line */
+.d-spark { display: block; overflow: visible; }
+.d-spark path { fill: none; stroke: var(--ring); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.d-spark.wide { width: 100%; height: 44px; overflow: hidden; }
+.d-spark .fill { fill: var(--ring); stroke: none; opacity: 0.12; }
+
+/* ── What an app uses: four values, each with its course below ────────────── */
+
+.d-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; transition: opacity 0.2s; }
+.d-metrics[data-stale] { opacity: 0.55; }
+.d-metric { padding: 12px 18px 10px; }
+.d-metric > header { min-height: 0; margin: 0; flex-wrap: nowrap; font-size: 14px; line-height: 1.4; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.d-metric h2 { font-weight: 500; }
+.d-metric > p:not(.d-chart) { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.d-metric > p > b { font-size: 22px; font-weight: 600; line-height: 1.35; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.d-metric > p > span { overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.d-both { display: flex; align-items: center; gap: 2px; }
+.d-both > svg { flex: none; width: 13px; height: 13px; }
+.d-both > svg + svg { margin-left: 6px; }
+.d-chart { margin-top: 20px; }
+.d-plot { position: relative; height: 112px; border-radius: 4px; cursor: crosshair; touch-action: pan-y; background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px no-repeat; }
+.d-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.d-plot path { fill: none; stroke: var(--ring); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.d-plot .fill { fill: var(--ring); stroke: none; opacity: 0.1; }
+.d-top, .d-hours { font-size: 13px; line-height: 1.3; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.d-top { position: absolute; right: 0; bottom: 100%; padding-bottom: 1px; }
+.d-hair { position: absolute; top: 0; bottom: 0; left: var(--x); width: 1px; background: var(--fg-muted); }
+.d-dot { position: absolute; left: var(--x); top: var(--y); width: 8px; height: 8px; margin: -4px; border-radius: 8px; background: var(--ring); outline: 2px solid var(--panel); }
+.d-hours { position: relative; height: 22px; }
+.d-hours span { position: absolute; top: 5px; transform: translateX(-50%); white-space: nowrap; }
+.d-empty { display: grid; place-items: center; height: 134px; text-align: center; font-size: 14px; color: var(--fg-secondary); text-wrap: balance; }
+.d-metrics + * { margin-top: 10px; }
+/* A bar for each day */
+.d-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+.d-bars > i { flex: 1; min-width: 0; height: max(var(--h), 1px); border-radius: 4px 4px 0 0; background: var(--ring); }
+.d-bars[data-chosen] > i:not(.on) { opacity: 0.4; }
+.d-metric.d-days-chart { padding: 0; }
+.d-days-chart .d-plot { height: 148px; }
+/* How much of something is used up */
+.d-meter { height: 10px; border-radius: 10px; background: var(--soft-hover); overflow: hidden; }
+.d-meter > i { display: block; height: 100%; border-radius: inherit; background: var(--ring); transition: width 0.5s var(--ease); }
+.d-meter[data-full] > i { background: var(--warn); }
+.d-month { display: grid; align-content: center; gap: 12px; min-height: 134px; margin-top: 20px; }
+.d-month .s-note { margin: 0; }
+.d-space > p { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.d-space > p > b { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; }
+.d-space > p > span { font-size: 14px; color: var(--fg-secondary); }
+.d-space > p + p { justify-content: space-between; }
+.d-space > .d-meter { margin: 12px 0 8px; }
+
+/* ── What happened, day by day ────────────────────────────────────────────── */
+
+.d-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dash .d-filters select.vs-input { width: auto; max-width: 240px; text-overflow: ellipsis; }
+.d-span { display: inline-flex; align-items: center; gap: 8px; }
+.dash .d-span .vs-input { width: 158px; }
+.d-days { padding-block: 4px 12px; transition: opacity 0.15s; }
+.d-days[data-old] { opacity: 0.55; }
+/* The day stands beside its entries, and stays in view while they pass. */
+.d-days > section { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 16px; padding: 5px 0; border-top: 1px solid var(--line-strong); }
+.d-days > section:first-child { border-top: 0; }
+.d-days h2 { position: sticky; top: 10px; align-self: start; padding: 8px 0; font-size: 15px; font-weight: 600; line-height: 24px; }
+.d-days li { display: grid; grid-template-columns: 46px 18px minmax(0, 1fr); align-items: center; gap: 0 12px; min-height: 40px; padding: 6px 0; border-top: 1px solid var(--line); }
+.d-days li:first-child { border-top: 0; }
+.d-days time { color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.d-days li > svg { width: 17px; height: 17px; color: var(--fg-muted); }
+.d-days li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.d-days li p { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.d-days li :is(b, a) { font-weight: 600; }
+.d-days small { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--fg-secondary); }
+.d-days small > svg { flex: none; width: 14px; height: 14px; }
+.d-days > .d-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 16px; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line-strong); }
+
+/* ── What an app writes out ───────────────────────────────────────────────── */
+
+.d-log { display: flex; flex-direction: column; }
+.d-log pre { flex: 1; min-height: 0; max-height: 336px; overflow: auto; margin: 0 -8px -6px; padding: 12px 16px 14px; border-radius: 18px; background: var(--bg-input); font: 400 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; overscroll-behavior: contain; }
+.d-main:has(.d-log.full) { padding-bottom: 10px; }
+.d-log pre > code { display: block; font: inherit; }
+/* Only its end is shown, so the line at the top runs out softly instead of being cut. */
+.d-log:not(.full) pre { mask-image: linear-gradient(transparent, #000 34px); }
+.d-log.full pre { flex: none; height: calc(100dvh - 226px); min-height: 320px; max-height: none; }
+.d-log [data-level='error'] { color: var(--err); }
+.d-log [data-level='warn'] { color: var(--warn); }
+
+/* The screen of a server. It keeps its shape, so its edges stay empty. */
+.d-screen { position: relative; height: calc(100dvh - 252px); min-height: 320px; margin: 0 -8px; border-radius: 18px; overflow: hidden; background: #000; }
+.d-screen > div:first-child { position: absolute; inset: 0; }
+.d-screen:not([data-phase='on']) > div:first-child { opacity: 0.35; }
+.d-screen:fullscreen { height: 100dvh; margin: 0; border-radius: 0; }
+.d-screen-note { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; color: #f1f1f4; }
+.d-type + .d-screen { height: calc(100dvh - 304px); }
+.d-type { display: flex; align-items: flex-end; gap: 8px; margin: 0 -8px 8px; }
+.dash .d-type > textarea { flex: 1; min-width: 0; min-height: 42px; padding-block: 9px; resize: none; font: 400 14px/1.6 var(--font-mono); }
+
+/* How far something is: done, being done, still to come */
+.d-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.d-steps > li { padding-top: 12px; font-size: 14px; line-height: 1.35; color: var(--fg-secondary); background: linear-gradient(var(--soft-hover), var(--soft-hover)) 0 0 / 100% 4px no-repeat; }
+.d-steps > li[data-at] { background-image: linear-gradient(var(--ring), var(--ring)); color: var(--fg); }
+.d-steps > li[data-at='now'] { font-weight: 600; }
+
+/* ── Tickets ──────────────────────────────────────────────────────────────── */
+
+.d-talk { min-width: 0; padding: 6px 20px 0; border-radius: 26px; background: var(--panel); }
+.d-date { padding: 14px 0 2px; text-align: center; font-size: 14px; color: var(--fg-secondary); }
+.d-msg { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; max-width: 780px; padding: 10px 0; }
+/* Our mark is the left end of the logo, which the navigation shows anyway. */
+.d-by { display: flex; width: 34px; height: 24px; overflow: hidden; }
+.d-by img { max-width: none; }
+.d-msg header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 3px; }
+.d-msg header b { font-weight: 600; }
+.d-msg time { font-size: 14px; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+/* What the customer wrote stands at the right. */
+.d-msg.mine { grid-template-columns: minmax(0, 1fr); width: fit-content; max-width: min(86%, 720px); margin: 6px 0 6px auto; padding: 11px 18px 13px; border-radius: 22px; background: var(--soft); --said-code: var(--soft-hover); }
+.d-msg[data-more] { padding-top: 0; }
+.d-msg.mine[data-more] { margin-top: -2px; padding-top: 13px; }
+.d-pictures { display: flex; flex-wrap: wrap; gap: 8px; }
+* + .d-pictures { margin-top: 10px; }
+.d-pictures button { display: block; overflow: hidden; border-radius: 14px; background: var(--bg-input); cursor: zoom-in; }
+.d-pictures img { width: auto; height: 150px; min-width: 80px; max-width: 100%; object-fit: cover; transition: opacity 0.15s; }
+.d-pictures button:hover img { opacity: 0.85; }
+.d-shown { display: block; max-width: 100%; max-height: 74dvh; margin: 0 auto; border-radius: 14px; }
+.d-end { height: 10px; scroll-margin-bottom: 130px; }
+.d-answer { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px; padding: 10px 0 16px; border-radius: 0 0 26px 26px; background: var(--panel); }
+.d-answer > :is(.s-dim, .s-wrong) { margin: 0 20px; }
+
+/* A field for text and pictures */
+.d-write { border: 1px solid var(--line-control); border-radius: 26px; background: var(--bg-input); transition: border-color 0.15s; }
+.d-write:focus-within { border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
+.d-write[data-over] { border-color: var(--ring); background: var(--soft); }
+.d-write:has([aria-invalid='true']) { border-color: var(--err); }
+.d-write textarea { display: block; width: 100%; max-height: 46dvh; padding: 13px 20px 4px; border: 0; background: none; color: inherit; font-size: 16px; line-height: 1.5; resize: none; field-sizing: content; }
+.d-write textarea:focus-visible { outline: 0; }
+.d-write textarea::placeholder { color: var(--fg-muted); opacity: 1; }
+.d-write > div { display: flex; align-items: center; gap: 12px; padding: 4px 6px 6px; }
+.d-write > div > .s-btn { margin-left: auto; }
+.d-write > div > small { margin-left: auto; font-variant-numeric: tabular-nums; }
+.d-write > div > small + .s-btn { margin-left: 0; }
+.d-add { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 40px; font-size: 15px; font-weight: 500; color: var(--fg-secondary); cursor: pointer; }
+.d-add:hover { background: var(--soft); color: var(--fg); }
+.d-add svg { width: 18px; height: 18px; }
+.d-shots { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px 4px; }
+.d-shots li { position: relative; }
+.d-shots img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; background: var(--soft); }
+.d-shots button { position: absolute; right: -6px; top: -6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 24px; background: var(--fg); color: var(--bg); cursor: pointer; }
+.d-shots button svg { width: 14px; height: 14px; }
+
+/* ── Smaller screens ──────────────────────────────────────────────────────── */
+
+@media (max-width: 1240px) { .d-two { grid-template-columns: minmax(0, 1fr); } .d-two > .long { grid-area: auto; } .d-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1160px) { .d-order { grid-template-columns: minmax(0, 1fr) 290px; } }
+@media (min-width: 961px) { .d-tools .d-tabs.d-types { display: none; } }
+@media (max-width: 960px) {
+  /* The navigation lies on top: logo and account in the first line, the parts of the dashboard in the second, which stays. */
+  .d-shell { display: block; }
+  .d-rail { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 0; height: auto; top: -56px; margin: 0; padding: 0 10px; border-radius: 0; background: var(--bg); }
+  .d-logo { align-self: center; margin-left: -2px; }
+  .d-user { height: 56px; flex: none; }
+  .d-user > .d-menu-at { flex: none; }
+  .d-user > .d-menu-at > button { width: auto; max-width: 220px; }
+  .d-user .d-menu { left: auto; right: 0; top: calc(100% + 6px); bottom: auto; }
+  .d-nav { order: 3; flex: 1 0 100%; min-width: 0; flex-direction: row; gap: 0; margin-inline: -10px; padding: 0 10px 8px; overflow: auto hidden; }
+  .site .dash .d-nav a { margin: 0; padding: 0 14px; }
+  .d-nav a.sub, .d-nav a > svg { display: none; }
+  .d-nav a[data-on] { color: #fff; }
+  .d-nav a[data-on] small { color: var(--on-violet); }
+  .d-nav a[data-on] .d-mark { background: rgb(255 255 255 / 0.18); color: #fff; }
+  .d-nav small { margin-left: -3px; }
+  .d-main { padding-top: 0; }
+}
+@media (max-width: 760px) {
+  .d-user > .d-menu-at > button { padding: 0 8px; }
+  .d-user > .d-menu-at > button > :is(span, svg) { display: none; }
+  /* Every row of a table is a few lines of its own: the name, then the rest one after the other. */
+  .d-table { display: block; }
+  .d-th { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .d-tr { display: flex; flex-wrap: wrap; gap: 3px 14px; min-height: 0; padding: 11px 12px 12px; }
+  .d-th + .d-tr { background: none; }
+  .d-table .s { display: none; }
+  .d-tr > :first-child { flex: 1 1 100%; padding-right: 40px; }
+  /* With an icon, everything lines up behind it. */
+  .d-tr:has(> :first-child .d-kind) { padding-left: 56px; }
+  .d-tr > :first-child:has(.d-kind) { flex-basis: calc(100% + 44px); margin: 0 0 -4px -44px; }
+  .d-tr > :not(:first-child) { font-size: 14px; }
+  .d-tr > .end:last-child { position: absolute; right: 6px; top: 9px; }
+  .d-days > section { grid-template-columns: minmax(0, 1fr); }
+  .d-days h2 { position: static; padding: 9px 0 1px; }
+  /* The total stays at the bottom of the screen, with the button beside it. */
+  .d-order { grid-template-columns: minmax(0, 1fr); }
+  .d-side { display: contents; }
+  .d-side > .d-panel:has(+ .d-total) { border-radius: 26px; padding-bottom: 18px; }
+  .d-side > .d-total { position: sticky; bottom: 10px; z-index: 5; border-radius: 32px; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 18px; padding: 10px 10px 10px 22px; background: var(--bg-menu); box-shadow: 0 0 0 1px var(--line-strong), 0 14px 40px rgb(0 0 0 / 0.4); }
+  .d-total > .s-note { display: none; }
+  .d-total > .s-wrong { grid-column: 1 / -1; order: -1; padding-top: 4px; }
+  .d-total > .d-sum { display: grid; gap: 0; font-size: 14px; line-height: 1.2; }
+  .d-total > .d-sum b { font-size: 21px; }
+  .d-total > .s-btn { justify-self: end; width: auto; }
+}
+@media (max-width: 640px) {
+  /* Below 16px a phone zooms into a field that is typed into. */
+  .site .dash .vs-input, .site.dash .vs-input { font-size: 16px; }
+  .dash .s-band { flex-flow: row wrap; align-items: center; justify-content: space-between; }
+  .dash .s-band > div:first-child { flex: 1 1 150px; }
+  /* The main button stands beside the title, the others below, the search last. */
+  .d-head { padding-left: 10px; }
+  .d-head > div:not(.d-acts) { flex-basis: 140px; }
+  .d-head > .d-acts { display: contents; }
+  .d-head:has(.s-search):not(:has(.vs-btn-primary)) > div:not(.d-acts) { flex-basis: 100%; }
+  /* One service: its whole width for the name, then the main button, and the others as icons. */
+  .d-head:has(.d-kind) > div:not(.d-acts) { flex-basis: calc(100% - 110px); }
+  .d-head:has(.d-kind) > .d-acts { display: flex; flex: 1 0 100%; flex-wrap: nowrap; }
+  .d-head:has(.d-kind) > .d-acts > .vs-btn-primary { flex: 1 1 auto; }
+  .d-head:has(.d-kind) > .d-acts > .vs-btn-secondary { width: 42px; padding: 0; font-size: 0; gap: 0; }
+  .d-acts > * { order: 2; }
+  .d-acts > .vs-btn-primary { order: 1; }
+  .d-acts > .s-search { order: 3; flex: 1 1 200px; width: auto; }
+  .d-acts > .d-views { order: 4; }
+  .d-panel { padding: 12px 16px 16px; }
+  .d-panel > header > .d-acts:has(> form) { flex: 1 0 100%; }
+  form.d-acts { flex: 1; flex-wrap: nowrap; }
+  form.d-acts > * { order: 0; }
+  form.d-acts > .vs-input { flex: 1 1 0; min-width: 0; }
+  .d-metrics { grid-template-columns: minmax(0, 1fr); }
+  .d-steps { grid-auto-flow: row; }
+  /* The server's screen is wider than high, and so is this one, whatever stands above it. */
+  .d-screen, .d-type + .d-screen { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .d-plot { height: 84px; }
+  .d-defs > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .d-mfa { grid-template-columns: minmax(0, 1fr); }
+  .d-defs > div > dt { grid-column: 1 / -1; font-size: 14px; }
+  .d-tabs.s-seg { flex-wrap: nowrap; border-radius: 999px; margin-inline: -10px; border-width: 0; background: none; padding-inline: 10px; }
+  .d-tabs.s-seg button { flex: none; padding: 0 15px; }
+  .d-veil { place-items: end center; padding: 0; }
+  .d-dialog { max-height: 92dvh; border-radius: 28px 28px 0 0; }
+  .d-dialog > header { padding: 16px 12px 0 20px; }
+  .d-dialog-in { padding: 10px 20px 18px; }
+  .d-dialog > footer { padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
+  .d-dialog > footer > .s-btn { flex: 1 1 auto; }
+}
+@media (forced-colors: active) {
+  .d-tabs .s-on, .d-nav .s-on, .d-switch > i, .d-state::before { forced-color-adjust: none; }
+  .d-panel, .d-rail, .d-menu, .d-dialog, .d-pick { border: 1px solid; }
+}

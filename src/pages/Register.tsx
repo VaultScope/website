@@ -1,20 +1,17 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type ComponentProps } from 'react';
 import { getAttribution } from '../lib/attribution';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  CheckCircle2,
-  Loader2,
-  MapPin,
-  Mail,
-  AlertTriangle,
-  ArrowRight,
-  RefreshCw,
-} from 'lucide-react';
-import { Button, CustomSelect } from '../components/Shared';
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, Loader2, MapPin } from 'lucide-react';
+import { CustomSelect } from '../components/Shared';
+import { Btn, Field, To } from '../components/site';
+import { subscribe } from '../lib/newsletter';
+import { AuthPanel, FormError } from '../components/site/AuthPage';
+import { PixelMark } from '../components/site/PixelMark';
 import { useLanguage } from '../i18n';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 import { setStoredUsername } from '../lib/quickNav';
 import { sanitizeRedirectPath } from '../lib/auth';
+import { scrollPage } from '../lib/smoothScroll';
 
 const API_BASE =
   typeof window !== 'undefined' &&
@@ -56,6 +53,37 @@ const EU_COUNTRIES = [
 const COUNTRIES = EU_COUNTRIES;
 const EU_COUNTRY_CODES = new Set<string>(EU_COUNTRIES.map((c) => c.code));
 
+const EMPTY = {
+  username: '',
+  email: '',
+  password: '',
+  password_confirm: '',
+  name: '',
+  company: '',
+  address: '',
+  postal_code: '',
+  city: '',
+  country: 'DE',
+  phone: '',
+  vat_id: '',
+};
+type Key = keyof typeof EMPTY;
+/** What is wrong with a field. */
+type Problem = [field: Key, text: string];
+
+/** The fields of the first part; all others are in the second. */
+const LOGIN: Key[] = ['username', 'name', 'email', 'password', 'password_confirm'];
+const idOf = (key: Key) => `reg-${key.replace('_', '-')}`;
+
+/** What the API answers in English, the field it is about, and the same in German. */
+const REFUSALS: [answer: RegExp, field: Key, de: string][] = [
+  [/already exists/i, 'email', 'Mit dieser E-Mail-Adresse oder diesem Benutzernamen gibt es schon ein Konto.'],
+  [/disposable/i, 'email', 'Mit Wegwerf-Adressen ist keine Registrierung möglich.'],
+  [/invalid email/i, 'email', 'Bitte geben Sie eine gültige E-Mail-Adresse ein.'],
+  [/cannot contain '@'/i, 'username', 'Der Benutzername darf kein @ enthalten.'],
+  [/at most 72/i, 'password', 'Das Passwort darf höchstens 72 Bytes lang sein.'],
+];
+
 interface AddressSuggestion {
   display: string;
   street: string;
@@ -77,24 +105,16 @@ export function Register() {
   });
 
   const [step, setStep] = useState<'form' | 'verify_notice'>('form');
+  const [part, setPart] = useState<'login' | 'billing'>('login');
+  const [newsletter, setNewsletter] = useState(false);
+  const [newsletterFailed, setNewsletterFailed] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [goal, setGoal] = useState<{ key: Key } | null>(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendStatus, setResendStatus] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    username: '',
-    email: '',
-    password: '',
-    password_confirm: '',
-    name: '',
-    company: '',
-    address: '',
-    postal_code: '',
-    city: '',
-    country: 'DE',
-    phone: '',
-    vat_id: '',
-  });
+  const [form, setForm] = useState(EMPTY);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -108,6 +128,15 @@ export function Register() {
       }
     }
   }, []);
+
+  // Once its part of the form is there. The field can be far above the button that was pressed.
+  useEffect(() => {
+    const field = goal && document.getElementById(idOf(goal.key));
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    const { top, bottom } = field.getBoundingClientRect();
+    if (top < 110 || bottom > window.innerHeight - 60) scrollPage(top - window.innerHeight / 3);
+  }, [goal]);
 
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
   const [isSearchingAddress, setIsSearchingAddress] = useState(false);
@@ -131,7 +160,8 @@ export function Register() {
 
   const update = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
-    if (error) setError('');
+    setError('');
+    setProblem(null);
     if (key === 'address') {
       setIsAddressVerified(false);
       handleAddressSearch(value, form.country);
@@ -230,7 +260,8 @@ export function Register() {
         }
 
         setSuggestions(parsedItems);
-        setShowSuggestions(parsedItems.length > 0);
+        // The answer may come after the user has moved on to the next field.
+        setShowSuggestions(parsedItems.length > 0 && Boolean(addressContainerRef.current?.contains(document.activeElement)));
       } catch {
         // Ignore network errors gracefully
       } finally {
@@ -252,93 +283,56 @@ export function Register() {
     setIsAddressVerified(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.username.trim()) {
-      setError(isDe ? 'Benutzername ist erforderlich.' : 'Username is required.');
-      return;
-    }
-    if (!form.name.trim()) {
-      setError(isDe ? 'Vollständiger Name ist erforderlich.' : 'Full name is required.');
-      return;
-    }
-    if (!form.email.trim() || !form.email.includes('@')) {
-      setError(isDe ? 'Gültige E-Mail-Adresse ist erforderlich.' : 'Valid email is required.');
-      return;
-    }
-    if (form.password.length < 8) {
-      setError(
-        isDe
-          ? 'Das Passwort muss mindestens 8 Zeichen lang sein.'
-          : 'Password must be at least 8 characters.',
-      );
-      return;
-    }
-    if (form.password !== form.password_confirm) {
-      setError(isDe ? 'Die Passwörter stimmen nicht überein.' : 'Passwords do not match.');
-      return;
-    }
-    if (!form.address.trim()) {
-      setError(isDe ? 'Straße und Hausnummer sind erforderlich.' : 'Street address is required.');
-      return;
-    }
-    if (!form.postal_code.trim()) {
-      setError(isDe ? 'Postleitzahl (PLZ) ist erforderlich.' : 'Postal code (PLZ) is required.');
-      return;
-    }
-    if (!form.city.trim()) {
-      setError(isDe ? 'Stadt ist erforderlich.' : 'City is required.');
-      return;
-    }
-    if (!form.country.trim()) {
-      setError(isDe ? 'Land ist erforderlich.' : 'Country is required.');
-      return;
-    }
+  /** What is still wrong with one part of the form, or null. */
+  const loginProblem = (): Problem | null => {
+    if (!form.username.trim()) return ['username', isDe ? 'Benutzername ist erforderlich.' : 'Username is required.'];
+    if (!form.name.trim()) return ['name', isDe ? 'Vollständiger Name ist erforderlich.' : 'Full name is required.'];
+    if (!form.email.trim() || !form.email.includes('@')) return ['email', isDe ? 'Gültige E-Mail-Adresse ist erforderlich.' : 'Valid email is required.'];
+    if (form.password.length < 8) return ['password', isDe ? 'Das Passwort muss mindestens 8 Zeichen lang sein.' : 'Password must be at least 8 characters.'];
+    if (form.password !== form.password_confirm) return ['password_confirm', isDe ? 'Die Passwörter stimmen nicht überein.' : 'Passwords do not match.'];
+    return null;
+  };
+  const billingProblem = (): Problem | null => {
+    if (!form.address.trim()) return ['address', isDe ? 'Straße und Hausnummer sind erforderlich.' : 'Street address is required.'];
+    if (!form.postal_code.trim()) return ['postal_code', isDe ? 'Postleitzahl ist erforderlich.' : 'Postal code is required.'];
+    if (!form.city.trim()) return ['city', isDe ? 'Stadt ist erforderlich.' : 'City is required.'];
     if (!EU_COUNTRY_CODES.has(form.country.trim().toUpperCase())) {
-      setError(
-        isDe
-          ? 'Die Konto-Registrierung ist nur für Mitgliedstaaten der Europäischen Union (EU) verfügbar.'
-          : 'Account registration is only available for European Union (EU) member states.',
-      );
-      return;
+      return ['country', isDe
+        ? 'Die Konto-Registrierung ist nur für Mitgliedstaaten der Europäischen Union (EU) verfügbar.'
+        : 'Account registration is only available for European Union (EU) member states.'];
     }
-
     if (form.country === 'DE' && !/^[0-9]{5}$/.test(form.postal_code.trim())) {
-      setError(
-        isDe
-          ? 'Bitte geben Sie eine gültige 5-stellige deutsche Postleitzahl ein (z. B. 10115).'
-          : 'Please enter a valid 5-digit German postal code (PLZ, e.g. 10115).',
-      );
-      return;
+      return ['postal_code', isDe ? 'Bitte geben Sie eine gültige 5-stellige Postleitzahl ein (z. B. 10115).' : 'Please enter a valid 5-digit German postal code (e.g. 10115).'];
     }
     if (form.country === 'AT' && !/^[0-9]{4}$/.test(form.postal_code.trim())) {
-      setError(
-        isDe
-          ? 'Bitte geben Sie eine gültige 4-stellige Postleitzahl ein (z. B. 1010).'
-          : 'Please enter a valid 4-digit postal code (e.g. 1010).',
-      );
-      return;
+      return ['postal_code', isDe ? 'Bitte geben Sie eine gültige 4-stellige Postleitzahl ein (z. B. 1010).' : 'Please enter a valid 4-digit postal code (e.g. 1010).'];
     }
+    const vatId = form.vat_id.replace(/\s+/g, '').toUpperCase();
+    if (vatId && form.country === 'DE' && !/^DE[0-9]{9}$/.test(vatId)) {
+      return ['vat_id', isDe ? 'Eine deutsche USt-IdNr. besteht aus DE und 9 Ziffern (z. B. DE123456789).' : 'A German VAT ID is DE followed by 9 digits (e.g. DE123456789).'];
+    }
+    if (vatId && !/^[A-Z]{2}[A-Z0-9]{2,12}$/.test(vatId)) {
+      return ['vat_id', isDe ? 'Bitte geben Sie eine gültige EU-USt-IdNr. mit Ländercode ein (z. B. DE123456789).' : 'Please enter a valid EU VAT ID starting with a 2-letter country code (e.g. DE123456789).'];
+    }
+    return null;
+  };
 
-    if (form.vat_id.trim()) {
-      const cleanVat = form.vat_id.trim().replace(/\s+/g, '').toUpperCase();
-      if (form.country === 'DE' && !/^DE[0-9]{9}$/.test(cleanVat)) {
-        setError(
-          isDe
-            ? 'Eine deutsche USt-IdNr. muss mit DE gefolgt von 9 Ziffern beginnen (z. B. DE123456789).'
-            : 'German VAT ID must start with DE followed by 9 digits (e.g. DE123456789).',
-        );
-        return;
-      }
-      if (!/^[A-Z]{2}[A-Z0-9]{2,12}$/.test(cleanVat)) {
-        setError(
-          isDe
-            ? 'Bitte geben Sie eine gültige EU-USt-IdNr. mit Ländercode ein (z. B. DE123456789).'
-            : 'Please enter a valid EU VAT ID starting with a 2-letter country code (e.g. DE123456789).',
-        );
-        return;
-      }
-    }
+  /** Shows the part of the form with this field and leads to it. */
+  const goTo = (key: Key) => {
+    setPart(LOGIN.includes(key) ? 'login' : 'billing');
+    setError('');
+    setGoal({ key });
+  };
+  const point = (wrong: Problem) => {
+    setProblem(wrong);
+    goTo(wrong[0]);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const wrong = loginProblem() ?? (part === 'billing' ? billingProblem() : null);
+    if (wrong) return point(wrong);
+    if (part === 'login') return goTo('address');
 
     setSubmitting(true);
     setError('');
@@ -370,8 +364,14 @@ export function Register() {
 
       setStoredUsername(form.username.trim());
       setStep('verify_notice');
+      // The account exists either way.
+      if (newsletter) subscribe(form.name, form.email).catch(() => setNewsletterFailed(true));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed.');
+      const message = err instanceof Error ? err.message : 'Registration failed.';
+      const refusal = REFUSALS.find(([answer]) => answer.test(message));
+      if (refusal) point([refusal[1], isDe ? refusal[2] : message]);
+      else if (!(err instanceof TypeError)) setError(message);
+      else setError(isDe ? 'Wir konnten unseren Server nicht erreichen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.' : 'We couldn’t reach our server. Check your internet connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -404,488 +404,209 @@ export function Register() {
     }
   };
 
-  const inputCls = 'vs-input';
-  const labelCls = 'block font-sans text-xs font-medium text-[var(--fg-secondary)] mb-1.5';
+  const wrong = (key: Key) => problem?.[0] === key && <p id="reg-problem" className="s-wrong">{problem[1]}</p>;
+  /** A field of the form. Only the optional ones are marked, the others are all needed. */
+  const input = (key: Key, label: string, { wide, className = '', ...rest }: ComponentProps<'input'> & { wide?: boolean }) => (
+    <div className={wide ? 'wide' : undefined}>
+      <Field label={<>{label}{!rest.required && <small> optional</small>}</>}>
+        <input
+          id={idOf(key)}
+          name={key}
+          type="text"
+          value={form[key]}
+          onChange={(e) => update(key, key === 'vat_id' ? e.target.value.toUpperCase() : e.target.value)}
+          className={`vs-input ${className}`}
+          aria-invalid={problem?.[0] === key || undefined}
+          aria-describedby={problem?.[0] === key ? 'reg-problem' : undefined}
+          {...rest}
+        />
+      </Field>
+      {wrong(key)}
+    </div>
+  );
+
+  // Came here in the middle of an order: signing in from this tab leads back to it.
+  const ordering = step === 'verify_notice' && /^(\/de)?\/dashboard\/(new|checkout)\b/.test(sessionStorage.getItem('vs_redirect') ?? '');
 
   return (
-    <div className="flex-1 w-full min-h-[calc(100dvh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)] text-[var(--fg)]">
-      {/* Left Architectural Column (Sticky full-viewport height on desktop) */}
-      <div className="lg:col-span-5 relative flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--line)] bg-[var(--bg-secondary)] px-6 py-10 sm:px-12 sm:py-12 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:px-14 lg:py-14 xl:px-20 overflow-hidden">
+    <AuthPanel
+      wide
+      step={step}
+      mark={step === 'verify_notice' && <PixelMark picture="mail" />}
+      title={step === 'verify_notice' ? (isDe ? 'Bestätigen Sie Ihre E-Mail-Adresse' : 'Confirm your email address') : isDe ? 'Konto erstellen' : 'Create your account'}
+      text={
+        step === 'form'
+          ? part === 'billing' ? undefined : isDe
+            ? 'Ein Konto für One-Click Deploy, dedizierte Server, Gameserver, Speicher, Rechnungen und Support.'
+            : 'One account for One-Click Deploy, dedicated servers, game servers, storage, invoices and support.'
+          : isDe
+            ? <>Ihr Konto ist angelegt. Öffnen Sie den Link, den wir an <b>{form.email}</b> gesendet haben, dann können Sie bestellen. Er gilt 24 Stunden.</>
+            : <>Your account is ready. Open the link we sent to <b>{form.email}</b>, then you can order. It is valid for 24 hours.</>
+      }
+    >
+      {step === 'form' && (
+        <form onSubmit={handleSubmit} noValidate autoComplete="on">
+          <ol className="s-stages" aria-label={isDe ? 'Schritte' : 'Steps'}>
+            {[isDe ? 'Zugangsdaten' : 'Your login', isDe ? 'Rechnungsadresse' : 'Billing address'].map((name, i) => (
+              <li key={name} aria-current={(part === 'login') === (i === 0) ? 'step' : undefined} data-done={part === 'billing' ? '' : undefined}>
+                {name}
+              </li>
+            ))}
+          </ol>
 
-        <div className="relative z-10 space-y-5">
-          <h1 className="text-3xl sm:text-4xl xl:text-[2.75rem] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--fg)]">
-            {step === 'verify_notice'
-              ? isDe
-                ? 'E-Mail-Adresse bestätigen'
-                : 'Verify your email'
-              : isDe
-                ? 'Konto erstellen'
-                : 'Create your account'}
-          </h1>
+          {/* Both parts stay in the page, so nothing typed is lost on the way back. */}
+          <div className="s-part" hidden={part !== 'login'}>
+            {input('username', isDe ? 'Benutzername' : 'Username', { placeholder: 'johndoe', autoComplete: 'username', required: true })}
+            {input('name', isDe ? 'Vollständiger Name' : 'Full name', { placeholder: 'Max Mustermann', autoComplete: 'name', required: true })}
+            {input('email', isDe ? 'E-Mail-Adresse' : 'Email', { type: 'email', placeholder: 'john@example.com', autoComplete: 'email', required: true, wide: true })}
+            {input('password', isDe ? 'Passwort' : 'Password', { type: 'password', placeholder: isDe ? 'Mindestens 8 Zeichen' : 'Minimum 8 characters', autoComplete: 'new-password', required: true })}
+            {input('password_confirm', isDe ? 'Passwort bestätigen' : 'Confirm password', { type: 'password', placeholder: isDe ? 'Passwort wiederholen' : 'Repeat your password', autoComplete: 'new-password', required: true })}
+          </div>
 
-          <p className="max-w-[40ch] text-sm sm:text-[15px] text-[var(--fg-muted)] leading-relaxed">
-            {step === 'form'
-              ? isDe
-                ? 'Ein zentrales Konto für Cloud-VPS, dedizierte Server, SFTP-Speicher, VaultScope OCD, Rechnungen und Support.'
-                : 'One unified account for Cloud VPS, dedicated bare metal, SFTP storage, VaultScope OCD, invoicing, and support.'
-              : isDe
-                ? 'Konto erstellt — bestätigen Sie Ihre E-Mail-Adresse, um alle Bereitstellungsfunktionen zu aktivieren.'
-                : 'Account created — confirm your email address to activate infrastructure provisioning.'}
-          </p>
-        </div>
-
-        {/* Bottom Switch + Legal Strip */}
-        <div className="relative z-10 mt-10 lg:mt-0 space-y-4 pt-5 border-t border-[var(--line)]">
-          <div className="flex items-center justify-between gap-4 text-xs">
-            <span className="text-[var(--fg-muted)]">
-              {isDe ? 'Sie haben bereits ein Konto?' : 'Already have an account?'}
-            </span>
-            <Link
-              to={localePath('/login')}
-              className="text-[var(--fg)] hover:text-[var(--accent-bright)] underline underline-offset-4 font-medium inline-flex items-center gap-1 transition-colors"
+          <div className="s-part" hidden={part !== 'billing'}>
+            <div
+              className="relative wide"
+              ref={addressContainerRef}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setShowSuggestions(false);
+              }}
             >
-              {isDe ? 'Anmelden' : 'Sign in'} <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--fg-faint)]">
-            <div className="flex items-center gap-4">
-              <Link to={localePath('/legal/privacy')} className="hover:text-[var(--fg)] transition-colors">
-                {isDe ? 'Datenschutz' : 'Privacy'}
-              </Link>
-              <Link to={localePath('/legal/terms')} className="hover:text-[var(--fg)] transition-colors">
-                {isDe ? 'AGB' : 'Terms'}
-              </Link>
-              <Link to={localePath('/legal/imprint')} className="hover:text-[var(--fg)] transition-colors">
-                {isDe ? 'Impressum' : 'Imprint'}
-              </Link>
-            </div>
-            <span className="text-xs text-[var(--fg-secondary)]">
-              {isDe ? 'Deutschland / EU (DSGVO)' : 'Germany / EU (GDPR)'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Workspace Column */}
-      <div className="lg:col-span-7 flex flex-col justify-center bg-[var(--bg-secondary)] px-6 py-10 sm:px-12 lg:px-14 xl:px-20">
-        <div className="w-full max-w-[660px] mx-auto">
-          {step === 'form' && (
-            <form onSubmit={handleSubmit} className="space-y-7" autoComplete="on">
-              {/* 1. Account Credentials */}
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--line)]">
-                  <h2 className="text-sm font-semibold text-[var(--fg)]">
-                    {isDe ? '01 · Kontozugangsdaten' : '01 · Account Credentials'}
-                  </h2>
-                  <span className="text-xs text-[var(--fg-secondary)]">
-                    {isDe ? 'Pflichtfelder *' : 'Required *'}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label htmlFor="reg-username" className={labelCls}>
-                      {isDe ? 'Benutzername' : 'Username'} <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      id="reg-username"
-                      name="username"
-                      type="text"
-                      value={form.username}
-                      onChange={(e) => update('username', e.target.value)}
-                      placeholder="johndoe"
-                      autoComplete="username"
-                      required
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-name" className={labelCls}>
-                      {isDe ? 'Vollständiger Name' : 'Full Name'}{' '}
-                      <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      id="reg-name"
-                      name="name"
-                      type="text"
-                      value={form.name}
-                      onChange={(e) => update('name', e.target.value)}
-                      placeholder="Max Mustermann"
-                      autoComplete="name"
-                      required
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label htmlFor="reg-email" className={labelCls}>
-                      {isDe ? 'E-Mail-Adresse' : 'Email'} <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      id="reg-email"
-                      name="email"
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => update('email', e.target.value)}
-                      placeholder="john@example.com"
-                      autoComplete="email"
-                      required
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-phone" className={labelCls}>
-                      {isDe ? 'Telefonnummer' : 'Phone'}{' '}
-                      <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
-                    </label>
-                    <input
-                      id="reg-phone"
-                      name="phone"
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) => update('phone', e.target.value)}
-                      placeholder="+49 170 1234567"
-                      autoComplete="tel"
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label htmlFor="reg-password" className={labelCls}>
-                      {isDe ? 'Passwort' : 'Password'} <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      id="reg-password"
-                      name="password"
-                      type="password"
-                      value={form.password}
-                      onChange={(e) => update('password', e.target.value)}
-                      placeholder={isDe ? 'Mindestens 8 Zeichen' : 'Minimum 8 characters'}
-                      autoComplete="new-password"
-                      required
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-password-confirm" className={labelCls}>
-                      {isDe ? 'Passwort bestätigen' : 'Confirm Password'}{' '}
-                      <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      id="reg-password-confirm"
-                      name="password_confirm"
-                      type="password"
-                      value={form.password_confirm}
-                      onChange={(e) => update('password_confirm', e.target.value)}
-                      placeholder={isDe ? 'Passwort wiederholen' : 'Repeat your password'}
-                      autoComplete="new-password"
-                      required
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* 2. Billing Address & Autofill */}
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--line)]">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[var(--fg)]">
-                      {isDe ? '02 · Rechnungsadresse' : '02 · Billing Address'}
-                    </h2>
-                  </div>
-                  {isAddressVerified ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ok)] font-mono bg-[var(--ok-bg)] border border-[var(--ok-border)] px-2 py-0.5 rounded-[4px] shrink-0">
-                      <CheckCircle2 className="w-3 h-3" />{' '}
-                      {isDe ? 'Automatisch ausgefüllt' : 'Autofilled'}
-                    </span>
-                  ) : (
-                    <span className="font-mono text-xs text-[var(--fg-faint)]">
-                      {isDe ? 'Adress-Autofill aktiv' : 'Live address lookup'}
-                    </span>
-                  )}
-                </div>
-
-                <div className="relative" ref={addressContainerRef}>
-                  <label htmlFor="reg-address" className={labelCls}>
-                    {isDe ? 'Straße & Hausnummer' : 'Street Address'}{' '}
-                    <span className="text-red-400">*</span>
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="reg-address"
-                      name="address"
-                      type="text"
-                      value={form.address}
-                      onChange={(e) => update('address', e.target.value)}
-                      onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Escape') setShowSuggestions(false);
-                      }}
-                      placeholder={isDe ? 'Musterstraße 1' : 'Musterstraße 1'}
-                      autoComplete="street-address"
-                      required
-                      className={`${inputCls} pr-9`}
-                    />
-                    {isSearchingAddress && (
-                      <div
-                        className="absolute right-3 top-2.5 text-[var(--fg-faint)] animate-spin"
-                        aria-label="Searching address"
-                      >
-                        <Loader2 className="w-4 h-4" />
-                      </div>
-                    )}
-                  </div>
-
-                  {showSuggestions && suggestions.length > 0 && (
-                    <div
-                      className="absolute left-0 right-0 top-full mt-1.5 rounded-[8px] vs-dropdown-panel animate-vs-dropdown p-1.5 z-30 overflow-hidden space-y-0.5"
-                      role="listbox"
-                      aria-label={isDe ? 'Adressvorschläge' : 'Address suggestions'}
-                    >
-                      {suggestions.map((s, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => selectSuggestion(s)}
-                          className="group w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--bg-subtle)] cursor-pointer text-xs flex items-start gap-3 transition-all"
-                          role="option"
-                        >
-                          <span className="w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0 bg-[var(--bg-subtle)] border border-[var(--line)] text-[var(--accent-bright)] group-hover:border-[var(--line-strong)] transition-all mt-0.5">
-                            <MapPin className="w-3.5 h-3.5" />
-                          </span>
-                          <div className="min-w-0">
-                            <span className="font-semibold text-[var(--fg)] block truncate">
-                              {s.street}
-                            </span>
-                            <span className="text-xs text-[var(--fg-muted)] block truncate">
-                              {[s.postal_code, s.city].filter(Boolean).join(' ')}
-                              {s.country ? `, ${s.country}` : ''}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div>
-                    <label htmlFor="reg-postal-code" className={labelCls}>
-                      {isDe ? 'Postleitzahl (PLZ)' : 'Postal Code (PLZ)'}{' '}
-                      <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      id="reg-postal-code"
-                      name="postal_code"
-                      type="text"
-                      value={form.postal_code}
-                      onChange={(e) => update('postal_code', e.target.value)}
-                      placeholder={form.country === 'DE' ? '10115' : '1010'}
-                      autoComplete="postal-code"
-                      required
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-city" className={labelCls}>
-                      {isDe ? 'Stadt / Ort' : 'City'} <span className="text-red-400">*</span>
-                    </label>
-                    <input
-                      id="reg-city"
-                      name="city"
-                      type="text"
-                      value={form.city}
-                      onChange={(e) => update('city', e.target.value)}
-                      placeholder="Berlin"
-                      autoComplete="address-level2"
-                      required
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-country" className={labelCls}>
-                      {isDe ? 'Land' : 'Country'} <span className="text-red-400">*</span>
-                    </label>
-                    <CustomSelect
-                      id="reg-country"
-                      name="country"
-                      value={form.country}
-                      onChange={(val) => update('country', val)}
-                      autoComplete="country"
-                      options={COUNTRIES.map((c) => ({
-                        value: c.code,
-                        label: c.name,
-                        hint: c.code,
-                      }))}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* 3. Company & VAT ID */}
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--line)]">
-                  <h2 className="text-sm font-semibold text-[var(--fg)]">
-                    {isDe
-                      ? '03 · Unternehmen & USt-IdNr.'
-                      : '03 · Company & VAT ID'}
-                  </h2>
-                  <span className="font-mono text-xs text-[var(--fg-faint)]">
-                    {isDe ? 'Optional' : 'Optional'}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label htmlFor="reg-company" className={labelCls}>
-                      {isDe ? 'Unternehmen / Firma' : 'Company'}{' '}
-                      <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
-                    </label>
-                    <input
-                      id="reg-company"
-                      name="company"
-                      type="text"
-                      value={form.company}
-                      onChange={(e) => update('company', e.target.value)}
-                      placeholder="Acme GmbH"
-                      autoComplete="organization"
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="reg-vat-id" className={labelCls}>
-                      {isDe ? 'EU-USt-IdNr. (VAT ID)' : 'EU VAT ID'}{' '}
-                      <span className="text-[var(--fg-faint)] font-normal">(optional)</span>
-                    </label>
-                    <input
-                      id="reg-vat-id"
-                      name="vat_id"
-                      type="text"
-                      value={form.vat_id}
-                      onChange={(e) => update('vat_id', e.target.value.toUpperCase())}
-                      placeholder="DE123456789"
-                      className={`${inputCls} uppercase font-mono`}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Submit Bar */}
-              <div className="pt-4 border-t border-[var(--line)] space-y-4">
-                {error && (
-                  <div
-                    className="rounded-[var(--radius-sm)] vs-squircle border border-[var(--err-border)] bg-[var(--err-bg)] px-4 py-3 text-xs text-[var(--err)]"
-                    role="alert"
-                  >
-                    {error}
-                  </div>
+              {input('address', isDe ? 'Straße und Hausnummer' : 'Street address', {
+                placeholder: 'Musterstraße 1',
+                autoComplete: 'street-address',
+                required: true,
+                onFocus: () => suggestions.length > 0 && setShowSuggestions(true),
+                onKeyDown: (e) => {
+                  if (e.key === 'Escape') setShowSuggestions(false);
+                },
+              })}
+              <span className="s-note absolute top-0 right-5 inline-flex items-center gap-1.5">
+                {isSearchingAddress ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-label={isDe ? 'Adresse wird gesucht' : 'Searching address'} />
+                ) : isAddressVerified ? (
+                  <><CheckCircle2 className="w-4 h-4 text-[var(--ok)]" aria-hidden="true" /> <span className="max-sm:hidden">{isDe ? 'Automatisch ausgefüllt' : 'Autofilled'}</span></>
+                ) : (
+                  <span className="max-sm:hidden">{isDe ? 'Mit Vorschlägen' : 'With suggestions'}</span>
                 )}
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <p className="text-xs text-[var(--fg-muted)]">
-                    {isDe
-                      ? 'Nach dem Absenden erhalten Sie einen Bestätigungslink per E-Mail.'
-                      : 'A verification link will be sent to your email address upon submission.'}
-                  </p>
-                  <Button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full sm:w-auto sm:min-w-[200px] h-11 shrink-0"
-                  >
-                    {submitting
-                      ? isDe
-                        ? 'Konto wird erstellt...'
-                        : 'Creating account...'
-                      : isDe
-                        ? 'Konto erstellen'
-                        : 'Create Account'}
-                  </Button>
-                </div>
-              </div>
-            </form>
-          )}
-
-          {step === 'verify_notice' && (
-            <div className="max-w-[480px] mx-auto space-y-6">
-              <div className="flex items-start gap-4 pb-5 border-b border-[var(--line)]">
-                <div className="w-10 h-10 rounded-[6px] border border-[var(--line)] bg-[var(--bg)] flex items-center justify-center shrink-0">
-                  <Mail className="w-4 h-4 text-[var(--fg)]" />
-                </div>
-                <div className="space-y-1.5">
-                  <h2 className="text-lg font-semibold text-[var(--fg)]">
-                    {isDe ? 'Bestätigen Sie Ihre E-Mail-Adresse' : 'Verify your email address'}
-                  </h2>
-                  <p className="text-xs text-[var(--fg-muted)]">
-                    {isDe
-                      ? 'Wir haben einen Bestätigungslink gesendet an:'
-                      : "We've sent a verification link to:"}
-                  </p>
-                  <p className="font-mono text-xs font-medium text-[var(--fg)] bg-[var(--bg)] border border-[var(--line)] py-1.5 px-3 rounded-[6px] inline-block">
-                    {form.email}
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-[6px] border border-amber-500/30 bg-amber-500/10 p-4 text-left flex gap-3 items-start">
-                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1 text-[var(--fg-muted)]">
-                  <p className="font-semibold text-amber-500">
-                    {isDe
-                      ? 'Prüfen Sie Ihren Spam- oder Junk-Ordner'
-                      : 'Check your Spam or Junk folder'}
-                  </p>
-                  <p>
-                    {isDe
-                      ? 'Automatische Bestätigungs-E-Mails werden manchmal herausgefiltert. Falls Sie innerhalb weniger Minuten keine E-Mail erhalten, prüfen Sie bitte Ihren Spam-Ordner.'
-                      : 'Automated confirmation emails may sometimes be filtered by email providers. If you do not see the email in your inbox within a few minutes, please check your spam or junk folder.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <Button
-                  onClick={() => navigate(localePath('/login'))}
-                  className="w-full flex items-center justify-center gap-2 h-11"
+              </span>
+              {showSuggestions && suggestions.length > 0 && (
+                <div
+                  className="absolute left-0 right-0 top-full mt-1.5 vs-dropdown-panel animate-vs-dropdown z-30 overflow-hidden"
+                  role="listbox"
+                  aria-label={isDe ? 'Adressvorschläge' : 'Address suggestions'}
                 >
-                  {isDe ? 'Weiter zur Anmeldung' : 'Proceed to Sign in'}{' '}
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-
-                <div className="flex flex-col items-center gap-2 pt-1">
-                  <Button
-                    variant="outline"
-                    type="button"
-                    onClick={handleResend}
-                    disabled={resending}
-                    className="w-full text-xs h-10"
-                  >
-                    {resending ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                        {isDe ? 'Wird gesendet...' : 'Sending...'}
-                      </>
-                    ) : (
-                      <>
-                        <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-                        {isDe ? 'Bestätigungs-E-Mail erneut senden' : 'Resend Verification Email'}
-                      </>
-                    )}
-                  </Button>
-                  {resendStatus && (
-                    <p className="text-xs text-[var(--ok)] mt-1">{resendStatus}</p>
-                  )}
+                  {suggestions.map((s, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      onClick={() => selectSuggestion(s)}
+                      className="w-full text-left px-4 py-2.5 rounded-[20px] hover:bg-[var(--bg-hover)] focus-visible:bg-[var(--bg-hover)] cursor-pointer text-[15px] flex items-center gap-3"
+                    >
+                      <MapPin className="w-4 h-4 shrink-0 text-[var(--link)]" aria-hidden="true" />
+                      <span className="min-w-0">
+                        <span className="font-semibold block truncate">{s.street}</span>
+                        <span className="s-dim block truncate">
+                          {[s.postal_code, s.city].filter(Boolean).join(' ')}
+                          {s.country ? `, ${s.country}` : ''}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
                 </div>
-              </div>
+              )}
             </div>
+            <div className="s-place wide">
+              {input('postal_code', isDe ? 'Postleitzahl' : 'Postal code', { placeholder: form.country === 'DE' ? '10115' : '1010', autoComplete: 'postal-code', required: true })}
+              {input('city', isDe ? 'Stadt / Ort' : 'City', { placeholder: 'Berlin', autoComplete: 'address-level2', required: true })}
+            </div>
+            <div className="s-field">
+              <label htmlFor="reg-country">{isDe ? 'Land' : 'Country'}</label>
+              <CustomSelect
+                id="reg-country"
+                name="country"
+                value={form.country}
+                onChange={(val) => update('country', val)}
+                autoComplete="country"
+                options={COUNTRIES.map((c) => ({ value: c.code, label: c.name, hint: c.code }))}
+              />
+              {wrong('country')}
+            </div>
+            {input('phone', isDe ? 'Telefonnummer' : 'Phone', { type: 'tel', placeholder: '+49 170 1234567', autoComplete: 'tel' })}
+            {input('company', isDe ? 'Unternehmen' : 'Company', { placeholder: 'Acme GmbH', autoComplete: 'organization' })}
+            {input('vat_id', isDe ? 'EU-USt-IdNr.' : 'EU VAT ID', { placeholder: 'DE123456789', className: 'uppercase' })}
+          </div>
+
+          {part === 'billing' && (
+            <label className="s-check mt-5">
+              <input type="checkbox" name="newsletter" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} />
+              <span>
+                {isDe
+                  ? 'Newsletter per E-Mail erhalten: neue Server, Apps und Angebote. Jederzeit abbestellbar.'
+                  : 'Get the newsletter by email: new servers, apps and offers. Unsubscribe any time.'}
+              </span>
+            </label>
           )}
+
+          {error && <div className="mt-4"><FormError>{error}</FormError></div>}
+
+          <div className="flex flex-wrap gap-2.5 mt-6">
+            {part === 'billing' && (
+              <Btn soft onClick={() => { setProblem(null); goTo('username'); }}>{isDe ? 'Zurück' : 'Back'}</Btn>
+            )}
+            <Btn type="submit" disabled={submitting} className="flex-1">
+              {part === 'login'
+                ? isDe ? 'Weiter zur Adresse' : 'Continue to address'
+                : submitting
+                  ? isDe ? 'Konto wird erstellt…' : 'Creating account…'
+                  : isDe ? 'Konto erstellen' : 'Create account'}
+            </Btn>
+          </div>
+          {part === 'billing' && (
+            <p className="s-note mt-4">
+              {isDe ? 'Danach erhalten Sie einen Bestätigungslink per E-Mail.' : 'You will then get a verification link by email.'}
+            </p>
+          )}
+        </form>
+      )}
+
+      {step === 'verify_notice' && (
+        <div>
+          <p className="s-dim">
+            {isDe
+              ? 'Nichts angekommen? Sehen Sie nach ein paar Minuten auch im Spam\u2011Ordner nach.'
+              : 'Nothing there? After a few minutes, look in your spam folder too.'}
+          </p>
+          {ordering && (
+            <p className="mt-3">
+              {isDe
+                ? 'Kommen Sie nach dem Bestätigen in diesen Tab zurück und melden Sie sich hier an. Dann geht es mit Ihrer Bestellung weiter.'
+                : 'After confirming, come back to this tab and sign in here. Your order then continues.'}
+            </p>
+          )}
+          {newsletterFailed && (
+            <p role="status" className="s-dim mt-3">
+              {isDe
+                ? 'Die Anmeldung zum Newsletter hat nicht geklappt. Auf der Startseite können Sie es noch einmal versuchen.'
+                : 'Signing up for the newsletter did not work. You can try again on the home page.'}
+            </p>
+          )}
+          <div className="grid sm:flex gap-2.5 mt-6">
+            <Btn onClick={() => navigate(localePath('/login'))}>{isDe ? 'Weiter zur Anmeldung' : 'Proceed to sign in'}</Btn>
+            <Btn soft onClick={handleResend} disabled={resending}>
+              {resending ? (isDe ? 'Wird gesendet…' : 'Sending…') : isDe ? 'E-Mail erneut senden' : 'Resend email'}
+            </Btn>
+          </div>
+          {resendStatus && <p role="status" className="s-note mt-4">{resendStatus}</p>}
         </div>
-      </div>
-    </div>
+      )}
+      {step === 'form' && part === 'login' && (
+        <p className="mt-6">
+          <span className="s-dim">{isDe ? 'Sie haben bereits ein Konto?' : 'Already have an account?'}</span>{' '}
+          <To href="/login" className="s-link">{isDe ? 'Anmelden' : 'Sign in'}</To>
+        </p>
+      )}
+    </AuthPanel>
   );
 }

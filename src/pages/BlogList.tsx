@@ -1,19 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
-import { LocaleLink } from '../i18n';
+import { useLanguage } from '../i18n';
 import { SeoHead } from '../components/SeoHead';
 import { PageHero } from '../components/Shared';
-import {
-  Search,
-  X,
-  Calendar,
-  Clock,
-  ArrowRight,
-  BookOpen,
-  Layers,
-  Terminal,
-  Server,
-  HardDrive,
-} from 'lucide-react';
+import { Band, Btn, Notice, Search, Section, To } from '../components/site';
 
 import { api } from '../lib/api';
 import { sanitizeSafeUrl } from '../lib/auth';
@@ -60,30 +49,18 @@ function summarizeMarkdownExcerpt(content: string, maxLen: number): string {
   return plain.length > maxLen ? `${plain.slice(0, maxLen).trimEnd()}...` : plain;
 }
 
-function ArticleCoverFallback({ title, tags }: { title: string; tags?: string[] }) {
-  const primaryTag = tags?.[0]?.toLowerCase() || 'cloud';
-
-  const Icon = useMemo(() => {
-    const t = (title + ' ' + (tags?.join(' ') || '')).toLowerCase();
-    if (t.includes('sftp') || t.includes('storage') || t.includes('disk') || t.includes('ceph')) return HardDrive;
-    if (t.includes('code') || t.includes('api') || t.includes('rust') || t.includes('linux')) return Terminal;
-    if (t.includes('network') || t.includes('ipv6') || t.includes('switch') || t.includes('routing')) return Layers;
-    return Server;
-  }, [title, tags]);
-
-  return (
-    <div className="w-full h-full relative overflow-hidden bg-[var(--bg-elevated)] flex items-center justify-center p-6 select-none">
-      <div className="relative z-10 flex flex-col items-center gap-3 text-center">
-        <div className="w-10 h-10 flex items-center justify-center text-[var(--accent-bright)]">
-          <Icon className="w-5 h-5" />
-        </div>
-        <span className="text-xs font-mono text-[var(--accent-bright)]">#{primaryTag}</span>
-      </div>
-    </div>
-  );
+/** Title picture of an article, or its first tag where there is none. */
+function Cover({ post }: { post: BlogPost }) {
+  const image = sanitizeSafeUrl(post.image_url, true);
+  const [failed, setFailed] = useState(false);
+  return <div className="s-cover">{image && !failed ? <img src={image} alt="" loading="lazy" onError={() => setFailed(true)} /> : <span>#{post.tags?.[0]?.toLowerCase() || 'cloud'}</span>}</div>;
 }
 
+const author = (post: BlogPost) => post.author?.name || post.author_name || (post.author_username ? `@${post.author_username}` : 'VaultScope Team');
+
 export function BlogList() {
+  const { locale } = useLanguage();
+  const isDe = locale === 'de';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -145,6 +122,27 @@ export function BlogList() {
   const featuredPost = filteredPosts.length > 0 && !searchQuery && !selectedTag ? filteredPosts[0] : null;
   const gridPosts = featuredPost ? filteredPosts.slice(1) : filteredPosts;
 
+  const href = (post: BlogPost) => `/resources/blog/${encodeURIComponent(post.slug)}`;
+  const meta = (post: BlogPost) => (
+    <p className="s-meta">
+      <span>{new Date(post.published_at).toLocaleDateString(isDe ? 'de-DE' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+      <span>{isDe ? `${calculateReadingTime(post.content)} Min. Lesezeit` : `${calculateReadingTime(post.content)} min read`}</span>
+      <span>{author(post)}</span>
+    </p>
+  );
+  const tagsOf = (post: BlogPost) =>
+    post.tags && post.tags.length > 0 && (
+      <p className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
+        {post.tags.map((tag) => (
+          <button key={tag} type="button" className="s-tag" onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}>#{tag}</button>
+        ))}
+      </p>
+    );
+  const reset = () => {
+    setSearchQuery('');
+    setSelectedTag(null);
+  };
+
   return (
     <>
       <SeoHead
@@ -153,349 +151,90 @@ export function BlogList() {
         path="/resources/blog"
       />
 
-      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pb-24">
-        <PageHero
-          breadcrumbs={[
-            { label: 'Resources', href: 'https://docs.vaultscope.de' },
-            { label: 'Blog' },
-          ]}
-          title="News, Guides & Updates"
-          description="Product updates, infrastructure tutorials, platform announcements, and articles from the VaultScope team."
-          align="left"
-        />
+      <PageHero
+        breadcrumbs={[{ label: isDe ? 'Ressourcen' : 'Resources', href: 'https://docs.vaultscope.de' }, { label: 'Blog' }]}
+        title={isDe ? 'Neuigkeiten, Anleitungen & Updates' : 'News, Guides & Updates'}
+        description={
+          isDe
+            ? 'Produkt-Updates, Anleitungen und Ankündigungen aus dem VaultScope-Team. Die Artikel sind auf Englisch.'
+            : 'Product updates, tutorials and announcements from the VaultScope team.'
+        }
+      />
 
-        <div className="vs-container pt-14 lg:pt-16">
-
-          {/* Controls Bar: Search & Topic Filter */}
-          <div className="space-y-4 mb-10">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              {/* Topic Filter Tabs */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
-                <button
-                  onClick={() => setSelectedTag(null)}
-                  className={`px-3 py-1.5 text-xs font-mono transition-colors whitespace-nowrap cursor-pointer border ${
-                    selectedTag === null
-                      ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-medium'
-                      : 'bg-transparent border-[var(--line)] text-[var(--text-muted)] hover:border-[var(--accent-bright)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  All Articles
-                </button>
-                {availableTags.map((tag) => {
-                  const isActive = selectedTag === tag;
-                  return (
-                    <button
-                      key={tag}
-                      onClick={() => setSelectedTag(isActive ? null : tag)}
-                      className={`px-3 py-1.5 text-xs font-mono transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 border ${
-                        isActive
-                          ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-medium'
-                          : 'bg-transparent border-[var(--line)] text-[var(--text-muted)] hover:border-[var(--accent-bright)] hover:text-[var(--text)]'
-                      }`}
-                    >
-                      <span>#{tag}</span>
-                      {isActive && <span className="text-xs leading-none">&times;</span>}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Search Box */}
-              <div className="relative w-full md:w-80">
-                <Search className="w-4 h-4 text-[var(--text-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="blog-search"
-                  type="text"
-                  placeholder="Search articles & topics..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-9 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)] transition-colors"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] hover:text-[var(--text)] p-0.5"
-                    aria-label="Clear search"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {selectedTag && (
-              <div className="flex items-center gap-2 pt-1 text-xs font-mono text-[var(--text-muted)]">
-                <span>Filtering by:</span>
-                <span className="text-[var(--accent-bright)] font-medium">#{selectedTag}</span>
-                <button
-                  onClick={() => setSelectedTag(null)}
-                  className="text-[var(--text)] hover:underline ml-1 cursor-pointer"
-                >
-                  Clear filter
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Loading State */}
-          {loading ? (
-            <div className="py-20 text-center font-mono text-xs text-[var(--text-muted)]">
-              Loading technical articles...
-            </div>
-          ) : posts.length === 0 ? (
-            <div className="py-20 px-6 text-center space-y-6 max-w-2xl mx-auto">
-              <div className="w-10 h-10 flex items-center justify-center text-[var(--accent-bright)] mx-auto">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-xl font-semibold text-[var(--text)]">No Articles Published Yet</h3>
-                <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto leading-relaxed">
-                  Our systems engineering team is authoring articles on bare-metal automation, storage clusters, and high-throughput networking.
-                </p>
-              </div>
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                <LocaleLink
-                  to="https://docs.vaultscope.de"
-                  className="px-4 py-2 border border-[var(--line)] text-xs font-mono text-[var(--text)] hover:border-[var(--accent-bright)] transition-colors"
-                >
-                  Explore Documentation
-                </LocaleLink>
-              </div>
-            </div>
-          ) : filteredPosts.length === 0 ? (
-            <div className="py-20 px-6 text-center space-y-4">
-              <BookOpen className="w-6 h-6 text-[var(--text-faint)] mx-auto" />
-              <div className="space-y-1">
-                <h3 className="text-lg font-semibold text-[var(--text)]">No matching articles found</h3>
-                <p className="text-xs text-[var(--text-muted)] font-mono">
-                  No published stories matched {searchQuery ? `"${searchQuery}"` : selectedTag ? `tag #${selectedTag}` : 'the selected criteria'}.
-                </p>
-              </div>
-              <button
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedTag(null);
-                }}
-                className="px-4 py-2 border border-[var(--line)] text-xs font-mono hover:border-[var(--accent-bright)] transition-colors cursor-pointer"
-              >
-                Reset all filters
+      <Section>
+        {posts.length > 0 && (
+          <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
+            <div className="s-chips flex-1 min-w-[min(100%,420px)]" role="group" aria-label={isDe ? 'Themen' : 'Topics'}>
+              <button type="button" className="s-chip" aria-pressed={selectedTag === null} onClick={() => setSelectedTag(null)}>
+                {isDe ? 'Alle Artikel' : 'All articles'}
               </button>
+              {availableTags.map((tag) => (
+                <button key={tag} type="button" className="s-chip" aria-pressed={selectedTag === tag} onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}>
+                  #{tag}
+                </button>
+              ))}
             </div>
-          ) : (
-            <div className="space-y-12">
-              {/* Featured Article */}
-              {featuredPost && (() => {
-                const safeFeaturedImageUrl = sanitizeSafeUrl(featuredPost.image_url, true);
-                return (
-                <div className="py-8 group">
-                  <div className="grid md:grid-cols-12 gap-8 lg:gap-12 items-center">
-                    <div className="md:col-span-6 relative rounded-lg overflow-hidden bg-[var(--bg-elevated)] border border-[var(--line)] flex items-center justify-center">
-                      {safeFeaturedImageUrl ? (
-                        <img
-                          src={safeFeaturedImageUrl}
-                          alt={featuredPost.title}
-                          className="w-full h-auto max-h-[360px] object-contain block"
-                        />
-                      ) : (
-                        <div className="w-full aspect-[16/10]">
-                          <ArticleCoverFallback title={featuredPost.title} tags={featuredPost.tags} />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="md:col-span-6 flex flex-col justify-between space-y-6">
-                      <div className="space-y-4">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span className="text-xs font-mono text-[var(--accent-bright)]">Featured Dispatch</span>
-                          <span className="text-xs font-mono text-[var(--text-muted)] flex items-center gap-1.5 tabular-nums">
-                            <Clock className="w-3.5 h-3.5 text-[var(--text-faint)]" />
-                            {calculateReadingTime(featuredPost.content)} min read
-                          </span>
-                          <span className="text-xs font-mono text-[var(--text-muted)] flex items-center gap-1.5 tabular-nums">
-                            <Calendar className="w-3.5 h-3.5 text-[var(--text-faint)]" />
-                            {new Date(featuredPost.published_at).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
-                            })}
-                          </span>
-                        </div>
-
-                        <LocaleLink to={`/resources/blog/${encodeURIComponent(featuredPost.slug)}`}>
-                          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors leading-snug">
-                            {featuredPost.title}
-                          </h2>
-                        </LocaleLink>
-
-                        <p className="text-sm text-[var(--text-muted)] leading-relaxed line-clamp-3">
-                          {featuredPost.excerpt || summarizeMarkdownExcerpt(featuredPost.content, 240)}
-                        </p>
-
-                        {featuredPost.tags && featuredPost.tags.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            {featuredPost.tags.map((tag) => (
-                              <button
-                                key={tag}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  setSelectedTag(selectedTag === tag ? null : tag);
-                                }}
-                                className="text-xs font-mono text-[var(--text-muted)] hover:text-[var(--accent-bright)] transition-colors cursor-pointer"
-                              >
-                                #{tag}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                          <span className="text-xs font-semibold block text-[var(--text)]">
-                            {featuredPost.author?.name ||
-                              featuredPost.author_name ||
-                              (featuredPost.author_username ? `@${featuredPost.author_username}` : 'VaultScope Team')}
-                          </span>
-                          <span className="text-xs text-[var(--text-faint)] font-mono">
-                            {featuredPost.author?.role ||
-                              (featuredPost.author_username
-                                ? `Published by @${featuredPost.author_username}`
-                                : 'VaultScope Author')}
-                          </span>
-                        </div>
-
-                        <LocaleLink
-                          to={`/resources/blog/${encodeURIComponent(featuredPost.slug)}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[var(--accent-bright)] hover:underline group/link"
-                        >
-                          <span>Read full article</span>
-                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/link:translate-x-1" />
-                        </LocaleLink>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                );
-              })()}
-
-              {/* Grid of Remaining Articles */}
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 not-prose">
-                {gridPosts.map((post) => {
-                  const readTime = calculateReadingTime(post.content);
-                  const safePostImageUrl = sanitizeSafeUrl(post.image_url, true);
-
-                  return (
-                    <article
-                      key={post.id}
-                      className="pt-2 transition-colors flex flex-col justify-between group overflow-hidden"
-                    >
-                      <div className="relative aspect-[16/9] w-full rounded-lg overflow-hidden bg-[var(--bg-elevated)] border border-[var(--line)] mb-5 flex items-center justify-center">
-                        {safePostImageUrl ? (
-                          <img src={safePostImageUrl} alt={post.title} className="w-full h-full object-contain" />
-                        ) : (
-                          <ArticleCoverFallback title={post.title} tags={post.tags} />
-                        )}
-                      </div>
-
-                      <div className="flex-1 flex flex-col justify-between space-y-4">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] tabular-nums">
-                            <span className="flex items-center gap-1">
-                              <Calendar className="w-3 h-3 text-[var(--text-faint)]" />
-                              {new Date(post.published_at).toLocaleDateString('en-US', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
-                              })}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-[var(--text-faint)]" />
-                              {readTime} min read
-                            </span>
-                          </div>
-
-                          <LocaleLink to={`/resources/blog/${encodeURIComponent(post.slug)}`} className="block">
-                            <h3 className="text-base font-semibold text-[var(--text)] group-hover:text-[var(--accent-bright)] transition-colors leading-snug line-clamp-2">
-                              {post.title}
-                            </h3>
-                          </LocaleLink>
-
-                          <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3">
-                            {post.excerpt || summarizeMarkdownExcerpt(post.content, 160)}
-                          </p>
-
-                          {post.tags && post.tags.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-2 pt-1">
-                              {post.tags.map((tag) => (
-                                <button
-                                  key={tag}
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    setSelectedTag(selectedTag === tag ? null : tag);
-                                  }}
-                                  className="text-xs font-mono text-[var(--text-muted)] hover:text-[var(--accent-bright)] transition-colors cursor-pointer"
-                                >
-                                  #{tag}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="pt-4 flex items-center justify-between text-xs">
-                          <span className="text-xs font-mono text-[var(--text-muted)] truncate max-w-[140px]">
-                            {post.author?.name ||
-                              post.author_name ||
-                              (post.author_username ? `@${post.author_username}` : 'VaultScope Team')}
-                          </span>
-
-                          <LocaleLink
-                            to={`/resources/blog/${encodeURIComponent(post.slug)}`}
-                            className="text-[var(--accent-bright)] hover:underline flex items-center gap-1 font-medium font-mono text-xs group/link"
-                          >
-                            <span>Read</span>
-                            <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
-                          </LocaleLink>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Bottom SRE & Status Banner */}
-          <div className="mt-20 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-1.5">
-              <h3 className="text-base font-semibold text-[var(--text)]">
-                Transparent Infrastructure &amp; SRE Dispatches
-              </h3>
-              <p className="text-xs text-[var(--text-muted)] max-w-xl leading-relaxed">
-                Post-mortems and architecture updates are published transparently whenever network or datacenter events occur. Subscribe to status dispatches or inspect real-time metrics.
-              </p>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <LocaleLink
-                to="https://docs.vaultscope.de"
-                className="px-4 py-2 border border-[var(--line)] text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--accent-bright)] transition-colors"
-              >
-                Docs
-              </LocaleLink>
-              <a
-                href="https://status.vaultscope.de/status/vs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 bg-[var(--accent)] text-white font-mono text-xs font-medium hover:bg-[var(--accent-bright)] transition-colors"
-              >
-                Live Status Portal &rarr;
-              </a>
-            </div>
+            <Search
+              id="blog-search"
+              label={isDe ? 'Artikel und Themen suchen' : 'Search articles & topics'}
+              value={searchQuery}
+              onChange={setSearchQuery}
+              clear={isDe ? 'Suche leeren' : 'Clear search'}
+            />
           </div>
-        </div>
-      </div>
+        )}
+
+        {loading ? (
+          <Notice text={isDe ? 'Artikel werden geladen …' : 'Loading articles…'} />
+        ) : posts.length === 0 ? (
+          <Notice text={isDe ? 'Noch keine Artikel veröffentlicht. Anleitungen finden Sie in der Dokumentation.' : 'No articles published yet. You can find how-tos in the documentation.'}>
+            <Btn small soft href="https://docs.vaultscope.de">{isDe ? 'Dokumentation' : 'Documentation'}</Btn>
+          </Notice>
+        ) : filteredPosts.length === 0 ? (
+          <Notice
+            text={isDe ? 'Kein Artikel passt zu Suche und Thema.' : 'No article matches this search and topic.'}
+            retry={{ label: isDe ? 'Filter zurücksetzen' : 'Reset filters', onClick: reset }}
+          />
+        ) : (
+          <>
+            {featuredPost && (
+              <article className="s-first mb-12">
+                <To href={href(featuredPost)}><Cover post={featuredPost} /></To>
+                <div>
+                  {meta(featuredPost)}
+                  <h2 className="text-[clamp(26px,2.8vw,36px)] font-semibold leading-[1.12] tracking-[-0.03em] mt-2">
+                    <To href={href(featuredPost)}>{featuredPost.title}</To>
+                  </h2>
+                  <p className="s-lead line-clamp-4">{featuredPost.excerpt || summarizeMarkdownExcerpt(featuredPost.content, 240)}</p>
+                  {tagsOf(featuredPost)}
+                  <div className="s-btns"><Btn href={href(featuredPost)}>{isDe ? 'Artikel lesen' : 'Read article'}</Btn></div>
+                </div>
+              </article>
+            )}
+            <div className="s-cols !gap-y-10" style={{ '--col': '320px' } as React.CSSProperties}>
+              {gridPosts.map((post) => (
+                <article key={post.id} className="max-w-[440px]">
+                  <To href={href(post)}><Cover post={post} /></To>
+                  <div className="mt-4">{meta(post)}</div>
+                  <h3 className="mt-1"><To className="hover:underline underline-offset-4 decoration-2" href={href(post)}>{post.title}</To></h3>
+                  <p className="line-clamp-3">{post.excerpt || summarizeMarkdownExcerpt(post.content, 160)}</p>
+                  {tagsOf(post)}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+      </Section>
+
+      <Section>
+        <Band
+          title={isDe ? 'Störungen und Wartungen' : 'Incidents and maintenance'}
+          text={isDe ? 'Den aktuellen Zustand aller Dienste sehen Sie auf der Statusseite.' : 'The status page shows the current state of all services.'}
+        >
+          <Btn soft href="https://docs.vaultscope.de">{isDe ? 'Dokumentation' : 'Documentation'}</Btn>
+          <Btn href="https://status.vaultscope.de/status/vs">{isDe ? 'Statusseite' : 'Status page'}</Btn>
+        </Band>
+      </Section>
     </>
   );
 }

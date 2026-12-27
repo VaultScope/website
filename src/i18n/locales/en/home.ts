@@ -1,124 +1,102 @@
 /**
- * Landing page copy. One idea carries the page: a line between what the customer controls (`yours`)
- * and what VaultScope takes care of (`ours`), drawn at a different height for every product. Headings
- * name the category they open; details belong on the product pages and in the docs.
+ * Landing page copy, and the parts of it that product pages share: the app and game picker
+ * (`stage`), domains, the server list and prices. Headings name what they open; details belong on
+ * the product pages and in the docs.
  */
 export const home = {
   seo: {
-    title: 'VaultScope | Dedicated servers, app hosting and storage',
+    title: 'VaultScope | One-Click Deploy and dedicated servers',
     description:
-      'Dedicated servers, app hosting, game servers and SFTP storage by the month, and managed infrastructure for companies. See for each product what you control and what we take care of.',
+      'Apps and game servers with one click, each in its own container and on its own address. Dedicated servers, domains and SFTP storage by the month, and managed infrastructure for companies.',
   },
   hero: {
-    yours: 'Run it yourself.',
-    ours: 'Or let us run it.',
-    intro: 'Hosting for homelabs, developers and companies. You choose how much of it you run yourself.',
-    plans: 'See plans and prices',
-    contact: 'Talk to us',
-  },
-  line: {
-    title: 'Products and prices',
-    groups: ['Servers', 'Apps and games', 'Storage', 'Managed'],
-    yours: 'In your hands',
-    ours: 'In ours',
-  },
-  products: {
-    dedicated: {
-      name: 'Dedicated servers',
-      short: 'Dedicated servers',
-      lead: 'A physical server for you alone, down to the BIOS.',
-      yours: 'BIOS, operating system, software, data',
-      ours: 'Power, cooling, network',
-    },
-    vps: {
-      name: 'Cloud VPS',
-      short: 'Cloud VPS',
-      lead: 'A virtual server with root access. It can’t be ordered yet.',
-      yours: 'Operating system, software, data',
-      ours: 'Host, network',
-    },
-    apps: {
-      name: 'Apps',
-      short: 'Apps',
-      lead: 'Ready-made software or your own code, each in its own container.',
-      yours: 'App settings, data',
-      ours: 'HTTPS, operating system, server',
-    },
-    games: {
-      name: 'Game servers',
-      short: 'Game servers',
-      lead: 'A private server with console, mods and backups.',
-      yours: 'World, mods, settings',
-      ours: 'Address, operating system, server',
-    },
-    storage: {
-      name: 'SFTP storage',
-      short: 'SFTP storage',
-      lead: 'Space for backups and files, over SFTP or in the browser.',
-      yours: 'Files',
-      ours: 'Server, disks, access',
-    },
-    managed: {
-      name: 'Managed infrastructure',
-      short: 'Infrastructure',
-      lead: 'We plan, set up and run your infrastructure.',
-      yours: 'Data',
-      ours: 'Architecture, setup, operation',
-    },
+    title: ['Deploy in one click.', 'Or rent the whole server.'],
+    text: 'Apps, game servers and dedicated servers, by the month. Cancel in the dashboard.',
+    alt: 'An aisle between dark server racks',
+    ocd: 'One-Click Deploy',
+    dedicated: 'Dedicated servers',
   },
   buy: {
     from: 'from {price}',
-    soon: 'in preparation',
-    onRequest: 'on request',
     perMonth: 'a month',
-    smallest: 'Smallest size: {cpu}\u00a0vCPU, {memory}\u00a0RAM, {disk}\u00a0disk',
+    soldOut: 'sold out',
+    size: '{cpu}\u00a0vCPU, {memory}\u00a0RAM and {disk}\u00a0storage.',
     taxFree: 'No VAT (§ 19 UStG). Cancel any month.',
     taxIncluded: 'Includes {rate}% VAT. Cancel any month.',
-    loading: 'Loading plans…',
-    failed: 'The current plans couldn’t be loaded.',
+    loading: 'Loading prices…',
+    failed: 'The current prices couldn’t be loaded.',
     retry: 'Try again',
     empty: 'Nothing is listed here right now.',
-    more: 'All details',
+  },
+  stage: {
+    title: 'One-Click Deploy',
+    text: 'Apps and game servers on one platform, each in its own container and on its own address.',
+    question: 'What do you want to run?',
+    apps: 'Apps',
+    games: 'Game servers',
+    allApps: 'All apps and plans',
+    allGames: 'All games and plans',
+    price: '{name}, from {price} a month',
+    deploy: 'Deploy this app',
+    order: 'Order this server',
+    appsAlt: 'Close view of code on a dark screen',
+    gamesAlt: 'A row of fans in an open server',
+    app: {
+      nodejs: { name: 'Your own code', tag: 'Any runtime', text: 'Node.js, Python, Go, Java, Deno, Bun, Rust or your own Docker image.' },
+      forgejo: { name: 'Forgejo', tag: 'Git', text: 'Repositories, issues and pull requests on your own Git server.' },
+      'uptime-kuma': { name: 'Uptime Kuma', tag: 'Monitoring', text: 'Checks whether your sites are up and gives you a status page.' },
+      filebrowser: { name: 'FileBrowser', tag: 'Files', text: 'Upload, open and share files in the browser.' },
+      pocketbase: { name: 'PocketBase', tag: 'Backend', text: 'A database, sign-in and file storage in one small backend.' },
+      ntfy: { name: 'ntfy', tag: 'Notifications', text: 'Sends notifications to your phone from any script.' },
+    },
+    game: {
+      minecraft: 'Vanilla, Paper, Purpur or Fabric. Forge, NeoForge and Modrinth packs need 4\u00a0GB, FTB packs 6\u00a0GB.',
+      fivem: 'With txAdmin. You need your own free Cfx.re licence key.',
+      palworld: 'Crossplay between Steam, Xbox, PS5 and Mac.',
+      rust: 'Vanilla, or with Oxide or Carbon for plugins.',
+      satisfactory: 'For up to 4 players by default.',
+    },
+  },
+  domains: {
+    title: 'Domains',
+    text: 'For your apps and game servers.',
+    alt: 'Network cables plugged into a patch panel',
+    question: 'Which address?',
+    free: 'Included',
+    own: 'Your own domain',
+    facts: {
+      free: [
+        ['Price', 'Included. One address for every app and game server.'],
+        ['Name', 'Starts with an automatic name. Swap it for any free one.'],
+        ['HTTPS', 'Apps get a certificate that renews itself.'],
+      ],
+      own: [
+        ['Price', '€1.99 a month for your whole account, not per service.'],
+        ['Domains', 'As many of your own as you like, for apps and game servers.'],
+        ['Extra', 'Five more vaultscope.dev addresses.'],
+      ],
+    },
   },
   dedicated: {
-    choose: 'Server',
-    order: 'Configure this server',
-    ready: 'ready in up to 7\u00a0business days',
-    preorder: 'pre-order, ready in up to 2\u00a0weeks',
+    title: 'Dedicated servers',
+    text: 'A physical server for you alone, down to the BIOS. Ready in up to 7\u00a0business days.',
+    alt: 'Servers and purple network cables in a rack',
+    all: 'See all servers',
+    ask: 'Ask us',
+    memory: '{size} RAM',
+    configure: 'Configure',
+    notify: 'Get an email',
+    ready: 'up to 7\u00a0business days',
+    preorder: 'pre-order, up to 2\u00a0weeks',
   },
-  vps: {
-    detail: 'Sizes and prices will be published at launch.',
-    news: 'We announce the start in our newsletter.',
-  },
-  apps: {
-    choose: 'App',
-    order: 'Deploy {app}',
-    all: 'All {count} apps',
-    shelves: ['Developer tools', 'Databases', 'Your own code', 'Monitoring and web'],
-  },
-  games: {
-    choose: 'Game',
-    order: 'Order a {game} server',
-  },
-  storage: {
-    choose: 'Size',
-    order: 'Order {size}',
-    per100: '{price} per 100\u00a0GB',
-  },
-  managed: {
-    detail: 'Scope and price are agreed per project.',
-    order: 'Describe your project',
-    more: 'What’s included',
-    steps: [
-      ['Discovery', 'What you need'],
-      ['Architecture', 'How it’s built'],
-      ['Deployment', 'Set up and hardened'],
-      ['Operations', 'Monitored around the clock'],
-    ],
+  more: {
+    title: 'More from VaultScope',
+    storage: { name: 'SFTP storage', text: 'Space for backups and files, over SFTP or in the browser.', alt: 'Rows of drives in a storage server' },
+    vps: { name: 'Cloud VPS', text: 'A virtual server with root access. It can’t be ordered yet.', alt: 'Memory modules and a heat sink inside a server', price: 'in preparation' },
+    managed: { name: 'Managed infrastructure', text: 'We plan, set up and run your infrastructure.', alt: 'The front of a server with its drive bays', price: 'on request' },
   },
   developers: {
-    title: 'For homelabs and developers',
-    text: 'Run everything yourself: in the browser, by script or with an AI assistant.',
+    title: 'Manage your services',
     tabs: 'Ways to manage your services',
     dashboard: 'Dashboard',
     dashboardAlt: 'Overview page of the customer dashboard with services, their status and the monthly cost',
@@ -136,40 +114,20 @@ export const home = {
     copied: 'Copied',
   },
   companies: {
-    title: 'For companies',
-    text: 'Run it yourselves, or let us plan, set up and operate it for you.',
-    items: [
-      ['Legal', 'A data processing agreement under Art.\u00a028 GDPR, published in full.'],
-      ['Finance', 'PDF invoices to every address you confirm, due in 14\u00a0days.'],
-      ['IT', 'Two-factor sign-in, an activity log and a public status page.'],
-    ],
+    title: 'Companies',
+    text: 'Data processing agreement under Art.\u00a028 GDPR, PDF invoices due in 14\u00a0days, two-factor sign-in and an activity log.',
     contact: 'Talk to us',
     dpa: 'Read the DPA',
   },
   faq: {
     title: 'Before you order',
-    topics: [
-      {
-        name: 'Ordering',
-        items: [
-          ['Who can order?', 'Private customers and companies in the 27 EU member states. Companies can add their VAT ID when they register or later.'],
-          ['How long until it’s ready?', 'Apps and game servers usually take a few minutes, large modpacks and Rust 10 to 20. Dedicated servers take up to 7 business days, pre-orders up to 2 weeks.'],
-        ],
-      },
-      {
-        name: 'Payment',
-        items: [
-          ['How do I pay for the next month?', 'You get an invoice that is due in 14 days and pay it in the dashboard. Nothing is charged automatically.'],
-          ['Can I cancel at any time?', 'Yes, in the dashboard. The service keeps running until the period you paid for ends, and you can undo the cancellation until then.'],
-        ],
-      },
-      {
-        name: 'Your data',
-        items: [
-          ['Are backups included?', 'Game servers come with 3 backup slots. For everything else, plan your own backups. Storage is one place to keep them.'],
-          ['Can I take my app elsewhere?', 'Yes. Download it as a Compose project with its variables and a restore script, and copy its files over SFTP. You don’t need a ticket for that.'],
-        ],
-      },
+    items: [
+      ['Who can order?', 'Private customers and companies in the 27 EU member states. Companies can add their VAT ID when they register or later.'],
+      ['How long until it’s ready?', 'Apps and game servers usually take a few minutes, large modpacks and Rust 10 to 20. Dedicated servers take up to 7 business days, pre-orders up to 2 weeks.'],
+      ['How do I pay for the next month?', 'You get an invoice that is due in 14 days and pay it in the dashboard. Nothing is charged automatically.'],
+      ['Can I cancel at any time?', 'Yes, in the dashboard. The service keeps running until the period you paid for ends, and you can undo the cancellation until then.'],
+      ['Are backups included?', 'Game servers come with 3 backup slots. For everything else, plan your own backups. Storage is one place to keep them.'],
+      ['Can I take my app elsewhere?', 'Yes. Download it as a Compose project with its variables and a restore script, and copy its files over SFTP. You don’t need a ticket for that.'],
     ],
     more: 'More answers in the knowledgebase',
   },

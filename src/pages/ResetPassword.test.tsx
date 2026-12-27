@@ -54,7 +54,7 @@ describe('ResetPassword', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('changed'));
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ token, new_password: 'new-password-1' });
-    expect(screen.getByRole('button', { name: 'Back to sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to sign in' })).toBeInTheDocument();
   });
 
   it('explains an expired link', async () => {
@@ -64,5 +64,8 @@ describe('ResetPassword', () => {
     fireEvent.change(screen.getByLabelText('Repeat password'), { target: { value: 'new-password-1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('expired');
+    fireEvent.click(screen.getByRole('button', { name: 'Request a new link' }));
+    expect(await screen.findByLabelText('Email address')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

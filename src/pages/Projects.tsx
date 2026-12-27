@@ -68,7 +68,6 @@ export const Projects = () => {
       <PageHero
         title="Software from the VaultScope ecosystem."
         description="Projects developed and operated by VaultScope — running on VaultScope's own infrastructure."
-        align="left"
       />
 
       <section className="py-20 lg:py-28">

@@ -1,0 +1,51 @@
+import type { Translations } from '../en';
+
+export const oneClick: Translations['oneClick'] = {
+  title: 'Docker- & App-Hosting in Deutschland',
+  metaDescription:
+    'Apps wie Forgejo, PostgreSQL oder Ihr eigenes Docker-Image mit einem Klick bereitstellen, jede im eigenen Container und unter eigener Adresse. Monatliche Tarife, HTTPS inklusive.',
+  plans: 'Tarife',
+  plansText: 'Für Apps. Sie unterscheiden sich nur in der Größe; eine Adresse mit HTTPS ist immer dabei.',
+  gamePlans: 'Tarife für Gameserver',
+  empty: 'Aktuell sind keine App-Tarife gelistet.',
+  deploy: 'Bereitstellen',
+  storage: '{disk}\u00a0GB Speicherplatz',
+  tiers: {
+    starter: 'Kleine Apps wie Forgejo, Uptime Kuma oder PocketBase',
+    standard: 'Datenbanken wie PostgreSQL und MariaDB sowie größere Web-Apps',
+    pro: 'Stacks aus mehreren Containern und Apps mit mehr Speicherbedarf',
+  },
+  apps: 'Apps',
+  appsText: 'Der Preis gilt für den kleinsten Tarif, auf dem die App getestet wurde. Sie können auch Ihr eigenes Docker-Image oder eine Compose-Datei bereitstellen.',
+  search: 'Apps suchen',
+  category: 'Kategorie',
+  allCategories: 'Alle Kategorien',
+  tier: 'Kleinster Tarif',
+  allTiers: 'Alle Tarife',
+  fromTier: 'ab {tier}',
+  version: 'Version {version}',
+  newest: 'Immer die neueste Version',
+  source: 'Quellcode',
+  loading: 'Apps werden geladen…',
+  failed: 'Die App-Liste konnte nicht geladen werden.',
+  none: 'Keine App passt zu diesen Filtern.',
+  reset: 'Filter zurücksetzen',
+  license:
+    'Die Namen gehören ihren jeweiligen Urhebern. Bei AGPLv3-Software ist der unveränderte Quellcode oben verlinkt. Nodvard Deck: beruht auf Nodvard Deck, entwickelt von Nico Benks; Betrieb und Kundenbetreuung liegen allein bei VaultScope. Lizenz: PolyForm Noncommercial 1.0.0, gehostet mit Erlaubnis von Nodvard.',
+  included: 'Wie Ihre Apps laufen',
+  facts: [
+    { title: 'Getrennte Container', text: 'Jede App hat eigene Grenzen für CPU, Arbeitsspeicher und Speicherplatz und läuft ohne Root-Rechte.' },
+    { title: 'Privates Netzwerk', text: 'Apps in einem Stack erreichen sich über ein privates Netzwerk, sonst niemand.' },
+    { title: 'Dauerhafter Speicher', text: 'Datenbanken und Dateien bleiben bei Neustarts und Updates auf ihrem Volume.' },
+    { title: 'Zum Mitnehmen', text: 'Laden Sie das Compose-Projekt mit Variablen und Restore-Skript herunter und starten Sie es auf jedem Linux-Server.' },
+  ],
+  faq: [
+    ['Wie lange dauert die Einrichtung?', 'Meist wenige Minuten nach der Zahlung.'],
+    ['Was kostet es außer dem Tarif?', 'Nichts. Es gibt keine Einrichtungsgebühr und keine Kosten pro Gigabyte Traffic. Eigene Domains sind optional, für 1,99 € im Monat pro Konto.'],
+    ['Laufen Gameserver auf derselben Plattform?', 'Ja. Sie nutzen dasselbe Dashboard und die gleiche Art von Adresse wie Apps.'],
+    ['Teile ich mir den Prozessor?', 'Ja. CPU und Arbeitsspeicher kommen von Servern, die sich mehrere Kunden teilen, das hält den Preis niedrig. Wenn Sie eine Maschine ganz für sich brauchen, mieten Sie einen dedizierten Server.'],
+    ['Kann ich mit meiner App umziehen?', 'Ja. Laden Sie sie als Compose-Projekt mit Variablen und Restore-Skript herunter. Dafür brauchen Sie kein Ticket.'],
+  ],
+  suggest: 'Fehlt eine App?',
+  suggestText: 'Schlagen Sie ein Open-Source-Projekt vor, gern auch Ihr eigenes.',
+};

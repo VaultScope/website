@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { Footer } from './Shared';
 import { renderWithI18n } from '../test/utils';
 
@@ -25,5 +25,13 @@ describe('Footer social media icon links', () => {
     expect(screen.queryByRole('heading', { name: /Products/i })).toBeNull();
     expect(screen.getByRole('link', { name: /VaultScope OCD/i })).toHaveAttribute('href', '/deploy/');
     expect(screen.getByRole('link', { name: /Open Source/i })).toHaveAttribute('href', '/company/open-source/');
+  });
+
+  it('sorts every link into one of five groups, the legal ones and the cookie settings too', () => {
+    renderWithI18n(<Footer />);
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Hosting', 'Support', 'Community', 'Company', 'Legal']);
+    const legal = within(screen.getByRole('heading', { name: 'Legal' }).parentElement!);
+    expect(legal.getAllByRole('link')).toHaveLength(7);
+    expect(legal.getByRole('button', { name: 'Cookie Settings' })).toBeInTheDocument();
   });
 });

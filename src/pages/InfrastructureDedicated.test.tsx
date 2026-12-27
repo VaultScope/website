@@ -72,10 +72,10 @@ describe('InfrastructureDedicated', () => {
     );
 
     await waitFor(() => {
-      expect(container.textContent).toContain('VS-Metal-EPYC');
+      expect(container.textContent).toContain('AMD EPYC 7443P');
     });
 
-    const tableText = container.querySelector('table')?.textContent ?? '';
+    const tableText = container.textContent ?? '';
     expect(tableText).toContain('€100.00');
     expect(tableText).toContain('§ 19 UStG');
     expect(tableText).not.toContain('€€');

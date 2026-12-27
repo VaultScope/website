@@ -1,88 +1,50 @@
-import { Outlet, NavLink } from 'react-router-dom';
-import { useLocalePath } from '../../i18n/context';
+import { NavLink, Outlet } from 'react-router-dom';
+import { useLanguage } from '../../i18n';
+import { PageHero } from '../../components/Shared';
 
 export function ReportLayout() {
-  const lp = useLocalePath();
+  const { locale, localePath } = useLanguage();
+  const isDe = locale === 'de';
+  const pages = [
+    ['/report/abuse', isDe ? 'Missbrauch' : 'Abuse'],
+    ['/report/dmca', isDe ? 'Urheberrecht (DMCA)' : 'DMCA Takedown'],
+    ['/report/other', isDe ? 'Etwas anderes' : 'Other Issue'],
+  ];
 
   return (
-    <div className="vs-container pt-14 lg:pt-20 pb-24">
-      <div className="mb-10 border-b border-[var(--line)] pb-6 space-y-2.5">
-        <h1 className="text-display-m font-semibold tracking-tight text-[var(--fg)]">Report an Issue</h1>
-        <p className="text-body-m text-[var(--fg-secondary)] max-w-2xl">
-          Please select the appropriate category below to submit a structured report for our abuse and compliance team at{' '}
-          <a href="mailto:info@vaultscope.de" className="vs-link font-medium">
-            info@vaultscope.de
-          </a>.
-        </p>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <aside className="lg:col-span-4 lg:border-r lg:border-[var(--line)] lg:pr-8 space-y-8">
-          <nav
-            aria-label="Report categories"
-            className="flex flex-col border-t border-b border-[var(--line)] divide-y divide-[var(--line)]"
-          >
-            <NavLink
-              to={lp('/report/abuse')}
-              className={({ isActive }) =>
-                `py-3 text-sm transition-colors ${
-                  isActive
-                    ? 'text-[var(--link)] font-semibold pl-3 border-l-2 border-[var(--link)]'
-                    : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
-                }`
-              }
-            >
-              Abuse
-            </NavLink>
-            <NavLink
-              to={lp('/report/dmca')}
-              className={({ isActive }) =>
-                `py-3 text-sm transition-colors ${
-                  isActive
-                    ? 'text-[var(--link)] font-semibold pl-3 border-l-2 border-[var(--link)]'
-                    : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
-                }`
-              }
-            >
-              DMCA Takedown
-            </NavLink>
-            <NavLink
-              to={lp('/report/other')}
-              className={({ isActive }) =>
-                `py-3 text-sm transition-colors ${
-                  isActive
-                    ? 'text-[var(--link)] font-semibold pl-3 border-l-2 border-[var(--link)]'
-                    : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
-                }`
-              }
-            >
-              Other Issue
-            </NavLink>
-          </nav>
-
-          <div className="space-y-3">
-            <div className="text-[13px] font-semibold text-[var(--fg)]">
-              Compliance &amp; Response Protocol
-            </div>
-            <dl className="space-y-2.5 text-[13px]">
-              <div className="flex justify-between gap-4 border-b border-[var(--line)] pb-2">
-                <dt className="text-[var(--fg-secondary)]">Abuse Desk</dt>
-                <dd className="text-[var(--fg)]">info@vaultscope.de</dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-[var(--line)] pb-2">
-                <dt className="text-[var(--fg-secondary)]">Jurisdiction</dt>
-                <dd className="text-[var(--fg)]">Germany (EU / GDPR)</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-[var(--fg-secondary)]">Required Evidence</dt>
-                <dd className="text-[var(--fg)]">UTC Timestamps + IP/URL</dd>
-              </div>
+    <>
+      <PageHero
+        title={isDe ? 'Etwas melden' : 'Report an Issue'}
+        description={
+          isDe
+            ? 'Wählen Sie die passende Kategorie. Ihre Meldung geht an unser Abuse- und Compliance-Team.'
+            : 'Please select the appropriate category. Your report goes to our abuse and compliance team.'
+        }
+      />
+      <section className="s-sec !mt-8">
+        <div className="vs-container grid lg:grid-cols-[290px_minmax(0,1fr)] gap-x-14 gap-y-6 items-start">
+          <aside className="lg:sticky lg:top-[92px]">
+            <nav aria-label={isDe ? 'Kategorien' : 'Report categories'} className="flex flex-wrap lg:grid gap-1.5">
+              {pages.map(([href, name]) => (
+                <NavLink key={href} to={localePath(href)} className="s-chip !min-h-[46px] !px-5 flex items-center">{name}</NavLink>
+              ))}
+            </nav>
+            <dl className="s-note mt-5 px-5 grid gap-2">
+              {[
+                [isDe ? 'Zuständig' : 'Abuse desk', 'info@vaultscope.de'],
+                [isDe ? 'Rechtsraum' : 'Jurisdiction', isDe ? 'Deutschland (EU / DSGVO)' : 'Germany (EU / GDPR)'],
+                [isDe ? 'Nötige Nachweise' : 'Evidence we need', isDe ? 'UTC-Zeitstempel und IP oder URL' : 'UTC timestamps and IP or URL'],
+              ].map(([term, value]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd className="text-[var(--fg)]">{value.includes('@') ? <a href={`mailto:${value}`} className="hover:underline underline-offset-4">{value}</a> : value}</dd>
+                </div>
+              ))}
             </dl>
-          </div>
-        </aside>
-        <div className="lg:col-span-8">
+          </aside>
           <Outlet />
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

@@ -9,7 +9,11 @@
   },
   "authentication": {
     "publicTools": "none",
-    "customerTools": "Authorization: Bearer <VaultScope API key> (vs_live_...). Permissions and channels are set per key under Dashboard > API keys."
+    "customerTools": "Sign in with the client (OAuth 2.1), or send Authorization: Bearer <VaultScope API key> (vs_live_...). The customer chooses the permissions; keys are made under Dashboard > API keys.",
+    "signIn": {
+      "type": "oauth2",
+      "authorizationServer": "https://vaultscope.de"
+    }
   },
   "tools": [
     "vaultscope_list_products",

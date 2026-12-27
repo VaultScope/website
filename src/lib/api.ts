@@ -1,3 +1,4 @@
+import { language } from '../i18n/pair';
 import { clearAuthStorage, sanitizeRedirectPath } from './auth';
 
 function resolveApiBase(): string {
@@ -111,12 +112,12 @@ class ApiClient {
     if (res.status === 401) {
       clearAuthStorage();
       if (typeof window !== 'undefined' && !path.startsWith('/storefront/auth/')) {
-        const isDe = window.location.pathname === '/de' || window.location.pathname.startsWith('/de/');
+        // The dashboard's address doesn't tell the language, so the reader's counts.
+        const isDe = language() === 'de';
         const loginBase = isDe ? '/de/login' : '/login';
-        const defaultDashboard = isDe ? '/de/dashboard' : '/dashboard';
         const currentTarget = sanitizeRedirectPath(
           window.location.pathname + window.location.search,
-          defaultDashboard,
+          '/dashboard',
         );
         if (!window.location.pathname.endsWith('/login')) {
           window.location.href = `${loginBase}?redirect=${encodeURIComponent(currentTarget)}`;

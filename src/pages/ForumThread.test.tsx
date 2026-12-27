@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ForumThread } from './ForumThread';
@@ -25,6 +26,11 @@ const testThread = {
     },
   ],
 };
+
+/** A signed-in customer, as the sign-in page stores them. */
+function signIn(username = 'sysadmin_mark') {
+  localStorage.setItem('vs_claims', JSON.stringify({ sub: '1', email: 'mark@example.com', role: 'customer', audience: 'storefront', iat: 0, exp: Date.now() / 1000 + 3600, username }));
+}
 
 function renderComponent(threadId = 'bgp-peering-setup') {
   return render(
@@ -73,5 +79,19 @@ describe('ForumThread', () => {
     renderComponent();
     const links = screen.getAllByRole('link');
     expect(links.length).toBeGreaterThan(0);
+  });
+
+  it('asks signed-out readers to sign in before they reply', () => {
+    renderComponent();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', `/login?redirect=${encodeURIComponent('/resources/forum/infrastructure/bgp-peering-setup')}`);
+  });
+
+  it('replies under the username of the account', async () => {
+    signIn();
+    renderComponent();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), 'That fixed it.');
+    await userEvent.click(screen.getByRole('button', { name: 'Post reply' }));
+    expect(JSON.parse(localStorage.getItem(`vs_thread_${testThread.id}`)!).posts.at(-1)).toMatchObject({ author: 'sysadmin_mark', content: 'That fixed it.' });
   });
 });

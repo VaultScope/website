@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Check, Pencil, X } from 'lucide-react';
+import { t } from '../i18n/pair';
 import { api } from '../lib/api';
+import { problem } from '../lib/problem';
 
 /** Longest name the API accepts (`SERVICE_NAME_MAX_CHARS`). */
 export const SERVICE_NAME_MAX = 64;
@@ -15,14 +17,12 @@ export function ServiceName({
   fallback,
   canRename = true,
   onRenamed,
-  className = '',
 }: {
   serviceId: string;
   name: string | null | undefined;
   fallback: string;
   canRename?: boolean;
   onRenamed: (name: string) => void;
-  className?: string;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -39,7 +39,7 @@ export function ServiceName({
   const save = async () => {
     const next = draft.trim();
     if (!next) {
-      setError('Enter a name.');
+      setError(t('Enter a name.', 'Bitte geben Sie einen Namen ein.'));
       return;
     }
     if (next === name) {
@@ -52,8 +52,8 @@ export function ServiceName({
       const res = await api.patch<{ name?: string }>(`/storefront/services/${encodeURIComponent(serviceId)}`, { name: next });
       onRenamed(res?.name || next);
       setEditing(false);
-    } catch (e: any) {
-      setError(e?.message || 'The name could not be saved.');
+    } catch (e) {
+      setError(problem(e, t('The name could not be saved.', 'Der Name konnte nicht gespeichert werden.')));
     } finally {
       setSaving(false);
     }
@@ -61,17 +61,11 @@ export function ServiceName({
 
   if (!editing) {
     return (
-      <span className="inline-flex items-center gap-2 min-w-0">
-        <h1 className={`text-xl sm:text-2xl font-semibold tracking-tight text-[var(--fg)] truncate ${className}`}>{shown}</h1>
+      <span className="d-title">
+        <h1 className="s-h1">{shown}</h1>
         {canRename && (
-          <button
-            type="button"
-            onClick={start}
-            aria-label="Rename"
-            title="Rename"
-            className="p-1.5 rounded-md text-[var(--fg-faint)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] transition-colors cursor-pointer shrink-0"
-          >
-            <Pencil className="w-3.5 h-3.5" />
+          <button type="button" className="s-icon" onClick={start} aria-label={t('Rename', 'Umbenennen')} title={t('Rename', 'Umbenennen')}>
+            <Pencil aria-hidden="true" />
           </button>
         )}
       </span>
@@ -84,9 +78,8 @@ export function ServiceName({
         e.preventDefault();
         void save();
       }}
-      className="inline-flex flex-col gap-1 min-w-0"
     >
-      <span className="inline-flex items-center gap-1.5">
+      <span className="d-title">
         <input
           autoFocus
           aria-label="Name"
@@ -97,31 +90,16 @@ export function ServiceName({
             if (e.key === 'Escape') setEditing(false);
           }}
           placeholder={fallback}
-          className="h-9 w-64 max-w-full rounded-lg bg-[var(--bg-input)] border border-[var(--line-control)] px-3 text-sm text-[var(--fg)] focus:outline-none focus:border-[var(--accent-bright)] focus:ring-1 focus:ring-[var(--accent-bright)]"
+          className="vs-input"
         />
-        <button
-          type="submit"
-          disabled={saving}
-          aria-label="Save name"
-          className="p-2 rounded-md text-[var(--ok)] hover:bg-emerald-500/10 disabled:opacity-50 cursor-pointer"
-        >
-          <Check className="w-4 h-4" />
+        <button type="submit" className="s-icon" data-done disabled={saving} aria-label={t('Save name', 'Namen speichern')} title={t('Save', 'Speichern')}>
+          <Check aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          onClick={() => setEditing(false)}
-          disabled={saving}
-          aria-label="Cancel renaming"
-          className="p-2 rounded-md text-[var(--fg-faint)] hover:bg-[var(--bg-hover)] hover:text-[var(--fg)] cursor-pointer"
-        >
-          <X className="w-4 h-4" />
+        <button type="button" className="s-icon" onClick={() => setEditing(false)} disabled={saving} aria-label={t('Cancel renaming', 'Umbenennen abbrechen')} title={t('Cancel', 'Abbrechen')}>
+          <X aria-hidden="true" />
         </button>
       </span>
-      {error && (
-        <span role="alert" className="text-xs text-[var(--err)]">
-          {error}
-        </span>
-      )}
+      {error && <span role="alert" className="s-wrong block">{error}</span>}
     </form>
   );
 }

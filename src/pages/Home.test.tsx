@@ -19,10 +19,12 @@ async function open(path = '/') {
       </LanguageProvider>
     </MemoryRouter>,
   );
-  await waitFor(() => expect(screen.queryAllByText(/^(Loading plans|Tarife werden geladen)/)).toHaveLength(0));
+  await waitFor(() => expect(screen.queryAllByText(/^(Loading prices|Preise werden geladen)/)).toHaveLength(0));
 }
-const product = (name: string) => within(screen.getByRole('article', { name }));
+const part = (name: string) => within(screen.getByRole('region', { name }));
 const row = (id: string) => catalog.find((p) => p.id === id)!;
+/** The dedicated servers on offer, each as the text of its row. */
+const servers = (name = 'Dedicated servers') => part(name).getAllByRole('heading', { level: 3 }).map((h) => h.parentElement!.textContent!.replaceAll('\u00a0', ' '));
 
 describe('Landing page: live catalogue', () => {
   beforeEach(() => {
@@ -30,98 +32,87 @@ describe('Landing page: live catalogue', () => {
     vi.mocked(fetchStorefrontTaxConfig).mockResolvedValue(SAFE_DEFAULT_TAX_CONFIG);
   });
 
-  it('sorts all six products into categories, each with its lowest price or why there is none', async () => {
+  it('shows the lowest price that can be ordered for every product, or why there is none', async () => {
     await open();
-    const category = (name: string) =>
-      within(screen.getByRole('group', { name }))
-        .getAllByRole('button')
-        .map((button) => button.querySelector('.lp-stairs-name')!.textContent);
-
-    // The cheapest plan that can be ordered: neither the GPU server (sold out) nor the domain add-on.
-    expect(category('Servers')).toEqual(['Dedicated servers from €299.00 a month', 'Cloud VPS in preparation']);
-    expect(category('Apps and games')).toEqual(['Apps from €2.49 a month', 'Game servers from €3.00 a month']);
-    expect(category('Storage')).toEqual(['SFTP storage from €8.40 a month']);
-    expect(category('Managed')).toEqual(['Infrastructure on request']);
+    // Neither the GPU server (sold out) nor the domain add-on, and the same price as in the list below.
+    expect(screen.getByRole('link', { name: 'One-Click Deploy from €2.49' })).toHaveAttribute('href', '#ocd');
+    expect(screen.getByRole('link', { name: 'Dedicated servers from €321.28' })).toHaveAttribute('href', '#dedicated');
+    const more = part('More from VaultScope').getAllByRole('link');
+    expect(more.map((link) => [link.getAttribute('href'), link.querySelector('.s-price')!.textContent])).toEqual([
+      ['/infrastructure/storage/', 'from €8.40'],
+      ['/infrastructure/cloud/', 'in preparation'],
+      ['/infrastructure/managed/', 'on request'],
+    ]);
   });
 
   it('offers each server build once and leaves out what is sold out', async () => {
     await open();
-    const dedicated = product('Dedicated servers');
-    const servers = dedicated.getAllByRole('radio').map((radio) => radio.closest('label')!.textContent);
-
     // The EPYC is listed as ready stock and as a pre-order; the one that ships first is shown.
-    expect(servers).toEqual(['AMD EPYC 4545P128 GB DDR52 TB NVMe€321.28', 'AMD Ryzen 9950X256 GB DDR52 × 4 TB NVMe€643.64']);
-    expect(dedicated.getByText('Amsterdam, NL, ready in up to 7 business days')).toBeInTheDocument();
-    expect(dedicated.getByRole('link', { name: 'Configure this server' })).toHaveAttribute('href', '/dashboard/new?product=epyc');
-
-    await userEvent.click(dedicated.getAllByRole('radio')[1]);
-    expect(dedicated.getByText('Amsterdam, NL, pre-order, ready in up to 2 weeks')).toBeInTheDocument();
-    expect(dedicated.getByRole('link', { name: 'Configure this server' })).toHaveAttribute('href', '/dashboard/new?product=ryzen-preorder');
+    const rows = servers().filter((text) => text.includes('€'));
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatch(/^AMD EPYC 4545PAmsterdam, NL.*128 GB DDR5.*2 TB NVMe.*€321\.28/);
+    expect(rows[1]).toMatch(/^AMD Ryzen 9950XAmsterdam, NL.*256 GB DDR5.*2 × 4 TB NVMe.*€643\.64/);
+    expect(part('Dedicated servers').getAllByRole('link', { name: 'Configure' }).map((link) => link.getAttribute('href'))).toEqual([
+      '/dashboard/new?product=epyc',
+      '/dashboard/new?product=ryzen-preorder',
+    ]);
   });
 
   it('prices an app by the smallest plan it runs on', async () => {
+    const heavy = { ...apps.find((a) => a.slug === 'nodejs')!, compose_template: { tier_verification: { verified_min_tier: 'standard' } } };
+    vi.mocked(api.get).mockImplementation(serve({ catalog, apps: [heavy, apps[0]], games }) as typeof api.get);
     await open();
-    const panel = product('Apps');
-    expect(within(panel.getByRole('group', { name: 'Databases' })).getByRole('radio', { name: 'PostgreSQL' })).not.toBeChecked();
-    expect(panel.getByRole('radio', { name: 'Forgejo' })).toBeChecked();
-    expect(panel.getByText('€2.49')).toBeInTheDocument();
-    expect(panel.getByText('Smallest size: 1 vCPU, 1 GB RAM, 15 GB disk')).toBeInTheDocument();
+    const stage = part('One-Click Deploy');
+    expect(stage.getByRole('heading', { name: 'Your own code, from €5.99 a month' })).toBeInTheDocument();
+    expect(stage.getByText(/2.vCPU, 4.GB.RAM and 40.GB.storage/)).toBeInTheDocument();
+    expect(stage.getByRole('link', { name: 'Deploy this app' })).toHaveAttribute('href', '/dashboard/new?category=odp&product=standard&app=nodejs');
 
-    await userEvent.click(panel.getByRole('radio', { name: 'PostgreSQL' }));
-    expect(panel.getByText('€5.99')).toBeInTheDocument();
-    expect(panel.getByText('Smallest size: 2 vCPU, 4 GB RAM, 40 GB disk')).toBeInTheDocument();
-    expect(panel.getByRole('link', { name: 'Deploy PostgreSQL' })).toHaveAttribute('href', '/dashboard/new?category=odp&product=standard&app=postgres');
+    await userEvent.click(stage.getByRole('button', { name: /^Forgejo/ }));
+    expect(stage.getByRole('heading', { name: 'Forgejo, from €2.49 a month' })).toBeInTheDocument();
+    expect(stage.getByRole('link', { name: 'Deploy this app' })).toHaveAttribute('href', '/dashboard/new?category=odp&product=starter&app=forgejo');
   });
 
-  it('shows only apps that can be deployed, and only categories that have one', async () => {
+  it('offers only apps that can be deployed', async () => {
+    vi.mocked(api.get).mockImplementation(serve({ catalog, apps: apps.map((a) => (a.slug === 'forgejo' ? { ...a, deployable: false } : a)), games }) as typeof api.get);
     await open();
-    const panel = product('Apps');
-    expect(panel.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual(['forgejo', 'postgres', 'nodejs']);
-    expect(panel.queryByRole('group', { name: 'Monitoring and web' })).not.toBeInTheDocument();
-    expect(panel.getByRole('link', { name: /^All 4 apps/ })).toHaveAttribute('href', '/deploy/');
+    const stage = part('One-Click Deploy');
+    expect(stage.getByRole('button', { name: /^Your own code/ })).toBeInTheDocument();
+    expect(stage.queryByRole('button', { name: /^(Forgejo|Uptime Kuma)/ })).not.toBeInTheDocument();
   });
 
   it('prices a game by its lightest server type', async () => {
     await open();
-    const panel = product('Game servers');
-    expect(panel.getByText('€3.00')).toBeInTheDocument();
-    expect(panel.getByRole('link', { name: 'Order a Minecraft server' })).toHaveAttribute('href', '/dashboard/new?category=gameserver&product=g2&game=game-minecraft-paper');
+    const stage = part('One-Click Deploy');
+    await userEvent.click(stage.getByRole('button', { name: 'Game servers' }));
+    expect(stage.getByRole('heading', { name: 'Minecraft, from €3.00 a month' })).toBeInTheDocument();
+    expect(stage.getByRole('link', { name: 'Order this server' })).toHaveAttribute('href', '/dashboard/new?category=gameserver&product=g2&game=game-minecraft-paper');
 
-    await userEvent.click(panel.getByRole('radio', { name: 'Rust' }));
-    expect(panel.getByText('€18.00')).toBeInTheDocument();
-    expect(panel.getByRole('link', { name: 'Order a Rust server' })).toHaveAttribute('href', '/dashboard/new?category=gameserver&product=g12&game=game-rust-vanilla');
-  });
-
-  it('compares storage sizes by their price per 100 GB', async () => {
-    await open();
-    const panel = product('SFTP storage');
-    expect(panel.getByText('Falkenstein, DE, €2.40 per 100 GB')).toBeInTheDocument();
-    await userEvent.click(panel.getByRole('radio', { name: /^150 GB/ }));
-    expect(panel.getByText('Falkenstein, DE, €5.60 per 100 GB')).toBeInTheDocument();
-    expect(panel.getByRole('link', { name: 'Order 150 GB' })).toHaveAttribute('href', '/dashboard/new?product=sftp-150');
+    await userEvent.click(stage.getByRole('button', { name: /^Rust/ }));
+    expect(stage.getByRole('heading', { name: 'Rust, from €18.00 a month' })).toBeInTheDocument();
+    expect(stage.getByRole('link', { name: 'Order this server' })).toHaveAttribute('href', '/dashboard/new?category=gameserver&product=g12&game=game-rust-vanilla');
   });
 
   it.each([undefined, '', '-', 'N/A'])('invents no location when the catalogue says %j', async (location) => {
     const epyc = row('epyc');
     vi.mocked(api.get).mockImplementation(serve({ catalog: [{ ...epyc, specs: { ...epyc.specs, location } }], apps, games }) as typeof api.get);
     await open();
-    expect(product('Dedicated servers').getByText('ready in up to 7 business days')).toBeInTheDocument();
+    const [text] = servers().filter((t) => t.includes('€'));
+    expect(text).toMatch(/^AMD EPYC 4545Pup to 7 business days/);
     expect(document.body).not.toHaveTextContent('Germany (EU-Central)');
   });
 
   it('includes VAT in every price once it applies', async () => {
     vi.mocked(fetchStorefrontTaxConfig).mockResolvedValue({ taxMode: 'exclusive', taxRatePercent: 19, smallBusinessExempt: false, taxNotice: null });
     await open();
-    const panel = product('SFTP storage');
-    expect(panel.getByText('€14.27', { selector: '.lp-price .sr-only' })).toBeInTheDocument();
-    expect(panel.getByText('Includes 19% VAT. Cancel any month.')).toBeInTheDocument();
+    expect(part('Dedicated servers').getByText('€382.32')).toBeInTheDocument();
+    expect(screen.getAllByText('Includes 19% VAT. Cancel any month.')).toHaveLength(2);
+    expect(document.body).not.toHaveTextContent('§ 19 UStG');
   });
 
   it('writes German prices the German way', async () => {
     await open('/de/');
-    const panel = product('Dedizierte Server');
-    expect(panel.getByText('321,28 €', { selector: '.lp-price .sr-only' })).toBeInTheDocument();
-    expect(panel.getByText('Keine Umsatzsteuer (§ 19 UStG). Monatlich kündbar.')).toBeInTheDocument();
+    expect(part('Dedizierte Server').getByText(/^321,28\s€/)).toBeInTheDocument();
+    expect(screen.getAllByText('Keine Umsatzsteuer (§ 19 UStG). Monatlich kündbar.')).toHaveLength(2);
   });
 
   it.each([
@@ -130,29 +121,28 @@ describe('Landing page: live catalogue', () => {
   ])('says so on %s when nothing is published', async (path, text) => {
     vi.mocked(api.get).mockImplementation(serve({ catalog: [], apps: [], games: [] }) as typeof api.get);
     await open(path);
-    expect(screen.getAllByText(text)).toHaveLength(4);
+    expect(screen.getAllByText(text)).toHaveLength(2);
     expect(document.body).not.toHaveTextContent(/€\s?\d|\d\s€/);
   });
 
   it('shows no prices or locations when nothing can be loaded, and loads everything again on request', async () => {
     vi.mocked(api.get).mockImplementation(serve({}) as typeof api.get);
     await open();
-    expect(screen.getAllByText('The current plans couldn’t be loaded.')).toHaveLength(4);
-    expect(product('Dedicated servers').getByRole('link', { name: /^All details/ })).toHaveAttribute('href', '/infrastructure/dedicated/');
+    expect(screen.getAllByText('The current prices couldn’t be loaded.')).toHaveLength(2);
     expect(document.body).not.toHaveTextContent(/€\s?\d|Amsterdam|Falkenstein/);
 
     vi.mocked(api.get).mockImplementation(serve() as typeof api.get);
-    await userEvent.click(product('Apps').getByRole('button', { name: 'Try again' }));
-    expect(await product('Apps').findByText('€2.49')).toBeInTheDocument();
-    expect(product('Game servers').getByRole('radio', { name: 'Minecraft' })).toBeInTheDocument();
+    await userEvent.click(part('Dedicated servers').getByRole('button', { name: 'Try again' }));
+    expect(await part('Dedicated servers').findByText('€321.28')).toBeInTheDocument();
+    expect(part('One-Click Deploy').getByRole('heading', { name: 'Your own code, from €2.49 a month' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   });
 
   it('keeps the other products when only the apps cannot be loaded', async () => {
     vi.mocked(api.get).mockImplementation(serve({ catalog, games }) as typeof api.get);
     await open();
-    expect(screen.getAllByText('The current plans couldn’t be loaded.')).toHaveLength(1);
-    expect(product('Apps').getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-    expect(product('SFTP storage').getByText('€11.99', { selector: '.lp-price .sr-only' })).toBeInTheDocument();
+    expect(screen.getAllByText('The current prices couldn’t be loaded.')).toHaveLength(1);
+    expect(part('One-Click Deploy').getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(part('Dedicated servers').getByText('€321.28')).toBeInTheDocument();
   });
 });

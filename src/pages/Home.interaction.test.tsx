@@ -18,9 +18,8 @@ async function open(path = '/') {
       </LanguageProvider>
     </MemoryRouter>,
   );
-  await waitFor(() => expect(screen.queryAllByText(/^(Loading plans|Tarife werden geladen)/)).toHaveLength(0));
+  await waitFor(() => expect(screen.queryAllByText(/^(Loading prices|Preise werden geladen)/)).toHaveLength(0));
 }
-const chosen = () => screen.getAllByRole('article').filter((article) => article.hasAttribute('data-on')).map((article) => article.id);
 
 describe('Landing page: structure and interaction', () => {
   beforeEach(() => {
@@ -28,77 +27,41 @@ describe('Landing page: structure and interaction', () => {
     vi.stubGlobal('scrollTo', vi.fn());
   });
 
-  it('says what it is about and leads to the prices or to a conversation', async () => {
+  it('says what it is about and names every part by what is in it', async () => {
     await open();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Run it yourself. Or let us run it.');
-    expect(screen.getByText(/^Hosting for homelabs, developers and companies\./)).toBeInTheDocument();
-    const contact = screen.getAllByRole('link', { name: 'Talk to us' });
-    expect(contact.map((link) => link.getAttribute('href'))).toEqual(['/company/contact/', '/company/contact/']);
-
-    await userEvent.click(screen.getByRole('link', { name: 'See plans and prices' }));
-    expect(screen.getByRole('region', { name: 'Products and prices' })).toHaveFocus();
-  });
-
-  it('names every part by what is in it', async () => {
-    await open();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Deploy in one click.Or rent the whole server.');
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Products and prices',
-      'For homelabs and developers',
-      'For companies',
+      'One-Click Deploy',
+      'Domains',
+      'Dedicated servers',
+      'More from VaultScope',
+      'Companies',
+      'Manage your services',
       'Before you order',
       'Newsletter',
       'Partners',
     ]);
-    expect(screen.getAllByRole('article').map((article) => within(article).getByRole('heading', { level: 3 }).textContent)).toEqual([
-      'Dedicated servers',
-      'Cloud VPS',
-      'Apps',
-      'Game servers',
-      'SFTP storage',
-      'Managed infrastructure',
-    ]);
   });
 
-  it('opens one product at a time and marks it in the overview', async () => {
+  it.each(['/#games', '/#apps'])('opens the kind that %s points to', async (path) => {
+    await open(path);
+    const stage = within(screen.getByRole('region', { name: 'One-Click Deploy' }));
+    expect(stage.getByRole('button', { name: path === '/#games' ? 'Game servers' : 'Apps' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows what an address looks like, included or your own', async () => {
     await open();
-    expect(chosen()).toEqual(['apps']);
-
-    const storage = within(screen.getByRole('group', { name: 'Storage' })).getByRole('button');
-    await userEvent.click(storage);
-    expect(chosen()).toEqual(['storage']);
-    expect(storage).toHaveAttribute('aria-pressed', 'true');
-    expect(storage).toHaveFocus();
-    expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1);
-  });
-
-  it('says for every product what the customer controls and what VaultScope does', async () => {
-    await open();
-    for (const article of screen.getAllByRole('article')) {
-      const [yours, ours] = [...article.querySelectorAll('.lp-share dd')].map((dd) => dd.textContent);
-      expect(yours).toBeTruthy();
-      expect(ours).toBeTruthy();
-    }
-    expect(within(screen.getByRole('article', { name: 'Dedicated servers' })).getByText('BIOS, operating system, software, data')).toBeInTheDocument();
-  });
-
-  it('opens the product that a link points to', async () => {
-    await open('/#games');
-    expect(chosen()).toEqual(['games']);
-    await waitFor(() => expect(screen.getByRole('article', { name: 'Game servers' })).toHaveFocus());
-  });
-
-  it('collects addresses for the VPS launch instead of offering an order', async () => {
-    await open();
-    const vps = within(screen.getByRole('article', { name: 'Cloud VPS' }));
-    expect(vps.getByText('We announce the start in our newsletter.')).toBeInTheDocument();
-    expect(vps.getByRole('button', { name: 'Subscribe' })).toBeInTheDocument();
-    expect(vps.getAllByRole('link').map((link) => link.getAttribute('href'))).not.toContainEqual(expect.stringContaining('/dashboard/new'));
+    const domains = within(screen.getByRole('region', { name: 'Domains' }));
+    expect(domains.getAllByRole('listitem')[0]).toHaveTextContent('.vaultscope.dev');
+    await userEvent.click(domains.getByRole('button', { name: 'Your own domain' }));
+    expect(domains.getAllByRole('listitem')[0]).toHaveTextContent('.example.com');
+    expect(domains.getByText(/€1\.99/)).toBeInTheDocument();
   });
 
   it('shows the ways to manage services as tabs, each with its own link', async () => {
     await open();
     const user = userEvent.setup();
-    const section = within(screen.getByRole('region', { name: 'For homelabs and developers' }));
+    const section = within(screen.getByRole('region', { name: 'Manage your services' }));
     const link = () => section.getByRole('link');
     expect(section.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Dashboard', 'API', 'AI assistants']);
     expect(section.getByRole('tabpanel')).toHaveAccessibleName('Dashboard');
@@ -119,22 +82,22 @@ describe('Landing page: structure and interaction', () => {
     expect(link()).toHaveAttribute('href', 'https://docs.vaultscope.de/mcp/setup');
   });
 
-  it('answers companies by department', async () => {
+  it('leads companies to a conversation and the DPA', async () => {
     await open();
-    const section = screen.getByRole('region', { name: 'For companies' });
-    expect([...section.querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual(['Legal', 'Finance', 'IT']);
-    expect(within(section).getByRole('link', { name: 'Read the DPA' })).toHaveAttribute('href', '/legal/dpa');
+    expect(screen.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', '/company/contact/');
+    expect(screen.getByRole('link', { name: 'Read the DPA' })).toHaveAttribute('href', '/legal/dpa');
   });
 
-  it('sorts the questions by topic and keeps the answers closed', async () => {
+  it('answers questions one at a time', async () => {
     await open();
-    const section = screen.getByRole('region', { name: 'Before you order' });
-    expect(within(section).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Ordering', 'Payment', 'Your data']);
-    const questions = [...section.querySelectorAll('details')];
+    const questions = [...screen.getByRole('region', { name: 'Before you order' }).querySelectorAll('button[aria-expanded]')];
     expect(questions).toHaveLength(6);
-    expect(questions.every((question) => !question.open)).toBe(true);
-    // One shared name: opening an answer closes the one before.
-    expect(new Set(questions.map((question) => question.getAttribute('name'))).size).toBe(1);
+    const openOnes = () => questions.map((question) => question.getAttribute('aria-expanded')).flatMap((value, i) => (value === 'true' ? [i] : []));
+    expect(openOnes()).toEqual([0]);
+    await userEvent.click(questions[2]);
+    expect(openOnes()).toEqual([2]);
+    await userEvent.click(questions[2]);
+    expect(openOnes()).toEqual([]);
   });
 
   it('ends with the newsletter and the partners', async () => {
@@ -146,16 +109,33 @@ describe('Landing page: structure and interaction', () => {
 
   it('speaks formal German on /de and keeps visitors there', async () => {
     await open('/de/');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Selbst betreiben. Oder betreiben lassen.');
-    expect(screen.getByRole('group', { name: 'Apps und Spiele' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Mit einem Klick online.Oder gleich der ganze Server.');
     expect(screen.getByRole('heading', { name: 'Vor der Bestellung' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'AVV lesen' })).toHaveAttribute('href', '/de/legal/dpa');
-    expect(within(screen.getByRole('article', { name: 'Gameserver' })).getByRole('link', { name: /^Alle Details/ })).toHaveAttribute('href', '/de/infrastructure/gameservers/');
+    expect(screen.getByRole('link', { name: 'Alle Server ansehen' })).toHaveAttribute('href', '/de/infrastructure/dedicated/');
     expect(document.body).not.toHaveTextContent(/\b(du|dein\w*|dir|dich)\b/i);
   });
 });
 
 describe('Navbar mega menu', () => {
+  // What Chrome sends once the closed menu was removed from under the pointer: no "out" first, and React drops the "enter".
+  it('opens for a name that only gets an "over" event, but not for touch', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <LanguageProvider>
+          <Navbar />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+    const name = screen.getByRole('button', { name: /Company/i });
+    const over = (pointerType: string) => fireEvent.pointerOver(name.firstElementChild!, { pointerType, relatedTarget: name.closest('header') });
+    over('touch');
+    await act(() => new Promise((done) => setTimeout(done, 120)));
+    expect(screen.queryByRole('menu')).toBeNull();
+    over('mouse');
+    expect(await screen.findByRole('menu', { name: /Company/i })).toBeInTheDocument();
+  });
+
   it('keeps the panel open on the way to it and gives the focus back on Escape', () => {
     const origin = { x: 240, y: 32 };
     const panelLeft = { x: 80, y: 64 };

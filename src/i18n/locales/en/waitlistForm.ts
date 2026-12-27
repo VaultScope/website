@@ -11,6 +11,8 @@ export const waitlistForm = {
   notifyMe: 'Subscribe',
   sending: 'Subscribing...',
   subscribedLabel: 'Almost there — check your inbox',
+  doneLabel: 'You are subscribed.',
+  doneMessage: 'You will get our next newsletter by email.',
   successHeading: 'Almost there — check your inbox.',
   successBody: 'We sent a confirmation link to',
   successNote: 'Click the link in the email to confirm your subscription.',
@@ -20,7 +22,7 @@ export const waitlistForm = {
   errorNetwork: 'Could not reach the server. Check your connection and try again.',
   errorInvalidEmail: 'Please enter a valid email address.',
   errorMissingName: 'Please enter your name.',
-  disclaimer: 'Double opt-in. No spam. Unsubscribe any time.',
-  privacyNote: 'Double opt-in. No spam. Unsubscribe any time.',
+  disclaimer: 'No spam. Unsubscribe any time.',
+  privacyNote: 'No spam. Unsubscribe any time.',
   privacyLinkLabel: 'Privacy Policy',
 };

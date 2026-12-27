@@ -15,23 +15,39 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
+// Framer Motion without the motion: elements render at once, with their normal attributes.
 vi.mock('framer-motion', async () => {
   const React = await import('react');
-  const handler: ProxyHandler<Record<string, any>> = {
-    get(_target, prop: string) {
-      return React.forwardRef(({ children, ...props }: any, ref: any) => {
-        return React.createElement(prop as string, { ref }, children);
-      });
+  const ANIMATION = new Set(['initial', 'animate', 'exit', 'transition', 'variants', 'layout', 'layoutId', 'layoutDependency', 'whileHover', 'whileTap', 'whileFocus', 'whileInView', 'viewport']);
+  // One component per tag, so that elements keep their identity between renders.
+  const tags = new Map<string, unknown>();
+  const motion = new Proxy({} as Record<string, unknown>, {
+    get(_target, tag: string) {
+      if (!tags.has(tag)) {
+        tags.set(tag, React.forwardRef(({ children, style, ...props }: any, ref: any) => {
+          const attributes = Object.fromEntries(Object.entries(props).filter(([name]) => !ANIMATION.has(name)));
+          const plain = style && Object.fromEntries(Object.entries(style).filter(([, value]) => typeof value !== 'object' && typeof value !== 'function'));
+          return React.createElement(tag, { ...attributes, style: plain, ref }, children);
+        }));
+      }
+      return tags.get(tag);
     },
-  };
-  const motion = new Proxy({}, handler);
+  });
+  const pass = ({ children }: any) => children;
 
   return {
     motion,
+    m: motion,
+    domMax: {},
+    domAnimation: {},
+    LazyMotion: pass,
+    MotionConfig: pass,
+    LayoutGroup: pass,
+    AnimatePresence: pass,
+    useReducedMotion: () => true,
     useScroll: () => ({ scrollYProgress: { get: () => 0 } }),
     useTransform: () => 0,
     useInView: () => true,
-    AnimatePresence: ({ children }: any) => children,
     useMotionValue: (v: number) => ({ get: () => v, set: () => {} }),
     useSpring: (v: any) => v,
     useAnimation: () => ({ start: () => Promise.resolve(), stop: () => {} }),

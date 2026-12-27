@@ -1,13 +1,14 @@
-import { PageHero, Button } from '../components/Shared';
+import { PageHero } from '../components/Shared';
 import { useLanguage } from '../i18n';
-import { LocaleLink } from '../i18n/LocaleLink';
+import { Band, Btn, Facts, Section } from '../components/site';
 import { SeoHead } from '../components/SeoHead';
 
 export const About = () => {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const isDe = locale === 'de';
 
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
+    <>
       <SeoHead
         title="About VaultScope — Independent Cloud & Software Engineering"
         description="Learn about VaultScope's mission: delivering transparent, high-performance infrastructure and open-source software engineered in Germany."
@@ -21,104 +22,49 @@ export const About = () => {
         ]}
         title={t.aboutPage.heroTitle}
         description={t.aboutPage.heroDescription}
-        align="left"
       />
 
-      {/* Editorial Narrative — Flush 3-Column Hairline Split */}
-      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
-        <div className="vs-container">
-          <div className="grid lg:grid-cols-3 border-t border-b border-[var(--line)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
-            <div className="py-8 lg:pr-10">
-              <h2 className="text-h3 text-[var(--fg)] mb-3">
-                {t.aboutPage.whatIsTitle}
-              </h2>
-              <p className="text-body-m text-[var(--fg-secondary)]">
-                {t.aboutPage.whatIsDescription}
-              </p>
-            </div>
-
-            <div className="py-8 lg:px-10">
-              <h2 className="text-h3 text-[var(--fg)] mb-3">
-                {t.aboutPage.whatWeBuildTitle}
-              </h2>
-              <div className="space-y-3 text-body-m text-[var(--fg-secondary)]">
-                <p>
-                  <strong className="text-[var(--fg)] font-medium">
-                    {t.about.whatWeBuild.infrastructure.title}
-                  </strong>{' '}
-                  — {t.aboutPage.whatWeBuildInfrastructure}
-                </p>
-                <p>
-                  <strong className="text-[var(--fg)] font-medium">
-                    {t.about.whatWeBuild.deploy.title}
-                  </strong>{' '}
-                  — {t.aboutPage.whatWeBuildDeploy}
-                </p>
-                <p>
-                  <strong className="text-[var(--fg)] font-medium">
-                    {t.about.whatWeBuild.software.title}
-                  </strong>{' '}
-                  — {t.aboutPage.whatWeBuildSoftware}
-                </p>
-              </div>
-            </div>
-
-            <div className="py-8 lg:pl-10">
-              <h2 className="text-h3 text-[var(--fg)] mb-3">
-                {t.aboutPage.whyWeExistTitle}
-              </h2>
-              <p className="text-body-m text-[var(--fg-secondary)]">
-                {t.aboutPage.whyWeExistDescription}
-              </p>
-            </div>
+      <Section>
+        <div className="s-cols" style={{ '--col': '300px' } as React.CSSProperties}>
+          <div>
+            <h2 className="s-h3">{t.aboutPage.whatIsTitle}</h2>
+            <p>{t.aboutPage.whatIsDescription}</p>
           </div>
-        </div>
-      </section>
-
-      {/* Operating Principles — Flush 2x2 Shared Hairline Grid (No Numbering) */}
-      <section className="py-20 lg:py-28 border-b border-[var(--line)]">
-        <div className="vs-container">
-          <div className="mb-12 max-w-2xl">
-            <h2 className="text-display-m text-[var(--fg)]">
-              {t.aboutPage.principlesTitle}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--line)]">
-            {t.aboutPage.principles.map((item, i) => (
-              <div
-                key={item.title}
-                className={`py-9 border-b border-[var(--line)] ${
-                  i % 2 === 0 ? 'md:pr-12 md:border-r' : 'md:pl-12'
-                }`}
-              >
-                <h3 className="text-h3 text-[var(--fg)] mb-2.5">
-                  {item.title}
-                </h3>
-                <p className="text-body-m text-[var(--fg-secondary)] max-w-[52ch]">{item.desc}</p>
-              </div>
+          <div>
+            <h2 className="s-h3">{t.aboutPage.whatWeBuildTitle}</h2>
+            {(
+              [
+                [t.about.whatWeBuild.infrastructure.title, t.aboutPage.whatWeBuildInfrastructure],
+                [t.about.whatWeBuild.deploy.title, t.aboutPage.whatWeBuildDeploy],
+                [t.about.whatWeBuild.software.title, t.aboutPage.whatWeBuildSoftware],
+              ] as const
+            ).map(([name, text]) => (
+              <p key={name}>
+                <strong className="text-[var(--fg)] font-semibold">{name}:</strong> {text}
+              </p>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-16 lg:py-24">
-        <div className="vs-container flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>
-            <h2 className="text-display-m text-[var(--fg)] mb-2">
-              Direct Engineering & Infrastructure Inquiries
-            </h2>
-            <p className="text-body-m text-[var(--fg-muted)]">
-              Questions about our infrastructure architecture, open-source software, or custom deployments?
-            </p>
+            <h2 className="s-h3">{t.aboutPage.whyWeExistTitle}</h2>
+            <p>{t.aboutPage.whyWeExistDescription}</p>
           </div>
-          <LocaleLink to="/company/contact/">
-            <Button>{t.about.cta}</Button>
-          </LocaleLink>
         </div>
-      </section>
-    </div>
+      </Section>
+
+      <Section title={t.aboutPage.principlesTitle}>
+        <Facts items={t.aboutPage.principles.map((item) => ({ title: item.title, text: item.desc }))} />
+      </Section>
+
+      <Section>
+        <Band
+          title={isDe ? 'Sprechen Sie mit uns' : 'Talk to us'}
+          text={isDe ? 'Fragen zur Infrastruktur, zu unserer Software oder zu individuellen Setups?' : 'Questions about the infrastructure, our software or a custom setup?'}
+        >
+          <Btn href="/company/contact/">{t.about.cta}</Btn>
+          <Btn soft href="/company/team/">Team</Btn>
+        </Band>
+      </Section>
+    </>
   );
 };
 export default About;

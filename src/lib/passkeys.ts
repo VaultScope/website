@@ -57,7 +57,12 @@ async function postJson<T>(path: string, body?: unknown): Promise<T> {
  */
 export async function signInWithPasskey<T>(autofill = false): Promise<T | null> {
   if (autofill && !(await browserSupportsWebAuthnAutofill())) return null;
-  const start = await postJson<Ceremony<PublicKeyCredentialRequestOptionsJSON>>('/auth/passkey/login/start');
+  const start = await postJson<Ceremony<PublicKeyCredentialRequestOptionsJSON>>('/auth/passkey/login/start').catch((err) => {
+    // Nobody asked for the suggestions yet, so there is nothing to report.
+    if (autofill) return null;
+    throw err;
+  });
+  if (!start) return null;
   const credential = await startAuthentication({ optionsJSON: start.options, useBrowserAutofill: autofill });
   return postJson<T>('/auth/passkey/login/finish', { challenge_id: start.challenge_id, credential });
 }

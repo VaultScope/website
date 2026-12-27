@@ -5,10 +5,10 @@ import { HelmetProvider } from 'react-helmet-async';
 import { LanguageProvider } from '../i18n';
 import { Register } from './Register';
 
-function renderRegister() {
+function renderRegister(address = '/register') {
   return render(
     <HelmetProvider>
-      <MemoryRouter initialEntries={['/register']}>
+      <MemoryRouter initialEntries={[address]}>
         <LanguageProvider>
           <Register />
         </LanguageProvider>
@@ -67,6 +67,7 @@ describe('Register page', () => {
 
     const streetInput = screen.getByLabelText(/Street Address/i) as HTMLInputElement;
     await act(async () => {
+      streetInput.focus();
       fireEvent.change(streetInput, { target: { value: 'Friedrichstraße 123' } });
     });
 
@@ -106,6 +107,7 @@ describe('Register page', () => {
     fireEvent.change(screen.getByLabelText(/Confirm Password/i), {
       target: { value: 'SecretPass123!' },
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to address' }));
     fireEvent.change(screen.getByLabelText(/Street Address/i), {
       target: { value: 'Mainzer Landstraße 50' },
     });
@@ -137,6 +139,94 @@ describe('Register page', () => {
         vat_id: 'DE123456789',
       });
     });
+  });
+
+  const fill = (values: readonly (readonly [RegExp, string])[]) => {
+    for (const [label, value] of values) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  };
+  /** Says what is wrong at the field itself, and leads there. */
+  const pointsTo = async (name: string, reason: string) => {
+    const field = screen.getByRole('textbox', { name });
+    expect(field).toBeInvalid();
+    expect(field).toHaveAccessibleDescription(reason);
+    await waitFor(() => expect(field).toHaveFocus());
+    return field;
+  };
+
+  it('stays on the first step until it is complete, and says at each field what is wrong', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 400, json: async () => ({ error: 'An account with this email or username already exists' }) } as Response);
+    renderRegister();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to address' }));
+    const username = await pointsTo('Username', 'Username is required.');
+    expect(screen.queryByRole('textbox', { name: 'City' })).not.toBeInTheDocument();
+    fireEvent.change(username, { target: { value: 'maxm' } });
+    expect(username).toBeValid();
+    expect(username).not.toHaveAccessibleDescription();
+
+    fill([[/Full name/, 'Max Mustermann'], [/Email/, 'max@acme.de'], [/^Password/, 'SecretPass123!'], [/Confirm password/, 'SecretPass123!']]);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to address' }));
+    expect(screen.queryByRole('textbox', { name: 'Username' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await pointsTo('Street address', 'Street address is required.');
+    fill([[/Street address/, 'Mainzer Landstraße 50'], [/Postal code/, '6032'], [/City/, 'Frankfurt am Main']]);
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await pointsTo('Postal code', 'Please enter a valid 5-digit German postal code (e.g. 10115).');
+    expect(fetched.mock.calls.filter(([url]) => String(url).includes('/auth/register'))).toHaveLength(0);
+  });
+
+  it('comes back to the email address when the server rejects it, in the language of the page', async () => {
+    const answers = [
+      { ok: false, status: 400, json: async () => ({ error: 'An account with this email or username already exists' }) } as Response,
+      { ok: false, status: 500, json: async () => ({ error: 'Internal server error' }) } as Response,
+    ];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      if (!String(url).includes('/auth/register')) return new Response('[]');
+      const answer = answers.shift();
+      if (!answer) throw new TypeError('Failed to fetch');
+      return answer;
+    });
+    renderRegister('/de/register');
+    fill([[/Benutzername/, 'maxm'], [/Vollständiger Name/, 'Max Mustermann'], [/E-Mail-Adresse/, 'max@acme.de'], [/^Passwort$/, 'SecretPass123!'], [/Passwort bestätigen/, 'SecretPass123!']]);
+    const next = () => fireEvent.click(screen.getByRole('button', { name: 'Weiter zur Adresse' }));
+    const send = () => fireEvent.click(screen.getByRole('button', { name: 'Konto erstellen' }));
+    next();
+    fill([[/Straße und Hausnummer/, 'Mainzer Landstraße 50'], [/Postleitzahl/, '60325'], [/Stadt/, 'Frankfurt am Main']]);
+    send();
+    await screen.findByText(/gibt es schon ein Konto/);
+    const email = await pointsTo('E-Mail-Adresse', 'Mit dieser E-Mail-Adresse oder diesem Benutzernamen gibt es schon ein Konto.');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    // What no field is to blame for is said at the button.
+    fireEvent.change(email, { target: { value: 'max2@acme.de' } });
+    next();
+    send();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Internal server error');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Konto erstellen' })).toBeEnabled());
+    send();
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Prüfen Sie Ihre Internetverbindung'));
+  });
+
+  it('signs up for the newsletter only when that is ticked, and only once the account exists', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('{}', { status: 200 }));
+    const newsletters = () => fetched.mock.calls.filter(([url]) => String(url).includes('listmonk'));
+    for (const tick of [false, true]) {
+      const { unmount } = renderRegister();
+      for (const [label, value] of [[/Username/, 'maxm'], [/Full name/, 'Max Mustermann'], [/Email/, 'max@acme.de'], [/^Password/, 'SecretPass123!'], [/Confirm password/, 'SecretPass123!']] as const) {
+        fireEvent.change(screen.getByLabelText(label), { target: { value } });
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Continue to address' }));
+      for (const [label, value] of [[/Street address/, 'Weg 1'], [/Postal code/, '60325'], [/City/, 'Frankfurt']] as const) {
+        fireEvent.change(screen.getByLabelText(label), { target: { value } });
+      }
+      const box = screen.getByRole('checkbox', { name: /newsletter/ });
+      expect(box).not.toBeChecked();
+      if (tick) fireEvent.click(box);
+      expect(newsletters()).toHaveLength(0);
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+      expect(await screen.findByText(/Open the link we sent to/)).toHaveTextContent('max@acme.de');
+      expect(newsletters()).toHaveLength(tick ? 1 : 0);
+      unmount();
+    }
   });
 
   it('does not persist unsafe redirect parameters into sessionStorage', () => {

@@ -1,17 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { LocaleLink } from '../i18n';
+import { useLanguage } from '../i18n';
 import { Helmet } from 'react-helmet-async';
-import {
-  ArrowLeft,
-  MessageSquare,
-  Send,
-  Clock,
-  CheckCircle2,
-  Lock,
-  FileQuestion,
-} from 'lucide-react';
-import { getStoredUsername, setStoredUsername } from '../lib/quickNav';
+import { Back, Btn, Field, Missing, Notice, State, To } from '../components/site';
+import { FORUM_CATEGORIES } from './ForumList';
+import { useForumUser } from '../lib/forumUser';
 
 export interface ForumPost {
   id: string;
@@ -31,17 +24,15 @@ export interface ThreadDetail {
 }
 
 export function ForumThread() {
+  const { locale } = useLanguage();
+  const isDe = locale === 'de';
   const { category, threadId } = useParams<{ category: string; threadId: string }>();
   const [thread, setThread] = useState<ThreadDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [replyAuthor, setReplyAuthor] = useState(() => getStoredUsername());
+  const { signedIn, username, signIn } = useForumUser();
   const [replyContent, setReplyContent] = useState('');
 
   useEffect(() => {
-    const storedUname = getStoredUsername();
-    if (storedUname && !replyAuthor) {
-      setReplyAuthor(storedUname);
-    }
     if (!threadId) {
       setLoading(false);
       return;
@@ -97,15 +88,11 @@ export function ForumThread() {
 
   const handleAddReply = (e: React.FormEvent) => {
     e.preventDefault();
-    const authorUsername = replyAuthor.trim() || getStoredUsername();
-    if (!thread || !authorUsername || !replyContent.trim()) return;
-    if (!getStoredUsername() && authorUsername) {
-      setStoredUsername(authorUsername);
-    }
+    if (!thread || !signedIn || !username || !replyContent.trim()) return;
 
     const newPost: ForumPost = {
       id: Date.now().toString(),
-      author: authorUsername,
+      author: username,
       timestamp: new Date().toISOString(),
       content: replyContent.trim(),
     };
@@ -142,42 +129,23 @@ export function ForumThread() {
     setReplyContent('');
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-        <div className="vs-container py-20 text-center font-mono text-xs text-[var(--text-muted)]">
-          Loading discussion...
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <Missing title={isDe ? 'Thema wird geladen …' : 'Loading discussion…'} />;
+
+  const entry = FORUM_CATEGORIES.find((item) => item.slug === category);
+  const categoryName = (entry && (isDe ? entry.nameDe : entry.name)) || 'Forum';
+  const back = entry ? `/resources/forum/${entry.slug}` : '/resources/forum';
 
   if (!thread) {
     return (
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
-        <div className="vs-container">
-          <div className="py-20 text-center border-t border-b border-[var(--line)] space-y-4">
-            <FileQuestion className="w-6 h-6 text-[var(--text-faint)] mx-auto" />
-            <div className="space-y-1">
-              <h1 className="text-xl font-semibold text-[var(--text)]">Discussion not found</h1>
-              <p className="text-xs text-[var(--text-muted)] font-mono">
-                The requested discussion thread could not be found or may have been archived.
-              </p>
-            </div>
-            <LocaleLink
-              to={category ? `/resources/forum/${category}` : '/resources/forum'}
-              className="inline-flex items-center gap-1.5 px-4 py-2 border border-[var(--line)] text-xs font-mono hover:border-[var(--accent-bright)] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Return to {category ? category : 'forum'} channel</span>
-            </LocaleLink>
-          </div>
-        </div>
-      </div>
+      <Missing
+        title={isDe ? 'Thema nicht gefunden' : 'Discussion not found'}
+        text={isDe ? 'Dieses Thema gibt es nicht oder es wurde archiviert.' : 'This discussion does not exist or has been archived.'}
+      >
+        <Btn href={back}>{isDe ? `Zurück zu ${categoryName}` : `Back to ${categoryName}`}</Btn>
+      </Missing>
     );
   }
 
-  const categoryName = category ? category.charAt(0).toUpperCase() + category.slice(1) : 'Forum';
   const participants = Array.from(new Set(thread.posts.map((p) => p.author)));
 
   return (
@@ -187,182 +155,74 @@ export function ForumThread() {
         <meta name="description" content={`Community discussion: ${thread.title}`} />
       </Helmet>
 
-      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text)] pt-28 lg:pt-32 pb-24">
+      <section className="s-plain !pt-7">
         <div className="vs-container">
-          <LocaleLink
-            to={`/resources/forum/${category}`}
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text)] mb-8 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to {categoryName} channel</span>
-          </LocaleLink>
+          <Back href={back}>{categoryName}</Back>
+          <h1 className="s-h1 max-w-[26ch]">{thread.title}</h1>
+          {thread.status && (
+            <p className="mt-3">
+              <State ok={thread.status === 'solved'}>{thread.status === 'solved' ? (isDe ? 'Gelöst' : 'Solved') : isDe ? 'Geschlossen' : 'Locked'}</State>
+            </p>
+          )}
 
-          <header className="border-b border-[var(--line)] pb-8 mb-10 space-y-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-mono text-[var(--accent-bright)]">{categoryName}</span>
-              {thread.status === 'solved' && (
-                <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--ok)] uppercase tracking-wider">
-                  <CheckCircle2 className="w-3 h-3" />
-                  Solved
-                </span>
-              )}
-              {thread.status === 'locked' && (
-                <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-faint)] uppercase tracking-wider">
-                  <Lock className="w-3 h-3" />
-                  Locked
-                </span>
-              )}
-            </div>
+          <div className="s-read mt-8 !grid-cols-1 lg:!grid-cols-[minmax(0,1fr)_320px]">
+            <div className="min-w-0 grid gap-3">
+              {thread.posts.map((post, index) => (
+                <article key={post.id} className={`s-panel ${post.isSolution ? 'ring-2 ring-inset ring-[var(--ok)]' : ''}`}>
+                  <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-3">
+                    <span className="font-semibold">{post.author}</span>
+                    {post.isOriginalPost && <span className="s-note">{isDe ? 'eröffnete das Thema' : 'started this'}</span>}
+                    {post.isSolution && <span className="text-[15px] font-semibold text-[var(--ok)]">{isDe ? 'Lösung' : 'Solution'}</span>}
+                    <span className="s-note ml-auto tabular-nums">
+                      #{index + 1}, {new Date(post.timestamp).toLocaleDateString(isDe ? 'de-DE' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </header>
+                  <div className="s-dim whitespace-pre-wrap break-words max-w-[75ch]">{post.content}</div>
+                </article>
+              ))}
 
-            <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight text-[var(--text)] leading-snug max-w-[72ch]">
-              {thread.title}
-            </h1>
-          </header>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-8 min-w-0">
-              {/* Posts list */}
-              <div className="border-t border-b border-[var(--line)] divide-y divide-[var(--line)] mb-10">
-                {thread.posts.map((post, index) => (
-                  <article
-                    key={post.id}
-                    className={`py-6 transition-colors ${
-                      post.isSolution ? 'pl-4 border-l-2 border-[var(--ok)]' : ''
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-4 pb-3 mb-4 text-xs font-mono">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2.5">
-                          <span className="font-semibold text-[var(--text)]">{post.author}</span>
-                          {post.isOriginalPost && (
-                            <span className="text-xs text-[var(--accent-bright)] uppercase tracking-wider">
-                              Author
-                            </span>
-                          )}
-                          {post.isSolution && (
-                            <span className="text-xs text-[var(--ok)] uppercase tracking-wider">
-                              Solution
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-xs text-[var(--text-faint)] flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {new Date(post.timestamp).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      </div>
-
-                      <span className="text-[var(--text-faint)] font-mono">#{index + 1}</span>
-                    </div>
-
-                    <div className="text-sm text-[var(--text-muted)] leading-relaxed whitespace-pre-wrap font-sans max-w-[75ch]">
-                      {post.content}
-                    </div>
-                  </article>
-                ))}
-              </div>
-
-              {/* Reply composer */}
-              {thread.status !== 'locked' ? (
-                <div className="pt-2 space-y-4">
-                  <h3 className="text-sm font-semibold text-[var(--text)] flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-[var(--accent-bright)]" />
-                    <span>Post a Reply</span>
-                  </h3>
-
-                  <form onSubmit={handleAddReply} className="space-y-4">
-                    <div className="max-w-xs space-y-1">
-                      <label className="text-xs font-mono text-[var(--text-muted)] block">Username</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. dev_sarah"
-                        value={replyAuthor}
-                        onChange={(e) => setReplyAuthor(e.target.value)}
-                        className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-xs font-mono text-[var(--text-muted)] block">Message Content</label>
-                      <textarea
-                        required
-                        rows={4}
-                        placeholder="Contribute your insights or answer..."
-                        value={replyContent}
-                        onChange={(e) => setReplyContent(e.target.value)}
-                        className="w-full px-3 py-2 bg-[var(--bg-input)] border border-[var(--line-control)] text-xs font-mono text-[var(--text)] focus:outline-none focus:border-[var(--accent-bright)]"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent)] text-white font-mono text-xs font-medium hover:bg-[var(--accent-bright)] transition-colors cursor-pointer"
-                    >
-                      <Send className="w-3.5 h-3.5" />
-                      <span>Submit Reply</span>
-                    </button>
-                  </form>
-                </div>
+              {thread.status === 'locked' ? (
+                <Notice text={isDe ? 'Dieses Thema ist für neue Antworten geschlossen.' : 'This discussion is locked to new replies.'} />
+              ) : !signedIn ? (
+                <Notice text={isDe ? 'Zum Antworten brauchen Sie ein Konto.' : 'You need an account to reply.'}>
+                  <Btn small href={signIn()}>{isDe ? 'Anmelden' : 'Sign in'}</Btn>
+                </Notice>
               ) : (
-                <div className="py-4 border-t border-b border-[var(--line)] text-xs font-mono text-[var(--text-muted)] text-center flex items-center justify-center gap-2">
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>This discussion is locked to new replies.</span>
-                </div>
+                <form onSubmit={handleAddReply} className="s-panel grid gap-4">
+                  <h2 className="s-h2">{isDe ? 'Antworten' : 'Reply'}</h2>
+                  <Field label={isDe ? 'Nachricht' : 'Message'}>
+                    <textarea required rows={4} className="vs-input" value={replyContent} onChange={(e) => setReplyContent(e.target.value)} />
+                  </Field>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+                    <Btn type="submit" disabled={!username}>{isDe ? 'Antwort senden' : 'Post reply'}</Btn>
+                    <p className="s-note">
+                      {username ? (
+                        <>{isDe ? 'Sie schreiben als' : 'Posting as'} <b className="font-semibold text-[var(--fg)]">{username}</b></>
+                      ) : (
+                        <>{isDe ? 'Ihr Konto hat noch keinen Benutzernamen.' : 'Your account has no username yet.'} <To href="/dashboard/profile" className="s-link">{isDe ? 'Im Profil festlegen' : 'Set one in your profile'}</To></>
+                      )}
+                    </p>
+                  </div>
+                </form>
               )}
             </div>
 
-            {/* Right Sidebar: Thread Ledger & Guidelines */}
-            <aside className="lg:col-span-4 lg:sticky lg:top-28 lg:border-l lg:border-[var(--line)] lg:pl-8 space-y-8">
-              <div className="space-y-4">
-                <div className="border-b border-[var(--line)] pb-3 flex items-center justify-between">
-                  <span className="text-xs font-mono uppercase tracking-wider text-[var(--accent-bright)]">
-                    Thread Metadata
-                  </span>
-                  <span className="text-xs font-mono text-[var(--text-faint)]">
-                    #{thread.id.slice(0, 10)}
-                  </span>
-                </div>
-
-                <dl className="space-y-3 text-xs">
-                  <div className="flex items-center justify-between border-b border-[var(--line)]/60 pb-2.5">
-                    <dt className="font-mono text-[var(--text-faint)]">Channel</dt>
-                    <dd className="font-mono text-[var(--accent-bright)]">/{category || 'forum'}</dd>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-[var(--line)]/60 pb-2.5">
-                    <dt className="font-mono text-[var(--text-faint)]">Total Posts</dt>
-                    <dd className="font-mono text-[var(--text)] tabular-nums">{thread.posts.length}</dd>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-[var(--line)]/60 pb-2.5">
-                    <dt className="font-mono text-[var(--text-faint)]">Participants</dt>
-                    <dd className="font-mono text-[var(--text)] tabular-nums">{participants.length} active</dd>
-                  </div>
-                  <div className="flex items-center justify-between pb-1">
-                    <dt className="font-mono text-[var(--text-faint)]">Reply State</dt>
-                    <dd className="font-mono text-[var(--text)]">
-                      {thread.status === 'locked' ? 'Read-only' : 'Accepting replies'}
-                    </dd>
-                  </div>
+            <aside>
+              <div className="s-panel">
+                <dl className="s-defs">
+                  <div><dt>{isDe ? 'Beiträge' : 'Posts'}</dt><dd>{thread.posts.length}</dd></div>
+                  <div><dt>{isDe ? 'Beteiligte' : 'People'}</dt><dd>{participants.length}</dd></div>
                 </dl>
-              </div>
-
-              <div className="border-t border-[var(--line)] pt-6 space-y-2.5">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-[var(--text)]">
-                  Sanitization Reminder
-                </h3>
-                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                  Redact private SSH keys, bearer tokens, and non-public management endpoints before posting configuration snippets or kernel logs.
+                <p className="s-note mt-5">
+                  {isDe
+                    ? 'Entfernen Sie private SSH-Schlüssel, Tokens und interne Adressen, bevor Sie Konfigurationen oder Logs veröffentlichen.'
+                    : 'Remove private SSH keys, tokens and internal addresses before you post configurations or logs.'}
                 </p>
               </div>
             </aside>
           </div>
         </div>
-      </div>
+      </section>
     </>
   );
 }

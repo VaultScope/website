@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Calendar, Clock } from 'lucide-react';
-import { LocaleLink, useLanguage } from '../i18n';
+import { useLanguage } from '../i18n';
+import { Btn, Section, To } from '../components/site';
 import { SeoHead } from '../components/SeoHead';
 import { PageHero } from '../components/Shared';
 import { SEO_GUIDES } from '../data/seoGuides';
@@ -37,8 +37,24 @@ export function GuidesIndex() {
     document.title = title;
   }, [title]);
 
+  const guides = [
+    ...SEO_GUIDES.map((guide) => {
+      const content = isDe ? guide.de : guide.en;
+      return { slug: guide.slug, title: content.title, text: content.excerpt, category: content.category, minutes: content.readingTimeMin, date: guide.publishedAt, tags: guide.tags };
+    }),
+    ...unlistedPosts.map((post) => ({
+      slug: post.slug,
+      title: post.title,
+      text: post.excerpt || post.content.replace(/<[^>]+>/g, '').slice(0, 180),
+      category: post.category || 'Guide',
+      minutes: 0,
+      date: post.published_at,
+      tags: post.tags ?? [],
+    })),
+  ];
+
   return (
-    <div className="flex flex-col w-full bg-[var(--bg)] text-[var(--fg)]">
+    <>
       <SeoHead
         title={isDe ? 'Technische Infrastruktur-Guides' : 'Technical Infrastructure Guides'}
         description={
@@ -60,110 +76,29 @@ export function GuidesIndex() {
             ? 'Ausführliche Fachartikel zu europäischem Cloud-Hosting, DSGVO-Anforderungen, ZFS-SFTP-Backups und Bare-Metal-Infrastruktur.'
             : 'In-depth technical guides covering European cloud hosting, GDPR compliance, ZFS SFTP backup architecture, and dedicated hardware.'
         }
-        align="left"
       />
 
-      <section className="py-20 lg:py-28">
-        <div className="vs-container">
-          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--line)]">
-            {SEO_GUIDES.map((guide, idx) => {
-              const content = isDe ? guide.de : guide.en;
-              return (
-                <article
-                  key={guide.slug}
-                  className={`py-10 border-b border-[var(--line)] flex flex-col justify-between gap-6 ${
-                    idx % 2 === 0 ? 'md:pr-12 md:border-r' : 'md:pl-12'
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-4 text-[13px] text-[var(--fg-secondary)] tabular-nums">
-                      <span className="font-medium text-[var(--link)]">{content.category}</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                        {content.readingTimeMin} min
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                        {guide.publishedAt}
-                      </span>
-                    </div>
-
-                    <LocaleLink to={`/guides/${guide.slug}`} className="block group">
-                      <h2 className="text-h3 text-[var(--fg)] group-hover:text-[var(--link)] transition-colors">
-                        {content.title}
-                      </h2>
-                    </LocaleLink>
-
-                    <p className="text-body-m text-[var(--fg-secondary)] max-w-[54ch]">
-                      {content.excerpt}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 pt-2">
-                    <div className="flex flex-wrap gap-2 text-xs text-[var(--fg-muted)]">
-                      {guide.tags.slice(0, 3).map((tag) => (
-                        <span key={tag}>#{tag}</span>
-                      ))}
-                    </div>
-                    <LocaleLink
-                      to={`/guides/${guide.slug}`}
-                      className="vs-link text-sm font-medium shrink-0"
-                    >
-                      {isDe ? 'Lesen' : 'Read guide'}
-                    </LocaleLink>
-                  </div>
-                </article>
-              );
-            })}
-
-            {unlistedPosts.map((post, idx) => {
-              const globalIdx = SEO_GUIDES.length + idx;
-              return (
-                <article
-                  key={post.id}
-                  className={`py-10 border-b border-[var(--line)] flex flex-col justify-between gap-6 ${
-                    globalIdx % 2 === 0 ? 'md:pr-12 md:border-r' : 'md:pl-12'
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-4 text-[13px] text-[var(--fg-secondary)] tabular-nums">
-                      <span className="font-medium text-[var(--link)]">
-                        {post.category || 'Guide'}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                        {new Date(post.published_at).toISOString().slice(0, 10)}
-                      </span>
-                    </div>
-
-                    <LocaleLink
-                      to={`/guides/${encodeURIComponent(post.slug)}`}
-                      className="block group"
-                    >
-                      <h2 className="text-h3 text-[var(--fg)] group-hover:text-[var(--link)] transition-colors">
-                        {post.title}
-                      </h2>
-                    </LocaleLink>
-
-                    <p className="text-body-m text-[var(--fg-secondary)] line-clamp-3">
-                      {post.excerpt || post.content.replace(/<[^>]+>/g, '').slice(0, 180)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <LocaleLink
-                      to={`/guides/${encodeURIComponent(post.slug)}`}
-                      className="vs-link text-sm font-medium"
-                    >
-                      {isDe ? 'Lesen' : 'Read guide'}
-                    </LocaleLink>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+      <Section>
+        <div className="s-pair">
+          {guides.map((guide) => (
+            <article key={guide.slug} className="s-panel flex flex-col">
+              <p className="s-meta">
+                <span>{guide.category}</span>
+                {guide.minutes > 0 && <span>{guide.minutes} min</span>}
+                <span>{new Date(guide.date).toLocaleDateString(isDe ? 'de-DE' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+              </p>
+              <h2 className="s-h2 mt-2">
+                <To className="hover:underline underline-offset-4 decoration-2" href={`/guides/${encodeURIComponent(guide.slug)}`}>{guide.title}</To>
+              </h2>
+              <p className="s-dim mt-2 mb-5 line-clamp-4">{guide.text}</p>
+              <p className="mt-auto flex flex-wrap items-center justify-between gap-3">
+                <Btn small soft href={`/guides/${encodeURIComponent(guide.slug)}`}>{isDe ? 'Lesen' : 'Read guide'}</Btn>
+                <span className="s-note">{guide.tags.slice(0, 3).map((tag) => `#${tag}`).join(' ')}</span>
+              </p>
+            </article>
+          ))}
         </div>
-      </section>
-    </div>
+      </Section>
+    </>
   );
 }

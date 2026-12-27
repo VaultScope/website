@@ -20,9 +20,9 @@ describe('NotFound', () => {
     expect(screen.getByRole('heading', { name: '404 Page not found' })).toBeDefined();
   });
 
-  it('renders exact "A black hole might got it..." subtitle', () => {
+  it('renders exact "A black hole might have got it…" subtitle', () => {
     renderComponent();
-    expect(screen.getByText('A black hole might got it...')).toBeDefined();
+    expect(screen.getByText('A black hole might have got it…')).toBeDefined();
   });
 
   it('renders "Go Home" button', () => {
@@ -49,7 +49,7 @@ describe('NotFound', () => {
   it('renders German copy and German black hole scene on /de/* paths', () => {
     renderComponent('/de/unknown-page');
     expect(screen.getByRole('heading', { name: '404 Seite nicht gefunden' })).toBeDefined();
-    expect(screen.getByText('Ein Schwarzes Loch hat sie wohl verschluckt...')).toBeDefined();
+    expect(screen.getByText('Ein Schwarzes Loch hat sie wohl verschluckt …')).toBeDefined();
     expect(
       screen.getByLabelText('Animiertes Schwarzes Loch mit violettem Lichtring für Fehler 404'),
     ).toBeDefined();

@@ -8,7 +8,7 @@
 - MCP Discovery Metadata: https://mcp.vaultscope.dev/.well-known/mcp.json
 - Storefront Discovery Alias: https://vaultscope.de/.well-known/mcp.json
 - GitHub Repository: https://github.com/VaultScope/mcp
-- Capabilities: Unauthenticated read tools (`vaultscope_list_products`, `vaultscope_search_ocd_apps`, `vaultscope_check_tier_compatibility`, `vaultscope_get_platform_info`, `vaultscope_get_dedicated_options`), resources (`vaultscope://catalog/products`, `vaultscope://ocd/templates`, `vaultscope://docs/overview`), and account tools for services, orders, billing and tickets with a VaultScope API key (`Authorization: Bearer vs_live_...`, created under Dashboard > API keys).
+- Capabilities: Unauthenticated read tools (`vaultscope_list_products`, `vaultscope_search_ocd_apps`, `vaultscope_check_tier_compatibility`, `vaultscope_get_platform_info`, `vaultscope_get_dedicated_options`), resources (`vaultscope://catalog/products`, `vaultscope://ocd/templates`, `vaultscope://docs/overview`), and account tools for services, orders, billing and tickets for customers who sign in with their MCP client (OAuth 2.1) or send a VaultScope API key (`Authorization: Bearer vs_live_...`, created under Dashboard > API keys).
 
 ## Core Infrastructure & Offerings
 

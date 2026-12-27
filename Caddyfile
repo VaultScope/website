@@ -17,7 +17,7 @@
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-		Content-Security-Policy "default-src 'self'; script-src 'self' https://js.stripe.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; worker-src 'self' blob:; connect-src 'self' https://api.vaultscope.de wss://api.vaultscope.de https://api.stripe.com https://nominatim.openstreetmap.org https://photon.komoot.io https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.ingest.de.sentry.io https://*.ingest.sentry.io; frame-src https://js.stripe.com https://hooks.stripe.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://js.stripe.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; worker-src 'self' blob:; connect-src 'self' https://api.vaultscope.de wss://api.vaultscope.de wss://console.hetzner.cloud https://api.stripe.com https://nominatim.openstreetmap.org https://photon.komoot.io https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.ingest.de.sentry.io https://*.ingest.sentry.io; frame-src https://js.stripe.com https://hooks.stripe.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
 	}
 
@@ -131,6 +131,13 @@
 		}
 	}
 
+	# Where MCP clients read how signing in to an account works (the other /.well-known files are static)
+	handle /.well-known/oauth-authorization-server {
+		reverse_proxy vaultscope-api:3000 {
+			header_up -CF-Connecting-IP
+		}
+	}
+
 	handle /assets/* {
 		@asset_exists file
 		header @asset_exists Cache-Control "public, max-age=31536000, immutable"
@@ -153,7 +160,7 @@
 	}
 
 	@seo_public {
-		path /favicon.svg /icons.svg /robots.txt /sitemap.xml /llms.txt /llms-full.txt /.well-known/* /logos/* /diagrams/*
+		path /favicon.svg /icons.svg /robots.txt /sitemap.xml /llms.txt /llms-full.txt /.well-known/* /logos/* /diagrams/* /games/*
 	}
 	handle @seo_public {
 		header Cache-Control "public, max-age=3600"

@@ -31,7 +31,7 @@ function scrubSensitiveString(raw: string): string {
       /(^|[?&])((?:impersonate_code|ticket|token|code)=)[^&#\s]+/gi,
       '$1$2[REDACTED]',
     )
-    .replace(/vs_live_[A-Za-z0-9_-]+/g, '[REDACTED_API_KEY]')
+    .replace(/vs_(?:live|app|renew)_[A-Za-z0-9_-]+/g, '[REDACTED_API_KEY]')
     .replace(
       /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g,
       '[REDACTED_JWT]',
