@@ -13,16 +13,18 @@ interface Props {
   productId: string;
   billingCycle?: string;
   configOptions?: Record<string, number>;
+  /** Answers to the plan's form. Some cost extra. */
+  config?: Record<string, string>;
   applied: CouponPreview | null;
   onChange: (preview: CouponPreview | null) => void;
 }
 
 /** Field for a discount code. The API checks the code and computes the price. */
-export function CouponField({ productId, billingCycle, configOptions, applied, onChange }: Props) {
+export function CouponField({ productId, billingCycle, configOptions, config, applied, onChange }: Props) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const target = JSON.stringify([productId, billingCycle, configOptions]);
+  const target = JSON.stringify([productId, billingCycle, configOptions, config]);
   const checked = useRef(target);
 
   const check = async (wanted: string) => {
@@ -36,6 +38,7 @@ export function CouponField({ productId, billingCycle, configOptions, applied, o
           promo_code: wanted,
           ...(billingCycle ? { billing_cycle: billingCycle } : {}),
           ...(configOptions ? { config_options: configOptions } : {}),
+          ...(config ? { config } : {}),
         }),
       );
       setCode('');

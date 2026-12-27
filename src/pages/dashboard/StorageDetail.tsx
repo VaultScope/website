@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Tabs, Wait } from '../../components/dash';
 import { Ask } from '../../components/dash/Ask';
 import { Bands, lifeOf } from '../../components/dash/Bands';
+import { Details, waitsForDetails } from '../../components/dash/Details';
 import { StorageSteps } from '../../components/dash/FirstSteps';
 import { Plan } from '../../components/dash/Plan';
 import { Meter } from '../../components/dash/ServerUsage';
@@ -137,7 +138,9 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
           },
         ]}
       />
-      {isNew(s) ? (
+      {waitsForDetails(s) ? (
+        <Details service={s} />
+      ) : isNew(s) ? (
         <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a minute. It will appear here as soon as it’s ready.', 'Das dauert meist nur eine Minute. Sobald alles bereit ist, erscheint es hier von selbst.')} />
       ) : !active ? (
         !isOver(s) && (

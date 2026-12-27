@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react';
 import { Copy, Download, ExternalLink, Layers, LayoutGrid, List as Rows, Play, RotateCw, Square } from 'lucide-react';
+import { waitsForDetails } from '../../components/dash/Details';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { CopyIcon, Kind, Menu, None, Page, Panel, Spark, Status, Table, Tabs, Wait } from '../../components/dash';
 import { AccountSteps } from '../../components/dash/FirstSteps';
@@ -84,7 +85,7 @@ function line(s: Service, glance?: Glance): Line {
     plan: [plan, s.quota_gb && `${s.quota_gb} GB`].filter(Boolean).join(', '),
     // Whether one of these runs is only known where the data center says so.
     state: serviceState(s.status === 'running' && !glance && kind !== 'ocd' && kind !== 'game' ? { ...s, status: 'active' } : s, glance),
-    wait: isNew(s) ? s.order_state_note || (kind === 'dedicated' ? t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen') : t('Ready in a few minutes', 'In wenigen Minuten bereit')) : '',
+    wait: waitsForDetails(s) ? t('Setup waits for you', 'Die Einrichtung wartet auf Sie') : isNew(s) ? s.order_state_note || (kind === 'dedicated' ? t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen') : t('Ready in a few minutes', 'In wenigen Minuten bereit')) : '',
     next: s.cancel_at_period_end ? t(`Ends ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : trial !== null && trial >= 0 ? t(`Free until ${day(s.trial_ends_at)}`, `Kostenlos bis ${day(s.trial_ends_at)}`) : day(s.next_due),
     address: isNew(s) ? '' : kind === 'game' ? joinAddress(host, glance?.port, glance?.srv) : host,
     web: kind === 'ocd' && !s.ocd_target_node_id,

@@ -3,6 +3,7 @@ import { Copy, LifeBuoy, RotateCw, Square, Zap } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Wait } from '../../components/dash';
 import { Bands, lifeOf } from '../../components/dash/Bands';
+import { Details, waitsForDetails } from '../../components/dash/Details';
 import { ServerSteps } from '../../components/dash/FirstSteps';
 import { chosenOf, Hardware } from '../../components/dash/Hardware';
 import { ServerUsage, type ServerRange } from '../../components/dash/ServerUsage';
@@ -285,7 +286,7 @@ function Notes({ service: s, name, server, vps, working }: { service: Service; n
     <Bands
       items={[
         ...lifeOf(s, name),
-        s.order_state === 'action_required' && !isOver(s) && {
+        s.order_state === 'action_required' && !isOver(s) && !waitsForDetails(s) && {
           id: 'answer',
           warn: true,
           title: t('We need a response from you', 'Wir brauchen eine Antwort von Ihnen'),
@@ -391,7 +392,7 @@ function SettingUp({ service: s, loading, vps, plan }: { service: Service; loadi
   return (
     <div className="d-two">
       <div className="d-panels">
-        <Panel
+        {waitsForDetails(s) ? <Details service={s} /> : <Panel
           title={t('Being set up', 'Wird eingerichtet')}
           text={vps ? t('This usually takes a few minutes. It will appear here as soon as it’s ready.', 'Das dauert meist nur wenige Minuten. Sobald alles bereit ist, erscheint es hier von selbst.') : t('Dedicated servers are usually ready within 7 business days after payment. You’ll receive an email then.', 'Dedizierte Server sind in der Regel innerhalb von 7 Werktagen nach der Zahlung bereit. Sie erhalten dann eine E-Mail.')}
         >
@@ -401,7 +402,7 @@ function SettingUp({ service: s, loading, vps, plan }: { service: Service; loadi
             </ol>
           )}
           {s.order_state_note && s.order_state !== 'action_required' && <p className="mt-3">{s.order_state_note}</p>}
-        </Panel>
+        </Panel>}
         {!vps && <Hardware service={s} loading={loading} />}
       </div>
       <Panel title={t('Order', 'Bestellung')}>

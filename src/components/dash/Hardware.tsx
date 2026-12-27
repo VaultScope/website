@@ -9,13 +9,26 @@ import { Def, Defs, Panel, Wait } from './index';
 
 interface Chosen {
   group_name?: string;
+  group_name_de?: string;
   label?: string;
+  label_de?: string;
+}
+interface Answer {
+  label: string;
+  label_de?: string;
+  shown: string;
+  shown_de?: string;
+  group?: number;
 }
 
-/** What was chosen with a dedicated server when it was ordered. */
-export const chosenOf = (s: Service): Chosen[] => {
-  const items = s.config?.quote_line_items;
-  return Array.isArray(items) ? items.filter((one) => one?.group_name && one?.label) : [];
+/** What was chosen when the service was ordered: the options of a dedicated server, then the answers to the plan's form. */
+export const chosenOf = (s: Service): [name: string, value: string][] => {
+  const items: Chosen[] = Array.isArray(s.config?.quote_line_items) ? s.config.quote_line_items : [];
+  const answers: Answer[] = Array.isArray(s.config?.order_form?.answers) ? s.config.order_form.answers : [];
+  return [
+    ...items.filter((one) => one?.group_name && one?.label).map((one): [string, string] => [one.group_name_de ? t(one.group_name!, one.group_name_de) : partName(one.group_name!), t(optionName(one.label), optionName(one.label_de || one.label))]),
+    ...answers.filter((one) => !one.group && one.shown).map((one): [string, string] => [t(one.label, one.label_de || one.label), t(one.shown, one.shown_de || one.shown)]),
+  ];
 };
 
 /** What a dedicated server is made of: what its plan states, then what was chosen with it. The list of services doesn't say, so it may still be on its way. */
@@ -38,7 +51,7 @@ export function Hardware({ service: s, loading }: { service: Service; loading?: 
         <>
           <h3 className="d-sub">{t('Chosen by you', 'Von Ihnen gewählt')}</h3>
           <Defs>
-            {chosen.map((one, i) => <Def key={i} label={partName(one.group_name!)}>{optionName(one.label)}</Def>)}
+            {chosen.map(([name, value], i) => <Def key={i} label={name}>{value}</Def>)}
           </Defs>
         </>
       )}

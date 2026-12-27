@@ -3,6 +3,7 @@ import { Copy, Download, ExternalLink, OctagonX, RotateCw, Square, SquareTermina
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Wait } from '../../components/dash';
 import { Bands, lifeOf } from '../../components/dash/Bands';
+import { Details as MissingDetails, waitsForDetails } from '../../components/dash/Details';
 import type { PanelInfo, Template } from '../../components/dash/Configure';
 import type { Bundle } from '../../components/dash/Files';
 import { AppSteps } from '../../components/dash/FirstSteps';
@@ -232,7 +233,9 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
     >
       <Notes service={s} name={name} template={template} plan={s.product_name} live={live} game={game} setup={setup} />
 
-      {isNew(s) ? (
+      {waitsForDetails(s) ? (
+        <MissingDetails service={s} />
+      ) : isNew(s) ? (
         <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a few minutes. It will appear here as soon as it’s ready.', 'Das dauert meist nur wenige Minuten. Sobald alles bereit ist, erscheint es hier von selbst.')}>
           {s.order_state_note && <p className="mb-2">{s.order_state_note}</p>}
           <Defs>

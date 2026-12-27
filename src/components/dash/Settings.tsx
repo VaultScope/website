@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { t } from '../../i18n/pair';
-import { num } from '../../lib/format';
+import { euro, num } from '../../lib/format';
 import { Choice, cx, Fold, Switch } from './index';
 
 /**
@@ -28,6 +28,21 @@ export interface SettingField {
   /** What a switch stands for, "true" and "false" unless said otherwise. */
   on?: string;
   off?: string;
+  /** What a select offers, if a choice has a name or a price of its own. Net prices, for one payment and once. */
+  choices?: Offer[];
+  /** What a switch costs while it is on, or one unit of a number. */
+  recurring?: string | number;
+  once?: string | number;
+  /** Asked once the order is paid. */
+  after?: boolean;
+}
+
+export interface Offer {
+  id: string;
+  label: string;
+  label_de?: string;
+  recurring?: string | number;
+  once?: string | number;
 }
 
 /** Fields of a CAMOS form, which writes some things its own way. */
@@ -39,7 +54,7 @@ export function fromForm(fields: unknown): SettingField[] {
       ...f,
       key: String(f.variable || f.id),
       secret: f.type === 'password',
-      options: Array.isArray(f.options) ? f.options : String(f.options ?? '').split(',').map((o) => o.trim()).filter(Boolean),
+      options: Array.isArray(f.choices) && f.choices.length ? f.choices.map((c: Offer) => c.id) : Array.isArray(f.options) ? f.options : String(f.options ?? '').split(',').map((o) => o.trim()).filter(Boolean),
     }));
 }
 
@@ -49,14 +64,37 @@ export type Values = Record<string, string>;
 export const labelOf = (f: SettingField) => t(f.label, f.label_de || f.label) || f.key;
 const helpOf = (f: SettingField) => t(f.help, f.help_de || f.help);
 
+const offerOf = (f: SettingField, id: string) => f.choices?.find((c) => c.id === id);
+
+/** "+€6.00, €3.00 one-time". Empty for what costs nothing. */
+export const extraPrice = (recurring: unknown, once: unknown) =>
+  [Number(recurring) > 0 && `+${euro(Number(recurring))}`, Number(once) > 0 && t(`${euro(Number(once))} one-time`, `einmalig ${euro(Number(once))}`)].filter(Boolean).join(', ');
+
+/** The answers that cost something, with what they add to the plan. */
+export function costsOf(fields: SettingField[], values: Values): { name: string; recurring: number; once: number }[] {
+  return fields.flatMap((f) => {
+    const value = (values[f.key] ?? '').trim();
+    const offer = offerOf(f, value);
+    const times = f.type === 'number' ? Math.max(0, Math.floor(Number(value)) || 0) : f.type === 'checkbox' && isOn(f, value) ? 1 : 0;
+    const from = offer ?? f;
+    const [recurring, once] = [from.recurring, from.once].map((price) => (Number(price) || 0) * (offer ? 1 : times));
+    if (recurring + once <= 0) return [];
+    const shown = offer ? `: ${t(offer.label, offer.label_de || offer.label)}` : f.type === 'number' ? `: ${times}` : '';
+    return [{ name: `${labelOf(f)}${shown}`, recurring, once }];
+  });
+}
+
 const isOn = (f: SettingField, value: string | undefined) => (f.on ? value === f.on : value === 'true' || value === '1');
+
+/** Nothing is chosen for the customer where it could cost something. */
+const mayStayOpen = (f: SettingField) => !!f.choices?.some((c) => c.label !== c.id || Number(c.recurring) > 0 || Number(c.once) > 0);
 
 /** What the fields start with. */
 export function startValues(fields: SettingField[]): Values {
   const values: Values = {};
   for (const f of fields) {
     if (f.type === 'checkbox') values[f.key] = isOn(f, f.default) ? (f.on ?? 'true') : (f.off ?? 'false');
-    else values[f.key] = f.default || (f.type === 'select' ? (f.options?.[0] ?? '') : '');
+    else values[f.key] = f.default || (f.type === 'select' && !mayStayOpen(f) ? (f.options?.[0] ?? '') : '');
   }
   return values;
 }
@@ -125,7 +163,7 @@ export function Settings({ fields, values, onChange, wrong = {}, known, head, mo
 
 /** Up to four short choices stand next to each other, more of them in a list. */
 const isShort = (options: string[]) => options.length <= 4 && options.join('').length <= 36;
-const title = (option: string) => (/^[a-z]+$/.test(option) ? option[0].toUpperCase() + option.slice(1) : option);
+const word = (option: string) => (/^[a-z]+$/.test(option) ? option[0].toUpperCase() + option.slice(1) : option);
 
 let zones: string[] | undefined;
 const timeZones = () => (zones ??= typeof Intl.supportedValuesOf === 'function' ? ['UTC', ...Intl.supportedValuesOf('timeZone').filter((z) => z !== 'UTC')] : ['UTC', 'Europe/Berlin']);
@@ -147,25 +185,35 @@ export function Setting({ field: f, value, onChange, wrong, known }: SettingProp
   const about = help ? `${id}-help` : undefined;
   const note = help && <p id={about} className={wrong ? 's-wrong' : 'd-help'} role={wrong ? 'alert' : undefined}>{help}</p>;
 
+  const extra = extraPrice(f.recurring, f.once);
+  const nameOf = (o: string) => {
+    const offer = offerOf(f, o);
+    if (!offer) return word(o);
+    const price = extraPrice(offer.recurring, offer.once);
+    return `${offer.label === o ? word(o) : t(offer.label, offer.label_de || offer.label)}${price && ` (${price})`}`;
+  };
+
   if (f.type === 'checkbox') {
     const on = isOn(f, value);
     return (
       <div>
-        <Switch checked={on} onChange={(next) => onChange(next ? (f.on ?? 'true') : (f.off ?? 'false'))} label={label} text={helpOf(f)} />
+        <Switch checked={on} onChange={(next) => onChange(next ? (f.on ?? 'true') : (f.off ?? 'false'))} label={extra ? `${label} (${extra})` : label} text={helpOf(f)} />
       </div>
     );
   }
   const name = (
     <>
       {label}
+      {extra && f.type === 'number' && <small> ({t(`${extra} each`, `${extra} pro Stück`)})</small>}
       {!f.required && !f.default && f.type !== 'select' && !label.endsWith(')') && <small> (optional)</small>}
     </>
   );
-  if (f.options?.length && isShort(f.options)) {
+  const unset = mayStayOpen(f) && !f.default;
+  if (f.options?.length && !unset && isShort(f.options.map(nameOf))) {
     return (
       <fieldset className="s-field">
         <legend>{name}</legend>
-        <Choice label={label} value={value} onChange={onChange} items={f.options.map((o) => [o, title(o)] as const)} />
+        <Choice label={label} value={value} onChange={onChange} items={f.options.map((o) => [o, nameOf(o)] as const)} />
         {note}
       </fieldset>
     );
@@ -179,8 +227,8 @@ export function Setting({ field: f, value, onChange, wrong, known }: SettingProp
       {list ? (
         <select {...shared} className="vs-input w-full" onChange={(e) => onChange(e.target.value)}>
           {value && !list.includes(value) && <option value={value}>{value}</option>}
-          {!value && <option value="">{t('Choose', 'Bitte wählen')}</option>}
-          {list.map((o) => <option key={o} value={o}>{f.type === 'timezone' ? o.replace(/_/g, ' ') : o}</option>)}
+          {(!value || (unset && !f.required)) && <option value="">{unset && !f.required ? t('None', 'Keine Auswahl') : t('Choose', 'Bitte wählen')}</option>}
+          {list.map((o) => <option key={o} value={o}>{f.type === 'timezone' ? o.replace(/_/g, ' ') : f.choices ? nameOf(o) : o}</option>)}
         </select>
       ) : f.type === 'ssh_key_selector' ? (
         <textarea {...shared} rows={3} className="vs-input w-full d-code" spellCheck={false} placeholder="ssh-ed25519 AAAAC3NzaC…" onChange={(e) => onChange(e.target.value)} />

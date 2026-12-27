@@ -20,7 +20,7 @@ import { Btn, Field } from '../site';
 import { useToast } from '../Toast';
 import { Choice, cx, Fold, Page, Panel, Pick, Wait } from './index';
 import { Consents, freeConsents, orderConsents } from './legal';
-import { fromForm, problemsOf, Settings, startValues, toSend, type SettingField, type Values } from './Settings';
+import { costsOf, extraPrice, fromForm, labelOf, problemsOf, Settings, startValues, toSend, type SettingField, type Values } from './Settings';
 import type { Product } from './Start';
 
 const Pay = lazy(() => import('./Pay'));
@@ -57,7 +57,6 @@ interface Config {
 }
 interface Options {
   osImages?: { id: string; name: string }[];
-  serviceForms?: { id: string; fields: unknown }[];
 }
 interface Group {
   id: string;
@@ -86,9 +85,12 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const configurable = type === 'ds' && isConfigurable(plan);
 
   const { data: config } = useData<Config>('/storefront/config');
-  const { data: options } = useData<Options>(type === 'vps' || plan.service_form_id ? '/storefront/options' : null);
+  const { data: options } = useData<Options>(type === 'vps' ? '/storefront/options' : null);
   const { data: groups } = useData<Group[]>(type === 'odp' ? '/storefront/ocd/groups' : null);
   const server = useServer(configurable ? plan : null);
+  // The prices of its choices are for one payment, so they depend on the billing period.
+  const { data: asked, error: formError } = useData<{ fields: SettingField[] }>(plan.service_form_id ? `/storefront/orders/form/${plan.id}${configurable ? `?billing_cycle=${server.cycle}` : ''}` : null);
+  const formKnown = !plan.service_form_id || !!asked;
 
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
@@ -107,7 +109,9 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const appFields = (Array.isArray(app?.env_schema) ? app.env_schema : []).filter((f) => f?.key);
   // The name of a game server is asked for once, and stands in the game's own list of servers too.
   const nameField = type === 'game' ? appFields.find((f) => /^SERVER_(NAME|HOSTNAME)$/.test(f.key)) : undefined;
-  const planFields = fromForm(plan.service_form ?? plan.custom_fields ?? options?.serviceForms?.find((f) => f.id === plan.service_form_id)?.fields);
+  const planForm = fromForm(asked?.fields);
+  const planFields = planForm.filter((f) => !f.after);
+  const later = planForm.filter((f) => f.after);
   const images = type === 'vps' && !planFields.some((f) => /^(os_)?image$/.test(f.key)) ? (options?.osImages ?? []) : [];
   const fields = [...appFields.filter((f) => f !== nameField), ...planFields];
   const values: Values = { ...startValues(fields), image: String(plan.specs?.image ?? images[0]?.id ?? '') };
@@ -126,13 +130,15 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const trialDays = configurable ? 0 : Number(plan.trial_days) || 0;
   const months = configurable ? monthsOf(server.cycle) : monthsOf(plan.billing_cycle);
   const tax = parseTaxPolicy(config);
-  const recurring = configurable ? server.recurring : Number(plan.price) || 0;
-  const setup = configurable ? server.setup : Number(plan.setup_fee) || 0;
+  const extras = costsOf(planFields, values);
+  const base = configurable ? server.recurring : Number(plan.price) || 0;
+  const recurring = extras.reduce((sum, one) => sum + one.recurring, base);
+  const setup = extras.reduce((sum, one) => sum + one.once, configurable ? server.setup : Number(plan.setup_fee) || 0);
   const regular = grossOf(recurring, tax);
   const now = trialDays ? 0 : coupon ? Number(coupon.total_gross) : grossOf(recurring + setup, tax);
   const vat = trialDays || tax.exempt ? 0 : now - (coupon ? Number(coupon.total_net) : recurring + setup);
   const often = `${euro(regular)} ${everyMonths(months)}${t(' until you cancel.', ', bis Sie kündigen.')}`;
-  const priceKnown = !configurable || server.known;
+  const priceKnown = (!configurable || server.known) && formKnown;
 
   const shortName = planName(plan.name) || plan.name;
   const wanted = name.trim();
@@ -223,8 +229,11 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
           <b>{type === 'game' ? `${shortName} RAM` : type === 'ds' ? title : shortName}</b>
           <small>{[specLine(plan, app, type === 'game' || type === 'ds'), trialDays > 0 && t(`${plan.trial_quota_gb ?? 25} GB during the trial`, `${plan.trial_quota_gb ?? 25} GB während der Testphase`)].filter(Boolean).join('. ')}</small>
         </div>
-        <span className="s-price">{euro(recurring)}</span>
+        <span className="s-price">{euro(base)}</span>
       </li>
+      {extras.filter((one) => one.recurring > 0).map((one) => (
+        <li key={one.name}><small>{one.name}</small><span className="s-price">{euro(one.recurring)}</span></li>
+      ))}
       {paying && facts.map(([label, value]) => (
         <li key={label}><small>{label}</small><span className="text-right">{value}</span></li>
       ))}
@@ -235,7 +244,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
     </ul>
   );
   const trialEnd = day(Date.now() + trialDays * 86_400_000);
-  const later = trialDays
+  const afterwards = trialDays
     ? t(`Free for ${trialDays} days, then ${often} If you cancel before ${trialEnd}, you pay nothing.`, `${trialDays} Tage kostenlos, danach ${often} Wenn Sie vor dem ${trialEnd} kündigen, zahlen Sie nichts.`)
     : now !== regular
       ? `${coupon && coupon.duration !== 'once' ? t('After the discount', 'Nach dem Rabatt') : t('Then', 'Danach')} ${often}`
@@ -252,14 +261,14 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
                 <Pay stripeKey={stripeKeyOf(config)} clientSecret={payment.secret} purchase={payment.purchase} label={`${t('Order with obligation to pay', 'Zahlungspflichtig bestellen')} (${euro(payment.total)})`} consents={orderConsents()} onDone={finish} />
               </Suspense>
             ) : (
-              <Free purchase={payment.purchase} later={later} onDone={finish} />
+              <Free purchase={payment.purchase} later={afterwards} onDone={finish} />
             )}
           </Panel>
           <aside className="d-side" aria-label={t('Your order', 'Ihre Bestellung')}>
             <Panel title={<span className="d-what">{icon}{title}</span>}>
               {cost}
               <p className="d-sum"><span>{t('Today', 'Heute')}</span><b>{euro(payment.total)}</b></p>
-              <p className="s-note">{later} {taxNote}</p>
+              <p className="s-note">{afterwards} {taxNote}</p>
               {type === 'ds' && <p className="s-note mt-2">{t('Dedicated server provisioning usually takes up to 7 business days after payment succeeds. You will receive an order confirmation and access details by email.', 'Die Einrichtung eines dedizierten Servers dauert nach Zahlungseingang in der Regel bis zu 7 Werktage. Bestellbestätigung und Zugangsdaten erhalten Sie per E-Mail.')}</p>}
             </Panel>
           </aside>
@@ -268,6 +277,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
     );
   }
 
+  const missing = formError && !asked ? t('The options for this plan could not be loaded. Please reload the page.', 'Die Optionen für diesen Tarif konnten nicht geladen werden. Bitte laden Sie die Seite neu.') : '';
   const nameHelp = wrong.name ?? (
     app ? t(`Its address on vaultscope.dev starts with ${addressStart}. You can change it later.`, `Die Adresse auf vaultscope.dev beginnt mit ${addressStart}. Sie können sie später ändern.`)
     : type === 'storage' ? t('Only you see it.', 'Nur Sie sehen ihn.')
@@ -337,6 +347,12 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
                 ))
               }
             />
+            {later.length > 0 && (
+              <p className="s-note mt-4">
+                {t(`After the payment we ask for: ${later.map(labelOf).join(', ')}.`, `Nach der Zahlung fragen wir noch nach: ${later.map(labelOf).join(', ')}.`)}{' '}
+                {later.some(canCost) ? t('Some of these choices cost extra. Setup starts once you have answered.', 'Einige dieser Optionen kosten extra. Die Einrichtung beginnt, sobald Sie geantwortet haben.') : t('Setup starts once you have answered.', 'Die Einrichtung beginnt, sobald Sie geantwortet haben.')}
+              </p>
+            )}
             {app?.game?.eula === 'minecraft' && (
               <div className="mt-5">
                 <label className="s-check">
@@ -360,8 +376,8 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
           </Panel>
           <div className="d-total">
             <p className="d-sum" aria-live="polite"><span>{t('Today', 'Heute')}</span><b>{priceKnown ? euro(now) : '…'}</b></p>
-            <p className="s-note">{later} {taxNote}</p>
-            {(error || server.error) && <p className="s-wrong !mx-0" role="alert">{error || server.error}</p>}
+            <p className="s-note">{afterwards} {taxNote}</p>
+            {(error || server.error || missing) && <p className="s-wrong !mx-0" role="alert">{error || server.error || missing}</p>}
             <button type="submit" form="order" className="vs-btn-primary s-btn" disabled={busy || !priceKnown || server.asking}><span className="s-px">{busy ? t('One moment…', 'Einen Moment …') : now > 0 ? t('Continue to payment', 'Weiter zur Zahlung') : t('Continue', 'Weiter')}</span></button>
           </div>
         </aside>
@@ -370,9 +386,11 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   );
 
   function couponField() {
-    return <CouponField productId={plan.id} billingCycle={configurable ? server.cycle : plan.billing_cycle} configOptions={configurable ? server.chosen : undefined} applied={coupon} onChange={setCoupon} />;
+    return <CouponField productId={plan.id} billingCycle={configurable ? server.cycle : plan.billing_cycle} configOptions={configurable ? server.chosen : undefined} config={plan.service_form_id ? toSend(planFields, values) : undefined} applied={coupon} onChange={setCoupon} />;
   }
 }
+
+const canCost = (f: SettingField) => [f, ...(f.choices ?? [])].some((one) => Number(one.recurring) > 0 || Number(one.once) > 0);
 
 const capital = (text: string) => text.replace(/^./, (c) => c.toUpperCase());
 
@@ -434,6 +452,11 @@ interface Cycle {
 interface Part {
   group_id: number;
   description: string;
+  description_de?: string;
+  help?: string;
+  help_de?: string;
+  /** Said by a form from CAMOS, which then also names the part and its options. */
+  advanced?: boolean;
   options: Record<string, any>[];
 }
 interface ServerOptions {
@@ -514,10 +537,13 @@ function useServer(plan: Product | null) {
     /** What differs from the server as it is listed. */
     picked: parts
       .filter((part) => part.options.length > 1 && (/operating system/i.test(part.description) || chosen[part.group_id] !== data?.default_config_options?.[part.group_id]))
-      .map((part) => [partName(part.description), optionName(optionOf(part)?.addon_description)] as [string, ReactNode]),
+      .map((part) => [partTitle(part), optionTitle(optionOf(part))] as [string, ReactNode]),
   };
 }
 type Server = ReturnType<typeof useServer>;
+
+const partTitle = (part: Part) => (part.advanced === undefined ? partName(part.description) : t(part.description, part.description_de || part.description));
+const optionTitle = (option?: Record<string, any>) => t(optionName(option?.addon_description), optionName(option?.addon_description_de || option?.addon_description));
 
 /** How long one payment lasts. Longer ones cost less a month. */
 function Periods({ server, tax }: { server: Server; tax: (net: number) => number }) {
@@ -556,23 +582,27 @@ function Parts({ server }: { server: Server }) {
   if (server.loading) return <Panel title={title}><Wait rows={2} /></Panel>;
   const open = server.parts.filter((p) => p.options.length > 1);
   if (!open.length) return null;
-  const main = ['operating system', 'memory', 'bandwidth', 'graphics'].flatMap((name) => open.filter((p) => p.description.toLowerCase().includes(name)));
+  const main = [
+    ...open.filter((p) => p.advanced === false),
+    ...['operating system', 'memory', 'bandwidth', 'graphics'].flatMap((name) => open.filter((p) => p.advanced === undefined && p.description.toLowerCase().includes(name))),
+  ];
   const rest = open.filter((p) => !main.includes(p));
-  const included = server.parts.filter((p) => p.options.length === 1).map((p) => optionName(p.options[0].addon_description));
+  const included = server.parts.filter((p) => p.options.length === 1).map((p) => optionTitle(p.options[0]));
   const one = (part: Part) => (
     <div key={part.group_id} className="s-field">
-      <label htmlFor={`part-${part.group_id}`}>{partName(part.description)}</label>
+      <label htmlFor={`part-${part.group_id}`}>{partTitle(part)}</label>
       <select id={`part-${part.group_id}`} className="vs-input w-full" value={server.chosen[part.group_id]} onChange={(e) => server.choose(part, Number(e.target.value))}>
         {part.options.map((o) => {
           const rate = getDedicatedRateForCycle(o, server.cycle);
-          const extra = [rate.recurring > 0 && `+${euro(rate.recurring)}`, rate.setupFee > 0 && t(`${euro(rate.setupFee)} one-time`, `einmalig ${euro(rate.setupFee)}`)].filter(Boolean).join(', ');
+          const extra = extraPrice(rate.recurring, rate.setupFee);
           return (
             <option key={o.addon_id} value={o.addon_id} disabled={!rate.available}>
-              {optionName(o.addon_description)}{rate.available ? extra && ` (${extra})` : t(' (not in this period)', ' (nicht in diesem Zeitraum)')}
+              {optionTitle(o)}{rate.available ? extra && ` (${extra})` : t(' (not in this period)', ' (nicht in diesem Zeitraum)')}
             </option>
           );
         })}
       </select>
+      {part.help && <p className="d-help">{t(part.help, part.help_de || part.help)}</p>}
     </div>
   );
   return (
