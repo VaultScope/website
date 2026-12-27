@@ -313,8 +313,8 @@ export const Privacy = () => {
                 </h3>
                 <p className="mb-2">
                   {isDe
-                    ? 'Bei Kontaktaufnahme über das Ticket-System, per E-Mail (support@, administration@, data@, info@, billing@) oder über das Meldeportal (/report) verarbeiten wir Ihre Kontaktangaben und den Nachrichteninhalt zur Bearbeitung Ihres Anliegens bzw. zur Erfüllung gesetzlicher Prüfpflichten (z. B. Art. 16 DSA).'
-                    : 'When contacting support via tickets, email (support@, administration@, data@, info@, billing@), or the report portal (/report), we process your contact details and message content to handle your inquiry or fulfil statutory DSA notice obligations.'}
+                    ? 'Bei Kontaktaufnahme über das Ticket-System, per E-Mail (support@, administration@, data@, info@, billing@) oder über das Meldeportal (/report) verarbeiten wir Ihre Kontaktangaben und den Nachrichteninhalt zur Bearbeitung Ihres Anliegens bzw. zur Erfüllung gesetzlicher Prüfpflichten (z. B. Art. 16 DSA). Beiträge im Forum sind öffentlich. Angezeigt werden Ihr Benutzername, der Text und die Uhrzeit, nicht Ihr Name oder Ihre E-Mail-Adresse. Entfernte Beiträge löschen wir nach 90 Tagen endgültig. Wenn Sie Ihr Konto schließen, bleiben Ihre Beiträge ohne Benutzernamen stehen.'
+                    : 'When contacting support via tickets, email (support@, administration@, data@, info@, billing@), or the report portal (/report), we process your contact details and message content to handle your inquiry or fulfil statutory DSA notice obligations. Posts in the forum are public. They show your username, the text and the time, not your name or email address. Posts that were removed are deleted for good after 90 days. If you close your account, your posts stay without your username.'}
                 </p>
                 <p>
                   <span className="font-medium">{isDe ? 'Rechtsgrundlage: ' : 'Legal basis: '}</span>
@@ -364,15 +364,15 @@ export const Privacy = () => {
                 </h3>
                 <p className="mb-2">
                   {isDe
-                    ? 'Wir nutzen technisch erforderlichen Browser-Speicher (localStorage und sessionStorage) für Darstellung, Authentifizierung und lokale Forum-Entwürfe:'
-                    : 'We use technically necessary browser storage (localStorage and sessionStorage) for UI preferences, authenticated sessions, and local forum thread storage:'}
+                    ? 'Wir nutzen technisch erforderlichen Browser-Speicher (localStorage und sessionStorage) für Darstellung und Authentifizierung:'
+                    : 'We use technically necessary browser storage (localStorage and sessionStorage) for UI preferences and authenticated sessions:'}
                 </p>
                 <ul className="list-disc pl-5 space-y-1">
                   <li><code className="font-mono">vs-theme</code> (localStorage): {isDe ? 'Dark-/Light-Mode-Einstellung.' : 'dark/light theme preference.'}</li>
                   <li><code className="font-mono">vs_session</code> (HttpOnly Cookie) &amp; <code className="font-mono">vs_claims</code>, <code className="font-mono">vs_user_name</code>, <code className="font-mono">vs_username</code> (localStorage): {isDe ? 'Authentifizierte Portal-Sitzung (HttpOnly-Session-Cookie) und Anzeigename.' : 'authenticated portal session (HttpOnly session cookie) and display identity.'}</li>
                   <li><code className="font-mono">vs_quick_nav</code> &amp; <code className="font-mono">vs_dashboard_sidebar_collapsed</code> (localStorage): {isDe ? 'Individuelle Dashboard-Schnellnavigation und Sidebar-Ansicht.' : 'customized dashboard quick-navigation shortcuts and sidebar state.'}</li>
                   <li><code className="font-mono">vs_consent</code> (localStorage): {isDe ? 'Speicherung Ihrer Datenschutz- und Analyse-Einwilligung.' : 'stores your privacy & analytics consent choice.'}</li>
-                  <li><code className="font-mono">vs_thread_*</code> / <code className="font-mono">vs_forum_threads_*</code> (localStorage): {isDe ? 'Lokal im Browser gespeicherte Forum-Diskussionen/Antworten.' : 'locally persisted forum threads and replies in your browser.'}</li>
+                  <li><code className="font-mono">vs_thread_*</code> / <code className="font-mono">vs_forum_threads_*</code> (localStorage): {isDe ? 'Forum-Beiträge aus der früheren Version des Forums, die nur in Ihrem Browser lagen. Wir schreiben und lesen sie nicht mehr; Sie können sie jederzeit löschen.' : 'forum posts from the earlier version of the forum, which existed only in your browser. We no longer write or read them; you can delete them at any time.'}</li>
                   <li><code className="font-mono">vs_redirect</code>, <code className="font-mono">chunk_reload_triggered</code> &amp; <code className="font-mono">chunk_reload_boundary</code> (sessionStorage): {isDe ? 'Weiterleitungsziel nach Login und Asset-Reload-Schutz.' : 'post-login redirect target and asset reload guard.'}</li>
                   <li><code className="font-mono">vs_attr</code> (sessionStorage): {isDe ? 'Quelle Ihres Besuchs (Kampagne), nur mit Analyse-Einwilligung; siehe Abschnitt 3.' : 'source of your visit (campaign), only with analytics consent; see section 3.'}</li>
                 </ul>

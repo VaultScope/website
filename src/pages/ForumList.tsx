@@ -1,155 +1,74 @@
-import { useState } from 'react';
-import { useLanguage } from '../i18n';
 import { SeoHead } from '../components/SeoHead';
 import { PageHero } from '../components/Shared';
+import { ThreadList, ThreadRows, replies, secretsNote, useQuery } from '../components/Forum';
 import { Btn, Notice, Rows, Search, Section, To } from '../components/site';
-
-export interface ForumCategory {
-  slug: string;
-  name: string;
-  description: string;
-  nameDe: string;
-  descriptionDe: string;
-  topics: string[];
-}
-
-export const FORUM_CATEGORIES: ForumCategory[] = [
-  {
-    slug: 'infrastructure',
-    name: 'Infrastructure',
-    description: 'Cloud VPS, dedicated servers, hypervisors, KVM tuning, and deployment questions.',
-    nameDe: 'Infrastruktur',
-    descriptionDe: 'Cloud VPS, dedizierte Server, Hypervisoren, KVM-Tuning und Fragen zur Bereitstellung.',
-    topics: ['Cloud VPS', 'Bare Metal', 'KVM', 'Kernel Tuning', 'Proxmox'],
-  },
-  {
-    slug: 'storage',
-    name: 'Storage Protocols',
-    description: 'Sovereign SFTP, ZFS storage pools, Borg/Restic, and backup workflows.',
-    nameDe: 'Speicher-Protokolle',
-    descriptionDe: 'SFTP, ZFS-Speicherpools, Borg/Restic und Backup-Abläufe.',
-    topics: ['SFTP', 'ZFS', 'BorgBackup', 'Restic', 'POSIX Quotas'],
-  },
-  {
-    slug: 'networking',
-    name: 'Networking & Routing',
-    description: 'IPv4/IPv6 allocation, WireGuard, DNS configuration, and latency tuning.',
-    nameDe: 'Netzwerk & Routing',
-    descriptionDe: 'IPv4/IPv6-Vergabe, WireGuard, DNS-Konfiguration und Latenz.',
-    topics: ['IPv4', 'IPv6 /64', 'WireGuard', 'DNS', 'Firewall'],
-  },
-  {
-    slug: 'operations',
-    name: 'Operations & SRE',
-    description: 'Monitoring, Uptime Kuma telemetry, backup retention, incident procedures, and automation.',
-    nameDe: 'Betrieb & SRE',
-    descriptionDe: 'Monitoring, Uptime Kuma, Aufbewahrung von Backups, Störungen und Automatisierung.',
-    topics: ['Uptime Kuma', 'Backup Retention', 'Monitoring', 'Disaster Recovery'],
-  },
-  {
-    slug: 'security',
-    name: 'Security & Compliance',
-    description: 'Audit trails, GDPR data protection, EU infrastructure residency, and zero-trust access.',
-    nameDe: 'Sicherheit & Compliance',
-    descriptionDe: 'Audit-Protokolle, DSGVO, Datenhaltung in der EU und Zero-Trust-Zugriff.',
-    topics: ['GDPR', 'Audit Logging', 'SSH Keys', 'Zero-Trust'],
-  },
-  {
-    slug: 'automation',
-    name: 'API & Automation',
-    description: 'Storefront REST API, infrastructure automation scripts, and webhook events.',
-    nameDe: 'API & Automatisierung',
-    descriptionDe: 'Storefront-REST-API, Skripte zur Automatisierung und Webhooks.',
-    topics: ['REST API', 'Automation', 'Webhooks', 'CLI', 'Rust Axum'],
-  },
-  {
-    slug: 'feedback',
-    name: 'Community Feedback & RFCs',
-    description: 'Feature requests, platform proposals, developer suggestions, and roadmap ideas.',
-    nameDe: 'Community-Feedback & RFCs',
-    descriptionDe: 'Funktionswünsche, Vorschläge für die Plattform und Ideen für die Roadmap.',
-    topics: ['Feature Requests', 'Roadmap', 'RFCs', 'Wishlist'],
-  },
-];
+import { t } from '../i18n/pair';
+import { count } from '../lib/format';
+import { FORUM, FORUM_PAGE, categories, type Overview } from '../lib/forum';
+import { useData } from '../lib/live';
 
 export function ForumList() {
-  const { locale } = useLanguage();
-  const isDe = locale === 'de';
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const filteredCategories = FORUM_CATEGORIES.filter((cat) => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      cat.name.toLowerCase().includes(q) ||
-      cat.description.toLowerCase().includes(q) ||
-      (isDe && `${cat.nameDe} ${cat.descriptionDe}`.toLowerCase().includes(q)) ||
-      cat.topics.some((t) => t.toLowerCase().includes(q))
-    );
-  });
+  const [query, setQuery] = useQuery();
+  const { data, error, reload } = useData<Overview>(FORUM);
+  const numbers = (slug: string) => data?.categories.find((c) => c.category === slug);
 
   return (
     <>
       <SeoHead
-        title="Community Forum & Systems Exchange"
-        description="Connect with VaultScope engineers, infrastructure architects, and system operators. Technical discussions on VPS, sovereign SFTP, WireGuard routing, and security."
-        path="/resources/forum"
+        title="Forum"
+        description={t('Questions and experience from VaultScope customers about servers, apps, storage and networks.', 'Fragen und Erfahrungen von VaultScope-Kunden zu Servern, Apps, Speicher und Netzwerken.')}
+        path={FORUM_PAGE}
+        noIndex
       />
 
       <PageHero
-        breadcrumbs={[{ label: isDe ? 'Ressourcen' : 'Resources', href: 'https://docs.vaultscope.de' }, { label: 'Forum' }]}
-        title={isDe ? 'Technisches Forum' : 'Technical forum'}
-        description={
-          isDe
-            ? 'Fragen stellen, Setups und Erfahrungen teilen und dem VaultScope-Team direkt Rückmeldung geben.'
-            : 'Ask questions, share setups and experience, and give feedback straight to the VaultScope team.'
-        }
+        breadcrumbs={[{ label: t('Resources', 'Ressourcen'), href: 'https://docs.vaultscope.de' }, { label: 'Forum' }]}
+        title="Forum"
+        description={t('Ask other customers and our team, and share how you run your servers and apps.', 'Fragen Sie andere Kunden und unser Team und zeigen Sie, wie Sie Ihre Server und Apps betreiben.')}
       />
 
       <Section
-        title={isDe ? 'Kategorien' : 'Categories'}
-        aside={
-          <Search
-            id="forum-search"
-            label={isDe ? 'Kategorien und Themen suchen' : 'Search categories & topics'}
-            value={searchQuery}
-            onChange={setSearchQuery}
-            clear={isDe ? 'Suche leeren' : 'Clear search'}
-          />
-        }
+        title={query ? t('Search results', 'Suchergebnisse') : t('Latest discussions', 'Neueste Diskussionen')}
+        aside={<Search id="forum-search" label={t('Search the forum', 'Forum durchsuchen')} value={query} onChange={setQuery} clear={t('Clear search', 'Suche leeren')} />}
       >
-        {filteredCategories.length === 0 ? (
-          <Notice
-            text={isDe ? `Keine Kategorie passt zu „${searchQuery}“.` : `No category matches “${searchQuery}”.`}
-            retry={{ label: isDe ? 'Suche leeren' : 'Clear search', onClick: () => setSearchQuery('') }}
-          />
+        {query ? (
+          <ThreadList query={query} />
+        ) : data ? (
+          data.latest.length ? <ThreadRows threads={data.latest} mixed /> : <Notice text={t('Nobody has written yet. Choose a category and start the first discussion.', 'Noch hat niemand geschrieben. Wählen Sie eine Kategorie und eröffnen Sie die erste Diskussion.')} />
+        ) : error ? (
+          <Notice text={t('The discussions can’t be loaded right now.', 'Die Diskussionen lassen sich gerade nicht laden.')} retry={{ label: t('Try again', 'Noch einmal'), onClick: reload }} />
         ) : (
-          <Rows items={filteredCategories} cols="1fr 1.6fr 1.1fr auto" rowKey={(category) => category.slug}>
-            {(category) => (
-              <>
-                <h3><To href={`/resources/forum/${category.slug}`}>{isDe ? category.nameDe : category.name}</To></h3>
-                <span className="full">{isDe ? category.descriptionDe : category.description}</span>
-                <span>{category.topics.slice(0, 3).join(', ')}</span>
-                <Btn small soft href={`/resources/forum/${category.slug}`}>{isDe ? 'Öffnen' : 'Open'}</Btn>
-              </>
-            )}
-          </Rows>
+          <Notice text={t('Loading discussions…', 'Diskussionen werden geladen …')} />
         )}
-        <p className="s-note mt-5 px-8 max-w-[100ch]">
-          {isDe
-            ? 'Entfernen Sie Passwörter, private Schlüssel und interne IP-Adressen, bevor Sie Konfigurationen oder Logs veröffentlichen.'
-            : 'Remove passwords, private keys and internal IP addresses before you post configurations or logs.'}
-        </p>
       </Section>
 
-      <Section title={isDe ? 'Weitere Anlaufstellen' : 'Other places to look'}>
+      {!query && (
+        <Section title={t('Categories', 'Kategorien')}>
+          <Rows items={categories()} cols="1fr 1.7fr 190px auto" rowKey={(category) => category.slug}>
+            {(category) => {
+              const n = numbers(category.slug);
+              return (
+                <>
+                  <h3><To href={`${FORUM_PAGE}/${category.slug}`}>{category.name}</To></h3>
+                  <span className="full">{category.text}</span>
+                  <span className="tabular-nums">{n && `${count(n.threads, t('discussion', 'Diskussion'), t('discussions', 'Diskussionen'))}, ${replies(n.replies)}`}</span>
+                  <Btn small soft href={`${FORUM_PAGE}/${category.slug}`}>{t('Open', 'Öffnen')}</Btn>
+                </>
+              );
+            }}
+          </Rows>
+          <p className="s-note mt-5 px-8 max-w-[100ch]">{secretsNote()}</p>
+        </Section>
+      )}
+
+      <Section title={t('Other places to look', 'Weitere Anlaufstellen')}>
         <div className="s-cols">
           {(
             [
-              ['GitHub Discussions', isDe ? 'Code, Vorschläge und Beiträge zu unseren Open-Source-Werkzeugen.' : 'Code, proposals and contributions to our open-source tools.', 'https://github.com/VaultScope/VaultScope'],
-              [isDe ? 'Dokumentation' : 'Documentation', isDe ? 'Anleitungen zu SFTP, IPv6 und zur API.' : 'Guides for SFTP, IPv6 and the API.', 'https://docs.vaultscope.de'],
-              [isDe ? 'Technischer Support' : 'Technical support', isDe ? 'Hilfe zu Abrechnung und Ihren Diensten.' : 'Help with billing and your services.', '/company/contact'],
-              [isDe ? 'Service-Status' : 'Service status', isDe ? 'Verfügbarkeit aller Dienste in Echtzeit.' : 'Live availability of all services.', 'https://status.vaultscope.de/status/vs'],
+              [t('Documentation', 'Dokumentation'), t('Guides for apps, servers, storage and the API.', 'Anleitungen zu Apps, Servern, Speicher und zur API.'), 'https://docs.vaultscope.de'],
+              ['Support', t('For your services and invoices. Only you and our team can read it.', 'Für Ihre Dienste und Rechnungen. Nur Sie und unser Team lesen mit.'), '/dashboard/support'],
+              [t('Service status', 'Service-Status'), t('Which services are available right now.', 'Welche Dienste gerade verfügbar sind.'), 'https://status.vaultscope.de/status/vs'],
+              ['GitHub', t('The source code of our software.', 'Der Quellcode unserer Software.'), 'https://github.com/VaultScope'],
             ] as const
           ).map(([name, text, href]) => (
             <div key={href}>

@@ -179,7 +179,7 @@ export const BASE_ROUTES = [
   {
     path: '/resources/forum',
     sitemap: false,
-    noindex: true, // threads exist only in each visitor's own browser
+    noindex: true, // see the Caddyfile
     title: 'Community & Developer Forum',
     description: 'Connect with developers, share feedback on new features, and discuss cloud infrastructure with the VaultScope team.',
     priority: '0.6',
@@ -477,7 +477,7 @@ export const BASE_ROUTES = [
   {
     path: '/de/resources/forum',
     sitemap: false,
-    noindex: true, // threads exist only in each visitor's own browser
+    noindex: true, // see the Caddyfile
     title: 'Community & Entwickler-Forum',
     description: 'Tauschen Sie sich mit Entwicklern und dem VaultScope-Team über Cloud-Infrastruktur, SFTP und Open Source aus.',
     priority: '0.6',
