@@ -1,11 +1,14 @@
-import { useMemo, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useMemo, type KeyboardEvent, type PointerEvent } from 'react';
 import { t } from '../../i18n/pair';
 import { clock, shortDay, weekday } from '../../lib/format';
+import { Pixels, useGrid, type Column } from './Pixels';
 
 export interface Point {
   /** When it was measured, in ms. */
   at: number;
   value: number;
+  /** What of it came in, or was written. It stands at the bottom in its own colour, the rest above. */
+  first?: number;
 }
 
 interface ChartProps {
@@ -15,7 +18,7 @@ interface ChartProps {
   /** The time it shows, in ms. */
   from: number;
   to: number;
-  /** The time between two points. Where one is missing, the line ends. */
+  /** The time between two points. Where one is missing, the columns stay dark. */
   step: number;
   /** The top of the scale. */
   top: number;
@@ -26,7 +29,6 @@ interface ChartProps {
 }
 
 const HOUR = 3_600_000;
-const [W, H] = [1000, 100];
 
 const MARKS: [upTo: number, minutes: number, falls: (at: Date) => boolean, name: (at: Date) => string][] = [
   [2 * HOUR, 15, () => true, clock],
@@ -35,7 +37,7 @@ const MARKS: [upTo: number, minutes: number, falls: (at: Date) => boolean, name:
   [Infinity, 60, (at) => at.getHours() === 0 && at.getDate() % 5 === 0, shortDay],
 ];
 
-/** The times to write below the line, as shares of its width: quarters of an hour, hours, weekdays or dates. */
+/** The times to write below the chart, as shares of its width: quarters of an hour, hours, weekdays or dates. */
 function marks(from: number, to: number): { at: number; text: string }[] {
   const [, minutes, falls, name] = MARKS.find(([upTo]) => to - from <= upTo)!;
   const found = [];
@@ -49,58 +51,63 @@ function marks(from: number, to: number): { at: number; text: string }[] {
   return found;
 }
 
+/** Two points can stand a little further apart than usual before a gap shows. */
+const LOOSE = 0.95;
+
+/** What each column shows: the highest point of its time, or the closest one if there is none in it. */
+export function columnsOf(points: Point[], from: number, to: number, step: number, cols: number): (Point | null)[] {
+  const found: (Point | null)[] = Array(cols).fill(null);
+  if (!cols) return found;
+  const wide = (to - from) / cols;
+  for (const p of points) {
+    const i = Math.min(cols - 1, Math.floor((p.at - from) / wide));
+    if (i >= 0 && (!found[i] || p.value > found[i].value)) found[i] = p;
+  }
+  let next = 0;
+  return found.map((p, i) => {
+    if (p) return p;
+    const middle = from + (i + 0.5) * wide;
+    while (next < points.length - 1 && points[next + 1].at <= middle) next++;
+    const close = [points[next], points[next + 1]].filter((one) => one && Math.abs(one.at - middle) < step * LOOSE);
+    return close.sort((one, other) => Math.abs(one.at - middle) - Math.abs(other.at - middle))[0] ?? null;
+  });
+}
+
 /**
- * One value over time: a line over a light ground, up to `top`. Pointing at it, touching it or the
- * arrow keys choose a time; what was measured then is written above the chart by whoever shows it.
+ * One value over time, as columns of pixels up to `top`. Pointing at it, touching it or the arrow
+ * keys choose a time; what was measured then is written above the chart by whoever shows it.
  */
 export function Chart({ label, points, from, to, step, top, format, at, onPoint }: ChartProps) {
-  const x = (time: number) => ((time - from) / (to - from)) * W;
-  const y = (value: number) => H - (Math.min(value, top) / (top || 1)) * H;
-
-  const { line, ground } = useMemo(() => {
-    let line = '';
-    let ground = '';
-    let start = 0;
-    points.forEach((p, i) => {
-      const here = `${x(p.at).toFixed(1)} ${y(p.value).toFixed(2)}`;
-      const first = !i || p.at - points[i - 1].at > step * 1.9;
-      if (first) start = p.at;
-      line += `${first ? 'M' : 'L'}${here}`;
-      ground += `${first ? 'M' : 'L'}${here}`;
-      const next = points[i + 1];
-      if (!next || next.at - p.at > step * 1.9) ground += `L${x(p.at).toFixed(1)} ${H}L${x(start).toFixed(1)} ${H}Z`;
-    });
-    return { line, ground };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [points, from, to, step, top]);
+  const [ref, grid] = useGrid<HTMLDivElement>();
+  const { cols } = grid;
+  const shown = useMemo(() => columnsOf(points, from, to, step, cols), [points, from, to, step, cols]);
+  const columns = useMemo(
+    () => shown.map((p): Column => p && (p.first === undefined ? [p.value / (top || 1)] : [p.first / (top || 1), (p.value - p.first) / (top || 1)])),
+    [shown, top],
+  );
+  // Several columns show the same point if there are fewer points than columns.
+  const stops = useMemo(() => [...new Set(shown.filter((p): p is Point => !!p))], [shown]);
 
   const point = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    onPoint(near(points, from + ((e.clientX - box.left) / box.width) * (to - from))?.at ?? null);
+    const i = Math.max(0, Math.min(cols - 1, Math.floor((e.clientX - box.left) / grid.size)));
+    onPoint((shown[i] ?? near(points, from + ((i + 0.5) / cols) * (to - from)))?.at ?? null);
   };
   const key = (e: KeyboardEvent) => {
-    const now = at === null ? points.length : points.indexOf(near(points, at)!);
-    const next = { ArrowLeft: now - 1, ArrowRight: now + 1, Home: 0, End: points.length - 1 }[e.key];
+    const now = at === null ? stops.length : stops.indexOf(near(stops, at)!);
+    const next = { ArrowLeft: now - 1, ArrowRight: now + 1, Home: 0, End: stops.length - 1 }[e.key];
     if (e.key === 'Escape') onPoint(null);
     if (next === undefined) return;
     e.preventDefault();
-    onPoint(points[Math.max(0, Math.min(points.length - 1, next))]?.at ?? null);
+    onPoint(stops[Math.max(0, Math.min(stops.length - 1, next))]?.at ?? null);
   };
 
   const chosen = at === null ? undefined : near(points, at);
-  const last = points.at(-1);
-  const dot = chosen ?? (last && to - last.at < step * 2 ? last : undefined);
-  const share = (p: Point) => ({ '--x': `${x(p.at) / (W / 100)}%`, '--y': `${y(p.value)}%` }) as CSSProperties;
   return (
     <div className="d-chart">
-      <div className="d-plot" tabIndex={0} role="img" aria-label={label} onPointerMove={point} onPointerDown={point} onPointerLeave={() => onPoint(null)} onKeyDown={key} onBlur={() => onPoint(null)}>
-        <span className="d-top">{format(top)}</span>
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-          <path className="fill" d={ground} />
-          <path d={line} />
-        </svg>
-        {chosen && <i className="d-hair" style={share(chosen)} />}
-        {dot && <i className="d-dot" style={share(dot)} />}
+      <span className="d-top">{format(top)}</span>
+      <div ref={ref} className="d-plot" tabIndex={0} role="img" aria-label={label} onPointerMove={point} onPointerDown={point} onPointerLeave={() => onPoint(null)} onKeyDown={key} onBlur={() => onPoint(null)}>
+        <Pixels grid={grid} columns={columns} chosen={chosen && Math.max(0, Math.min(cols - 1, Math.floor(((chosen.at - from) / (to - from)) * cols)))} />
       </div>
       <div className="d-hours" aria-hidden="true">
         {marks(from, to).map((m) => <span key={m.at} style={{ left: `${m.at * 100}%` }}>{m.text}</span>)}

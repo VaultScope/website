@@ -70,7 +70,11 @@ export function Usage({ id, stats, range, table }: { id: string; stats?: Stats; 
       cpu: pointsOf(list, (p) => p.cpu_percent && (p.cpu_percent / (cores || 100)) * 100),
       memory: pointsOf(list, (p) => p.memory_bytes),
       disk: pointsOf(list, (p) => p.disk_bytes),
-      flow: pointsOf(list, (p) => (p.network_seconds === 0 ? null : ((p.network_rx_bytes ?? 0) + (p.network_tx_bytes ?? 0)) / (p.network_seconds ?? shown.step_seconds))),
+      flow: pointsOf(
+        list,
+        (p) => (p.network_seconds === 0 || (p.network_rx_bytes === null && p.network_tx_bytes === null) ? null : ((p.network_rx_bytes ?? 0) + (p.network_tx_bytes ?? 0)) / (p.network_seconds ?? shown.step_seconds)),
+        (p) => (p.network_rx_bytes ?? 0) / (p.network_seconds || shown.step_seconds),
+      ),
     };
   }, [shown, cores]);
 
@@ -106,12 +110,10 @@ export function Usage({ id, stats, range, table }: { id: string; stats?: Stats; 
       top: roundTop(highest(drawn.flow) * 8, 10_000) / 8,
       format: rate,
       read: (at) => {
-        const point = at === null ? undefined : near(drawn.flow, at);
-        const p = point && drawn.list.find((one) => one.time === point.at);
-        if (!p) return { value: rate(drawn.flow.at(-1)?.value), more: `${bytes(sent)} ${period}` };
-        const each = (amount: number | null) => rate((amount ?? 0) / (p.network_seconds || shown!.step_seconds), point.value);
-        return { value: rate(point.value), more: '', both: [each(p.network_rx_bytes), each(p.network_tx_bytes)] };
+        const p = at === null ? drawn.flow.at(-1) : near(drawn.flow, at);
+        return p ? { value: rate(p.value), more: '', both: [rate(p.first!, p.value), rate(p.value - p.first!, p.value)] } : { value: '–', more: '' };
       },
+      aside: `${bytes(sent)} ${period}`,
     },
     amount(t('Storage', 'Speicherplatz'), drawn.disk, live?.disk_bytes ?? drawn.disk.at(-1)?.value, disk),
   ];

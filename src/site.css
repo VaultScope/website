@@ -43,6 +43,8 @@ html:has(.site) {
   --link: #c4b0ff;
   --link-hover: #ddd2ff;
   --ring: #9d7bff;
+  /* Beside --ring in charts. Both are told apart with every kind of colour blindness. */
+  --second: #2ea8b8;
 
   --panel: #121215;
   --soft: #1e1e23;
@@ -83,6 +85,8 @@ html[data-theme='light']:has(.site) {
   --link: #3a01a9;
   --link-hover: #5a22dc;
   --ring: #5a22dc;
+  /* Beside --ring in charts. Both are told apart with every kind of colour blindness. */
+  --second: #1497a6;
   --panel: #f4f3f8;
   --soft: #e9e6f2;
   --soft-hover: #d9d4e8;

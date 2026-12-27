@@ -46,8 +46,8 @@ export function ServerUsage({ id, server, range, table }: { id: string; server?:
       step: shown.step_seconds * 1000,
       list,
       cpu: pointsOf(list, (p) => p.cpu_percent),
-      flow: pointsOf(list, (p) => both(p.network_received, p.network_sent)),
-      drive: pointsOf(list, (p) => both(p.disk_read, p.disk_write)),
+      flow: pointsOf(list, (p) => both(p.network_received, p.network_sent), (p) => p.network_received ?? 0),
+      drive: pointsOf(list, (p) => both(p.disk_read, p.disk_write), (p) => p.disk_write ?? 0),
     };
   }, [shown]);
 
@@ -76,19 +76,17 @@ export function ServerUsage({ id, server, range, table }: { id: string; server?:
   }
 
   const cores = server?.cores;
-  /** Two directions in one line. Pointing at it tells them apart. */
-  const pair = (name: string, points: Point[], top: number, format: typeof rate, ways: (p: Measured) => [number | null, number | null], more: string): Metric => ({
+  /** Two directions in one chart, on top of each other. */
+  const pair = (name: string, points: Point[], top: number, format: typeof rate, ways?: [string, string]): Metric => ({
     name,
     points,
     top,
     format,
     read: (at) => {
-      const point = at === null ? undefined : near(points, at);
-      const p = point && drawn.list.find((one) => one.time === point.at);
-      if (!p) return { value: format(points.at(-1)?.value), more };
-      const [one, other] = ways(p);
-      return { value: format(point.value), more: '', both: [format(one ?? 0, point.value), format(other ?? 0, point.value)] };
+      const p = at === null ? points.at(-1) : near(points, at);
+      return p ? { value: format(p.value), more: '', both: [format(p.first!, p.value), format(p.value - p.first!, p.value)] } : { value: '–', more: '' };
     },
+    ways,
   });
   const metrics: Metric[] = [
     {
@@ -101,8 +99,8 @@ export function ServerUsage({ id, server, range, table }: { id: string; server?:
         return { value: v === undefined ? '–' : percent(v, v < 10 ? 1 : 0), more: cores ? t(`of ${num(cores)} vCPU`, `von ${num(cores)} vCPU`) : '' };
       },
     },
-    pair(t('Bandwidth', 'Bandbreite'), drawn.flow, roundTop(highest(drawn.flow) * 8, 10_000) / 8, rate, (p) => [p.network_received, p.network_sent], t('in and out', 'rein und raus')),
-    pair(t('Drive', 'Laufwerk'), drawn.drive, roundTop(highest(drawn.drive), 100_000), speed, (p) => [p.disk_write, p.disk_read], t('read and written', 'insgesamt')),
+    pair(t('Bandwidth', 'Bandbreite'), drawn.flow, roundTop(highest(drawn.flow) * 8, 10_000) / 8, rate),
+    pair(t('Drive', 'Laufwerk'), drawn.drive, roundTop(highest(drawn.drive), 100_000), speed, [t('written', 'geschrieben'), t('read', 'gelesen')]),
   ];
   return (
     <Metrics metrics={metrics} from={drawn.from} to={drawn.to} step={drawn.step} stale={!data}>

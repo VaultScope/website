@@ -445,11 +445,14 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-asking .s-price { opacity: 0.55; }
 .d-sizes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
 
-/* The last day as a small line */
-.d-spark { display: block; overflow: visible; }
-.d-spark path { fill: none; stroke: var(--ring); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.d-spark.wide { width: 100%; height: 44px; overflow: hidden; }
-.d-spark .fill { fill: var(--ring); stroke: none; opacity: 0.12; }
+/* Charts are square pixels: the lit ones over the unlit, with a grid cut out of both */
+.px { display: block; position: relative; overflow: hidden; background: var(--unlit, var(--soft)); --cut: linear-gradient(90deg, #000 calc(var(--c) - var(--g)), #0000 0); -webkit-mask: var(--cut) 0 0 / var(--c) var(--c), linear-gradient(#000 calc(var(--c) - var(--g)), #0000 0) 0 0 / var(--c) var(--c); -webkit-mask-composite: source-in; mask: var(--cut) 0 0 / var(--c) var(--c), linear-gradient(#000 calc(var(--c) - var(--g)), #0000 0) 0 0 / var(--c) var(--c); mask-composite: intersect; }
+.px svg { display: block; width: 100%; height: 100%; }
+.px path { fill: var(--ring); }
+.px path[data-part='1'] { fill: var(--second); }
+.px .at { fill: var(--fg-muted); }
+.d-spark { display: block; width: 96px; height: 27px; }
+.d-spark.wide { width: 100%; height: 44px; }
 
 /* ── What an app uses: four values, each with its course below ────────────── */
 
@@ -462,27 +465,18 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-metric > p > b { font-size: 22px; font-weight: 600; line-height: 1.35; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
 .d-metric > p > span { overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
 .d-both { display: flex; align-items: center; gap: 2px; }
-.d-both > svg { flex: none; width: 13px; height: 13px; }
-.d-both > svg + svg { margin-left: 6px; }
-.d-chart { margin-top: 20px; }
-.d-plot { position: relative; height: 112px; border-radius: 4px; cursor: crosshair; touch-action: pan-y; background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px no-repeat; }
-.d-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.d-plot path { fill: none; stroke: var(--ring); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.d-plot .fill { fill: var(--ring); stroke: none; opacity: 0.1; }
-.d-top, .d-hours { font-size: 13px; line-height: 1.3; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-.d-top { position: absolute; right: 0; bottom: 100%; padding-bottom: 1px; }
-.d-hair { position: absolute; top: 0; bottom: 0; left: var(--x); width: 1px; background: var(--fg-muted); }
-.d-dot { position: absolute; left: var(--x); top: var(--y); width: 8px; height: 8px; margin: -4px; border-radius: 8px; background: var(--ring); outline: 2px solid var(--panel); }
+.d-both > svg { flex: none; width: 15px; height: 15px; stroke-width: 3; color: var(--ring); }
+.d-both > svg + svg { margin-left: 7px; color: var(--second); }
+.d-chart { position: relative; margin-top: 23px; }
+.d-plot { height: 114px; cursor: crosshair; touch-action: pan-y; }
+.d-top, .d-hours { font-size: 13px; line-height: 1.3; color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
+.d-top { position: absolute; right: 0; bottom: 100%; padding-bottom: 3px; }
 .d-hours { position: relative; height: 22px; }
 .d-hours span { position: absolute; top: 5px; transform: translateX(-50%); white-space: nowrap; }
 .d-empty { display: grid; place-items: center; height: 134px; text-align: center; font-size: 14px; color: var(--fg-secondary); text-wrap: balance; }
 .d-metrics + * { margin-top: 10px; }
-/* A bar for each day */
-.d-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
-.d-bars > i { flex: 1; min-width: 0; height: max(var(--h), 1px); border-radius: 4px 4px 0 0; background: var(--ring); }
-.d-bars[data-chosen] > i:not(.on) { opacity: 0.4; }
 .d-metric.d-days-chart { padding: 0; }
-.d-days-chart .d-plot { height: 148px; }
+.d-days-chart .d-plot { height: 149px; }
 /* How much of something is used up */
 .d-meter { height: 10px; border-radius: 10px; background: var(--soft-hover); overflow: hidden; }
 .d-meter > i { display: block; height: 100%; border-radius: inherit; background: var(--ring); transition: width 0.5s var(--ease); }

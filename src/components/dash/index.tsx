@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft, Boxes, Check, ChevronDown, Copy, Database, Ellipsis, Eye, EyeOff, Folder, FolderLock, Gamepad2, HardDrive, Server, SquareTerminal, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import logos from '../../assets/apps.svg';
@@ -11,6 +11,7 @@ import type { Tone } from '../../lib/services';
 import { useDocumentMeta } from '../../lib/useDocumentMeta';
 import { Px, To, useCopy } from '../site';
 import { useToast } from '../Toast';
+import { Pixels, useGrid, type Column as Pillar } from './Pixels';
 
 /** Building blocks of the dashboard. Styles are in `dash.css`. */
 
@@ -541,31 +542,20 @@ export function None({ title, children, act }: { title: ReactNode; children?: Re
 }
 
 /**
- * The last day of a value as a small line, up to `max`. `wide` fills the width it is given. It is
- * decorative: the numbers stand beside it, and on the service's own page.
+ * The last day of a value as small columns of pixels, up to `max`. `wide` fills the width it is
+ * given. It is decorative: the numbers stand beside it, and on the service's own page.
  */
 export function Spark({ values, max, wide }: { values: (number | null)[]; max?: number; wide?: boolean }) {
+  const [ref, grid] = useGrid<HTMLSpanElement>(wide ? 5 : 4);
   const known = values.filter((v): v is number => v !== null);
-  if (known.length < 2) return null;
-  const [w, h] = wide ? [240, 44] : [96, 26];
   const top = Math.max(max ?? 0, ...known) || 1;
-  const x = (i: number) => (i / (values.length - 1)) * (w - 4) + 2;
-  const y = (v: number) => h - 3 - (v / top) * (h - 6);
-  let line = '';
-  let ground = '';
-  let start = 0;
-  values.forEach((v, i) => {
-    if (v === null) return;
-    const first = !line || values[i - 1] === null;
-    if (first) start = i;
-    line += `${first ? 'M' : 'L'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
-    ground += `${first ? 'M' : 'L'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
-    if (i + 1 === values.length || values[i + 1] === null) ground += `L${x(i).toFixed(1)} ${h}L${x(start).toFixed(1)} ${h}Z`;
-  });
-  return (
-    <svg className={cx('d-spark', wide && 'wide')} viewBox={`0 0 ${w} ${h}`} {...(wide ? { preserveAspectRatio: 'none' } : { width: w, height: h })} aria-hidden="true">
-      {wide && <path className="fill" d={ground} />}
-      <path d={line} />
-    </svg>
+  const columns = useMemo(
+    () => Array.from({ length: grid.cols }, (_, col): Pillar => {
+      const v = values[Math.min(values.length - 1, Math.floor((col * values.length) / grid.cols))];
+      return v === null || v === undefined ? null : [v / top];
+    }),
+    [values, top, grid.cols],
   );
+  if (known.length < 2) return null;
+  return <span ref={ref} className={cx('d-spark', wide && 'wide')}><Pixels grid={grid} columns={columns} /></span>;
 }
