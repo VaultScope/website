@@ -91,6 +91,7 @@ const DashboardCheckout = lazyWithRetry(() => import('./pages/dashboard/Checkout
 const Account = lazyWithRetry(() => import('./pages/dashboard/account/Account').then(m => ({ default: m.Account })));
 const Security = lazyWithRetry(() => import('./pages/dashboard/account/Security').then(m => ({ default: m.Security })));
 const Activity = lazyWithRetry(() => import('./pages/dashboard/Activity').then(m => ({ default: m.Activity })));
+const Notifications = lazyWithRetry(() => import('./pages/dashboard/Notifications').then(m => ({ default: m.Notifications })));
 const OcdLogin = lazyWithRetry(() => import('./pages/dashboard/OcdLogin').then(m => ({ default: m.OcdLogin })));
 const DiscordCallback = lazyWithRetry(() => import('./pages/DiscordLink').then(m => ({ default: m.DiscordCallback })));
 const DiscordLinkStart = lazyWithRetry(() => import('./pages/DiscordLink').then(m => ({ default: m.DiscordLinkStart })));
@@ -165,6 +166,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'support/new', element: <NewTicket /> },
       { path: 'support/:id', element: <Ticket /> },
       { path: 'api', element: <Keys /> },
+      { path: 'notifications', element: <Notifications /> },
       { path: 'checkout/:id', element: <DashboardCheckout /> },
       { path: 'ocd-login', element: <OcdLogin /> },
       { path: 'profile', element: <Account /> },

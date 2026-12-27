@@ -1,18 +1,19 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { ToastProvider } from '../../components/Toast';
 import { DashboardLayout } from './Layout';
 
 function renderLayout(initialEntry = '/dashboard') {
   return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
+    <MemoryRouter initialEntries={[initialEntry]}><ToastProvider>
       <Routes>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<div>Dashboard Content</div>} />
         </Route>
         <Route path="/login" element={<div>Login Page</div>} />
       </Routes>
-    </MemoryRouter>,
+    </ToastProvider></MemoryRouter>,
   );
 }
 

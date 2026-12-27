@@ -60,6 +60,28 @@
 .d-note { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 8px; padding: 9px 20px; border-radius: 22px; background: var(--warn-bg); color: var(--warn); }
 .d-note button { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; cursor: pointer; }
 
+.d-notices { display: grid; gap: 6px; margin-bottom: 8px; }
+.d-notice { --ink: var(--fg); --tone: var(--fg-secondary); display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 10px 10px 10px 20px; border-radius: 26px; background: var(--panel); color: var(--ink); }
+.d-notice > svg { width: 20px; height: 20px; color: var(--tone); }
+.site .d-notice h2 { color: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.d-notice p { font-size: 15px; line-height: 1.45; max-width: 92ch; white-space: pre-line; overflow-wrap: anywhere; }
+.d-notice .meta { font-size: 14px; color: var(--fg-secondary); }
+.d-notice .d-acts { justify-content: flex-end; min-height: 36px; }
+.d-notice .d-never { padding: 6px 10px; border-radius: 99px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.d-notice .d-never:hover { text-decoration: underline; text-underline-offset: 4px; }
+.d-notice .s-icon { width: 34px; height: 34px; color: inherit; }
+.d-notice[data-color='violet'] { --ink: #fff; --tone: var(--on-violet); background: #3a01a9; }
+.d-notice[data-color='violet'] .meta { color: var(--on-violet); }
+.d-notice[data-color='violet'] .s-icon:hover { background: rgb(255 255 255 / 0.16); color: #fff; }
+.d-notice[data-color='violet'] :is(a, button):focus-visible { outline-color: #fff; }
+.site .d-notice[data-color='violet'] .s-btn { background: #fff; color: #3a01a9; }
+.site .d-notice:not([data-color='gray'], [data-color='violet']) .s-btn { background: color-mix(in srgb, var(--tone) 18%, transparent); }
+.d-notice[data-color='green'] { --tone: var(--ok); background: var(--ok-bg); }
+.d-notice[data-color='amber'] { --tone: var(--warn); background: var(--warn-bg); }
+.d-notice[data-color='red'] { --tone: var(--err); background: var(--err-bg); }
+.d-more { justify-self: start; padding: 2px 20px 4px; font-size: 14px; color: var(--fg-secondary); text-decoration: underline; text-underline-offset: 4px; }
+.d-past { margin: 22px 0 8px 16px; }
+
 .d-main { min-width: 0; padding: 10px 10px 40px; outline: 0; }
 .d-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 60px; padding: 5px 4px 9px 16px; }
 .d-head > .s-icon:first-child { margin-left: -10px; }
@@ -594,6 +616,9 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
   .d-main { padding-top: 0; }
 }
 @media (max-width: 760px) {
+  .d-notice { grid-template-columns: 20px minmax(0, 1fr); align-items: start; }
+  .d-notice .d-acts { grid-column: 1 / -1; justify-content: flex-start; padding-left: 26px; }
+  .d-notice .d-acts > .s-icon { margin-left: auto; }
   .d-user > .d-menu-at > button { padding: 0 8px; }
   .d-user > .d-menu-at > button > :is(span, svg) { display: none; }
   /* Every row of a table is a few lines of its own: the name, then the rest one after the other. */

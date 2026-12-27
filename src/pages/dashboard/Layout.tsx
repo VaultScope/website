@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, Globe, History, KeyRound, Languages, Layers, LifeBuoy, LogOut, Moon, PanelLeftClose, PanelLeftOpen, ReceiptText, Sun, UserRound, type LucideIcon } from 'lucide-react';
+import { Bell, BookOpen, Globe, History, KeyRound, Languages, Layers, LifeBuoy, LogOut, Moon, PanelLeftClose, PanelLeftOpen, ReceiptText, Sun, UserRound, type LucideIcon } from 'lucide-react';
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import '../../dash.css';
 import { Menu, useDrop, Wait } from '../../components/dash';
+import { Notices } from '../../components/dash/Notices';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { Logo } from '../../components/Logo';
 import { To } from '../../components/site';
@@ -13,6 +14,7 @@ import { t } from '../../i18n/pair';
 import { ACTIVITY } from '../../lib/activity';
 import { getStoredClaims, logout, type AuthClaims } from '../../lib/auth';
 import { forget, prefetch, useData } from '../../lib/live';
+import { NOTICES, type Notice } from '../../lib/notices';
 import { KINDS, orderType } from '../../lib/order';
 import { PROFILE } from '../../lib/profile';
 import { getStoredUsername } from '../../lib/quickNav';
@@ -21,7 +23,7 @@ import { useSupportSession } from '../../lib/supportSession';
 import type { Bill } from './Services';
 
 interface Section {
-  id: 'services' | 'billing' | 'support' | 'keys' | 'activity' | 'account';
+  id: 'services' | 'billing' | 'support' | 'keys' | 'activity' | 'notices' | 'account';
   name: string;
   icon: LucideIcon;
   path: string;
@@ -39,6 +41,7 @@ const SECTIONS: Section[] = [
   { id: 'support', name: 'Support', icon: LifeBuoy, path: '/dashboard/support', pages: /^\/dashboard\/support(\/|$)/, load: () => import('./support/Tickets'), data: ['/storefront/tickets'] },
   { id: 'keys', get name() { return t('API keys', 'API-Schlüssel'); }, icon: KeyRound, path: '/dashboard/api', pages: /^\/dashboard\/api(\/|$)/, load: () => import('./keys/Keys'), data: ['/storefront/api-keys'] },
   { id: 'activity', get name() { return t('Activity', 'Aktivitäten'); }, icon: History, path: '/dashboard/profile/activity', pages: /^\/dashboard\/profile\/(activity|logs)(\/|$)/, load: () => import('./Activity'), data: [ACTIVITY] },
+  { id: 'notices', get name() { return t('Notifications', 'Mitteilungen'); }, icon: Bell, path: '/dashboard/notifications', pages: /^\/dashboard\/notifications(\/|$)/, load: () => import('./Notifications'), data: [NOTICES] },
   { id: 'account', get name() { return t('Account', 'Konto'); }, icon: UserRound, path: '/dashboard/profile', pages: /^\/dashboard\/(profile|discord)(\/|$)/, load: () => import('./account/Account'), data: [PROFILE] },
 ];
 const SECURITY = '/dashboard/profile/mfa';
@@ -61,6 +64,7 @@ export function DashboardLayout() {
   const { data: all } = useData<Service[]>(signedIn ? '/storefront/services' : null);
   const { data: bill } = useData<Bill>(signedIn ? '/storefront/billing' : null);
   const { data: tickets } = useData<{ status: string }[]>(signedIn ? '/storefront/tickets' : null);
+  const { data: notices } = useData<Notice[]>(signedIn ? NOTICES : null);
 
   const page = pathname.replace(/^\/de(?=\/|$)/, '').replace(/\/$/, '');
   const section = SECTIONS.find((s) => s.pages.test(page));
@@ -110,10 +114,12 @@ export function DashboardLayout() {
   const name = claims.name || localStorage.getItem('vs_user_name') || (username ? `@${username}` : '') || claims.email || t('Account', 'Konto');
   const mine = (Array.isArray(all) ? all : []).filter((s) => !isOver(s));
   const answers = (Array.isArray(tickets) ? tickets : []).filter((ticket) => ticket.status === 'waiting_customer').length;
+  const news = (Array.isArray(notices) ? notices : []).filter((n) => n.current && !n.hidden).length;
   const marks: Partial<Record<Section['id'], ReactNode>> = {
     services: !!mine.length && <small>{mine.length}</small>,
     billing: bill?.has_unpaid_invoices && <small className="d-mark" data-late={bill.has_overdue_invoices || undefined}>{bill.open_invoices_count || 1}<span className="sr-only"> {t('to pay', 'zu zahlen')}</span></small>,
     support: answers > 0 && <small className="d-mark">{answers}<span className="sr-only"> {t('answered', 'beantwortet')}</span></small>,
+    notices: news > 0 && <small>{news}</small>,
   };
 
   const resize = () => {
@@ -122,6 +128,8 @@ export function DashboardLayout() {
   };
   const Panel = slim ? PanelLeftOpen : PanelLeftClose;
   const resizeName = slim ? t('Expand the navigation', 'Navigation ausklappen') : t('Collapse the navigation', 'Navigation einklappen');
+
+  const staff = localStorage.getItem('vs_impersonating') === 'true';
 
   const signOut = () => {
     localStorage.removeItem('vs_impersonating');
@@ -191,12 +199,13 @@ export function DashboardLayout() {
         </div>
       </aside>
       <div id="page" className="d-main" tabIndex={-1}>
-        {localStorage.getItem('vs_impersonating') === 'true' && (
+        {staff && (
           <div className="d-note" role="status">
             <span>{t('Staff session: you see the account of', 'Support-Sitzung: Sie sehen das Konto von')} <b>{claims.email || username || t('a customer', 'einem Kunden')}</b>.</span>
             <button type="button" onClick={signOut}>{t('End session', 'Sitzung beenden')}</button>
           </div>
         )}
+        {page !== '/dashboard/notifications' && <Notices support={staff} />}
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<Page />}>
             <Outlet />
