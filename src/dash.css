@@ -159,6 +159,11 @@
 .d-lines > li > .s-btn { flex: none; }
 .d-lines small { display: block; font-size: 14px; line-height: 1.4; color: var(--fg-secondary); }
 .d-lines b { font-weight: 600; }
+.d-devices small { overflow-wrap: anywhere; }
+@media (min-width: 1000px) {
+  .d-devices > li > div { display: grid; grid-template-columns: 220px 340px minmax(0, 1fr); align-items: baseline; gap: 16px; flex: 1; }
+  .d-devices > li { min-height: 50px; }
+}
 .d-lines b > span { font-weight: 400; color: var(--fg-secondary); }
 .d-cost { display: grid; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .s-quiet:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -616,9 +621,10 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
   .d-main { padding-top: 0; }
 }
 @media (max-width: 760px) {
-  .d-notice { grid-template-columns: 20px minmax(0, 1fr); align-items: start; }
+  .d-notice { position: relative; grid-template-columns: 20px minmax(0, 1fr); align-items: start; }
+  .d-notice h2 { padding-right: 34px; }
   .d-notice .d-acts { grid-column: 1 / -1; justify-content: flex-start; padding-left: 26px; }
-  .d-notice .d-acts > .s-icon { margin-left: auto; }
+  .d-notice .d-acts > .s-icon { position: absolute; top: 5px; right: 8px; }
   .d-user > .d-menu-at > button { padding: 0 8px; }
   .d-user > .d-menu-at > button > :is(span, svg) { display: none; }
   /* Every row of a table is a few lines of its own: the name, then the rest one after the other. */

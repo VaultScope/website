@@ -27,6 +27,7 @@ const NOT_AN_IMAGE = 'Nur Bilder im Format PNG, JPEG oder WebP sind möglich.';
 const NOT_CONFIGURED: Known = ['Online payment is not available right now. Please write to support.', 'Die Online-Zahlung ist gerade nicht verfügbar. Bitte schreiben Sie dem Support.'];
 
 const KNOWN: Record<string, Known> = {
+  'this session has already ended': 'Diese Sitzung ist bereits beendet.',
   'this notification no longer exists': 'Diese Mitteilung gibt es nicht mehr.',
   /* Services */
   'service not found': NOT_THIS_SERVICE,

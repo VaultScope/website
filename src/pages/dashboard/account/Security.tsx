@@ -16,6 +16,7 @@ import { problem, Told } from '../../../lib/problem';
 import { PROFILE, type Profile } from '../../../lib/profile';
 import { describe, isOver, kindOf, type Service } from '../../../lib/services';
 import { Frame } from './Frame';
+import { Sessions } from './Sessions';
 
 /** /dashboard/profile/mfa: everything about signing in, and the password for files. */
 export function Security() {
@@ -44,6 +45,7 @@ export function Security() {
             <Passkeys />
             <Files />
           </div>
+          <Sessions />
         </>
       )}
     </Frame>

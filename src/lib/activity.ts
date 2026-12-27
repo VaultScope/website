@@ -116,6 +116,8 @@ const WORDS: Record<string, Words> = {
   '2fa_recovery_used': w('Signed in with a recovery code', 'Mit einem Wiederherstellungscode angemeldet', undefined, 'login sign-in 2FA Anmeldung'),
   credentials_viewed: w('Viewed the sign-in details of {it}', 'Zugangsdaten von {it} angesehen', undefined, 'password Passwort'),
   database_password_viewed: w('Viewed a database password of {it}', 'Datenbankpasswort von {it} angesehen'),
+  session_ended: w('Signed out one device', 'Ein Gerät abgemeldet', undefined, 'session logout Sitzung Abmeldung'),
+  sessions_ended: w('Signed out all other devices', 'Alle anderen Geräte abgemeldet', undefined, 'session logout Sitzung Abmeldung'),
   password_changed: w('Changed the password', 'Passwort geändert'),
   password_reset: w('Set a new password with a link from an email', 'Passwort über einen Link aus einer E-Mail neu festgelegt', undefined, 'forgot vergessen zurückgesetzt'),
   '2fa_enabled': w('Turned on two-factor authentication', 'Zwei-Faktor-Authentifizierung eingeschaltet', undefined, '2FA TOTP'),
