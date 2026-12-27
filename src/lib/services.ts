@@ -83,6 +83,7 @@ const ORDER: Record<string, Words> = {
   payment_received: ['busy', 'Payment received', 'Zahlung eingegangen'],
   hardware_setup: ['busy', 'Installing the system', 'System wird installiert'],
   action_required: ['warn', 'Needs your answer', 'Ihre Antwort fehlt'],
+  details_unpaid: ['warn', 'Waiting for payment', 'Wartet auf Zahlung'],
   cancelled: ['off', 'Cancelled', 'Storniert'],
 };
 
@@ -90,12 +91,14 @@ const ORDER: Record<string, Words> = {
  * How a service is doing, in words. While it is being set up, how far that is. For apps and game
  * servers the API's own status only says that they are paid for; `glance` knows whether they run.
  */
-export function serviceState(s: Pick<Service, 'status' | 'order_state'>, glance?: Glance): { tone: Tone; text: string } {
+export function serviceState(s: Pick<Service, 'status' | 'order_state' | 'config'>, glance?: Glance): { tone: Tone; text: string } {
   const status = String(s.status || '').toLowerCase();
   const order = String(s.order_state || '').toLowerCase();
   const raw = status.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   let words: Words = WORDS[status] ?? ['warn', raw || 'Unknown', raw || 'Unbekannt'];
-  const known = status === 'terminated' ? undefined : ORDER[order];
+  // With an invoice, the question after the payment was answered, and only its price is still open.
+  const unpaid = order === 'action_required' && !!s.config?.order_form?.invoice_id;
+  const known = status === 'terminated' ? undefined : ORDER[unpaid ? 'details_unpaid' : order];
   if (known && (words[0] === 'busy' || order === 'action_required')) words = known;
   else if (words[0] === 'ok' && glance?.running === false) words = WORDS.stopped;
   return { tone: words[0], text: t(words[1], words[2]) };

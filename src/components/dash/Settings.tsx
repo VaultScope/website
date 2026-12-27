@@ -49,10 +49,11 @@ export interface Offer {
 export function fromForm(fields: unknown): SettingField[] {
   if (!Array.isArray(fields)) return [];
   return fields
-    .filter((f) => f && (f.variable || f.id))
+    .filter((f) => f && (f.key || f.variable || f.id))
     .map((f) => ({
       ...f,
-      key: String(f.variable || f.id),
+      // `key` in the form of an order, `variable` in a form as staff wrote it.
+      key: String(f.key || f.variable || f.id),
       secret: f.type === 'password',
       options: Array.isArray(f.choices) && f.choices.length ? f.choices.map((c: Offer) => c.id) : Array.isArray(f.options) ? f.options : String(f.options ?? '').split(',').map((o) => o.trim()).filter(Boolean),
     }));

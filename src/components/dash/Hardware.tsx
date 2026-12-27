@@ -40,12 +40,14 @@ export function Hardware({ service: s, loading }: { service: Service; loading?: 
     [specs, s.id, s.product_name, words, locale],
   );
   const chosen = chosenOf(s);
+  // What was chosen takes the place of what the plan comes with.
+  const own = new Set(chosen.map(([name]) => name.toLowerCase()));
   if (!rows.length && loading) return <Panel title="Hardware"><Wait rows={6} /></Panel>;
   if (!rows.length && !chosen.length) return null;
   return (
     <Panel title="Hardware">
       <Defs>
-        {rows.map(([name, value]) => <Def key={name} label={name}>{value}</Def>)}
+        {rows.filter(([name]) => !own.has(name.toLowerCase())).map(([name, value]) => <Def key={name} label={name}>{value}</Def>)}
       </Defs>
       {chosen.length > 0 && (
         <>

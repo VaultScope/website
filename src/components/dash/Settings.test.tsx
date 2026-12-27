@@ -36,3 +36,14 @@ describe('order forms', () => {
     expect(change).toHaveBeenCalledWith('extra', '');
   });
 });
+
+it('reads the questions of an order as the API sends them, with `key` instead of `variable`', () => {
+  // The answer of GET /storefront/orders/form/{product}, word for word.
+  const asked = fromForm([
+    { key: 'uplink', label: 'Uplink', type: 'select', required: true, advanced: false, choices: [{ id: '1_gbit_s', label: '1 Gbit/s', recurring: '0', once: '0' }, { id: '10_gbit_s', label: '10 Gbit/s', recurring: '46.80', once: '0' }], after: false },
+    { key: 'extra_ip_addresses', label: 'Extra IP addresses', type: 'number', required: false, advanced: false, min: 0, max: 4, recurring: '2', once: '5', after: true },
+  ]);
+  expect(asked.map((f) => f.key)).toEqual(['uplink', 'extra_ip_addresses']);
+  expect(asked[0].options).toEqual(['1_gbit_s', '10_gbit_s']);
+  expect(costsOf(asked, { uplink: '10_gbit_s', extra_ip_addresses: '2' })).toMatchObject([{ recurring: 46.8 }, { recurring: 4, once: 10 }]);
+});

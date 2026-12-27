@@ -230,7 +230,7 @@
 .d-tr .d-kind { width: 32px; height: 32px; }
 .d-tr .d-kind svg { width: 17px; height: 17px; }
 @media (max-width: 1599px) { .d-table { grid-template-columns: var(--m); } .d-table .l { display: none; } }
-@media (max-width: 1199px) { .d-table { grid-template-columns: var(--s); } .d-table .m { display: none; } }
+@media (max-width: 1359px) { .d-table { grid-template-columns: var(--s); } .d-table .m { display: none; } }
 
 /* ── State ────────────────────────────────────────────────────────────────── */
 
