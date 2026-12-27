@@ -96,7 +96,7 @@ const WORDS: Record<string, Words> = {
   files_deleted: w('Deleted files of {it}: {x}', 'Dateien von {it} gelöscht: {x}', /^Deleted (?<x>.*) in ".*" on "/, 'file Datei'),
   file_extracted: w('Extracted “{x}” on {it}', '„{x}“ auf {it} entpackt', /^Unpacked "(?<x>.*)" on "/, 'archive Archiv Datei'),
   command_sent: w('Sent a command to {it}', 'Befehl an {it} gesendet', undefined, 'console Konsole'),
-  app_version_update: w('Updated {it} from {x} to {y}', '{it} von {x} auf {y} aktualisiert', /from (?<x>\S+) to (?<y>\S+) started/, 'version update'),
+  app_version_update: w('Updated {it} from {x} to {y}', '{it} von {x} auf {y} aktualisiert', /from (?<x>(?:Build )?\S+) to (?<y>(?:Build )?\S+) started/, 'version update'),
   ocd_bundle_exported: w('Exported {x} as Docker Compose files', '{x} als Docker-Compose-Dateien exportiert'),
 
   /* Billing */

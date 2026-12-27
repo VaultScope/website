@@ -383,7 +383,7 @@ function Details({ service: s, name, game, address, web, database, plan, uptime,
   const direct = main ? `${main.ip}:${main.port}` : '';
   const group = (Array.isArray(groups) ? groups : []).find((g) => g.id === s.ocd_group_id)?.name;
   const source = sanitizeSafeUrl(template?.source_code_url, false, ['https:', 'http:']);
-  const image = template?.image_repo ? `${template.image_repo}${template.default_tag ? `:${template.default_tag}` : ''}` : '';
+  const image = template?.image_repo ?? '';
   const copyAddress = t('the address', 'Adresse');
   return (
     <Panel title="Details">

@@ -26,6 +26,28 @@ describe('VersionDef', () => {
     expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
   });
 
+  it('names what runs, what is new, and what a stopped app will load', async () => {
+    version = { kind: 'fixed', deployed: '0.16.2', latest: '0.16.3', update_available: true, update_by: 'restart', note: null };
+    const { unmount } = show();
+    expect(await screen.findByText('0.16.2')).toBeInTheDocument();
+    expect(screen.getByText('0.16.3 is available')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    expect(within(screen.getByRole('dialog')).getByText(/This update restarts the app/)).toBeInTheDocument();
+    unmount();
+    forget();
+    version = { kind: 'fixed', deployed: null, latest: '0.16.3', update_available: false, update_by: null, note: 'Version 0.16.3 is loaded at the next start.' };
+    show(false);
+    expect(await screen.findByText('0.16.3 is loaded at the next start.')).toBeInTheDocument();
+  });
+
+  it('leaves a version alone that was chosen in the settings', async () => {
+    version = { kind: 'game', deployed: '26.3', latest: '26.4.1', update_available: true, update_by: null, note: 'Version 26.3 is chosen in the settings of this server. Choose another one there to update.' };
+    show();
+    expect(await screen.findByText('26.4.1 is available')).toBeInTheDocument();
+    expect(screen.getByText(/is set in the settings/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+  });
+
   it('explains that a database needs a manual major upgrade', async () => {
     version = { kind: 'fixed', deployed: '14', latest: '14', update_available: false, note: 'Version 16 is available for new apps.' };
     show();

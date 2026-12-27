@@ -11,11 +11,13 @@ import { backupPath, useBackups } from './Backups';
 import { Def } from './index';
 
 interface InstanceVersion {
-  /** `release`: the app itself has versions. `runtime`: what it runs on has, such as Java. `fixed`: there is only one. */
-  kind: 'release' | 'runtime' | 'fixed';
+  /** `release`: the app itself has versions. `runtime`: what it runs on has, such as Java. `fixed`: it has one line of versions, such as PostgreSQL 16. */
+  kind: 'release' | 'runtime' | 'fixed' | 'game';
   deployed: string | null;
   latest: string | null;
   update_available: boolean;
+  /** What the update does. Missing when it can't be done from here. */
+  update_by?: 'reinstall' | 'image' | 'restart' | null;
   note: string | null;
 }
 
@@ -25,6 +27,11 @@ const write = (v: string | null) => v ?? t('unknown', 'unbekannt');
 function noteOf(note: string | null): string {
   if (!note) return '';
   if (/installed version couldn't be read/.test(note)) return t('The installed version could not be determined. If the app doesn’t start, reinstall it.', 'Die installierte Version ließ sich nicht ermitteln. Falls die App nicht startet, installieren Sie sie neu.');
+  const next = note.match(/^(?:Version )?(.+) is loaded at the next start/)?.[1];
+  if (next) return t(`${write(next)} is loaded at the next start.`, `Beim nächsten Start wird ${write(next)} geladen.`);
+  const chosen = note.match(/^Version (\S+) is chosen in the settings/)?.[1];
+  if (chosen) return t(`Version ${chosen} is set in the settings. Choose another one there to update.`, `In den Einstellungen ist Version ${chosen} festgelegt. Zum Aktualisieren wählen Sie dort eine andere.`);
+  if (/shown after the first start/.test(note)) return t('The version is shown after the first start.', 'Die Version steht hier nach dem ersten Start.');
   const newer = note.match(/^Version (\S+) is available for new apps/)?.[1];
   if (newer) {
     return t(
@@ -38,21 +45,26 @@ function noteOf(note: string | null): string {
 /** Which version runs, and the way to a newer one. */
 export function VersionDef({ id, name, running, onUpdated }: { id: string; name: string; running: boolean; onUpdated: () => void }) {
   const path = `/storefront/ocd/instances/${id}/version`;
-  const { data: v } = useData<InstanceVersion>(path);
+  // A start can bring another version.
+  const { data: v } = useData<InstanceVersion>(path, { every: 60_000 });
   const [open, setOpen] = useState(false);
-  if (!v || (!v.deployed && !v.note)) return null;
+  if (!v || (!v.deployed && !v.latest && !v.note)) return null;
   const note = noteOf(v.note);
   return (
     <>
       <Def
         label={v.kind === 'runtime' ? t('Runtime version', 'Laufzeitversion') : 'Version'}
-        acts={v.update_available && <Btn small soft onClick={() => setOpen(true)}>{t('Update', 'Aktualisieren')}</Btn>}
+        acts={v.update_available && v.update_by !== null && <Btn small soft onClick={() => setOpen(true)}>{t('Update', 'Aktualisieren')}</Btn>}
       >
         {write(v.deployed)}
-        {v.update_available && <small>{t(`${write(v.latest)} is available`, `${write(v.latest)} ist verfügbar`)}</small>}
+        {v.update_available ? (
+          <small>{t(`${write(v.latest)} is available`, `${write(v.latest)} ist verfügbar`)}</small>
+        ) : (
+          v.latest && v.latest === v.deployed && !note && <small>{t('Newest version', 'Neueste Version')}</small>
+        )}
         {note && <small>{note}</small>}
       </Def>
-      {open && <Update id={id} name={name} version={v} running={running} onClose={() => setOpen(false)} onDone={() => { put<InstanceVersion>(path, (old) => ({ ...old, update_available: false })); onUpdated(); }} />}
+      {open && <Update id={id} name={name} version={v} running={running} onClose={() => setOpen(false)} onDone={() => { put<InstanceVersion>(path, (old) => ({ ...old, update_available: false, note: null })); onUpdated(); }} />}
     </>
   );
 }
@@ -102,6 +114,7 @@ function Update({ id, name, version, running, onClose, onDone }: { id: string; n
       }
     >
       <div className="grid gap-4">
+        {version.update_by === 'restart' && <p className="s-dim">{t('The newest version is loaded at every start. This update restarts the app.', 'Bei jedem Start wird die neueste Version geladen. Diese Aktualisierung startet die App neu.')}</p>}
         {running && <p className="s-dim">{t('Downtime: the app is stopped during the update and is unavailable until it has restarted.', 'Ausfallzeit: Während der Aktualisierung ist die App gestoppt und bis zum Neustart nicht erreichbar.')}</p>}
         <div>
           <h3 className="s-h3">{t('What can go wrong', 'Was schiefgehen kann')}</h3>
