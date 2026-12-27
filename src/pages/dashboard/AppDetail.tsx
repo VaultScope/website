@@ -289,7 +289,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
                 ) : tab === 'files' ? (
                   <FileManager id={s.id} game={game} />
                 ) : tab === 'domains' ? (
-                  <Domains service={s} game={game} port={glance?.port} srv={glance?.srv} />
+                  <Domains service={s} game={game} port={glance?.port} srv={glance?.srv} off={!on} />
                 ) : (
                   <Configure service={s} name={name} game={game} template={template} info={info} plan={planText} running={on} onRestart={() => void run('restart')} onReinstall={() => setAsking('reinstall')} onCancelled={() => navigate(localePath(back[0]))} />
                 )}

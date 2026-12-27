@@ -24,6 +24,8 @@ interface Domain {
   routing_target: string;
   srv_service?: string | null;
   dns_verified: boolean;
+  /** `issuing` until the address answers with its certificate. Browsers show an error before that. */
+  tls_status?: string;
   verification_record_name: string;
   verification_record_value: string;
 }
@@ -45,15 +47,22 @@ interface Props {
   /** Of a game server: its main port, and the DNS service that lets players leave it out. */
   port?: number | null;
   srv?: string | null;
+  /** The app is switched off, so none of its addresses answers. */
+  off?: boolean;
 }
+
+const works = (d: Domain) => d.dns_verified && d.tls_status !== 'issuing';
 
 const ADDON = '/storefront/ocd/domains/addon';
 
 /** Where an app or a game server is reached, and its own domains. */
-export function Domains({ service, game, port, srv }: Props) {
+export function Domains({ service, game, port, srv, off }: Props) {
   const { success, error: failed } = useToast();
   const path = `/storefront/ocd/domains?service_id=${service.id}`;
-  const { data, error, reload } = useData<Answer>(path, { every: 60_000 });
+  const [issuing, setIssuing] = useState(false);
+  const { data, error, reload } = useData<Answer>(path, { every: issuing ? 4_000 : 60_000 });
+  const waits = !!data?.domains?.some((d) => d.dns_verified && !works(d));
+  if (issuing !== waits) setIssuing(waits);
   const [busy, setBusy] = useState('');
   const [removing, setRemoving] = useState<Domain | null>(null);
   const [own, setOwn] = useState(false);
@@ -106,8 +115,9 @@ export function Domains({ service, game, port, srv }: Props) {
   };
   const check = (d: Domain) =>
     run(d.id, async () => {
-      const res = await api.post<{ verified?: boolean; message?: string }>(`/storefront/ocd/domains/${d.id}/verify`, { set_as_primary_hostname: false });
+      const res = await api.post<{ verified?: boolean; domain?: Domain }>(`/storefront/ocd/domains/${d.id}/verify`, { set_as_primary_hostname: false });
       if (!res?.verified) throw new Told(t(`The DNS records for ${d.domain} are not visible yet. After a change, this can take up to an hour.`, `Die DNS-Einträge von ${d.domain} sind noch nicht sichtbar. Nach einer Änderung kann das bis zu einer Stunde dauern.`));
+      if (res.domain && !works(res.domain)) return t(`The DNS records for ${d.domain} are right. The certificate is being issued now.`, `Die DNS-Einträge von ${d.domain} stimmen. Das Zertifikat wird jetzt ausgestellt.`);
       return t(`${d.domain} works.`, `${d.domain} funktioniert.`);
     });
 
@@ -124,6 +134,7 @@ export function Domains({ service, game, port, srv }: Props) {
               : t('With HTTPS. The certificate is issued and renewed automatically.', 'Mit HTTPS. Das Zertifikat wird automatisch erstellt und erneuert.')
           }
         >
+          {off && list.length > 0 && <p className="mb-2">{game ? t('The game server is off. Players can join once you start it.', 'Der Gameserver ist aus. Beitreten ist möglich, sobald Sie ihn starten.') : t('The app is off. Its addresses show an error until you start it.', 'Die App ist aus. Ihre Adressen zeigen einen Fehler, bis Sie die App starten.')}</p>}
           {list.length ? (
             <Table
               label={t('Addresses', 'Adressen')}
@@ -135,7 +146,7 @@ export function Domains({ service, game, port, srv }: Props) {
                   width: 'minmax(180px, 2fr)',
                   cell: (d) => (
                     <span className="d-where">
-                      {!game && d.dns_verified ? (
+                      {!game && works(d) ? (
                         <a href={`https://${d.domain}`} target="_blank" rel="noopener noreferrer" className="d-link"><span>{addressOf(d)}</span></a>
                       ) : (
                         <span className="d-link"><span>{addressOf(d)}</span></span>
@@ -148,8 +159,8 @@ export function Domains({ service, game, port, srv }: Props) {
                   name: 'Status',
                   width: 'minmax(max-content, 1fr)',
                   cell: (d) => (
-                    <Status tone={d.dns_verified ? 'ok' : 'wait'}>
-                      {d.dns_verified ? (d.domain === service.hostname ? t('Main address', 'Hauptadresse') : t('Works', 'Funktioniert')) : d.domain_type === 'custom_domain' ? t('DNS records missing', 'Ihre DNS-Einträge fehlen') : t('DNS is not set up yet', 'DNS noch nicht eingerichtet')}
+                    <Status tone={works(d) ? 'ok' : d.dns_verified ? 'busy' : 'wait'}>
+                      {d.dns_verified && !works(d) ? t('Certificate is being issued', 'Zertifikat wird ausgestellt') : d.dns_verified ? (d.domain === service.hostname ? t('Main address', 'Hauptadresse') : t('Works', 'Funktioniert')) : d.domain_type === 'custom_domain' ? t('DNS records missing', 'Ihre DNS-Einträge fehlen') : t('DNS is not set up yet', 'DNS noch nicht eingerichtet')}
                     </Status>
                   ),
                 },

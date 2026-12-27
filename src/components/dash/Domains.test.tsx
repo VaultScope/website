@@ -55,6 +55,13 @@ describe('Domains', () => {
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/storefront/ocd/domains/b'));
   });
 
+  it('does not call an address ready before its certificate is there', async () => {
+    answer.domains = [{ ...base, id: 'd', domain: 'app.example.org', domain_type: 'custom_domain', tls_status: 'issuing' }];
+    show();
+    expect(await screen.findByText('Certificate is being issued')).toBeInTheDocument();
+    expect(screen.queryByText('Works')).toBeNull();
+  });
+
   it('lists the A and SRV records that a game needs on an own domain', async () => {
     answer.domains = [{ ...base, id: 'c', domain: 'mc.example.org', domain_type: 'custom_domain', dns_verified: false, verification_record_name: '_vaultscope-challenge.mc.example.org', verification_record_value: 'vs-verify=abc' }];
     show();
