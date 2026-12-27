@@ -27,6 +27,18 @@ const NOT_AN_IMAGE = 'Nur Bilder im Format PNG, JPEG oder WebP sind möglich.';
 const NOT_CONFIGURED: Known = ['Online payment is not available right now. Please write to support.', 'Die Online-Zahlung ist gerade nicht verfügbar. Bitte schreiben Sie dem Support.'];
 
 const KNOWN: Record<string, Known> = {
+  /* Files and commands */
+  "files aren't available for this server yet": 'Dateien sind für diesen Dienst noch nicht verfügbar.',
+  "files aren't available right now. please contact support": 'Die Dateien sind gerade nicht verfügbar. Bitte wenden Sie sich an den Support.',
+  "this file or folder doesn't exist any more": 'Diese Datei oder diesen Ordner gibt es nicht mehr.',
+  "that isn't possible with this file or folder": 'Das geht mit dieser Datei oder diesem Ordner nicht.',
+  "that isn't a path on this server": 'Diesen Pfad gibt es auf dem Server nicht.',
+  'a name can have up to 255 characters, without a slash': 'Ein Name darf höchstens 255 Zeichen lang sein und keinen Schrägstrich enthalten.',
+  'choose between 1 and 200 files': 'Wählen Sie höchstens 200 Dateien auf einmal aus.',
+  'this file is too large to edit here. download it instead': 'Diese Datei ist zu groß, um sie hier zu bearbeiten. Laden Sie sie stattdessen herunter.',
+  "this isn't a text file. download it instead": 'Das ist keine Textdatei. Laden Sie sie stattdessen herunter.',
+  'the server is off. start it to send commands': 'Der Server ist aus. Starten Sie ihn, um Befehle zu senden.',
+  'a command is one line with up to 1000 characters': 'Ein Befehl besteht aus einer Zeile mit höchstens 1000 Zeichen.',
   'this session has already ended': 'Diese Sitzung ist bereits beendet.',
   'this notification no longer exists': 'Diese Mitteilung gibt es nicht mehr.',
   /* Services */

@@ -34,10 +34,11 @@ import { POWER_SAID, stopText } from './Services';
 const Backups = lazy(() => import('../../components/dash/Backups').then((m) => ({ default: m.Backups })));
 const Configure = lazy(() => import('../../components/dash/Configure').then((m) => ({ default: m.Configure })));
 const Domains = lazy(() => import('../../components/dash/Domains').then((m) => ({ default: m.Domains })));
+const FileManager = lazy(() => import('../../components/dash/FileManager').then((m) => ({ default: m.FileManager })));
 const Files = lazy(() => import('../../components/dash/Files').then((m) => ({ default: m.Files })));
 
-type Tab = 'overview' | 'logs' | 'backups' | 'settings' | 'domains';
-const TABS: Tab[] = ['overview', 'logs', 'backups', 'settings', 'domains'];
+type Tab = 'overview' | 'logs' | 'files' | 'backups' | 'settings' | 'domains';
+const TABS: Tab[] = ['overview', 'logs', 'files', 'backups', 'settings', 'domains'];
 
 /** These answer on a port of their own instead of in the browser, and people need their login. */
 const DATABASES = ['mariadb', 'postgres', 'redis'];
@@ -258,7 +259,8 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
           go={go}
           items={[
             { id: 'overview', name: t('Overview', 'Übersicht') },
-            { id: 'logs', name: 'Logs' },
+            { id: 'logs', name: game ? t('Console', 'Konsole') : 'Logs' },
+            { id: 'files', name: t('Files', 'Dateien') },
             { id: 'backups', name: 'Backups' },
             { id: 'settings', name: t('Settings', 'Einstellungen') },
             { id: 'domains', name: 'Domains' },
@@ -276,11 +278,13 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
                 </div>
               </>
             ) : tab === 'logs' ? (
-              <Logs id={s.id} name={name} />
+              <Logs id={s.id} name={name} console={game ? (on && powered ? 'on' : 'off') : undefined} />
             ) : (
               <Suspense fallback={<Wait rows={4} />}>
                 {tab === 'backups' ? (
                   <Backups id={s.id} name={name} game={game} />
+                ) : tab === 'files' ? (
+                  <FileManager id={s.id} game={game} />
                 ) : tab === 'domains' ? (
                   <Domains service={s} game={game} port={glance?.port} srv={glance?.srv} />
                 ) : (

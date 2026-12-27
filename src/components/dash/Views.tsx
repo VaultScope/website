@@ -12,6 +12,9 @@ export function useTab<T extends string>(all: readonly T[]): [T, (to: T) => void
     setQuery((q) => {
       if (to === all[0]) q.delete('tab');
       else q.set('tab', to);
+      // The open folder or file belongs to the tab with the files.
+      q.delete('dir');
+      q.delete('file');
       return q;
     }, { replace: true });
   return [tab, go];

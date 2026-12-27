@@ -147,7 +147,9 @@ class ApiClient {
     });
   }
 
+  /** A `Blob` or `File` is sent as it is. */
   put<T>(path: string, body?: unknown) {
+    if (body instanceof Blob) return this.request<T>(path, { method: 'PUT', body, headers: { 'Content-Type': 'application/octet-stream' } });
     const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
     return this.request<T>(path, {
       method: 'PUT',

@@ -91,6 +91,11 @@ const WORDS: Record<string, Words> = {
   backup_downloaded: w('Downloaded a backup of {it}', 'Ein Backup von {it} heruntergeladen', undefined, 'Sicherung'),
   daily_backup_on: w('Turned on the nightly backup of {it}', 'Nächtliches Backup von {it} eingeschaltet', undefined, 'daily tägliches Sicherung'),
   daily_backup_off: w('Turned off the nightly backup of {it}', 'Nächtliches Backup von {it} ausgeschaltet', undefined, 'daily tägliches Sicherung'),
+  file_saved: w('Saved the file {x} of {it}', 'Datei {x} von {it} gespeichert', /^Saved "(?<x>.*)" on "/, 'upload edit hochgeladen bearbeitet'),
+  file_renamed: w('Renamed “{x}” to “{y}” on {it}', '„{x}“ von {it} in „{y}“ umbenannt', /^Renamed "(?<x>.*)" to "(?<y>.*)" on "/, 'file Datei'),
+  files_deleted: w('Deleted files of {it}: {x}', 'Dateien von {it} gelöscht: {x}', /^Deleted (?<x>.*) in ".*" on "/, 'file Datei'),
+  file_extracted: w('Extracted “{x}” on {it}', '„{x}“ auf {it} entpackt', /^Unpacked "(?<x>.*)" on "/, 'archive Archiv Datei'),
+  command_sent: w('Sent a command to {it}', 'Befehl an {it} gesendet', undefined, 'console Konsole'),
   app_version_update: w('Updated {it} from {x} to {y}', '{it} von {x} auf {y} aktualisiert', /from (?<x>\S+) to (?<y>\S+) started/, 'version update'),
   ocd_bundle_exported: w('Exported {x} as Docker Compose files', '{x} als Docker-Compose-Dateien exportiert'),
 

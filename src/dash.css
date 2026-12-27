@@ -306,6 +306,23 @@ a.d-link:hover { color: var(--fg); text-decoration: underline; text-underline-of
 
 .d-menu-at { position: relative; }
 .d-menu { position: absolute; z-index: 60; right: 0; top: calc(100% + 6px); display: grid; gap: 2px; min-width: 220px; padding: 7px; border-radius: 24px; background: var(--bg-menu); color: var(--fg); box-shadow: 0 24px 60px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line-strong); }
+.d-tick { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dash .d-check { flex: none; display: block; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.d-entry { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 32px; text-align: left; }
+.d-entry > svg { flex: none; width: 18px; height: 18px; color: var(--fg-muted); }
+.d-entry > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.d-entry { font-weight: 500; cursor: pointer; }
+button.d-entry:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.d-path { display: flex; flex-wrap: wrap; overflow-wrap: anywhere; }
+.d-path > * + *::before { content: '/'; margin: 0 7px; color: var(--fg-subtle); font-weight: 400; }
+.d-path > button { color: var(--fg-secondary); font: inherit; cursor: pointer; text-align: left; }
+.d-path > button:hover { color: var(--fg); }
+.d-drop.over { outline: 2px dashed var(--accent); outline-offset: -8px; }
+.d-nofiles { padding: 26px 0; }
+.dash .vs-input.d-editor { display: block; width: 100%; height: calc(100dvh - 226px); min-height: 320px; padding: 14px 18px; border-radius: 18px; font: 400 13px/1.6 var(--font-mono); white-space: pre; overflow: auto; resize: none; tab-size: 2; }
+.d-command { position: sticky; bottom: 0; display: flex; gap: 8px; margin: 0 -8px -10px; padding: 10px 8px; border-radius: 0 0 22px 22px; background: var(--panel); }
+.dash .d-command > .vs-input { flex: 1; min-width: 0; font-family: var(--font-mono); }
+.d-log.typed pre { margin-bottom: 0; height: calc(100dvh - 286px) !important; }
 html.light .d-menu { box-shadow: 0 20px 50px rgb(30 10 80 / 0.18), 0 0 0 1px var(--line); }
 @media (prefers-reduced-motion: no-preference) { .d-menu { animation: d-menu 0.14s var(--ease); } }
 @keyframes d-menu { from { opacity: 0; transform: translateY(-4px); } }
