@@ -17,7 +17,7 @@ export function LoadError({
     <div role="alert" className="s-band" data-tone="warn">
       <div>
         <h2>{t(`Could not load ${what}.`, `${what[0].toUpperCase()}${what.slice(1)} ${one ? 'konnte' : 'konnten'} nicht geladen werden.`)}</h2>
-        <p>{t('This is a connection or server problem, not your data. Try again in a moment.', 'Das liegt an der Verbindung oder am Server, nicht an Ihren Daten. Bitte versuchen Sie es gleich noch einmal.')}</p>
+        <p>{t('This is a connection or server problem, not an issue with your data. Try again in a moment.', 'Das liegt an der Verbindung oder am Server, nicht an Ihren Daten. Bitte versuchen Sie es gleich noch einmal.')}</p>
       </div>
       {onRetry && (
         <div className="s-btns">

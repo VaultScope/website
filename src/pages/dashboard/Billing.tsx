@@ -79,10 +79,10 @@ export function Billing() {
         api.post<{ client_secret?: string }>(`/storefront/invoices/${invoice.id}/create-payment-intent`),
       ]);
       const stripeKey = stripeKeyOf(cfg);
-      if (!stripeKey || !intent?.client_secret) throw new Told(t('Online payment is not set up yet. Write to support, and we will help you to pay this invoice.', 'Die Online-Zahlung ist noch nicht eingerichtet. Schreiben Sie dem Support, dann helfen wir Ihnen, diese Rechnung zu bezahlen.'));
+      if (!stripeKey || !intent?.client_secret) throw new Told(t('Online payment is not set up yet. Contact support, and we will help you pay this invoice.', 'Die Online-Zahlung ist noch nicht eingerichtet. Schreiben Sie dem Support, dann helfen wir Ihnen, diese Rechnung zu bezahlen.'));
       answer({ stripeKey, clientSecret: intent.client_secret });
     } catch (e) {
-      answer({ error: problem(e, t('The payment could not be started. Try again.', 'Die Zahlung konnte nicht begonnen werden. Bitte versuchen Sie es noch einmal.')) });
+      answer({ error: problem(e, t('The payment could not be started. Try again.', 'Die Zahlung konnte nicht gestartet werden. Bitte versuchen Sie es noch einmal.')) });
     }
   };
 

@@ -31,9 +31,9 @@ export function usePictures() {
       const said: string[] = [];
       const next = [...all.current];
       for (const file of files) {
-        if (!KINDS.includes(file.type)) said.push(t(`“${file.name}” is not a PNG, JPEG or WebP picture.`, `„${file.name}“ ist kein Bild im Format PNG, JPEG oder WebP.`));
+        if (!KINDS.includes(file.type)) said.push(t(`“${file.name}” is not a PNG, JPEG or WebP image.`, `„${file.name}“ ist kein Bild im Format PNG, JPEG oder WebP.`));
         else if (file.size > MOST_BYTES) said.push(t(`“${file.name}” is larger than 10 MB.`, `„${file.name}“ ist größer als 10 MB.`));
-        else if (next.length >= MOST) said.push(t(`At most ${MOST} pictures go with one message.`, `Eine Nachricht kann höchstens ${MOST} Bilder enthalten.`));
+        else if (next.length >= MOST) said.push(t(`You can attach up to ${MOST} images per message.`, `Eine Nachricht kann höchstens ${MOST} Bilder enthalten.`));
         else next.push({ file, url: URL.createObjectURL(file) });
       }
       setWrong([...new Set(said)].join(' '));
@@ -56,7 +56,7 @@ export function usePictures() {
         try {
           shot.sent = await upload(ticket, shot.file);
         } catch (e) {
-          throw new Told(t(`“${shot.file.name}” could not be uploaded. Try again, or send it without this picture.`, `„${shot.file.name}“ konnte nicht hochgeladen werden. Versuchen Sie es noch einmal, oder senden Sie die Nachricht ohne dieses Bild.`), { cause: e });
+          throw new Told(t(`“${shot.file.name}” could not be uploaded. Try again, or send your message without this image.`, `„${shot.file.name}“ konnte nicht hochgeladen werden. Versuchen Sie es noch einmal, oder senden Sie die Nachricht ohne dieses Bild.`), { cause: e });
         }
       }
       return all.current.map((s) => s.sent!);
@@ -104,7 +104,7 @@ export function Write({ id, label, value, onChange, pictures, rows = 3, busy, in
     <div className="d-write" data-over={over || undefined} onDrop={drop} onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}>
       <textarea id={id} aria-label={label} placeholder={label} rows={rows} style={{ minHeight: rows * 24 + 17 }} value={value} onChange={(e) => onChange(e.target.value)} onPaste={paste} onKeyDown={key} aria-invalid={invalid || undefined} aria-describedby={describedBy} />
       {pictures.shots.length > 0 && (
-        <ul className="d-shots" aria-label={t('Pictures', 'Bilder')}>
+        <ul className="d-shots" aria-label={t('Images', 'Bilder')}>
           {pictures.shots.map((shot) => (
             <li key={shot.url}>
               <img src={shot.url} alt={shot.file.name} />
@@ -114,7 +114,7 @@ export function Write({ id, label, value, onChange, pictures, rows = 3, busy, in
         </ul>
       )}
       <div>
-        <button type="button" className="d-add" onClick={() => file.current?.click()} disabled={busy}><ImagePlus aria-hidden="true" />{t('Add pictures', 'Bilder hinzufügen')}</button>
+        <button type="button" className="d-add" onClick={() => file.current?.click()} disabled={busy}><ImagePlus aria-hidden="true" />{t('Add images', 'Bilder hinzufügen')}</button>
         <input
           ref={file}
           type="file"

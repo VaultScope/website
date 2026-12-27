@@ -37,7 +37,7 @@ export function Account() {
               <Defs>
                 <Def label={t('Email', 'E-Mail')}>
                   {data.email}
-                  <small>{t('To change it, ', 'Zum Ändern ')}<To href="/dashboard/support/new" className="s-link">{t('write to support', 'schreiben Sie dem Support')}</To>.</small>
+                  <small>{t('To change it, ', 'Zum Ändern ')}<To href="/dashboard/support/new" className="s-link">{t('contact support', 'schreiben Sie dem Support')}</To>.</small>
                 </Def>
                 <Def label={t('Customer number', 'Kundennummer')} acts={<CopyIcon text={data.id} what={t('customer number', 'Kundennummer')} />}><span className="d-code">{data.id}</span></Def>
                 {data.created_at && <Def label={t('Customer since', 'Kunde seit')}>{day(data.created_at)}</Def>}
@@ -91,8 +91,8 @@ function Details({ profile }: { profile: Profile }) {
         put<Profile>(PROFILE, (p) => ({ ...p, vat_verified: true }));
         return { text: t('Your VAT ID is confirmed.', 'Ihre USt-IdNr. ist bestätigt.') };
       }
-      if (answer?.unavailable) return { text: t('The EU’s register doesn’t answer right now. Check your VAT ID again later.', 'Das Register der EU antwortet gerade nicht. Bitte prüfen Sie Ihre USt-IdNr. später noch einmal.'), bad: true };
-      return { text: t('The EU’s register doesn’t know this VAT ID. Please check it.', 'Das Register der EU kennt diese USt-IdNr. nicht. Bitte prüfen Sie sie.'), bad: true };
+      if (answer?.unavailable) return { text: t('The EU register isn’t responding right now. Check your VAT ID again later.', 'Das Register der EU antwortet gerade nicht. Bitte prüfen Sie Ihre USt-IdNr. später noch einmal.'), bad: true };
+      return { text: t('The EU register doesn’t recognise this VAT ID. Please check it.', 'Das Register der EU kennt diese USt-IdNr. nicht. Bitte prüfen Sie sie.'), bad: true };
     } catch (e) {
       return { text: problem(e, t('The VAT ID could not be checked.', 'Die USt-IdNr. konnte nicht geprüft werden.')), bad: true };
     }
@@ -156,11 +156,11 @@ function Details({ profile }: { profile: Profile }) {
     <Panel title={t('Your details', 'Ihre Angaben')}>
       <form onSubmit={save} noValidate>
         <div className="d-form">
-          {field('username', t('Username', 'Benutzername'), { autoComplete: 'username', autoCapitalize: 'off', spellCheck: false, maxLength: 150 }, t('Shown with your posts in the forum, instead of your name.', 'Steht im Forum bei Ihren Beiträgen, nicht Ihr Name.'))}
+          {field('username', t('Username', 'Benutzername'), { autoComplete: 'username', autoCapitalize: 'off', spellCheck: false, maxLength: 150 }, t('Shown with your posts in the forum, instead of your name.', 'Steht im Forum bei Ihren Beiträgen statt Ihres Namens.'))}
           {field('name', t('Full name', 'Vor- und Nachname'), { autoComplete: 'name', maxLength: 255 })}
           {field('phone', t('Phone', 'Telefon'), { type: 'tel', autoComplete: 'tel', maxLength: 50 })}
         </div>
-        <h3 className="d-sub">{t('Invoice address', 'Rechnungsanschrift')}</h3>
+        <h3 className="d-sub">{t('Billing address', 'Rechnungsanschrift')}</h3>
         <div className="d-form">
           {field('company', t('Company', 'Unternehmen'), { autoComplete: 'organization', maxLength: 255 })}
           {field(
@@ -169,11 +169,11 @@ function Details({ profile }: { profile: Profile }) {
             { placeholder: 'DE123456789', autoCapitalize: 'characters', spellCheck: false, maxLength: 32 },
             profile.vat_id && values.vat_id === before.vat_id ? (
               profile.vat_verified ? (
-                t('Confirmed by the EU’s register.', 'Vom Register der EU bestätigt.')
+                t('Confirmed by the EU register.', 'Vom Register der EU bestätigt.')
               ) : (
                 <>
                   {t('Not confirmed yet.', 'Noch nicht bestätigt.')}{' '}
-                  <button type="button" className="s-link" disabled={busy} onClick={async () => { setBusy(true); setSaid(await checkVat(before.vat_id)); setBusy(false); }}>{t('Check it now', 'Jetzt prüfen')}</button>
+                  <button type="button" className="s-link" disabled={busy} onClick={async () => { setBusy(true); setSaid(await checkVat(before.vat_id)); setBusy(false); }}>{t('Check now', 'Jetzt prüfen')}</button>
                 </>
               )
             ) : (
@@ -197,7 +197,7 @@ function Details({ profile }: { profile: Profile }) {
         </div>
         <div className="d-save">
           <Btn type="submit" disabled={!dirty || busy}>{busy ? t('Saving…', 'Wird gespeichert …') : t('Save', 'Speichern')}</Btn>
-          {dirty && !busy && <Btn soft onClick={() => { setValues(before); setWrong({}); setSaid(null); }}>{t('Undo the changes', 'Änderungen verwerfen')}</Btn>}
+          {dirty && !busy && <Btn soft onClick={() => { setValues(before); setWrong({}); setSaid(null); }}>{t('Discard changes', 'Änderungen verwerfen')}</Btn>}
           <p role="status" data-bad={said?.bad || undefined}>{said?.text}</p>
         </div>
       </form>
@@ -251,7 +251,7 @@ function YourData() {
     setBusy(true);
     try {
       await api.post('/storefront/profile/data-export');
-      success(t('Your data arrives by email within a few minutes.', 'Ihre Daten kommen in wenigen Minuten per E-Mail.'));
+      success(t('Your data will arrive by email within a few minutes.', 'Ihre Daten kommen in wenigen Minuten per E-Mail.'));
     } catch (e) {
       failed(problem(e, t('The export could not be requested.', 'Der Export konnte nicht angefordert werden.')));
     } finally {
@@ -265,13 +265,13 @@ function YourData() {
         <li>
           <div>
             <b>{t('Export', 'Export')}</b>
-            <small>{t('Everything stored for your account, as a ZIP file by email. Passwords are left out.', 'Alles, was zu Ihrem Konto gespeichert ist, als ZIP-Datei per E-Mail. Passwörter sind nicht dabei.')}</small>
+            <small>{t('Everything stored for your account, as a ZIP file by email. Passwords are not included.', 'Alles, was zu Ihrem Konto gespeichert ist, als ZIP-Datei per E-Mail. Passwörter sind nicht dabei.')}</small>
           </div>
           <Btn small soft onClick={send} disabled={busy}>{busy ? t('Requesting…', 'Wird angefordert …') : t('Request', 'Anfordern')}</Btn>
         </li>
         <li>
           <div>
-            <b>{t('Delete the account', 'Konto löschen')}</b>
+            <b>{t('Delete account', 'Konto löschen')}</b>
             <small>{t('Possible once all your services have ended.', 'Möglich, sobald alle Ihre Dienste beendet sind.')}</small>
           </div>
           <button type="button" className="vs-btn-secondary s-btn small" data-danger="" onClick={() => setClosing(true)}>{t('Delete', 'Löschen')}</button>
@@ -282,7 +282,7 @@ function YourData() {
           title={t('Delete your account?', 'Ihr Konto löschen?')}
           danger
           disabled={running > 0}
-          act={t('Delete the account', 'Konto löschen')}
+          act={t('Delete account', 'Konto löschen')}
           doing={t('Deleting…', 'Wird gelöscht …')}
           failed={t('Your account could not be deleted.', 'Ihr Konto konnte nicht gelöscht werden.')}
           fields={[passwordField()]}
@@ -291,21 +291,21 @@ function YourData() {
             await api.delete('/storefront/profile', { password });
             logout();
             forget();
-            success(t('Your account is deleted.', 'Ihr Konto ist gelöscht.'));
+            success(t('Your account has been deleted.', 'Ihr Konto ist gelöscht.'));
             navigate(localePath('/'));
           }}
         >
           {running > 0 ? (
             <p>
               {t(`You still have ${count(running, 'service')}. Cancel ${running === 1 ? 'it' : 'them'} first. Once ${running === 1 ? 'it has' : 'they have'} ended, you can delete your account.`, `Sie haben noch ${count(running, 'Dienst', 'Dienste')}. Kündigen Sie ${running === 1 ? 'ihn' : 'sie'} zuerst. Danach können Sie Ihr Konto löschen.`)}{' '}
-              <To href="/dashboard" className="s-link">{t('To your services', 'Zu Ihren Diensten')}</To>
+              <To href="/dashboard" className="s-link">{t('Go to your services', 'Zu Ihren Diensten')}</To>
             </p>
           ) : (
             <ul className="d-points !mt-0">
-              <li>{t('Your account and your personal data are deleted at once. This can’t be undone.', 'Ihr Konto und Ihre persönlichen Daten werden sofort gelöscht. Das lässt sich nicht rückgängig machen.')}</li>
+              <li>{t('Your account and personal data will be deleted immediately. This can’t be undone.', 'Ihr Konto und Ihre persönlichen Daten werden sofort gelöscht. Das lässt sich nicht rückgängig machen.')}</li>
               <li>{t('Invoices are kept for as long as the law requires.', 'Rechnungen bewahren wir so lange auf, wie es das Gesetz verlangt.')}</li>
               <li>{t('Open invoices still have to be paid.', 'Offene Rechnungen müssen weiterhin bezahlt werden.')}</li>
-              <li>{t('Your posts in the forum stay, without your username.', 'Ihre Beiträge im Forum bleiben stehen, ohne Ihren Benutzernamen.')}</li>
+              <li>{t('Your forum posts will remain, without your username.', 'Ihre Beiträge im Forum bleiben stehen, ohne Ihren Benutzernamen.')}</li>
             </ul>
           )}
         </Ask>

@@ -33,7 +33,7 @@ describe('an app that asks for access', () => {
     expect(screen.getAllByRole('switch')).toHaveLength(3);
     expect(post).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('switch', { name: /^See invoices/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /^View invoices/ }));
     fireEvent.click(await button('Allow'));
     expect(await screen.findByRole('heading', { name: 'Vi is connected' })).toBeInTheDocument();
     expect(post).toHaveBeenCalledExactlyOnceWith(`${REQUEST}/allow`, { asked: { request: 'abc' }, permissions: ['services:read', 'services:power'] });
@@ -49,7 +49,7 @@ describe('an app that asks for access', () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue({ go_to: null });
     open(VI_LINK, { request: 'abc' }, VI);
     fireEvent.click(await button('Don’t allow'));
-    expect(await screen.findByRole('heading', { name: 'Vi got no access' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Vi was not granted access' })).toBeInTheDocument();
     expect(post).toHaveBeenCalledExactlyOnceWith(`${REQUEST}/refuse`, { asked: { request: 'abc' } });
   });
 
@@ -58,7 +58,7 @@ describe('an app that asks for access', () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue({ go_to: back });
     open(MCP_LINK, MCP_ASKED, CLAUDE);
     expect(await screen.findByText(/calls itself “Claude Code”. The name isn’t verified/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: 'Run services' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Control services' }));
     fireEvent.change(screen.getByLabelText('Expiration'), { target: { value: '30' } });
     fireEvent.click(await button('Allow'));
     await waitFor(() => expect(assign).toHaveBeenCalledWith(back));
@@ -71,7 +71,7 @@ describe('an app that asks for access', () => {
     open(MCP_LINK, MCP_ASKED, { ...CLAUDE, permissions: [...CLAUDE.permissions, 'services:power'] });
     const asked = await screen.findByRole('radio', { name: 'As requested' });
     expect(asked).toBeChecked();
-    expect(screen.getByText('See everything, start and stop')).toBeInTheDocument();
+    expect(screen.getByText('View everything, start and stop')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Individual permissions' })).toHaveAttribute('aria-expanded', 'false');
 
     fireEvent.click(screen.getByRole('radio', { name: 'Read only' }));
@@ -96,7 +96,7 @@ describe('an app that asks for access', () => {
   });
 
   it.each([
-    [failure(404, 'This link has expired or was already used. Start again in the app.'), 'This link no longer counts', /Type \/connect in Discord again/],
+    [failure(404, 'This link has expired or was already used. Start again in the app.'), 'This link is no longer valid', /Type \/connect in Discord again/],
     [failure(400, 'This request is not complete. Start again in the app.'), 'This app can’t be connected', /Start again in the app/],
   ])('explains why a request can’t be answered', async (error, title, text) => {
     open(VI_LINK, { request: 'abc' }, error);

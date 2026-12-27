@@ -160,12 +160,12 @@ describe('DashboardLayout auth & session hygiene', () => {
     expect(shell.hasAttribute('data-slim')).toBe(false);
     expect(screen.getByRole('link', { name: 'API keys' }).title).toBe('');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse the navigation', expanded: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse navigation', expanded: true }));
     expect(localStorage.getItem('vs_dashboard_sidebar_collapsed')).toBe('true');
     expect(shell.hasAttribute('data-slim')).toBe(true);
     expect(screen.getByRole('link', { name: 'API keys' }).title).toBe('API keys');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Expand the navigation', expanded: false }));
+    fireEvent.click(screen.getByRole('button', { name: 'Expand navigation', expanded: false }));
     expect(localStorage.getItem('vs_dashboard_sidebar_collapsed')).toBe('false');
     expect(shell.hasAttribute('data-slim')).toBe(false);
   });

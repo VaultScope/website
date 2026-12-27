@@ -75,12 +75,12 @@ describe('Security', () => {
   it('guides CAMOS staff to set it up, and back once it is on', async () => {
     const first = show('/dashboard/profile/mfa?from=camos');
     expect(await screen.findByText('CAMOS needs two-factor authentication')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'To CAMOS' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Go to CAMOS' })).toBeNull();
     first.unmount();
     forget();
     profile.two_factor_enabled = true;
     show('/dashboard/profile/mfa?from=camos');
-    expect((await screen.findByRole('link', { name: 'To CAMOS' })).getAttribute('href')).toBe('https://admin.vaultscope.de/login');
+    expect((await screen.findByRole('link', { name: 'Go to CAMOS' })).getAttribute('href')).toBe('https://admin.vaultscope.de/login');
   });
 
   it('shows no staff note to customers', async () => {
@@ -136,10 +136,10 @@ describe('Security', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Change' }));
     type('Current password', 'old-password');
     type('New password', 'new-password-1');
-    type('New password again', 'new-password-2');
+    type('Confirm new password', 'new-password-2');
     fireEvent.click(dialog().getByRole('button', { name: 'Change' }));
     expect(api.post).not.toHaveBeenCalled();
-    type('New password again', 'new-password-1');
+    type('Confirm new password', 'new-password-1');
     fireEvent.click(dialog().getByRole('button', { name: 'Change' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/profile/password', { current_password: 'old-password', new_password: 'new-password-1' }));
   });

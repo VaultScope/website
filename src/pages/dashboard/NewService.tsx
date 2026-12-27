@@ -83,7 +83,7 @@ export function NewService() {
       type={type}
       title={type === 'ds' && typeof specs.cpu === 'string' ? specs.cpu : product.name.trim()}
       icon={<Kind kind={type === 'ds' ? 'dedicated' : 'vps'} big />}
-      text={[specLine(product, undefined, type === 'ds'), specs.location].filter(Boolean).join(', ') + (type === 'ds' ? `. ${specs.preorder ? t('Pre-order: it is set up once the hardware has arrived', 'Vorbestellung: Er wird eingerichtet, sobald die Hardware da ist') : t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen')}.` : '.')}
+      text={[specLine(product, undefined, type === 'ds'), specs.location].filter(Boolean).join(', ') + (type === 'ds' ? `. ${specs.preorder ? t('Pre-order: it will be set up once the hardware arrives', 'Vorbestellung: Er wird eingerichtet, sobald die Hardware da ist') : t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen')}.` : '.')}
       back={[orderAddress({ category: type }), type === 'ds' ? t('All dedicated servers', 'Alle dedizierten Server') : t('All plans', 'Alle Tarife')]}
       plans={[product]}
     />
@@ -95,8 +95,8 @@ function Gone({ type, some }: { type: OrderType; some: boolean }) {
   const { name } = KINDS.find((k) => k.id === type)!;
   return (
     <Page title={newService()} back={start()}>
-      <None title={some ? t('This plan is sold out', 'Dieser Tarif ist ausverkauft') : t(`${name} can’t be ordered right now`, `${name} ${type === 'odp' || type === 'game' || type === 'ds' ? 'sind' : 'ist'} zurzeit nicht bestellbar`)} act={some && <Btn href={orderAddress({ category: type })}>{t('See the others', 'Andere ansehen')}</Btn>}>
-        {some ? t('It can’t be ordered anymore. There are others.', 'Er kann nicht mehr bestellt werden. Es gibt aber andere.') : t('This is what you can run instead:', 'Das können Sie stattdessen betreiben:')}
+      <None title={some ? t('This plan is sold out', 'Dieser Tarif ist ausverkauft') : t(`${name} can’t be ordered right now`, `${name} ${type === 'odp' || type === 'game' || type === 'ds' ? 'sind' : 'ist'} zurzeit nicht bestellbar`)} act={some && <Btn href={orderAddress({ category: type })}>{t('See other options', 'Andere ansehen')}</Btn>}>
+        {some ? t('It can no longer be ordered, but other options are available.', 'Er kann nicht mehr bestellt werden. Es gibt aber andere.') : t('This is what you can run instead:', 'Das können Sie stattdessen betreiben:')}
       </None>
       {!some && <div className="mt-2.5"><StartChoices /></div>}
     </Page>
@@ -163,7 +163,7 @@ function Apps({ product }: { product: string | null }) {
         <Wait rows={5} height={74} />
       ) : !shown.length ? (
         <None title={t('Nothing found', 'Nichts gefunden')} act={<Btn soft onClick={() => setWords('')}>{t('Clear the search', 'Suche löschen')}</Btn>}>
-          {t(`No app fits “${words.trim()}”. With a runtime such as Node.js or Python, or your own container, you can run your own code.`, `Keine App passt zu „${words.trim()}“. Mit einer Laufzeitumgebung wie Node.js oder Python oder mit Ihrem eigenen Container läuft auch Ihr eigener Code.`)}
+          {t(`No app matches “${words.trim()}”. With a runtime such as Node.js or Python, or your own container, you can run your own code.`, `Keine App passt zu „${words.trim()}“. Mit einer Laufzeitumgebung wie Node.js oder Python oder mit Ihrem eigenen Container läuft auch Ihr eigener Code.`)}
         </None>
       ) : (
         categories.map((category) => (
@@ -200,7 +200,7 @@ function AppOrder({ slug, plans, first }: { slug: string; plans: Product[]; firs
       // Without a size that is known to fit, the API has the last word.
       plans={fitting.length ? fitting : plans}
       first={first}
-      about={small.length > 0 && fitting.length > 0 && t(`${app.name} needs at least ${gb(app.min_ram_mb)} RAM and ${app.min_disk_gb ?? 5} GB disk, so smaller sizes are left out.`, `${app.name} braucht mindestens ${gb(app.min_ram_mb)} RAM und ${app.min_disk_gb ?? 5} GB Speicher. Kleinere Größen stehen deshalb nicht zur Auswahl.`)}
+      about={small.length > 0 && fitting.length > 0 && t(`${app.name} needs at least ${gb(app.min_ram_mb)} RAM and ${app.min_disk_gb ?? 5} GB of storage, so smaller sizes are not available.`, `${app.name} braucht mindestens ${gb(app.min_ram_mb)} RAM und ${app.min_disk_gb ?? 5} GB Speicher. Kleinere Größen stehen deshalb nicht zur Auswahl.`)}
       app={app}
     />
   );
@@ -269,7 +269,7 @@ function GameOrder({ slug, plans, first }: { slug: string; plans: Product[]; fir
       back={back}
       plans={fitting.length ? fitting : plans.slice(-1)}
       first={first}
-      about={fitting.length < plans.length && t(`${types.length > 1 ? short : group.name} needs at least ${gb(type.min_ram_mb)} RAM, so smaller sizes are left out.`, `${types.length > 1 ? short : group.name} braucht mindestens ${gb(type.min_ram_mb)} RAM. Kleinere Größen stehen deshalb nicht zur Auswahl.`)}
+      about={fitting.length < plans.length && t(`${types.length > 1 ? short : group.name} needs at least ${gb(type.min_ram_mb)} RAM, so smaller sizes are not available.`, `${types.length > 1 ? short : group.name} braucht mindestens ${gb(type.min_ram_mb)} RAM. Kleinere Größen stehen deshalb nicht zur Auswahl.`)}
       app={{ ...type, env_schema: type.env_schema as Runnable['env_schema'] }}
     >
       {types.length > 1 && (

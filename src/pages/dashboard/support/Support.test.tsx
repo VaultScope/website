@@ -106,7 +106,7 @@ describe('Ticket', () => {
     show('/dashboard/support/tkt-1');
     await screen.findByText('My server is down!');
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Your answer'), { target: { value: 'Thanks!' } });
+    fireEvent.change(screen.getByLabelText('Your reply'), { target: { value: 'Thanks!' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/tickets/tkt-1/messages', { content: 'Thanks!', attachments: [] }));
     await waitFor(() => expect(screen.getByRole('log').textContent).toContain('Thanks!'));
@@ -117,7 +117,7 @@ describe('Ticket', () => {
     await screen.findByText('My server is down!');
     const input = container.querySelector('input[type="file"]')!;
     fireEvent.change(input, { target: { files: [new File(['x'], 'document.pdf', { type: 'application/pdf' })] } });
-    expect(screen.getByText(/is not a PNG, JPEG or WebP picture/)).toBeInTheDocument();
+    expect(screen.getByText(/is not a PNG, JPEG or WebP image/)).toBeInTheDocument();
     const big = new File(['x'], 'huge.png', { type: 'image/png' });
     Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
     fireEvent.change(input, { target: { files: [big] } });

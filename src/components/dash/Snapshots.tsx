@@ -46,7 +46,7 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
     }
   };
 
-  if (!data) return error ? <LoadError what={t('the snapshots', 'die Snapshots')} onRetry={reload} /> : <Wait rows={3} what={t('Loading the snapshots', 'Die Snapshots werden geladen')} />;
+  if (!data) return error ? <LoadError what={t('the snapshots', 'die Snapshots')} onRetry={reload} /> : <Wait rows={3} what={t('Loading snapshots', 'Die Snapshots werden geladen')} />;
   const list = data.snapshots ?? [];
   const full = list.length >= data.limit;
   const make = (e: FormEvent) => {
@@ -55,7 +55,7 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
     void run('make', async () => {
       await api.post(path, label.trim() ? { name: label.trim() } : {});
       setLabel('');
-      return t('The snapshot is being made. You can leave this page.', 'Der Snapshot wird erstellt. Sie können diese Seite verlassen.');
+      return t('The snapshot is being created. You can leave this page.', 'Der Snapshot wird erstellt. Sie können diese Seite verlassen.');
     });
   };
   const made = (s: Snapshot) => time(s.created_at);
@@ -64,11 +64,11 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
     <>
       <Panel
         title="Snapshots"
-        text={t(`${list.length} of ${data.limit} places used. A snapshot is a copy of the whole drive.`, `${list.length} von ${data.limit} Plätzen belegt. Ein Snapshot ist eine Kopie des gesamten Laufwerks.`)}
+        text={t(`${list.length} of ${data.limit} slots used. A snapshot is a copy of the entire drive.`, `${list.length} von ${data.limit} Plätzen belegt. Ein Snapshot ist eine Kopie des gesamten Laufwerks.`)}
         side={
           <form className="d-acts" onSubmit={make}>
             <input className="vs-input d-short" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} aria-label={t('Name of the snapshot (optional)', 'Name des Snapshots (optional)')} placeholder={t('Name (optional)', 'Name (optional)')} disabled={full} />
-            <Btn type="submit" disabled={full || making || !!busy}>{making || busy === 'make' ? t('Being made…', 'Wird erstellt …') : t('Make a snapshot', 'Snapshot erstellen')}</Btn>
+            <Btn type="submit" disabled={full || making || !!busy}>{making || busy === 'make' ? t('Creating…', 'Wird erstellt …') : t('Create snapshot', 'Snapshot erstellen')}</Btn>
           </form>
         }
       >
@@ -79,9 +79,9 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
             id={(s) => String(s.id)}
             columns={[
               { name: 'Name', width: 'minmax(140px, 2fr)', cell: (s) => <span className="d-cut" title={s.name}>{s.name}</span> },
-              { name: 'Status', width: 'minmax(max-content, 1fr)', cell: (s) => <Status tone={s.state === 'done' ? 'ok' : s.state === 'failed' ? 'warn' : 'busy'}>{s.state === 'done' ? t('Done', 'Fertig') : s.state === 'failed' ? t('Failed', 'Fehlgeschlagen') : t('Being made', 'Wird erstellt')}</Status> },
+              { name: 'Status', width: 'minmax(max-content, 1fr)', cell: (s) => <Status tone={s.state === 'done' ? 'ok' : s.state === 'failed' ? 'warn' : 'busy'}>{s.state === 'done' ? t('Done', 'Fertig') : s.state === 'failed' ? t('Failed', 'Fehlgeschlagen') : t('Creating', 'Wird erstellt')}</Status> },
               { name: t('Size', 'Größe'), width: 'minmax(80px, 0.6fr)', from: 's', end: true, cell: (s) => (s.state === 'done' ? bytes(s.size_bytes) : '–') },
-              { name: t('Made', 'Erstellt'), width: 'minmax(max-content, 1fr)', cell: (s) => (s.created_at ? <time dateTime={s.created_at} title={day(s.created_at)}>{made(s)}</time> : '–') },
+              { name: t('Created', 'Erstellt'), width: 'minmax(max-content, 1fr)', cell: (s) => (s.created_at ? <time dateTime={s.created_at} title={day(s.created_at)}>{made(s)}</time> : '–') },
               {
                 name: t('Actions', 'Aktionen'),
                 width: '80px',
@@ -90,7 +90,7 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
                 cell: (s) =>
                   s.state !== 'running' && (
                     <span className="d-acts">
-                      {s.state === 'done' && <button type="button" className="s-icon" onClick={() => setAsking({ what: 'restore', snapshot: s })} disabled={!!busy} aria-label={t(`Go back to ${s.name}`, `Auf ${s.name} zurücksetzen`)} title={t('Go back to it', 'Zurücksetzen')}><History aria-hidden="true" /></button>}
+                      {s.state === 'done' && <button type="button" className="s-icon" onClick={() => setAsking({ what: 'restore', snapshot: s })} disabled={!!busy} aria-label={t(`Restore ${s.name}`, `Auf ${s.name} zurücksetzen`)} title={t('Restore', 'Zurücksetzen')}><History aria-hidden="true" /></button>}
                       <button type="button" className="s-icon" onClick={() => setAsking({ what: 'delete', snapshot: s })} disabled={!!busy} aria-label={t(`Delete ${s.name}`, `${s.name} löschen`)} title={t('Delete', 'Löschen')}><Trash2 aria-hidden="true" /></button>
                     </span>
                   ),
@@ -98,12 +98,12 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
             ]}
           />
         ) : (
-          <p className="s-dim">{t('There is no snapshot yet.', 'Es gibt noch keinen Snapshot.')}</p>
+          <p className="s-dim">{t('No snapshots yet.', 'Es gibt noch keinen Snapshot.')}</p>
         )}
         <p className="s-note d-under">
           {full
-            ? t(`All ${data.limit} places are used. Delete a snapshot to make another one.`, `Alle ${data.limit} Plätze sind belegt. Löschen Sie einen Snapshot, um einen weiteren zu erstellen.`)
-            : running && t('For a database, stop the server first. What a running program has only in memory is not on the drive.', 'Stoppen Sie den Server vorher, wenn darauf eine Datenbank läuft. Was ein laufendes Programm nur im Arbeitsspeicher hält, steht nicht auf dem Laufwerk.')}
+            ? t(`All ${data.limit} slots are used. Delete a snapshot to create another one.`, `Alle ${data.limit} Plätze sind belegt. Löschen Sie einen Snapshot, um einen weiteren zu erstellen.`)
+            : running && t('If you’re running a database, stop the server first. Data held only in memory is not on the drive.', 'Stoppen Sie den Server vorher, wenn darauf eine Datenbank läuft. Was ein laufendes Programm nur im Arbeitsspeicher hält, ist nicht auf dem Laufwerk gespeichert.')}
         </p>
       </Panel>
 
@@ -114,14 +114,14 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
           onClose={() => setAsking(null)}
           onConfirm={() => void run('delete', async () => {
             await api.delete(`${path}/${asking.snapshot.id}`);
-            return t('The snapshot is deleted.', 'Der Snapshot ist gelöscht.');
+            return t('The snapshot has been deleted.', 'Der Snapshot ist gelöscht.');
           })}
           title={t(`Delete “${asking.snapshot.name}”?`, `„${asking.snapshot.name}“ löschen?`)}
           confirmLabel={t('Delete', 'Löschen')}
           busyLabel={t('Deleting…', 'Wird gelöscht …')}
           busy={busy === 'delete'}
         >
-          {t(`The snapshot can’t be brought back. ${name} itself does not change.`, `Der Snapshot lässt sich nicht zurückholen. An ${name} selbst ändert sich nichts.`)}
+          {t(`The snapshot can’t be recovered. ${name} itself will not change.`, `Der Snapshot lässt sich nicht zurückholen. An ${name} selbst ändert sich nichts.`)}
         </ConfirmModal>
       )}
       {asking?.what === 'restore' && (
@@ -132,14 +132,14 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
           onConfirm={() => void run('restore', async () => {
             await api.post(`${path}/${asking.snapshot.id}/restore`, {});
             await load(serverPath(id)).catch(() => {});
-            return t(`${name} goes back to the snapshot and starts again on its own.`, `${name} wird auf den Snapshot zurückgesetzt und startet danach von selbst.`);
+            return t(`${name} is being restored to the snapshot and will start automatically.`, `${name} wird auf den Snapshot zurückgesetzt und startet danach von selbst.`);
           })}
-          title={t(`Go back to “${asking.snapshot.name}”?`, `Auf „${asking.snapshot.name}“ zurücksetzen?`)}
-          confirmLabel={t('Go back', 'Zurücksetzen')}
+          title={t(`Restore “${asking.snapshot.name}”?`, `Auf „${asking.snapshot.name}“ zurücksetzen?`)}
+          confirmLabel={t('Restore', 'Zurücksetzen')}
           busyLabel={t('One moment…', 'Einen Moment …')}
           busy={busy === 'restore'}
         >
-          {t(`The whole drive of ${name} goes back to how it was on ${made(asking.snapshot)}. Everything that changed since then is lost, passwords included.`, `Das gesamte Laufwerk von ${name} wird auf den Stand vom ${made(asking.snapshot)} zurückgesetzt. Alle späteren Änderungen gehen verloren, auch geänderte Passwörter.`)}
+          {t(`The entire drive of ${name} will be restored to its state from ${made(asking.snapshot)}. Everything that changed since then will be lost, including changed passwords.`, `Das gesamte Laufwerk von ${name} wird auf den Stand vom ${made(asking.snapshot)} zurückgesetzt. Alle späteren Änderungen gehen verloren, auch geänderte Passwörter.`)}
         </ConfirmModal>
       )}
     </>

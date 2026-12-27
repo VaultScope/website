@@ -51,7 +51,7 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
       );
       onDone(mode);
     } catch (e) {
-      setError(problem(e, t('The cancellation did not go through. Please contact support.', 'Die Kündigung ist nicht durchgegangen. Bitte wenden Sie sich an den Support.')));
+      setError(problem(e, t('The cancellation did not go through. Please contact support.', 'Die Kündigung konnte nicht durchgeführt werden. Bitte wenden Sie sich an den Support.')));
       setBusy(false);
     }
   };
@@ -92,8 +92,8 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
         </div>
         <p className="s-dim">
           {mode === 'immediate'
-            ? t('All files, login data and settings of this service are deleted now. Download any backup you still need first.', 'Alle Dateien, Zugangsdaten und Einstellungen dieses Dienstes werden jetzt gelöscht. Laden Sie vorher alle Backups herunter, die Sie noch brauchen.')
-            : t('After that, all files, login data and settings of this service are deleted. Download any backup you still need before then.', 'Danach werden alle Dateien, Zugangsdaten und Einstellungen dieses Dienstes gelöscht. Laden Sie bis dahin alle Backups herunter, die Sie noch brauchen.')}
+            ? t('All files, credentials and settings of this service will be deleted now. Download any backups you still need first.', 'Alle Dateien, Zugangsdaten und Einstellungen dieses Dienstes werden jetzt gelöscht. Laden Sie vorher alle Backups herunter, die Sie noch brauchen.')
+            : t('After that, all files, credentials and settings of this service will be deleted. Download any backups you still need before then.', 'Danach werden alle Dateien, Zugangsdaten und Einstellungen dieses Dienstes gelöscht. Laden Sie bis dahin alle Backups herunter, die Sie noch brauchen.')}
         </p>
         <div className="d-form">
           <div className="s-field">
@@ -110,7 +110,7 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
         </div>
         <label className="s-check">
           <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
-          <span>{t('I understand that this ends my service for good and deletes all data stored on it.', 'Mir ist klar, dass mein Dienst damit endgültig endet und alle darauf gespeicherten Daten gelöscht werden.')}</span>
+          <span>{t('I understand that this permanently ends my service and deletes all data stored on it.', 'Mir ist klar, dass mein Dienst damit endgültig beendet wird und alle darauf gespeicherten Daten gelöscht werden.')}</span>
         </label>
         {error && <p role="alert" className="s-wrong !mx-0">{error}</p>}
       </div>

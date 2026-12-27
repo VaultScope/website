@@ -38,16 +38,16 @@ describe('Domains', () => {
     expect(await screen.findByText('survival.vaultscope.dev')).toBeInTheDocument();
     expect(screen.queryByText('survival.vaultscope.dev:25570')).toBeNull();
     expect(screen.getByText('Main address')).toBeInTheDocument();
-    expect(screen.getByText(/book the Domain Add-On for 5 more/)).toBeInTheDocument();
+    expect(screen.getByText(/subscribe to the Domain Add-On for 5 more/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
   });
 
   it('makes an address the main one, and removes one after asking', async () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Actions for play.vaultscope.dev' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Make it the main address' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Set as main address' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/ocd/domains/b/primary', {}));
-    await screen.findByText(/is the main address now/);
+    await screen.findByText(/is now the main address/);
     fireEvent.click(screen.getByRole('button', { name: 'Actions for play.vaultscope.dev' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Remove' }));
     expect(api.delete).not.toHaveBeenCalled();
@@ -58,7 +58,7 @@ describe('Domains', () => {
   it('lists the A and SRV records that a game needs on an own domain', async () => {
     answer.domains = [{ ...base, id: 'c', domain: 'mc.example.org', domain_type: 'custom_domain', dns_verified: false, verification_record_name: '_vaultscope-challenge.mc.example.org', verification_record_value: 'vs-verify=abc' }];
     show();
-    expect(await screen.findByText('Needs your DNS records')).toBeInTheDocument();
+    expect(await screen.findByText('DNS records missing')).toBeInTheDocument();
     expect(screen.getByText('_minecraft._tcp.mc.example.org')).toBeInTheDocument();
     expect(screen.getByText('0 5 25570 mc.example.org')).toBeInTheDocument();
     expect(screen.getByText('203.0.113.5')).toBeInTheDocument();

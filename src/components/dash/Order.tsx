@@ -142,7 +142,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const facts: [string, ReactNode][] = [
     ...(wanted ? [['Name', wanted] as [string, ReactNode]] : []),
     ...(app && type === 'game' ? [[t('Server type', 'Servertyp'), app.name.replace(/^Minecraft:\s*/, '')] as [string, ReactNode]] : []),
-    ...(images.length ? [[t('System', 'Betriebssystem'), images.find((i) => i.id === values.image)?.name ?? values.image] as [string, ReactNode]] : []),
+    ...(images.length ? [[t('Operating system', 'Betriebssystem'), images.find((i) => i.id === values.image)?.name ?? values.image] as [string, ReactNode]] : []),
     ...(configurable ? server.picked : []),
   ];
 
@@ -177,7 +177,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
     try {
       const answer = await api.post<Record<string, any>>('/storefront/orders/create-payment-intent', { ...choice, amount: Math.max(50, Math.round(now * 100)), currency: 'eur' });
       const secret = answer?.free ? '' : String(answer?.client_secret ?? '');
-      if (!answer?.free && !secret) throw new Told(t('The payment could not be started. Nothing was charged. Please try again.', 'Die Zahlung konnte nicht begonnen werden. Es wurde nichts abgebucht. Bitte versuchen Sie es noch einmal.'));
+      if (!answer?.free && !secret) throw new Told(t('The payment could not be started. Nothing was charged. Please try again.', 'Die Zahlung konnte nicht gestartet werden. Es wurde nichts abgebucht. Bitte versuchen Sie es noch einmal.'));
       setPayment({
         secret,
         total: answer?.free ? 0 : answer.amount_cents ? Number(answer.amount_cents) / 100 : now,
@@ -228,7 +228,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
       {paying && facts.map(([label, value]) => (
         <li key={label}><small>{label}</small><span className="text-right">{value}</span></li>
       ))}
-      {setup > 0 && <li><small>{t('Setup, once', 'Einrichtung, einmalig')}</small><span className="s-price">{euro(setup)}</span></li>}
+      {setup > 0 && <li><small>{t('One-time setup', 'Einrichtung, einmalig')}</small><span className="s-price">{euro(setup)}</span></li>}
       {trialDays > 0 && <li><small>{t(`${trialDays} days to try it`, `${trialDays} Tage zum Testen`)}</small><span className="s-price">−{euro(recurring)}</span></li>}
       {coupon && paying && <li><small>Code {coupon.code}</small><span className="s-price">−{euro(coupon.discount_net)}</span></li>}
       {vat > 0.004 && <li><small>{t('VAT', 'MwSt.')} {percent(tax.ratePercent)}</small><span className="s-price">{euro(vat)}</span></li>}
@@ -240,11 +240,11 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
     : now !== regular
       ? `${coupon && coupon.duration !== 'once' ? t('After the discount', 'Nach dem Rabatt') : t('Then', 'Danach')} ${often}`
       : capital(`${eachPeriod(months)}${t(' until you cancel.', ', bis Sie kündigen.')}`);
-  const taxNote = tax.exempt ? t('No VAT is charged (§ 19 UStG).', 'Umsatzsteuer wird nicht berechnet (§ 19 UStG).') : t(`VAT of ${percent(tax.ratePercent)} is included.`, `Enthält ${percent(tax.ratePercent)} MwSt.`);
+  const taxNote = tax.exempt ? t('No VAT is charged (§ 19 UStG).', 'Umsatzsteuer wird nicht berechnet (§ 19 UStG).') : t(`Includes ${percent(tax.ratePercent)} VAT.`, `Enthält ${percent(tax.ratePercent)} MwSt.`);
 
   if (paying) {
     return (
-      <Page title={payment.secret ? t('Payment', 'Zahlung') : t('Confirm your order', 'Bestellung bestätigen')} back={[() => navigate(-1), t('Change something', 'Etwas ändern')]}>
+      <Page title={payment.secret ? t('Payment', 'Zahlung') : t('Confirm your order', 'Bestellung bestätigen')} back={[() => navigate(-1), t('Make changes', 'Etwas ändern')]}>
         <div className="d-order">
           <Panel>
             {payment.secret ? (
@@ -260,7 +260,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
               {cost}
               <p className="d-sum"><span>{t('Today', 'Heute')}</span><b>{euro(payment.total)}</b></p>
               <p className="s-note">{later} {taxNote}</p>
-              {type === 'ds' && <p className="s-note mt-2">{t('Dedicated server provisioning regularly takes up to 7 business days after payment succeeds. You will receive an order confirmation and access details by email.', 'Die Einrichtung eines dedizierten Servers dauert nach Zahlungseingang in der Regel bis zu 7 Werktage. Bestellbestätigung und Zugangsdaten erhalten Sie per E-Mail.')}</p>}
+              {type === 'ds' && <p className="s-note mt-2">{t('Dedicated server provisioning usually takes up to 7 business days after payment succeeds. You will receive an order confirmation and access details by email.', 'Die Einrichtung eines dedizierten Servers dauert nach Zahlungseingang in der Regel bis zu 7 Werktage. Bestellbestätigung und Zugangsdaten erhalten Sie per E-Mail.')}</p>}
             </Panel>
           </aside>
         </div>
@@ -301,8 +301,8 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
           )}
           {configurable && <Periods server={server} tax={(net) => grossOf(net, tax)} />}
           {images.length > 0 && (
-            <Panel title={t('System', 'Betriebssystem')}>
-              <Choice label={t('System', 'Betriebssystem')} value={values.image} onChange={(image) => change('image', image)} items={images.map((i) => [i.id, i.name] as const)} />
+            <Panel title={t('Operating system', 'Betriebssystem')}>
+              <Choice label={t('Operating system', 'Betriebssystem')} value={values.image} onChange={(image) => change('image', image)} items={images.map((i) => [i.id, i.name] as const)} />
             </Panel>
           )}
           {configurable && <Parts server={server} />}
@@ -331,8 +331,8 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
                   </div>
                 )) ||
                 (configurable && (
-                  <Field label={<>{t('Notes for the setup', 'Hinweise für die Einrichtung')} <small>(optional)</small></>} className="wide">
-                    <textarea className="vs-input w-full" rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('How to divide the drives, for example', 'Zum Beispiel, wie die Laufwerke aufgeteilt werden sollen')} />
+                  <Field label={<>{t('Setup notes', 'Hinweise für die Einrichtung')} <small>(optional)</small></>} className="wide">
+                    <textarea className="vs-input w-full" rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('How to partition the drives, for example', 'Zum Beispiel, wie die Laufwerke aufgeteilt werden sollen')} />
                   </Field>
                 ))
               }
@@ -510,7 +510,7 @@ function useServer(plan: Product | null) {
     known: !plan || !!data,
     /** The price is being checked. */
     asking: !!wanted && !exact && !failed,
-    error: failed || (error && !data ? t('What can be chosen for this server could not be loaded. Please reload the page.', 'Die Optionen für diesen Server konnten nicht geladen werden. Bitte laden Sie die Seite neu.') : ''),
+    error: failed || (error && !data ? t('The options for this server could not be loaded. Please reload the page.', 'Die Optionen für diesen Server konnten nicht geladen werden. Bitte laden Sie die Seite neu.') : ''),
     /** What differs from the server as it is listed. */
     picked: parts
       .filter((part) => part.options.length > 1 && (/operating system/i.test(part.description) || chosen[part.group_id] !== data?.default_config_options?.[part.group_id]))
@@ -521,7 +521,7 @@ type Server = ReturnType<typeof useServer>;
 
 /** How long one payment lasts. Longer ones cost less a month. */
 function Periods({ server, tax }: { server: Server; tax: (net: number) => number }) {
-  const title = t('Payment period', 'Zahlungszeitraum');
+  const title = t('Billing period', 'Zahlungszeitraum');
   if (server.loading) return <Panel title={title}><Wait rows={2} /></Panel>;
   if (server.cycles.length < 2) return null;
   const monthly = Number(server.cycles.find((c) => c.billing_cycle === 'monthly')?.recurring) || 0;
@@ -541,7 +541,7 @@ function Periods({ server, tax }: { server: Server; tax: (net: number) => number
               onChange={() => server.setCycle(c.billing_cycle)}
               title={capital(eachPeriod(months))}
               side={<span className="s-price">{euro(tax(Number(c.recurring)))}</span>}
-              text={months > 1 ? `${euro(tax(each))} ${everyMonths(1)}${less > 0 ? t(`, ${percent(less)} less`, `, ${percent(less)} günstiger`) : ''}` : t('Can end every month', 'Monatlich kündbar')}
+              text={months > 1 ? `${euro(tax(each))} ${everyMonths(1)}${less > 0 ? t(`, ${percent(less)} less`, `, ${percent(less)} günstiger`) : ''}` : t('Can be cancelled monthly', 'Monatlich kündbar')}
             />
           );
         })}
@@ -565,7 +565,7 @@ function Parts({ server }: { server: Server }) {
       <select id={`part-${part.group_id}`} className="vs-input w-full" value={server.chosen[part.group_id]} onChange={(e) => server.choose(part, Number(e.target.value))}>
         {part.options.map((o) => {
           const rate = getDedicatedRateForCycle(o, server.cycle);
-          const extra = [rate.recurring > 0 && `+${euro(rate.recurring)}`, rate.setupFee > 0 && t(`${euro(rate.setupFee)} once`, `einmalig ${euro(rate.setupFee)}`)].filter(Boolean).join(', ');
+          const extra = [rate.recurring > 0 && `+${euro(rate.recurring)}`, rate.setupFee > 0 && t(`${euro(rate.setupFee)} one-time`, `einmalig ${euro(rate.setupFee)}`)].filter(Boolean).join(', ');
           return (
             <option key={o.addon_id} value={o.addon_id} disabled={!rate.available}>
               {optionName(o.addon_description)}{rate.available ? extra && ` (${extra})` : t(' (not in this period)', ' (nicht in diesem Zeitraum)')}

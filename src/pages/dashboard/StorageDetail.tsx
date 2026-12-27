@@ -118,7 +118,7 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
             <Menu
               label={t('More', 'Mehr')}
               items={[
-                { label: t('Copy the address', 'Adresse kopieren'), icon: Copy, onClick: copy },
+                { label: t('Copy address', 'Adresse kopieren'), icon: Copy, onClick: copy },
                 { label: t('Ask support', 'Support fragen'), icon: LifeBuoy, href: support },
               ]}
             />
@@ -131,14 +131,14 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
           ...lifeOf(s, name, ''),
           (box?.unavailable === 'unreachable' || (!!error && !box)) && {
             id: 'unreachable',
-            title: t('The storage doesn’t answer right now', 'Der Speicher antwortet gerade nicht'),
+            title: t('The storage isn’t responding right now', 'Der Speicher antwortet gerade nicht'),
             text: t('Your files are not affected. Try again in a moment.', 'Ihre Dateien sind davon nicht betroffen. Bitte versuchen Sie es gleich noch einmal.'),
             act: <Btn small soft onClick={reload}>{t('Try again', 'Erneut versuchen')}</Btn>,
           },
         ]}
       />
       {isNew(s) ? (
-        <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a minute. The page shows it as soon as it is ready.', 'Das dauert meist nur eine Minute. Sobald alles bereit ist, erscheint es hier von selbst.')} />
+        <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a minute. It will appear here as soon as it’s ready.', 'Das dauert meist nur eine Minute. Sobald alles bereit ist, erscheint es hier von selbst.')} />
       ) : !active ? (
         !isOver(s) && (
           <Panel title="Details">
@@ -211,14 +211,14 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
   const password = async () => {
     const login = await api.get<{ password?: string | null }>(`/storefront/services/${s.id}/credentials`);
     if (login?.password) return login.password;
-    throw new Told(t('No password is stored for this storage. Reset it to get a new one.', 'Für diesen Speicher ist kein Passwort gespeichert. Erstellen Sie ein neues.'));
+    throw new Told(t('No password is stored for this storage. Reset it to get a new one.', 'Für diesen Speicher ist kein Passwort gespeichert. Setzen Sie es zurück, um ein neues zu erhalten.'));
   };
   const renew = async () => {
     setBusy(true);
     try {
       const login = await api.post<{ password: string }>(`/storefront/services/${s.id}/storage/password`, {});
       setFresh(login.password);
-      success(t('The new password works from now on.', 'Das neue Passwort gilt ab sofort.'));
+      success(t('The new password is active immediately.', 'Das neue Passwort gilt ab sofort.'));
       setAsking(false);
     } catch (e) {
       failed(problem(e, t('The password could not be changed.', 'Das Passwort konnte nicht geändert werden.')));
@@ -239,10 +239,10 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
   const commands: Partial<Record<Tool, [string, string]>> = {
     rclone: [
       `rclone config create vaultscope sftp \\\n  host=${host} port=${port} user=${username} \\\n  pass="$(rclone obscure '${t('YOUR_PASSWORD', 'IHR_PASSWORT')}')"\nrclone sync ./backups vaultscope:backups --progress`,
-      t('The first command saves the connection. The second makes the folder “backups” here the same as yours, and also deletes what you no longer have.', 'Der erste Befehl speichert die Verbindung. Der zweite gleicht den Ordner „backups“ hier an Ihren an und löscht dabei auch, was Sie nicht mehr haben.'),
+      t('The first command saves the connection. The second syncs the “backups” folder here with yours, and also deletes what you no longer have.', 'Der erste Befehl speichert die Verbindung. Der zweite gleicht den Ordner „backups“ hier an Ihren an und löscht dabei auch, was Sie nicht mehr haben.'),
     ],
     terminal: [`sftp -P ${port} ${at}`, t('For single files. Folders are easier with rclone.', 'Für einzelne Dateien. Mit ganzen Ordnern geht es mit rclone leichter.')],
-    sshfs: [`mkdir -p ~/vaultscope\nsshfs -p ${port} ${at}:/ ~/vaultscope`, t('The storage then looks like a folder on your computer. This works on Linux and macOS.', 'Der Speicher erscheint dann wie ein Ordner auf Ihrem Rechner. Das geht unter Linux und macOS.')],
+    sshfs: [`mkdir -p ~/vaultscope\nsshfs -p ${port} ${at}:/ ~/vaultscope`, t('The storage will then appear as a folder on your computer. This works on Linux and macOS.', 'Der Speicher erscheint dann wie ein Ordner auf Ihrem Rechner. Das geht unter Linux und macOS.')],
   };
   const command = commands[tool];
 
@@ -279,17 +279,17 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
           <div className="d-inset-box mt-2">
             <div>
               <b>{t('Settings for FTHR', 'Einstellungen für FTHR')}</b>
-              <small>{t('FTHR uploads game clips on its own. The settings have your password in them.', 'FTHR lädt Spielclips von selbst hoch. Die Einstellungen enthalten Ihr Passwort.')}</small>
+              <small>{t('FTHR uploads game clips automatically. The settings include your password.', 'FTHR lädt Spielclips von selbst hoch. Die Einstellungen enthalten Ihr Passwort.')}</small>
             </div>
-            <Btn small soft onClick={() => void fthr()}>{t('Copy them', 'Kopieren')}</Btn>
+            <Btn small soft onClick={() => void fthr()}>{t('Copy', 'Kopieren')}</Btn>
           </div>
         ) : (
-          <p className="s-dim mt-2 px-1">{t('FileZilla, WinSCP and Cyberduck work with the values above. Choose SFTP as the protocol; plain FTP is not offered.', 'FileZilla, WinSCP und Cyberduck funktionieren mit den Werten oben. Wählen Sie als Protokoll SFTP. Einfaches FTP gibt es nicht.')}</p>
+          <p className="s-dim mt-2 px-1">{t('FileZilla, WinSCP and Cyberduck work with the values above. Choose SFTP as the protocol; plain FTP is not supported.', 'FileZilla, WinSCP und Cyberduck funktionieren mit den Werten oben. Wählen Sie als Protokoll SFTP. Einfaches FTP gibt es nicht.')}</p>
         )}
       </div>
       {asking && (
-        <ConfirmModal open onClose={() => setAsking(false)} onConfirm={() => void renew()} title={t('Make a new password?', 'Neues Passwort erstellen?')} confirmLabel={t('Make one', 'Erstellen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy}>
-          {t('The old one stops working at once, and open connections end. Enter the new one in all programs that use this storage.', 'Das alte gilt sofort nicht mehr, und offene Verbindungen werden beendet. Tragen Sie das neue in allen Programmen ein, die diesen Speicher nutzen.')}
+        <ConfirmModal open onClose={() => setAsking(false)} onConfirm={() => void renew()} title={t('Create a new password?', 'Neues Passwort erstellen?')} confirmLabel={t('Create', 'Erstellen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy}>
+          {t('The old one stops working immediately, and open connections will be closed. Enter the new one in all programs that use this storage.', 'Das alte gilt sofort nicht mehr, und offene Verbindungen werden beendet. Tragen Sie das neue in allen Programmen ein, die diesen Speicher nutzen.')}
         </ConfirmModal>
       )}
     </Panel>
@@ -326,7 +326,7 @@ function Keys({ path, keys }: { path: string; keys: Key[] }) {
           ))}
         </ul>
       ) : (
-        <p className="s-dim">{t('There is none yet.', 'Es gibt noch keinen.')}</p>
+        <p className="s-dim">{t('None added yet.', 'Es gibt noch keinen.')}</p>
       )}
       {adding && (
         <Ask
@@ -348,7 +348,7 @@ function Keys({ path, keys }: { path: string; keys: Key[] }) {
           onClose={() => setAdding(false)}
           onSubmit={async (v) => {
             await save([...keys.map((k) => k.key), v.key.trim()]);
-            success(t('The key is added.', 'Der Schlüssel ist hinzugefügt.'));
+            success(t('The key has been added.', 'Der Schlüssel ist hinzugefügt.'));
             setAdding(false);
           }}
         />
@@ -361,7 +361,7 @@ function Keys({ path, keys }: { path: string; keys: Key[] }) {
           onConfirm={() => {
             setBusy(true);
             save(keys.filter((k) => k !== removing).map((k) => k.key))
-              .then(() => { success(t('The key is removed.', 'Der Schlüssel ist entfernt.')); setRemoving(null); })
+              .then(() => { success(t('The key has been removed.', 'Der Schlüssel ist entfernt.')); setRemoving(null); })
               .catch((e) => failed(problem(e, t('The key could not be removed.', 'Der Schlüssel konnte nicht entfernt werden.'))))
               .finally(() => setBusy(false));
           }}
@@ -370,7 +370,7 @@ function Keys({ path, keys }: { path: string; keys: Key[] }) {
           busyLabel={t('One moment…', 'Einen Moment …')}
           busy={busy}
         >
-          {t('Whatever signs in with this key can no longer reach the storage.', 'Was sich mit diesem Schlüssel anmeldet, erreicht den Speicher dann nicht mehr.')}
+          {t('Anything using this key will no longer be able to access the storage.', 'Was sich mit diesem Schlüssel anmeldet, erreicht den Speicher dann nicht mehr.')}
         </ConfirmModal>
       )}
     </Panel>

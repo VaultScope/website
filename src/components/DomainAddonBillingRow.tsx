@@ -37,7 +37,7 @@ export function DomainAddonBillingRow() {
     try {
       if (ending) {
         await api.post('/storefront/ocd/domains/addon', {});
-        toast(t('The Domain Add-On continues.', 'Das Domain-Add-on läuft weiter.'), 'success');
+        toast(t('The Domain Add-On will continue.', 'Das Domain-Add-on läuft weiter.'), 'success');
       } else {
         await api.delete('/storefront/ocd/domains/addon');
         toast(t('The Domain Add-On ends with the current period. Your apps keep running.', 'Das Domain-Add-on endet mit dem laufenden Zeitraum. Ihre Apps laufen weiter.'), 'success');
@@ -57,7 +57,7 @@ export function DomainAddonBillingRow() {
         <small>
           {paid
             ? t('Your own domains and 5 more subdomains for all apps and game servers', 'Eigene Domains und 5 weitere Subdomains für alle Apps und Gameserver')
-            : t(`Free from a partner offer until ${day(grant?.expires_at)}. It ends on its own, nothing to cancel.`, `Kostenlos aus einem Partnerangebot bis ${day(grant?.expires_at)}. Es endet von selbst, Sie müssen nichts kündigen.`)}
+            : t(`Free through a partner offer until ${day(grant?.expires_at)}. It ends automatically, no need to cancel.`, `Kostenlos aus einem Partnerangebot bis ${day(grant?.expires_at)}. Es endet von selbst, Sie müssen nichts kündigen.`)}
         </small>
         {paid && (
           <Btn small soft onClick={toggle} disabled={busy} className="mt-2">{busy ? t('One moment…', 'Einen Moment …') : ending ? t('Keep Add-On', 'Add-on behalten') : t('Cancel Add-On', 'Add-on kündigen')}</Btn>
@@ -65,7 +65,7 @@ export function DomainAddonBillingRow() {
       </div>
       <span className="d-cost">
         <b>{paid ? <>{price} <span>{t('a month', 'pro Monat')}</span></> : t('Free', 'Kostenlos')}</b>
-        <small>{paid ? `${ending ? t('ends', 'endet') : t('next', 'nächste')} ${day(sub?.next_due)}` : t(`then ${price} a month if you book it`, `danach ${price} pro Monat, wenn Sie es buchen`)}</small>
+        <small>{paid ? `${ending ? t('ends', 'endet') : t('next', 'nächste')} ${day(sub?.next_due)}` : t(`then ${price} a month if you subscribe`, `danach ${price} pro Monat, wenn Sie es buchen`)}</small>
       </span>
     </li>
   );

@@ -45,7 +45,7 @@ describe('Account', () => {
     show();
     const request = await screen.findByRole('button', { name: 'Request' });
     fireEvent.click(request);
-    expect(await screen.findByText(/Your data arrives by email/)).toBeInTheDocument();
+    expect(await screen.findByText(/Your data will arrive by email/)).toBeInTheDocument();
     expect(api.post).toHaveBeenCalledWith('/storefront/profile/data-export');
     await waitFor(() => expect(request).toBeEnabled());
     fireEvent.click(request);
@@ -56,10 +56,10 @@ describe('Account', () => {
     api.delete.mockResolvedValue({ ok: true });
     show();
     const dialog = await openDelete();
-    fireEvent.click(dialog.getByRole('button', { name: 'Delete the account' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Delete account' }));
     expect(api.delete).not.toHaveBeenCalled();
     fireEvent.change(dialog.getByLabelText('Your password'), { target: { value: 'pw' } });
-    fireEvent.click(dialog.getByRole('button', { name: 'Delete the account' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Delete account' }));
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/storefront/profile', { password: 'pw' }));
   });
 
@@ -70,6 +70,6 @@ describe('Account', () => {
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/storefront/services'));
     const dialog = await openDelete();
     expect(await dialog.findByText(/You still have 1 service/)).toBeInTheDocument();
-    expect(dialog.getByRole('button', { name: 'Delete the account' })).toBeDisabled();
+    expect(dialog.getByRole('button', { name: 'Delete account' })).toBeDisabled();
   });
 });

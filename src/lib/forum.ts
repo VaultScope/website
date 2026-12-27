@@ -84,7 +84,7 @@ export const categories = (): Category[] => [
   { slug: 'operations', name: t('Operations', 'Betrieb'), text: t('Running apps and game servers: updates, monitoring and tuning.', 'Apps und Gameserver betreiben: Updates, Monitoring und Tuning.') },
   { slug: 'security', name: t('Security', 'Sicherheit'), text: t('Sign-in, SSH keys, access rights and data protection.', 'Anmeldung, SSH-Schlüssel, Zugriffsrechte und Datenschutz.') },
   { slug: 'automation', name: t('API and automation', 'API und Automatisierung'), text: t('The VaultScope API, MCP, scripts and deployments.', 'Die VaultScope-API, MCP, Skripte und Deployments.') },
-  { slug: 'feedback', name: t('Feedback and ideas', 'Feedback und Ideen'), text: t('What you miss at VaultScope, and what we should build next.', 'Was Ihnen bei VaultScope fehlt und was wir als Nächstes bauen sollten.') },
+  { slug: 'feedback', name: t('Feedback and ideas', 'Feedback und Ideen'), text: t('What’s missing at VaultScope, and what we should build next.', 'Was Ihnen bei VaultScope fehlt und was wir als Nächstes bauen sollten.') },
 ];
 
 export const categoryOf = (slug?: string) => categories().find((c) => c.slug === slug);

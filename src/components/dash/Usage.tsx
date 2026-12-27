@@ -78,7 +78,7 @@ export function Usage({ id, stats, range, table }: { id: string; stats?: Stats; 
     };
   }, [shown, cores]);
 
-  if (!drawn) return error ? <LoadError what={t('the measurements', 'die Messwerte')} onRetry={reload} /> : <Wait rows={1} height={222} what={t('Loading the measurements', 'Die Messwerte werden geladen')} />;
+  if (!drawn) return error ? <LoadError what={t('the metrics', 'die Messwerte')} onRetry={reload} /> : <Wait rows={1} height={222} what={t('Loading metrics', 'Die Messwerte werden geladen')} />;
 
   const sent = drawn.list.reduce((all, p) => all + (p.network_rx_bytes ?? 0) + (p.network_tx_bytes ?? 0), 0);
   const period = shown!.range === 'week' ? t('in 7 days', 'in 7 Tagen') : 'in 24 h';
@@ -121,9 +121,9 @@ export function Usage({ id, stats, range, table }: { id: string; stats?: Stats; 
   if (table) {
     const step = drawn.step < 3_600_000 ? t(`${drawn.step / 60_000} minutes`, `${drawn.step / 60_000} Minuten`) : t('one hour', 'eine Stunde');
     return (
-      <Panel title={t('Measurements', 'Messwerte')} text={t(`Each line stands for ${step}.`, `Jede Zeile steht für ${step}.`)}>
+      <Panel title={t('Metrics', 'Messwerte')} text={t(`Each row represents ${step}.`, `Jede Zeile steht für ${step}.`)}>
         <Table
-          label={t('Measurements', 'Messwerte')}
+          label={t('Metrics', 'Messwerte')}
           rows={drawn.list.toReversed()}
           id={(p) => p.at}
           columns={[

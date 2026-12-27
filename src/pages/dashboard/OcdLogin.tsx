@@ -18,7 +18,7 @@ const PARTS = ['response_type', 'state', 'code_challenge', 'code_challenge_metho
 /** The panel's address with a one-time code goes only to the panel itself. */
 function atPanel(address: string): string {
   const url = URL.canParse(address) ? new URL(address) : null;
-  if (url?.protocol !== 'https:' || url.origin !== PANEL.origin || url.username || url.password) throw new Told(t('The panel’s address isn’t right.', 'Die Adresse des Panels stimmt nicht.'));
+  if (url?.protocol !== 'https:' || url.origin !== PANEL.origin || url.username || url.password) throw new Told(t('The panel address is invalid.', 'Die Adresse des Panels stimmt nicht.'));
   return url.href;
 }
 
@@ -62,8 +62,8 @@ export function OcdLogin() {
       <AuthPanel
         step={failed ? 'failed' : 'opening'}
         mark={<PixelMark picture={failed ? 'broken' : 'open'} busy={!failed} before={<Slabs />} after={<Boxes />} />}
-        title={failed ? t('The OCD panel didn’t open', 'Das OCD-Panel hat sich nicht geöffnet') : t('Opening the OCD panel…', 'Das OCD-Panel wird geöffnet …')}
-        text={failed ? failed.why : t('You are signed in there with your VaultScope account.', 'Sie werden dort mit Ihrem VaultScope-Konto angemeldet.')}
+        title={failed ? t('The OCD panel could not be opened', 'Das OCD-Panel konnte nicht geöffnet werden') : t('Opening the OCD panel…', 'Das OCD-Panel wird geöffnet …')}
+        text={failed ? failed.why : t('You will be signed in there with your VaultScope account.', 'Sie werden dort mit Ihrem VaultScope-Konto angemeldet.')}
       >
         {failed && (
           <div className="grid gap-2.5">

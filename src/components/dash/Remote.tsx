@@ -29,7 +29,7 @@ export function Remote({ id }: { id: string }) {
     try {
       setAccess(await api.get<Access>(`${serverPath(id)}/access`));
     } catch (e) {
-      failed(problem(e, t('The login could not be loaded.', 'Die Zugangsdaten konnten nicht geladen werden.')));
+      failed(problem(e, t('The login details could not be loaded.', 'Die Zugangsdaten konnten nicht geladen werden.')));
     } finally {
       setBusy(false);
     }
@@ -38,7 +38,7 @@ export function Remote({ id }: { id: string }) {
   return (
     <Panel
       title={t('Remote access', 'Fernzugriff')}
-      text={t('Screen and keyboard of the server in the browser (KVM). Works even if its system doesn’t start.', 'Bildschirm und Tastatur des Servers im Browser (KVM). Funktioniert auch, wenn das System nicht startet.')}
+      text={t('Server screen and keyboard in the browser (KVM). Works even if the system doesn’t start.', 'Bildschirm und Tastatur des Servers im Browser (KVM). Funktioniert auch, wenn das System nicht startet.')}
       side={!access && <Btn small soft onClick={() => void show()} disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('View KVM credentials', 'KVM-Zugangsdaten anzeigen')}</Btn>}
     >
       {access && (

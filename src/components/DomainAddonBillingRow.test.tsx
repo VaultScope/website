@@ -51,7 +51,7 @@ describe('DomainAddonBillingRow', () => {
       addon: { active: true, price_eur: '1.99', subscription: null, partner_grant: { active: true, expires_at: '2027-01-11T00:00:00Z' } },
     });
     render(<DomainAddonBillingRow />);
-    expect(await screen.findByText(/ends on its own, nothing to cancel/)).toBeDefined();
+    expect(await screen.findByText(/ends automatically, no need to cancel/)).toBeDefined();
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

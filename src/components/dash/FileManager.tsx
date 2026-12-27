@@ -83,7 +83,7 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
     }
   };
 
-  if (loading) return <Wait rows={6} what={t('Loading the files', 'Die Dateien werden geladen')} />;
+  if (loading) return <Wait rows={6} what={t('Loading files', 'Die Dateien werden geladen')} />;
   if (!data) {
     const gone = errorStatus(error) === 404;
     return gone ? (
@@ -94,14 +94,14 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
   }
   if (data.unavailable === 'unreachable') {
     return (
-      <None title={t('The files can’t be read right now', 'Die Dateien lassen sich gerade nicht lesen')} act={<Btn soft onClick={reload}>{t('Try again', 'Erneut versuchen')}</Btn>}>
-        {t('The platform did not answer. Your files are not affected.', 'Die Plattform hat nicht geantwortet. Ihre Dateien sind davon nicht betroffen.')}
+      <None title={t('Files can’t be loaded right now', 'Die Dateien lassen sich gerade nicht laden')} act={<Btn soft onClick={reload}>{t('Try again', 'Erneut versuchen')}</Btn>}>
+        {t('The platform did not respond. Your files are not affected.', 'Die Plattform hat nicht geantwortet. Ihre Dateien sind davon nicht betroffen.')}
       </None>
     );
   }
   if (data.unavailable) {
     return data.unavailable === 'own_server' ? (
-      <None title={t('No files from here', 'Keine Dateien von hier aus')}>{t('This app runs on a server of your own. You find its files there.', 'Diese App läuft auf Ihrem eigenen Server. Dort finden Sie auch die Dateien.')}</None>
+      <None title={t('Files aren’t managed here', 'Keine Dateien von hier aus')}>{t('This app runs on your own server. You’ll find its files there.', 'Diese App läuft auf Ihrem eigenen Server. Dort finden Sie auch die Dateien.')}</None>
     ) : (
       <None title={t('Files are not available for this service yet', 'Dateien sind für diesen Dienst noch nicht verfügbar')} act={<Btn soft href="/dashboard/support/new">{t('Ask support', 'Support fragen')}</Btn>} />
     );
@@ -111,10 +111,10 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
   const taken = (name: string) => files.some((f) => f.name === name);
   const upload = async (list: File[]) => {
     const large = list.find((f) => f.size > MOST);
-    if (large) return failed(t(`“${large.name}” is larger than 20 MB. Upload it with SFTP from the panel.`, `„${large.name}“ ist größer als 20 MB. Laden Sie die Datei per SFTP hoch, die Zugangsdaten stehen im Panel.`));
+    if (large) return failed(t(`“${large.name}” is larger than 20 MB. Upload it via SFTP using the credentials in the panel.`, `„${large.name}“ ist größer als 20 MB. Laden Sie die Datei per SFTP hoch, die Zugangsdaten stehen im Panel.`));
     await run('upload', async () => {
       for (const f of list) await api.put(`${base}/content?path=${encodeURIComponent(join(dir, f.name))}`, f);
-      return list.length === 1 ? t(`“${list[0].name}” is uploaded.`, `„${list[0].name}“ ist hochgeladen.`) : t(`${list.length} files are uploaded.`, `${list.length} Dateien sind hochgeladen.`);
+      return list.length === 1 ? t(`“${list[0].name}” has been uploaded.`, `„${list[0].name}“ ist hochgeladen.`) : t(`${list.length} files have been uploaded.`, `${list.length} Dateien sind hochgeladen.`);
     });
   };
   const bring = (list: File[]) => {
@@ -153,7 +153,7 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
           chosen.length > 0 ? (
             <>
               <span className="s-dim" role="status">{t(`${chosen.length} selected`, `${chosen.length} ausgewählt`)}</span>
-              <Btn small soft onClick={() => void pack(chosen)} disabled={!!busy}><Archive aria-hidden="true" />{busy === 'compress' ? t('Packing…', 'Wird gepackt …') : t('Compress', 'Packen')}</Btn>
+              <Btn small soft onClick={() => void pack(chosen)} disabled={!!busy}><Archive aria-hidden="true" />{busy === 'compress' ? t('Compressing…', 'Wird gepackt …') : t('Compress', 'Packen')}</Btn>
               <Btn small soft onClick={() => setAsking({ what: 'delete', names: chosen })} disabled={!!busy}><Trash2 aria-hidden="true" />{t('Delete', 'Löschen')}</Btn>
               <Btn small soft onClick={() => setChosen([])}>{t('Clear selection', 'Auswahl aufheben')}</Btn>
             </>
@@ -193,7 +193,7 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
                   },
                 },
                 { name: t('Size', 'Größe'), width: 'minmax(80px, 0.6fr)', from: 's', end: true, cell: (f) => (f.folder ? '–' : bytes(f.size_bytes)) },
-                { name: t('Changed', 'Geändert'), width: 'minmax(max-content, 1fr)', from: 'm', cell: (f) => (f.changed_at ? <time dateTime={f.changed_at}>{time(f.changed_at)}</time> : '–') },
+                { name: t('Modified', 'Geändert'), width: 'minmax(max-content, 1fr)', from: 'm', cell: (f) => (f.changed_at ? <time dateTime={f.changed_at}>{time(f.changed_at)}</time> : '–') },
                 {
                   name: t('Actions', 'Aktionen'),
                   width: '40px',
@@ -222,8 +222,8 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
         </div>
         <p className="s-note d-under">
           {game
-            ? t('Most changes count from the next start of the server. Stop it before you change a world.', 'Die meisten Änderungen gelten ab dem nächsten Start. Stoppen Sie den Server, bevor Sie eine Welt ändern.')
-            : t('Most changes count from the next start of the app.', 'Die meisten Änderungen gelten ab dem nächsten Start der App.')}
+            ? t('Most changes take effect on the next server start. Stop the server before editing a world.', 'Die meisten Änderungen gelten ab dem nächsten Start. Stoppen Sie den Server, bevor Sie eine Welt ändern.')
+            : t('Most changes take effect on the next app start.', 'Die meisten Änderungen gelten ab dem nächsten Start der App.')}
         </p>
       </Panel>
 
@@ -234,14 +234,14 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
           onClose={() => setAsking(null)}
           onConfirm={() => void run('delete', async () => {
             await api.post(`${base}/delete`, { directory: dir, names: asking.names });
-            return asking.names.length === 1 ? t(`“${asking.names[0]}” is deleted.`, `„${asking.names[0]}“ ist gelöscht.`) : t(`${asking.names.length} entries are deleted.`, `${asking.names.length} Einträge sind gelöscht.`);
+            return asking.names.length === 1 ? t(`“${asking.names[0]}” has been deleted.`, `„${asking.names[0]}“ ist gelöscht.`) : t(`${asking.names.length} items have been deleted.`, `${asking.names.length} Einträge sind gelöscht.`);
           })}
-          title={asking.names.length === 1 ? t(`Delete “${asking.names[0]}”?`, `„${asking.names[0]}“ löschen?`) : t(`Delete ${asking.names.length} entries?`, `${asking.names.length} Einträge löschen?`)}
+          title={asking.names.length === 1 ? t(`Delete “${asking.names[0]}”?`, `„${asking.names[0]}“ löschen?`) : t(`Delete ${asking.names.length} items?`, `${asking.names.length} Einträge löschen?`)}
           confirmLabel={t('Delete', 'Löschen')}
           busyLabel={t('Deleting…', 'Wird gelöscht …')}
           busy={busy === 'delete'}
         >
-          {t('They are gone for good, folders with everything in them. Only a backup brings them back.', 'Das lässt sich nicht rückgängig machen. Ordner werden mit ihrem gesamten Inhalt gelöscht. Nur ein Backup bringt die Daten zurück.')}
+          {t('This cannot be undone. Folders and everything inside them will be deleted. Only a backup can restore them.', 'Das lässt sich nicht rückgängig machen. Ordner werden mit ihrem gesamten Inhalt gelöscht. Nur ein Backup bringt die Daten zurück.')}
         </ConfirmModal>
       )}
       {asking?.what === 'extract' && (
@@ -250,14 +250,14 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
           onClose={() => setAsking(null)}
           onConfirm={() => void run('extract', async () => {
             await api.post(`${base}/extract`, { directory: dir, name: asking.entry.name });
-            return t(`“${asking.entry.name}” is extracted.`, `„${asking.entry.name}“ ist entpackt.`);
+            return t(`“${asking.entry.name}” has been extracted.`, `„${asking.entry.name}“ ist entpackt.`);
           })}
           title={t(`Extract “${asking.entry.name}”?`, `„${asking.entry.name}“ entpacken?`)}
           confirmLabel={t('Extract', 'Entpacken')}
           busyLabel={t('Extracting…', 'Wird entpackt …')}
           busy={busy === 'extract'}
         >
-          {t('Its files go into this folder. Files of the same name are replaced.', 'Der Inhalt landet in diesem Ordner. Dateien mit gleichem Namen werden ersetzt.')}
+          {t('The files will be extracted into this folder. Existing files with the same name will be replaced.', 'Der Inhalt landet in diesem Ordner. Dateien mit gleichem Namen werden ersetzt.')}
         </ConfirmModal>
       )}
       {asking?.what === 'replace' && (
@@ -360,7 +360,7 @@ function Editor({ base, path, game, back }: { base: string; path: string; game: 
       put<{ text: string }>(from, (old) => ({ ...old, text }));
       // Whatever was typed while it was being saved stays a draft.
       if (drafts.get(from) === text) change();
-      success(game ? t(`“${name}” is saved. Restart the server to use it.`, `„${name}“ ist gespeichert. Starten Sie den Server neu, damit die Änderung gilt.`) : t(`“${name}” is saved. Restart the app to use it.`, `„${name}“ ist gespeichert. Starten Sie die App neu, damit die Änderung gilt.`));
+      success(game ? t(`“${name}” has been saved. Restart the server to apply the change.`, `„${name}“ ist gespeichert. Starten Sie den Server neu, damit die Änderung gilt.`) : t(`“${name}” has been saved. Restart the app to apply the change.`, `„${name}“ ist gespeichert. Starten Sie die App neu, damit die Änderung gilt.`));
     } catch (e) {
       failed(problem(e, t('The file could not be saved.', 'Die Datei konnte nicht gespeichert werden.')));
     } finally {

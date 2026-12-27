@@ -15,7 +15,7 @@ export function Permissions({ value, onChange }: Props) {
   const chosen = presetOf(value);
   return (
     <>
-      <div className="d-picks" style={{ '--col': '250px' } as CSSProperties} role="radiogroup" aria-label={t('What it may do', 'Was erlaubt ist')}>
+      <div className="d-picks" style={{ '--col': '250px' } as CSSProperties} role="radiogroup" aria-label={t('Allowed actions', 'Was erlaubt ist')}>
         {presets().map((p) => <Pick key={p.id} name={name} title={p.name} text={p.text} checked={p.id === chosen?.id} onChange={() => onChange([...p.may])} />)}
       </div>
       <Fold label={t('Individual permissions', 'Einzelne Berechtigungen')} start={!chosen}><Single value={value} onChange={onChange} /></Fold>

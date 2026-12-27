@@ -58,9 +58,9 @@ export function DiscordPanel() {
           <p><b>{link.discord_username}</b></p>
           <p className="s-dim">
             {/not a member/i.test(link.last_error ?? '') ? (
-              <>{t('You are not on our Discord server yet. ', 'Sie sind noch nicht auf unserem Discord-Server. ')}<To href={DISCORD_INVITE} className="s-link">{t('Join it', 'Treten Sie bei')}</To>{t(', and your roles follow within about ten minutes.', ', dann folgen Ihre Rollen innerhalb von etwa zehn Minuten.')}</>
+              <>{t('You are not on our Discord server yet. ', 'Sie sind noch nicht auf unserem Discord-Server. ')}<To href={DISCORD_INVITE} className="s-link">{t('Join it', 'Treten Sie bei')}</To>{t(', and your roles will be assigned within about ten minutes.', ', dann folgen Ihre Rollen innerhalb von etwa zehn Minuten.')}</>
             ) : link.last_error || !link.synced ? (
-              t('Your roles couldn’t be set yet. We try again every ten minutes.', 'Ihre Rollen konnten noch nicht gesetzt werden. Wir versuchen es alle zehn Minuten noch einmal.')
+              t('Your roles couldn’t be assigned yet. We retry every ten minutes.', 'Ihre Rollen konnten noch nicht gesetzt werden. Wir versuchen es alle zehn Minuten noch einmal.')
             ) : roles.length ? (
               `${t('Your roles:', 'Ihre Rollen:')} ${roles.join(', ')}`
             ) : (

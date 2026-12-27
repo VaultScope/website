@@ -48,7 +48,7 @@ export function NewKey({ query }: { query: URLSearchParams }) {
       setMade(await api.post<Made>(KEYS, { name: name.trim(), scopes: toScopes(may), channels: where === 'both' ? ['api', 'mcp'] : [where], ...(days && { expires_in_days: days }) }));
       changed(KEYS);
     } catch (err) {
-      setWrong({ all: problem(err, t('The key could not be made.', 'Der Schlüssel konnte nicht erstellt werden.')) });
+      setWrong({ all: problem(err, t('The key could not be created.', 'Der Schlüssel konnte nicht erstellt werden.')) });
     } finally {
       setBusy(false);
     }
@@ -81,8 +81,8 @@ export function NewKey({ query }: { query: URLSearchParams }) {
               <label htmlFor={`${id}-where`}>{t('Works with', 'Gilt für')}</label>
               <select id={`${id}-where`} className="vs-input w-full" value={where} onChange={(e) => setWhere(e.target.value as Channel | 'both')}>
                 <option value="both">{t('REST API and MCP', 'REST-API und MCP')}</option>
-                <option value="api">{t('Only the REST API', 'Nur die REST-API')}</option>
-                <option value="mcp">{t('Only MCP', 'Nur MCP')}</option>
+                <option value="api">{t('REST API only', 'Nur die REST-API')}</option>
+                <option value="mcp">{t('MCP only', 'Nur MCP')}</option>
               </select>
             </div>
             {wrong.all && <p role="alert" className="s-wrong wide">{wrong.all}</p>}
@@ -109,7 +109,7 @@ function Shown({ made, mcp, onClose }: { made: Made; mcp: boolean; onClose: () =
       footer={
         <>
           <Btn soft onClick={onClose}>{t('I saved it', 'Ich habe ihn gespeichert')}</Btn>
-          <Btn onClick={copy}>{done ? t('Copied', 'Kopiert') : t('Copy the key', 'Schlüssel kopieren')}</Btn>
+          <Btn onClick={copy}>{done ? t('Copied', 'Kopiert') : t('Copy key', 'Schlüssel kopieren')}</Btn>
         </>
       }
     >

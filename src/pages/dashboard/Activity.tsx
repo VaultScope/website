@@ -119,7 +119,7 @@ export function Activity() {
   return (
     <Page
       title={t('Activity', 'Aktivitäten')}
-      text={t('What you, your API keys and our support have done with this account.', 'Was Sie, Ihre API-Schlüssel und unser Support mit diesem Konto gemacht haben.')}
+      text={t('What you, your API keys and our support team have done in this account.', 'Was Sie, Ihre API-Schlüssel und unser Support mit diesem Konto gemacht haben.')}
       side={<Search label={t('Search', 'Suchen')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />}
     >
       <div className="d-tools">
@@ -164,7 +164,7 @@ export function Activity() {
           title={t('Nothing found', 'Nichts gefunden')}
           act={filtered && <Btn soft onClick={() => { setWords(''); setQuery({}, { replace: true }); }}>{t('Remove all filters', 'Alle Filter entfernen')}</Btn>}
         >
-          {q ? t(`Nothing here matches “${q}”.`, `Zu „${q}“ gibt es hier keinen Eintrag.`) : t('Nothing happened here in this time.', 'In dieser Zeit ist hier nichts passiert.')}
+          {q ? t(`Nothing here matches “${q}”.`, `Zu „${q}“ gibt es hier keinen Eintrag.`) : t('Nothing happened during this period.', 'In dieser Zeit ist hier nichts passiert.')}
         </None>
       ) : (
         <div className="d-panel d-days" data-old={loading || undefined}>

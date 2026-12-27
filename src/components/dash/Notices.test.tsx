@@ -86,8 +86,8 @@ describe('Notifications', () => {
     show(<Notifications />);
     expect(await screen.findByText('Title c')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Earlier' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Show above every page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show at the top of every page' }));
     expect(api.delete).toHaveBeenCalledWith('/storefront/notices/b/hidden');
-    expect(screen.queryByRole('button', { name: 'Show above every page' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show at the top of every page' })).toBeNull();
   });
 });

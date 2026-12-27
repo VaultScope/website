@@ -26,9 +26,9 @@ describe('permissions of API keys', () => {
 
   it('puts permissions into words', () => {
     for (const preset of presets()) expect(inWords(preset.may)).toBe(preset.name);
-    expect(inWords(['billing:read', 'services:read'])).toBe('See services, see invoices');
+    expect(inWords(['billing:read', 'services:read'])).toBe('View services, view invoices');
     // What only looks is one of them, so that the rest stands out.
-    expect(inWords([...presets()[0].may, 'services:power', 'ocd:manage'])).toBe('See everything, start and stop, change settings');
+    expect(inWords([...presets()[0].may, 'services:power', 'ocd:manage'])).toBe('View everything, start and stop, change settings');
     speak('de');
     expect(inWords([...presets()[0].may, 'services:power', 'ocd:manage'])).toBe('Alles ansehen, starten und stoppen, Einstellungen ändern');
   });

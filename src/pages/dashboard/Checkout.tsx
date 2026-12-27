@@ -125,10 +125,10 @@ export function Checkout() {
   return (
     <Page
       title={t('Complete your order', 'Bestellung abschließen')}
-      text={open && (data.created_via_api_key ? t(`It was prepared with the API key “${data.created_via_api_key}”. Check it, then pay.`, `Sie wurde mit dem API-Schlüssel „${data.created_via_api_key}“ vorbereitet. Prüfen Sie sie, dann bezahlen Sie.`) : t('It was prepared with an API key. Check it, then pay.', 'Sie wurde mit einem API-Schlüssel vorbereitet. Prüfen Sie sie, dann bezahlen Sie.'))}
+      text={open && (data.created_via_api_key ? t(`It was prepared with the API key “${data.created_via_api_key}”. Review it before paying.`, `Sie wurde mit dem API-Schlüssel „${data.created_via_api_key}“ vorbereitet. Prüfen Sie sie vor dem Bezahlen.`) : t('It was prepared with an API key. Review it before paying.', 'Sie wurde mit einem API-Schlüssel vorbereitet. Prüfen Sie sie vor dem Bezahlen.'))}
     >
       {data.status === 'completed' ? (
-        <None title={t('Paid. The service is being set up.', 'Bezahlt. Der Dienst wird eingerichtet.')} act={data.service_id && <Btn href={managePath(kind, data.service_id)}>{t('Open the service', 'Dienst öffnen')}</Btn>} />
+        <None title={t('Paid. The service is being set up.', 'Bezahlt. Der Dienst wird eingerichtet.')} act={data.service_id && <Btn href={managePath(kind, data.service_id)}>{t('Open service', 'Dienst öffnen')}</Btn>} />
       ) : !open ? (
         <None title={data.status === 'expired' ? t('This link has expired', 'Dieser Link ist abgelaufen') : t('This order was cancelled', 'Diese Bestellung wurde storniert')} act={<Btn href="/dashboard/new">{t('Order in the dashboard', 'Im Dashboard bestellen')}</Btn>}>{t('Nothing was charged. Place the order again with your API key, or order in the dashboard.', 'Es wurde nichts abgebucht. Bestellen Sie noch einmal mit Ihrem API-Schlüssel oder hier im Dashboard.')}</None>
       ) : (
@@ -145,7 +145,7 @@ export function Checkout() {
                 <Def label={t('Link valid until', 'Link gültig bis')}>{time(data.expires_at)}</Def>
               </Defs>
               {compose && (
-                <Fold label={t('Show the Docker Compose file that will run', 'Docker-Compose-Datei anzeigen, die laufen wird')}>
+                <Fold label={t('Show the Docker Compose file that will be used', 'Docker-Compose-Datei anzeigen, die verwendet wird')}>
                   <div className="d-file"><pre tabIndex={0}>{compose}</pre></div>
                 </Fold>
               )}
@@ -176,7 +176,7 @@ export function Checkout() {
               {!secret && !free && <Btn onClick={start} disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('Continue to payment', 'Weiter zur Zahlung')}</Btn>}
             </div>
             <p className="s-note px-[26px]">
-              {t('Only pay if you or your assistant asked for this order. If you don’t recognise it, don’t pay, and revoke the key under', 'Bezahlen Sie nur, wenn Sie oder Ihr Assistent diese Bestellung aufgegeben haben. Kennen Sie sie nicht, dann bezahlen Sie nicht und widerrufen den Schlüssel unter')}{' '}
+              {t('Only pay if you or your assistant placed this order. If you don’t recognise it, don’t pay, and revoke the key under', 'Bezahlen Sie nur, wenn Sie oder Ihr Assistent diese Bestellung aufgegeben haben. Kennen Sie sie nicht, dann bezahlen Sie nicht und widerrufen Sie den Schlüssel unter')}{' '}
               <To href="/dashboard/api" className="s-link">{t('API keys', 'API-Schlüssel')}</To>. {t('The link expires on its own.', 'Der Link läuft von selbst ab.')}
             </p>
           </aside>

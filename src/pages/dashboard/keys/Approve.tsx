@@ -91,14 +91,14 @@ export function Approve() {
     asking: [t(`Give ${name} access to your account?`, `${name} Zugriff auf Ihr Konto geben?`)],
     allowed: [
       t(`${name} is connected`, `${name} ist verbunden`),
-      bot ? t(`Go back to Discord. ${name} answers there in a few seconds.`, `Gehen Sie zurück zu Discord. ${name} meldet sich dort in wenigen Sekunden.`) : t('Go back to the app.', 'Gehen Sie zurück zur App.'),
+      bot ? t(`Go back to Discord. ${name} will reply there in a few seconds.`, `Gehen Sie zurück zu Discord. ${name} meldet sich dort in wenigen Sekunden.`) : t('Go back to the app.', 'Gehen Sie zurück zur App.'),
     ],
-    refused: [t(`${name} got no access`, `${name} hat keinen Zugriff bekommen`), t('Nothing was connected. You can close this page.', 'Es wurde nichts verbunden. Sie können diese Seite schließen.')],
-    leaving: [t(`Back to ${name}`, `Zurück zu ${name}`), t('Your browser opens it now. You can close this page then.', 'Ihr Browser öffnet es jetzt. Danach können Sie diese Seite schließen.')],
+    refused: [t(`${name} was not granted access`, `${name} hat keinen Zugriff bekommen`), t('Nothing was connected. You can close this page.', 'Es wurde nichts verbunden. Sie können diese Seite schließen.')],
+    leaving: [t(`Back to ${name}`, `Zurück zu ${name}`), t('Your browser will open it now. You can then close this page.', 'Ihr Browser öffnet es jetzt. Danach können Sie diese Seite schließen.')],
     gone: [
-      t('This link no longer counts', 'Dieser Link gilt nicht mehr'),
+      t('This link is no longer valid', 'Dieser Link gilt nicht mehr'),
       bot
-        ? t('A link counts for ten minutes, and only once. Type /connect in Discord again to get a new one.', 'Ein Link gilt zehn Minuten und nur einmal. Geben Sie in Discord noch einmal /connect ein, dann bekommen Sie einen neuen.')
+        ? t('A link is valid for ten minutes and can only be used once. Type /connect in Discord again to get a new one.', 'Ein Link gilt zehn Minuten und nur einmal. Geben Sie in Discord noch einmal /connect ein, dann bekommen Sie einen neuen.')
         : reason,
     ],
     wrong: [t('This app can’t be connected', 'Diese App lässt sich nicht verbinden'), reason],
@@ -118,13 +118,13 @@ export function Approve() {
         {step === 'checking' ? null : step === 'asking' && question ? (
           <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); void answer('allow'); }}>
             {question.kind === 'bot' ? <Offered of={permissionsOf(question.permissions)} value={may} onChange={setMay} name={name} /> : <Free of={permissionsOf(question.permissions)} value={may} onChange={setMay} name={name} />}
-            <Ends value={days} onChange={setDays} forever={t('Until I remove the access', 'Bis ich den Zugriff entziehe')} />
+            <Ends value={days} onChange={setDays} forever={t('Until I revoke access', 'Bis ich den Zugriff entziehe')} />
             {reason && <FormError>{reason}</FormError>}
             <div className="grid grid-cols-2 gap-2.5">
               <Btn soft disabled={!!busy} onClick={() => void answer('refuse')}>{t('Don’t allow', 'Ablehnen')}</Btn>
               <Btn type="submit" disabled={!!busy || !may.length}>{t('Allow', 'Zulassen')}</Btn>
             </div>
-            <p className="s-note">{t('The passwords of your account, servers and storage stay out of reach. You can remove the access at any time under “API keys”.', 'An die Passwörter von Konto, Servern und Speicher kommt die App nicht heran. Den Zugriff können Sie jederzeit unter „API-Schlüssel“ entziehen.')}</p>
+            <p className="s-note">{t('The app cannot access your account, server or storage passwords. You can revoke access at any time under “API keys”.', 'An die Passwörter von Konto, Servern und Speicher kommt die App nicht heran. Den Zugriff können Sie jederzeit unter „API-Schlüssel“ entziehen.')}</p>
           </form>
         ) : (
           <div className="grid gap-2.5">
@@ -146,7 +146,7 @@ function From({ question: q }: { question: Question }) {
         {t('In Discord, ', 'In Discord hat ')}<b>{q.user_name}</b>{t(' typed the command /connect. Only allow this if that was you.', ' den Befehl /connect eingegeben. Lassen Sie das nur zu, wenn Sie das waren.')}
         {q.linked_user_name && (
           <span role="note" className="block mt-3 rounded-[24px] bg-[var(--warn-bg)] px-5 py-3 text-[15px] text-[var(--fg)]">
-            {t('Careful: your VaultScope account is linked to another Discord account, ', 'Achtung: Mit Ihrem VaultScope-Konto ist ein anderes Discord-Konto verknüpft, nämlich ')}<b>{q.linked_user_name}</b>.
+            {t('Warning: your VaultScope account is linked to another Discord account, ', 'Achtung: Mit Ihrem VaultScope-Konto ist ein anderes Discord-Konto verknüpft, nämlich ')}<b>{q.linked_user_name}</b>.
           </span>
         )}
       </>
@@ -158,9 +158,9 @@ function From({ question: q }: { question: Question }) {
       {who ?? <>{t('The website ', 'Die Website ')}<b>{q.host}</b></>}
       {q.described_by
         ? q.described_by === q.host
-          ? t(' asks for this.', ' fragt danach.')
-          : <>{t(' asks for this. Its name comes from ', ' fragt danach. Der Name stammt von ')}<b>{q.described_by}</b>.</>
-        : t(` asks for this and calls itself “${q.name}”. The name isn’t verified.`, ` fragt danach und nennt sich „${q.name}“. Der Name ist nicht geprüft.`)}
+          ? t(' is requesting this.', ' fragt danach.')
+          : <>{t(' is requesting this. Its name comes from ', ' fragt danach. Der Name stammt von ')}<b>{q.described_by}</b>.</>
+        : t(` is requesting this and calls itself “${q.name}”. The name isn’t verified.`, ` fragt danach und nennt sich „${q.name}“. Der Name ist nicht geprüft.`)}
       {t(' Only allow it if you just started this yourself.', ' Lassen Sie es nur zu, wenn Sie das gerade selbst gestartet haben.')}
     </>
   );
@@ -179,7 +179,7 @@ function Offered({ of, value, onChange, name }: MayProps) {
   const all = areas().flatMap((a) => a.permissions);
   return (
     <fieldset className="s-field">
-      <legend>{t(`What ${name} may do`, `Was ${name} darf`)}</legend>
+      <legend>{t(`What ${name} can do`, `Was ${name} darf`)}</legend>
       <div className="d-asked">
         {of.map((id) => {
           const p = all.find((it) => it.id === id)!;
@@ -194,7 +194,7 @@ function Offered({ of, value, onChange, name }: MayProps) {
 function Free({ of, value, onChange, name }: MayProps) {
   const all = [...(presetOf(of) ? [] : [{ id: 'asked', name: t('As requested', 'Wie angefragt'), text: inWords(of), may: of }]), ...presets()];
   const chosen = all.find((p) => p.may.length === value.length && p.may.every((id) => value.includes(id)));
-  const title = t(`What ${name} may do`, `Was ${name} darf`);
+  const title = t(`What ${name} can do`, `Was ${name} darf`);
   return (
     <div className="s-field">
       <span>{title}</span>

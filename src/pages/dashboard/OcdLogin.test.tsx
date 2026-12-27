@@ -48,7 +48,7 @@ describe('signing in to the OCD panel', () => {
   it.each(['https://evil.example/cb?code=c', 'http://ocd.vaultscope.de/cb?code=c', 'https://a:b@ocd.vaultscope.de/cb', 'javascript:alert(1)', 'nonsense'])('gives the code to nobody but the panel: %s', async (redirect) => {
     post().mockResolvedValue({ redirect });
     show(<OcdLogin />, LINK);
-    expect(await screen.findByRole('heading', { name: 'The OCD panel didn’t open' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'The OCD panel could not be opened' })).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
   });
 

@@ -63,7 +63,7 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
         ended = true;
         if (gone) return;
         link.current = null;
-        setWhy(reason || t('The connection has ended.', 'Die Verbindung wurde beendet.'));
+        setWhy(reason || t('The connection was closed.', 'Die Verbindung wurde beendet.'));
         setPhase('off');
       });
       link.current = mine;
@@ -145,10 +145,10 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
               if (e.key === 'Escape') setTyping(null);
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void type(e);
             }}
-            aria-label={t('Text that is typed into the console', 'Text, der in die Konsole eingegeben wird')}
+            aria-label={t('Text to type into the console', 'Text, der in die Konsole eingegeben wird')}
             placeholder={t('Command or password. A new line presses Enter.', 'Befehl oder Passwort. Eine neue Zeile drückt Enter.')}
           />
-          <Btn type="submit" disabled={!typing || busy}>{busy ? t('Typing…', 'Wird eingegeben …') : t('Type it', 'Eingeben')}</Btn>
+          <Btn type="submit" disabled={!typing || busy}>{busy ? t('Typing…', 'Wird eingegeben …') : t('Type', 'Eingeben')}</Btn>
         </form>
       )}
       <div ref={box} className="d-screen" data-phase={phase}>
@@ -160,14 +160,14 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
             ) : (
               <>
                 <p>{why}</p>
-                <Btn soft onClick={() => setRound((n) => n + 1)}>{t('Connect again', 'Erneut verbinden')}</Btn>
+                <Btn soft onClick={() => setRound((n) => n + 1)}>{t('Reconnect', 'Erneut verbinden')}</Btn>
               </>
             )}
           </div>
         )}
       </div>
       <p className="s-note mt-2">
-        {t('The server reads your keyboard as a US one until you set another layout in its system, such as with ', 'Der Server liest Ihre Tastatur als US-Tastatur, bis Sie in seinem System ein anderes Layout einstellen, zum Beispiel mit ')}
+        {t('The server treats your keyboard as a US layout until you set another layout in its system, such as with ', 'Der Server liest Ihre Tastatur als US-Tastatur, bis Sie in seinem System ein anderes Layout einstellen, zum Beispiel mit ')}
         <span className="d-code">loadkeys de</span>.
       </p>
     </Panel>

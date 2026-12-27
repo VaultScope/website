@@ -58,7 +58,7 @@ export function AccountSteps({ className }: { className?: string }) {
       title={LIST()}
       className={className}
       items={[
-        { id: 'service', done: account.service, title: t('Order your first service', 'Ersten Dienst bestellen'), text: t('Choose above what you want to run.', 'Wählen Sie oben, was Sie betreiben möchten.') },
+        { id: 'service', done: account.service, title: t('Order your first service', 'Ersten Dienst bestellen'), text: t('Choose what you want to run above.', 'Wählen Sie oben, was Sie betreiben möchten.') },
         {
           id: 'secured',
           done: account.secured,
@@ -70,14 +70,14 @@ export function AccountSteps({ className }: { className?: string }) {
           id: 'app',
           done: account.app,
           title: t('Connect Claude Code or Vi (optional)', 'Claude Code oder Vi verbinden (optional)'),
-          text: t('Look after your services from your editor, or in Discord with our bot Vi. You decide what they may do.', 'Verwalten Sie Ihre Dienste aus dem Editor oder in Discord mit unserem Bot Vi. Was die Apps dürfen, legen Sie fest.'),
+          text: t('Manage your services from your editor, or in Discord with our bot Vi. You decide what they can do.', 'Verwalten Sie Ihre Dienste aus dem Editor oder in Discord mit unserem Bot Vi. Was die Apps dürfen, legen Sie fest.'),
           act: <Btn small soft href="https://docs.vaultscope.de/mcp/setup/">{t('How it works', 'So geht’s')}</Btn>,
         },
         account.discord !== undefined && {
           id: 'discord',
           done: account.discord,
           title: t('Link Discord (optional)', 'Discord verknüpfen (optional)'),
-          text: t('You get the role for customers on our Discord server.', 'Sie erhalten auf unserem Discord-Server die Rolle für Kunden.'),
+          text: t('You’ll get the customer role on our Discord server.', 'Sie erhalten auf unserem Discord-Server die Rolle für Kunden.'),
           act: <Btn small soft href="/dashboard/profile">{t('Link', 'Verknüpfen')}</Btn>,
         },
       ]}
@@ -122,14 +122,14 @@ function ForApp({ id, slug, game, database, address, panel, go }: AppProps) {
         game && {
           id: 'settings',
           title: t('Make it yours', 'Server anpassen'),
-          text: t('Its name, how many can play, a password and more.', 'Name, Spielerzahl, Passwort und mehr.'),
+          text: t('Name, player count, password and more.', 'Name, Spielerzahl, Passwort und mehr.'),
           act: <Btn small soft onClick={() => go('settings')}>{t('Settings', 'Einstellungen')}</Btn>,
         },
-        database && { id: 'connect', title: t('Connect your program', 'Programm verbinden'), text: t('The address, user and password stand below under Details.', 'Adresse, Benutzer und Passwort finden Sie weiter unten bei den Details.') },
+        database && { id: 'connect', title: t('Connect your program', 'Programm verbinden'), text: t('The address, user and password are shown below under Details.', 'Adresse, Benutzer und Passwort finden Sie weiter unten bei den Details.') },
         web && RUNTIMES.has(slug ?? '') && {
           id: 'code',
           title: t('Upload your code', 'Code hochladen'),
-          text: t('In the OCD panel under Files, or over SFTP. Then restart the app.', 'Im OCD-Panel unter „Files“ oder per SFTP. Starten Sie die App danach neu.'),
+          text: t('In the OCD panel under Files, or via SFTP. Then restart the app.', 'Im OCD-Panel unter „Files“ oder per SFTP. Starten Sie die App danach neu.'),
           act: <Btn small soft href={panel}>{t('Open the panel', 'Panel öffnen')}</Btn>,
         },
         web && !RUNTIMES.has(slug ?? '') && !!address && {
@@ -149,7 +149,7 @@ function ForApp({ id, slug, game, database, address, panel, go }: AppProps) {
           id: 'domain',
           done: names.domains.some((d) => d.domain_type === 'custom_domain'),
           title: t('Use your own domain (optional)', 'Eigene Domain nutzen (optional)'),
-          text: t('This needs the Domain Add-On, which costs extra.', 'Dafür brauchen Sie das Domain Add-On, das extra kostet.'),
+          text: t('This needs the Domain Add-On, which costs extra.', 'Dafür brauchen Sie das Domain-Add-on, das extra kostet.'),
           act: <Btn small soft onClick={() => go('domains')}>Domains</Btn>,
         },
       ]}
@@ -185,8 +185,8 @@ function ForServer({ id, address, windows, snapshots, onSnapshots }: ServerProps
           id: 'connect',
           title: t('Sign in', 'Anmelden'),
           text: windows
-            ? t('Over remote desktop. The address, user and password stand below under Connect.', 'Per Remotedesktop. Adresse, Benutzer und Passwort finden Sie weiter unten bei „Verbinden“.')
-            : t('Over SSH. The command, user and password stand below under Connect.', 'Per SSH. Befehl, Benutzer und Passwort finden Sie weiter unten bei „Verbinden“.'),
+            ? t('Via remote desktop. The address, user and password are shown below under Connect.', 'Per Remotedesktop. Adresse, Benutzer und Passwort finden Sie weiter unten bei „Verbinden“.')
+            : t('Via SSH. The command, user and password are shown below under Connect.', 'Per SSH. Befehl, Benutzer und Passwort finden Sie weiter unten bei „Verbinden“.'),
         },
         !windows && {
           id: 'key',
@@ -198,7 +198,7 @@ function ForServer({ id, address, windows, snapshots, onSnapshots }: ServerProps
           id: 'snapshot',
           done: !!data.snapshots?.length,
           title: t('Take a snapshot once it is set up', 'Nach dem Einrichten einen Snapshot erstellen'),
-          text: t('It brings the whole server back to that point if something goes wrong.', 'Geht etwas schief, setzen Sie den ganzen Server auf diesen Stand zurück.'),
+          text: t('It restores the whole server to that point if something goes wrong.', 'Geht etwas schief, setzen Sie den ganzen Server auf diesen Stand zurück.'),
           act: <Btn small soft onClick={onSnapshots}>Snapshots</Btn>,
         },
       ]}
@@ -215,8 +215,8 @@ export function StorageSteps({ id, used, keys }: { id: string; used: boolean; ke
       title={LIST()}
       className="mb-2.5"
       items={[
-        { id: 'connect', done: used, title: t('Sign in for the first time', 'Zum ersten Mal anmelden'), text: t('In the browser with “Open files”, or with a program. The login stands below.', 'Im Browser über „Dateien öffnen“ oder mit einem Programm. Die Zugangsdaten finden Sie weiter unten.') },
-        { id: 'key', done: keys, title: t('Add an SSH key (optional)', 'SSH-Schlüssel hinterlegen (optional)'), text: t('Then programs open the storage without a password, for example for nightly backups.', 'Damit öffnen Programme den Speicher ohne Passwort, zum Beispiel für nächtliche Backups.') },
+        { id: 'connect', done: used, title: t('Sign in for the first time', 'Zum ersten Mal anmelden'), text: t('In the browser via “Open files”, or with a program. Your credentials are shown below.', 'Im Browser über „Dateien öffnen“ oder mit einem Programm. Die Zugangsdaten finden Sie weiter unten.') },
+        { id: 'key', done: keys, title: t('Add an SSH key (optional)', 'SSH-Schlüssel hinterlegen (optional)'), text: t('This lets programs access the storage without a password, for example for nightly backups.', 'Damit öffnen Programme den Speicher ohne Passwort, zum Beispiel für nächtliche Backups.') },
       ]}
     />
   );

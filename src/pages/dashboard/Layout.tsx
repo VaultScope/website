@@ -127,7 +127,7 @@ export function DashboardLayout() {
     setSlim(!slim);
   };
   const Panel = slim ? PanelLeftOpen : PanelLeftClose;
-  const resizeName = slim ? t('Expand the navigation', 'Navigation ausklappen') : t('Collapse the navigation', 'Navigation einklappen');
+  const resizeName = slim ? t('Expand navigation', 'Navigation ausklappen') : t('Collapse navigation', 'Navigation einklappen');
 
   const staff = localStorage.getItem('vs_impersonating') === 'true';
 
@@ -142,7 +142,7 @@ export function DashboardLayout() {
     // Every text is read while rendering, so another language builds the whole dashboard anew.
     <div key={locale} className="dash d-shell" data-slim={slim || undefined}>
       <aside className="d-rail">
-        <a href="#page" className="d-skip">{t('Skip the navigation', 'Navigation überspringen')}</a>
+        <a href="#page" className="d-skip">{t('Skip navigation', 'Navigation überspringen')}</a>
         <div className="d-brand">
           <To href="/dashboard" className="d-logo" aria-label={t('Services', 'Dienste')}><Logo imgClassName="h-[34px]" /></To>
           <button type="button" className="s-icon" onClick={resize} aria-label={resizeName} aria-expanded={!slim} title={resizeName}><Panel aria-hidden="true" /></button>
@@ -193,7 +193,7 @@ export function DashboardLayout() {
             <b aria-hidden="true">{name.replace('@', '').charAt(0)}</b>
             <span>{name}</span>
           </Menu>
-          <button type="button" className="s-icon" onClick={toggleTheme} aria-label={isDark ? t('Switch to the light design', 'Zum hellen Design wechseln') : t('Switch to the dark design', 'Zum dunklen Design wechseln')} title={isDark ? t('Light design', 'Helles Design') : t('Dark design', 'Dunkles Design')}>
+          <button type="button" className="s-icon" onClick={toggleTheme} aria-label={isDark ? t('Switch to light mode', 'Zum hellen Design wechseln') : t('Switch to dark mode', 'Zum dunklen Design wechseln')} title={isDark ? t('Light mode', 'Helles Design') : t('Dark mode', 'Dunkles Design')}>
             {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           </button>
         </div>
@@ -201,7 +201,7 @@ export function DashboardLayout() {
       <div id="page" className="d-main" tabIndex={-1}>
         {staff && (
           <div className="d-note" role="status">
-            <span>{t('Staff session: you see the account of', 'Support-Sitzung: Sie sehen das Konto von')} <b>{claims.email || username || t('a customer', 'einem Kunden')}</b>.</span>
+            <span>{t('Support session: you are viewing the account of', 'Support-Sitzung: Sie sehen das Konto von')} <b>{claims.email || username || t('a customer', 'einem Kunden')}</b>.</span>
             <button type="button" onClick={signOut}>{t('End session', 'Sitzung beenden')}</button>
           </div>
         )}

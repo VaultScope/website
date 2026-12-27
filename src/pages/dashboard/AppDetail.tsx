@@ -149,7 +149,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
     setBusy(true);
     try {
       await api.post(`/storefront/ocd/instances/${s.id}/reinstall`, {});
-      success(t(`${name} is being installed again.`, `${name} wird neu installiert.`));
+      success(t(`${name} is being reinstalled.`, `${name} wird neu installiert.`));
       changed(`/storefront/ocd/instances/${s.id}/`);
     } catch (e) {
       failed(problem(e, t('The installation could not be started.', 'Die Installation konnte nicht gestartet werden.')));
@@ -162,7 +162,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
     try {
       setBundle(await api.get<Bundle>(`/storefront/ocd/export?scope=app&service_id=${encodeURIComponent(s.id)}`));
     } catch (e) {
-      failed(problem(e, t('The files could not be made.', 'Die Dateien konnten nicht erstellt werden.')));
+      failed(problem(e, t('The files could not be created.', 'Die Dateien konnten nicht erstellt werden.')));
     }
   };
 
@@ -219,8 +219,8 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
             <Menu
               label={t('More', 'Mehr')}
               items={[
-                !!address && !game && { label: t('Copy the address', 'Adresse kopieren'), icon: Copy, onClick: copy },
-                !!base && { label: t('View in OCD', 'Im OCD-Panel öffnen'), icon: SquareTerminal, href: ocdPanelLoginUrl(info?.pelican_url || info?.panel_url) },
+                !!address && !game && { label: t('Copy address', 'Adresse kopieren'), icon: Copy, onClick: copy },
+                !!base && { label: t('Open in OCD panel', 'Im OCD-Panel öffnen'), icon: SquareTerminal, href: ocdPanelLoginUrl(info?.pelican_url || info?.panel_url) },
                 !game && { label: t('Export as Docker Compose', 'Als Docker Compose exportieren'), icon: Download, onClick: () => void take() },
                 powered && on && 'line',
                 powered && on && { label: t('Force stop', 'Stoppen erzwingen'), icon: OctagonX, danger: true, onClick: () => setAsking('kill') },
@@ -233,7 +233,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
       <Notes service={s} name={name} template={template} plan={s.product_name} live={live} game={game} setup={setup} />
 
       {isNew(s) ? (
-        <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a few minutes. The page shows it as soon as it is ready.', 'Das dauert meist nur wenige Minuten. Sobald alles bereit ist, erscheint es hier von selbst.')}>
+        <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a few minutes. It will appear here as soon as it’s ready.', 'Das dauert meist nur wenige Minuten. Sobald alles bereit ist, erscheint es hier von selbst.')}>
           {s.order_state_note && <p className="mb-2">{s.order_state_note}</p>}
           <Defs>
             <Def label={game ? t('Game', 'Spiel') : 'App'}>{app ?? name}</Def>
@@ -273,7 +273,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
                 {!installing && <AppSteps id={s.id} slug={s.ocd_template_slug} game={game} database={database} address={address} panel={ocdPanelLoginUrl(info?.pelican_url || info?.panel_url)} go={go} />}
                 <Usage id={s.id} stats={stats} range={range} table={table} />
                 <div className="d-two mt-2.5">
-                  <Logs short id={s.id} name={name} side={<Btn small soft onClick={() => go('logs')}>{t('Whole log', 'Ganzes Log')}</Btn>} />
+                  <Logs short id={s.id} name={name} side={<Btn small soft onClick={() => go('logs')}>{t('Full log', 'Ganzes Log')}</Btn>} />
                   <Details service={s} name={name} game={game} address={address} web={web} database={database} plan={planText} uptime={live?.state === 'running' ? live.uptime_seconds : null} running={on} template={template} />
                 </div>
               </>
@@ -302,18 +302,18 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
         </ConfirmModal>
       )}
       {asking === 'kill' && (
-        <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void run('kill')} title={t(`Force ${name} to stop?`, `${name} sofort beenden?`)} confirmLabel={t('Force stop', 'Sofort beenden')} busyLabel={t('Stopping…', 'Wird beendet …')} busy={busy}>
-          {t('It ends at once, without a clean shutdown (SIGKILL). Unsaved data and open database transactions may be lost. Only do this if stopping does not work.', 'Der Prozess endet sofort, ohne sauberes Herunterfahren (SIGKILL). Nicht gespeicherte Daten und offene Datenbanktransaktionen können verloren gehen. Nutzen Sie das nur, wenn normales Stoppen nicht klappt.')}
+        <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void run('kill')} title={t(`Force stop ${name}?`, `${name} sofort beenden?`)} confirmLabel={t('Force stop', 'Sofort beenden')} busyLabel={t('Stopping…', 'Wird beendet …')} busy={busy}>
+          {t('The process stops immediately, without a clean shutdown (SIGKILL). Unsaved data and open database transactions may be lost. Only do this if a normal stop doesn’t work.', 'Der Prozess endet sofort, ohne sauberes Herunterfahren (SIGKILL). Nicht gespeicherte Daten und offene Datenbanktransaktionen können verloren gehen. Nutzen Sie das nur, wenn normales Stoppen nicht klappt.')}
         </ConfirmModal>
       )}
       {asking === 'reinstall' && (
         <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void reinstall()} title={t(`Reinstall ${name}?`, `${name} neu installieren?`)} confirmLabel={t('Reinstall', 'Neu installieren')} busyLabel={t('Starting…', 'Wird gestartet …')} busy={busy}>
-          {t('The installation runs again. Files that belong to the installation may be overwritten, so make a backup first.', 'Die Installation läuft noch einmal durch. Dateien, die zur Installation gehören, können dabei überschrieben werden. Erstellen Sie vorher ein Backup.')}
-          {on && ` ${t('It can’t be reached meanwhile, and starts again on its own.', 'Solange ist der Dienst nicht erreichbar, danach startet er von selbst.')}`}
+          {t('The installation will run again. Files belonging to the installation may be overwritten, so create a backup first.', 'Die Installation läuft noch einmal durch. Dateien, die zur Installation gehören, können dabei überschrieben werden. Erstellen Sie vorher ein Backup.')}
+          {on && ` ${t('It will be unreachable in the meantime and will start again automatically.', 'Solange ist der Dienst nicht erreichbar, danach startet er von selbst.')}`}
         </ConfirmModal>
       )}
       {bundle && (
-        <Modal open size="lg" onClose={() => setBundle(null)} title={t(`Export ${name}`, `${name} exportieren`)} description={t('Files to run it on a server of your own with Docker Compose. Nothing changes here, and your data is not in them: take that along with a backup.', 'Dateien, um die App mit Docker Compose auf einem eigenen Server zu betreiben. Hier ändert sich nichts. Ihre Daten sind nicht enthalten: Die nehmen Sie per Backup mit.')}>
+        <Modal open size="lg" onClose={() => setBundle(null)} title={t(`Export ${name}`, `${name} exportieren`)} description={t('Files to run it on your own server with Docker Compose. Nothing changes here, and your data is not included: transfer that using a backup.', 'Dateien, um die App mit Docker Compose auf einem eigenen Server zu betreiben. Hier ändert sich nichts. Ihre Daten sind nicht enthalten: Die nehmen Sie per Backup mit.')}>
           <Suspense fallback={<Wait rows={4} />}><Files bundle={bundle} /></Suspense>
         </Modal>
       )}
@@ -332,8 +332,8 @@ function Notes({ service: s, name, template, plan, live, game, setup }: { servic
     <Bands
       items={[
         ...lifeOf(s, name),
-        !!setup && /failed/.test(setup) && { id: 'setup', warn: true, title: t('The installation failed', 'Die Installation ist fehlgeschlagen'), text: t('Reinstall it in the settings. If that doesn’t help, write to support.', 'Installieren Sie den Dienst in den Einstellungen neu. Falls das nicht hilft, schreiben Sie dem Support.') },
-        !!s.ocd_target_node_id && { id: 'own', title: t('Runs on your own server', 'Läuft auf Ihrem eigenen Server'), text: t('Measurements, logs and backups are not available from here.', 'Messwerte, Logs und Backups gibt es dafür hier nicht.') },
+        !!setup && /failed/.test(setup) && { id: 'setup', warn: true, title: t('The installation failed', 'Die Installation ist fehlgeschlagen'), text: t('Reinstall it in settings. If that doesn’t help, contact support.', 'Installieren Sie den Dienst in den Einstellungen neu. Falls das nicht hilft, schreiben Sie dem Support.') },
+        !!s.ocd_target_node_id && { id: 'own', title: t('Runs on your own server', 'Läuft auf Ihrem eigenen Server'), text: t('Metrics, logs and backups are not available here.', 'Messwerte, Logs und Backups gibt es dafür hier nicht.') },
         !!fit && !fit.compatible && !!fit.warning && { id: 'plan', warn: true, title: t('This plan is smaller than the app needs', 'Dieser Tarif ist kleiner, als die App braucht'), text: fit.warning },
       ]}
     />
@@ -386,7 +386,7 @@ function Details({ service: s, name, game, address, web, database, plan, uptime,
     <Panel title="Details">
       <Defs>
         {address && (
-          <Def label={t('Address', 'Adresse')} acts={<>{web && <a href={`https://${address}`} target="_blank" rel="noopener noreferrer" className="s-icon" aria-label={t('Open in the browser', 'Im Browser öffnen')} title={t('Open in the browser', 'Im Browser öffnen')}><ExternalLink aria-hidden="true" /></a>}<CopyIcon text={address} what={copyAddress} /></>}>
+          <Def label={t('Address', 'Adresse')} acts={<>{web && <a href={`https://${address}`} target="_blank" rel="noopener noreferrer" className="s-icon" aria-label={t('Open in browser', 'Im Browser öffnen')} title={t('Open in browser', 'Im Browser öffnen')}><ExternalLink aria-hidden="true" /></a>}<CopyIcon text={address} what={copyAddress} /></>}>
             {address}
           </Def>
         )}

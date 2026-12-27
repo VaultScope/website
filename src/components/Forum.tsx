@@ -106,7 +106,7 @@ export function ThreadList({ category, query, empty }: { category?: string; quer
   if (data && (shown?.data !== data || shown.category !== category)) setShown({ category, data });
   const list = data ?? (shown?.category === category ? shown?.data : undefined);
 
-  if (error && !data) return <Notice text={problem(error, t('The discussions can’t be loaded right now.', 'Die Diskussionen lassen sich gerade nicht laden.'))} retry={{ label: t('Try again', 'Noch einmal'), onClick: reload }} />;
+  if (error && !data) return <Notice text={problem(error, t('The discussions can’t be loaded right now.', 'Die Diskussionen lassen sich gerade nicht laden.'))} retry={{ label: t('Try again', 'Erneut versuchen'), onClick: reload }} />;
   if (!list) return <Notice text={t('Loading discussions…', 'Diskussionen werden geladen …')} />;
   if (!list.items.length) return q ? <Notice text={t(`Nothing found for “${q}”.`, `Nichts gefunden für „${q}“.`)} /> : empty;
   return (
@@ -136,7 +136,7 @@ export function PostingAs({ username }: { username: string }) {
   return (
     <p className="s-note">
       {username ? (
-        <>{t('You post as', 'Sie schreiben als')} <b className="font-semibold text-[var(--fg)]">{username}</b></>
+        <>{t('Posting as', 'Sie schreiben als')} <b className="font-semibold text-[var(--fg)]">{username}</b></>
       ) : (
         <>{t('Your account has no username yet.', 'Ihr Konto hat noch keinen Benutzernamen.')} <To href="/dashboard/profile" className="s-link">{t('Choose one', 'Benutzernamen wählen')}</To></>
       )}

@@ -203,7 +203,7 @@ export function SecretDef({ label, value, load, what, acts }: SecretProps) {
       setLoaded(found);
       setOpen(true);
     } catch (e) {
-      failed(problem(e, t('It could not be loaded. Try again.', 'Das konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.')));
+      failed(problem(e, t('This could not be loaded. Try again.', 'Das konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.')));
     } finally {
       setBusy(false);
     }

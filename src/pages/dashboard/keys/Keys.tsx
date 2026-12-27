@@ -40,15 +40,15 @@ function Everything() {
       await api.delete(`${KEYS}/${encodeURIComponent(key.id)}`);
       put<ApiKey[]>(KEYS, (list) => list.filter((k) => k.id !== key.id));
       setEnding(null);
-      success(key.app ? t(`${key.name} has no access any more.`, `${key.name} hat keinen Zugriff mehr.`) : t('The key is deleted.', 'Der Schlüssel ist gelöscht.'));
+      success(key.app ? t(`${key.name} no longer has access.`, `${key.name} hat keinen Zugriff mehr.`) : t('The key has been deleted.', 'Der Schlüssel ist gelöscht.'));
     } catch (e) {
-      failed(problem(e, key.app ? t('The access could not be removed.', 'Der Zugriff konnte nicht entzogen werden.') : t('The key could not be deleted.', 'Der Schlüssel konnte nicht gelöscht werden.')));
+      failed(problem(e, key.app ? t('Access could not be revoked.', 'Der Zugriff konnte nicht entzogen werden.') : t('The key could not be deleted.', 'Der Schlüssel konnte nicht gelöscht werden.')));
     } finally {
       setBusy(false);
     }
   };
 
-  const may = { name: t('May do', 'Darf'), width: 'minmax(150px, 1.7fr)', cell: (k: ApiKey) => <May scopes={k.scopes} /> };
+  const may = { name: t('Permissions', 'Berechtigungen'), width: 'minmax(150px, 1.7fr)', cell: (k: ApiKey) => <May scopes={k.scopes} /> };
   const used = {
     name: t('Last used', 'Zuletzt genutzt'),
     width: 'minmax(max-content, 0.8fr)',
@@ -61,7 +61,7 @@ function Everything() {
     end: true,
     width: '42px',
     cell: (k: ApiKey) => {
-      const what = k.app ? t(`Remove the access of ${k.name}`, `${k.name} den Zugriff entziehen`) : t(`Delete the key ${k.name}`, `Schlüssel ${k.name} löschen`);
+      const what = k.app ? t(`Revoke access for ${k.name}`, `${k.name} den Zugriff entziehen`) : t(`Delete key ${k.name}`, `Schlüssel ${k.name} löschen`);
       return <button type="button" className="s-icon" onClick={() => setEnding(k)} aria-label={what} title={what}><Trash2 aria-hidden="true" /></button>;
     },
   };
@@ -69,7 +69,7 @@ function Everything() {
   return (
     <Page
       title={t('API keys', 'API-Schlüssel')}
-      text={t('What may use your account besides you. The passwords of your account, servers and storage stay out of reach.', 'Was außer Ihnen auf Ihr Konto zugreifen darf. An die Passwörter von Konto, Servern und Speicher kommt nichts davon heran.')}
+      text={t('What can access your account besides you. None of them can access your account, server or storage passwords.', 'Was außer Ihnen auf Ihr Konto zugreifen darf. An die Passwörter von Konto, Servern und Speicher kommt nichts davon heran.')}
       side={<Btn href={full ? undefined : '/dashboard/api?action=new_key'} disabled={full}>{t('New key', 'Neuer Schlüssel')}</Btn>}
     >
       {loading ? (
@@ -80,7 +80,7 @@ function Everything() {
         <div className="d-panels">
           <Panel
             title={t('Connected apps', 'Verbundene Apps')}
-            text={t('AI assistants such as Claude Code or Codex, and Vi in Discord. You choose what each of them may do.', 'KI-Assistenten wie Claude Code oder Codex, und Vi in Discord. Sie bestimmen, was jede App darf.')}
+            text={t('AI assistants such as Claude Code or Codex, and Vi in Discord. You choose what each of them can do.', 'KI-Assistenten wie Claude Code oder Codex, und Vi in Discord. Sie bestimmen, was jede App darf.')}
             side={<Btn small soft onClick={() => setConnecting(true)}>{t('Connect an app', 'App verbinden')}</Btn>}
           >
             {apps.length > 0 && (
@@ -103,7 +103,7 @@ function Everything() {
             title={t('Your keys', 'Ihre Schlüssel')}
             text={<>{t('For your own scripts, and for apps that can’t sign in. How to use them is in the ', 'Für Ihre eigenen Skripte und für Apps, die sich nicht anmelden können. Wie man sie benutzt, steht in der ')}<To href={`${DOCS_URL}/api/keys`} className="s-link">{t('documentation', 'Dokumentation')}</To>{t('.', ' (auf Englisch).')}</>}
           >
-            {full && <p className="s-dim">{t(`${MOST_KEYS} keys are the most. Delete one before you make a new one.`, `Mehr als ${MOST_KEYS} Schlüssel gehen nicht. Löschen Sie erst einen, bevor Sie einen neuen erstellen.`)}</p>}
+            {full && <p className="s-dim">{t(`You can have at most ${MOST_KEYS} keys. Delete one before creating a new one.`, `Mehr als ${MOST_KEYS} Schlüssel gehen nicht. Löschen Sie erst einen, bevor Sie einen neuen erstellen.`)}</p>}
             {keys.length > 0 && (
               <Table
                 label={t('Your keys', 'Ihre Schlüssel')}
@@ -129,13 +129,13 @@ function Everything() {
         onConfirm={() => ending && void end(ending)}
         busy={busy}
         danger
-        title={ending?.app ? t(`Remove the access of ${ending.name}?`, `${ending.name} den Zugriff entziehen?`) : t(`Delete the key “${ending?.name}”?`, `Schlüssel „${ending?.name}“ löschen?`)}
-        confirmLabel={ending?.app ? t('Remove access', 'Zugriff entziehen') : t('Delete', 'Löschen')}
-        busyLabel={ending?.app ? t('Removing…', 'Wird entzogen …') : t('Deleting…', 'Wird gelöscht …')}
+        title={ending?.app ? t(`Revoke access for ${ending.name}?`, `${ending.name} den Zugriff entziehen?`) : t(`Delete key “${ending?.name}”?`, `Schlüssel „${ending?.name}“ löschen?`)}
+        confirmLabel={ending?.app ? t('Revoke access', 'Zugriff entziehen') : t('Delete', 'Löschen')}
+        busyLabel={ending?.app ? t('Revoking…', 'Wird entzogen …') : t('Deleting…', 'Wird gelöscht …')}
       >
         {ending?.app
-          ? t('It counts at once. To use the app with your account again, connect it anew.', 'Das gilt sofort. Wenn Sie die App wieder mit Ihrem Konto nutzen möchten, verbinden Sie sie neu.')
-          : t('Whatever uses this key stops working at once. This can’t be undone.', 'Alles, was diesen Schlüssel nutzt, funktioniert ab sofort nicht mehr. Das lässt sich nicht rückgängig machen.')}
+          ? t('This takes effect immediately. To use the app with your account again, reconnect it.', 'Das gilt sofort. Wenn Sie die App wieder mit Ihrem Konto nutzen möchten, verbinden Sie sie neu.')
+          : t('Anything using this key will stop working immediately. This can’t be undone.', 'Alles, was diesen Schlüssel nutzt, funktioniert ab sofort nicht mehr. Das lässt sich nicht rückgängig machen.')}
       </ConfirmModal>
     </Page>
   );
@@ -173,7 +173,7 @@ function Until({ at }: { at: string | null }) {
   const days = daysUntil(at);
   // On a phone, only an end is worth a line.
   if (at === null || days === null) return <span className="max-[760px]:hidden">{t('Never', 'Nie')}</span>;
-  if (Date.parse(at) <= Date.now()) return <Status tone="off">{t('Ended', 'Abgelaufen')}</Status>;
+  if (Date.parse(at) <= Date.now()) return <Status tone="off">{t('Expired', 'Abgelaufen')}</Status>;
   if (days <= 7) return <Status tone="warn">{days < 1 ? t('Today', 'Heute') : t(`In ${count(days, 'day')}`, `In ${count(days, 'Tag', 'Tagen')}`)}</Status>;
   return <><Small>{t('Until', 'Bis')}</Small>{day(at)}</>;
 }
@@ -184,7 +184,7 @@ function Where({ of }: { of: ApiKey }) {
   const names = [...new Set((of.clients ?? []).map((c) => clientName(c.name)))];
   return (
     <>
-      {channels.length === 2 ? t('API and MCP', 'API und MCP') : channels[0] === 'mcp' ? t('Only MCP', 'Nur MCP') : t('Only the API', 'Nur API')}
+      {channels.length === 2 ? t('API and MCP', 'API und MCP') : channels[0] === 'mcp' ? t('MCP only', 'Nur MCP') : t('API only', 'Nur API')}
       {names.length > 0 && <small className="block text-[14px]">{names.join(', ')}</small>}
     </>
   );

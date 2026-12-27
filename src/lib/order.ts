@@ -69,7 +69,7 @@ export const KINDS: Kind[] = [
     get one() { return t('SFTP storage', 'SFTP-Speicher'); },
     get add() { return t('New SFTP storage', 'Neuer SFTP-Speicher'); },
     get none() { return t('No SFTP storage yet', 'Noch kein SFTP-Speicher'); },
-    get text() { return t('Space for backups and files, reached over SFTP.', 'Platz für Backups und Dateien, erreichbar über SFTP.'); },
+    get text() { return t('Space for backups and files, accessible over SFTP.', 'Platz für Backups und Dateien, erreichbar über SFTP.'); },
   },
 ];
 

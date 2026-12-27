@@ -78,17 +78,17 @@ export function Configure(props: Props) {
 /* ── The app's own settings ────────────────────────────────────────────────── */
 
 function Form({ service, template, info, game, running, onRestart }: Props) {
-  if (!template) return <Panel title={t('Settings', 'Einstellungen')}><Wait rows={3} what={t('Loading the settings', 'Die Einstellungen werden geladen')} /></Panel>;
+  if (!template) return <Panel title={t('Settings', 'Einstellungen')}><Wait rows={3} what={t('Loading settings', 'Die Einstellungen werden geladen')} /></Panel>;
   const fields = (template.env_schema ?? []).filter((f) => f?.key);
   if (!fields.length) {
     return (
       <Panel title={t('Settings', 'Einstellungen')}>
-        <p className="s-dim">{game ? t(`${template.name} is set up inside the game or in its files.`, `${template.name} stellen Sie im Spiel oder in den Dateien ein.`) : t(`${template.name} has no settings here. You set it up in the app itself.`, `${template.name} hat hier keine Einstellungen. Sie richten die App in ihr selbst ein.`)}</p>
+        <p className="s-dim">{game ? t(`${template.name} is configured inside the game or in its files.`, `${template.name} konfigurieren Sie im Spiel oder in den Dateien.`) : t(`${template.name} has no settings here. You configure it in the app itself.`, `${template.name} hat hier keine Einstellungen. Sie richten sie direkt in der App ein.`)}</p>
       </Panel>
     );
   }
   // What the server says counts, so the form waits for it. Without an answer, what was saved stands there.
-  if (!info) return <Panel title={t('Settings', 'Einstellungen')}><Wait rows={fields.length} height={64} what={t('Loading the settings', 'Die Einstellungen werden geladen')} /></Panel>;
+  if (!info) return <Panel title={t('Settings', 'Einstellungen')}><Wait rows={fields.length} height={64} what={t('Loading settings', 'Die Einstellungen werden geladen')} /></Panel>;
   return <Fields key={service.id} service={service} fields={fields} info={info} running={running} onRestart={onRestart} />;
 }
 
@@ -155,10 +155,10 @@ function Fields({ service, fields, info, running, onRestart }: { service: Servic
         />
         <div className="s-btns items-center">
           <Btn type="submit" disabled={!dirty || busy}>{busy ? t('Saving…', 'Wird gespeichert …') : t('Save', 'Speichern')}</Btn>
-          {dirty && !busy && <Btn soft onClick={() => { setValues(before); setWrong({}); }}>{t('Undo the changes', 'Änderungen verwerfen')}</Btn>}
+          {dirty && !busy && <Btn soft onClick={() => { setValues(before); setWrong({}); }}>{t('Discard changes', 'Änderungen verwerfen')}</Btn>}
           {ready && !dirty && (
             <span role="status" className="flex flex-wrap items-center gap-3">
-              {running ? t('Saved. It takes effect after a restart.', 'Gespeichert. Wirksam nach einem Neustart.') : t('Saved. It takes effect at the next start.', 'Gespeichert. Wirksam ab dem nächsten Start.')}
+              {running ? t('Saved. Changes take effect after a restart.', 'Gespeichert. Wirksam nach einem Neustart.') : t('Saved. Changes take effect on the next start.', 'Gespeichert. Wirksam ab dem nächsten Start.')}
               {running && <Btn small soft onClick={() => { setReady(false); onRestart(); }}>{t('Restart now', 'Jetzt neu starten')}</Btn>}
             </span>
           )}
@@ -204,11 +204,11 @@ function Databases({ id, limit }: { id: string; limit: number }) {
     }
   };
 
-  if (!data) return error ? <LoadError what={t('the databases', 'die Datenbanken')} onRetry={reload} /> : <Panel title={title}><Wait rows={1} what={t('Loading the databases', 'Die Datenbanken werden geladen')} /></Panel>;
+  if (!data) return error ? <LoadError what={t('the databases', 'die Datenbanken')} onRetry={reload} /> : <Panel title={title}><Wait rows={1} what={t('Loading databases', 'Die Datenbanken werden geladen')} /></Panel>;
   if (!hosts.length && !list.length) {
     return (
       <Panel title={title} side={<Btn small soft href={orderAddress({ category: 'odp', app: 'postgres' })}>{t('Order a database', 'Datenbank bestellen')}</Btn>}>
-        <p className="s-dim">{t('If this app needs one, order PostgreSQL or MariaDB as an app of its own, and put both into one group.', 'Braucht diese App eine Datenbank, bestellen Sie PostgreSQL oder MariaDB als eigene App und legen Sie beide in eine Gruppe.')}</p>
+        <p className="s-dim">{t('If this app needs one, order PostgreSQL or MariaDB as a separate app and put both in the same group.', 'Braucht diese App eine Datenbank, bestellen Sie PostgreSQL oder MariaDB als eigene App und legen Sie beide in eine Gruppe.')}</p>
       </Panel>
     );
   }
@@ -235,7 +235,7 @@ function Databases({ id, limit }: { id: string; limit: number }) {
         );
       })}
       {full ? (
-        <p className="s-note mt-2">{t('All places are used.', 'Alle Plätze sind belegt.')}</p>
+        <p className="s-note mt-2">{t('All slots are used.', 'Alle Plätze sind belegt.')}</p>
       ) : (
         <form
           className="d-acts mt-2"
@@ -263,11 +263,11 @@ function Databases({ id, limit }: { id: string; limit: number }) {
             void run(async () => {
               if (asking.what === 'delete') {
                 await api.delete(`${path}/${asking.db.id}`);
-                return t('The database is deleted.', 'Die Datenbank ist gelöscht.');
+                return t('The database has been deleted.', 'Die Datenbank ist gelöscht.');
               }
               await api.post(`${path}/${asking.db.id}/reset-password`);
               setRound((n) => n + 1);
-              return t('The new password is ready. Show it, and enter it in your app.', 'Das neue Passwort ist gesetzt. Lassen Sie es sich anzeigen und tragen Sie es in Ihrer App ein.');
+              return t('The new password has been set. Show it and enter it in your app.', 'Das neue Passwort ist gesetzt. Lassen Sie es sich anzeigen und tragen Sie es in Ihrer App ein.');
             })
           }
           title={asking.what === 'delete' ? t(`Delete ${asking.db.database}?`, `${asking.db.database} löschen?`) : t(`New password for ${asking.db.database}?`, `Neues Passwort für ${asking.db.database}?`)}
@@ -276,8 +276,8 @@ function Databases({ id, limit }: { id: string; limit: number }) {
           busy={busy}
         >
           {asking.what === 'delete'
-            ? t('The database and all data in it are gone for good.', 'Die Datenbank und alle Daten darin sind endgültig verloren.')
-            : t('The old password stops working at once. Enter the new one in your app and restart it.', 'Das alte Passwort gilt sofort nicht mehr. Tragen Sie das neue in Ihrer App ein und starten Sie sie neu.')}
+            ? t('The database and all data in it will be permanently lost.', 'Die Datenbank und alle Daten darin sind endgültig verloren.')
+            : t('The old password will stop working immediately. Enter the new one in your app and restart it.', 'Das alte Passwort gilt sofort nicht mehr. Tragen Sie das neue in Ihrer App ein und starten Sie sie neu.')}
         </ConfirmModal>
       )}
     </Panel>
@@ -302,7 +302,7 @@ function Group({ service: s }: { service: Service }) {
       changed('/storefront/services');
       changed('/storefront/ocd/groups');
       const to = groups.find((g) => g.id === group);
-      success(to ? t(`It belongs to “${to.name}” now.`, `Die App gehört jetzt zu „${to.name}“.`) : t('It belongs to no group now.', 'Die App gehört jetzt zu keiner Gruppe.'));
+      success(to ? t(`This app is now in “${to.name}”.`, `Die App gehört jetzt zu „${to.name}“.`) : t('This app is no longer in a group.', 'Die App gehört jetzt zu keiner Gruppe.'));
     } catch (e) {
       failed(problem(e, t('The group could not be changed.', 'Die Gruppe konnte nicht geändert werden.')));
     } finally {
@@ -313,7 +313,7 @@ function Group({ service: s }: { service: Service }) {
   return (
     <Panel
       title={t('Group', 'Gruppe')}
-      text={t('The apps of a group can be started, stopped and exported together.', 'Die Apps einer Gruppe lassen sich zusammen starten, stoppen und exportieren.')}
+      text={t('Apps in a group can be started, stopped and exported together.', 'Die Apps einer Gruppe lassen sich zusammen starten, stoppen und exportieren.')}
       side={<Btn small soft onClick={() => setOpen(true)}>{groups.length ? t('Manage groups', 'Gruppen verwalten') : t('Create a group', 'Gruppe erstellen')}</Btn>}
     >
       {groups.length > 0 && (

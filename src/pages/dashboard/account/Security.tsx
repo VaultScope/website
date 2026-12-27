@@ -28,7 +28,7 @@ export function Security() {
       text={
         <>
           {t('Every sign-in and every change is listed under ', 'Jede Anmeldung und jede Änderung steht unter ')}<To href="/dashboard/profile/activity?area=security" className="s-link">{t('Activity', 'Aktivitäten')}</To>
-          {t(', and apps that may use your account under ', ', Apps mit Zugriff auf Ihr Konto unter ')}<To href="/dashboard/api" className="s-link">{t('API keys', 'API-Schlüssel')}</To>.
+          {t(', and apps with access to your account under ', ', Apps mit Zugriff auf Ihr Konto unter ')}<To href="/dashboard/api" className="s-link">{t('API keys', 'API-Schlüssel')}</To>.
         </>
       }
     >
@@ -62,14 +62,14 @@ function ForStaff({ on }: { on: boolean }) {
         <h2>{on ? t('You can sign in to CAMOS now', 'Sie können sich jetzt bei CAMOS anmelden') : t('CAMOS needs two-factor authentication', 'CAMOS verlangt die Zwei-Faktor-Authentifizierung')}</h2>
         <p>{on ? t('With your email address, your password and a code from your app.', 'Mit Ihrer E-Mail-Adresse, Ihrem Passwort und einem Code aus Ihrer App.') : t('Set it up here. Then sign in to CAMOS.', 'Richten Sie sie hier ein. Danach melden Sie sich bei CAMOS an.')}</p>
       </div>
-      {on && <div className="s-btns"><Btn href="https://admin.vaultscope.de/login">{t('To CAMOS', 'Zu CAMOS')}</Btn></div>}
+      {on && <div className="s-btns"><Btn href="https://admin.vaultscope.de/login">{t('Go to CAMOS', 'Zu CAMOS')}</Btn></div>}
     </div>
   );
 }
 
 /* ── Password ──────────────────────────────────────────────────────────────── */
 
-const othersOut = () => t('All other devices are signed out.', 'Alle anderen Geräte sind abgemeldet.');
+const othersOut = () => t('All other devices have been signed out.', 'Alle anderen Geräte sind abgemeldet.');
 
 function Password() {
   const { success } = useToast();
@@ -99,18 +99,18 @@ function Password() {
             },
             {
               key: 'again',
-              label: t('New password again', 'Neues Passwort wiederholen'),
+              label: t('Confirm new password', 'Neues Passwort wiederholen'),
               type: 'password',
               fill: 'new-password',
               empty: t('Enter the new password again.', 'Bitte wiederholen Sie das neue Passwort.'),
-              check: (v, all) => (v !== all.next ? t('The two passwords are different.', 'Die beiden Passwörter stimmen nicht überein.') : undefined),
+              check: (v, all) => (v !== all.next ? t('The passwords don’t match.', 'Die beiden Passwörter stimmen nicht überein.') : undefined),
             },
           ]}
           onClose={() => setOpen(false)}
           onSubmit={async ({ password, next }) => {
             await api.post('/storefront/profile/password', { current_password: password, new_password: next });
             setOpen(false);
-            success(`${t('Your password is changed.', 'Ihr Passwort ist geändert.')} ${othersOut()}`);
+            success(`${t('Your password has been changed.', 'Ihr Passwort ist geändert.')} ${othersOut()}`);
           }}
         />
       )}
@@ -138,7 +138,7 @@ function TwoFactor({ profile }: { profile: Profile }) {
     try {
       setSetup(await api.post<Setup>('/storefront/profile/mfa/setup'));
     } catch (e) {
-      failed(problem(e, t('The setup could not be started.', 'Die Einrichtung konnte nicht begonnen werden.')));
+      failed(problem(e, t('Setup could not be started.', 'Die Einrichtung konnte nicht gestartet werden.')));
     } finally {
       setBusy(false);
     }
@@ -147,7 +147,7 @@ function TwoFactor({ profile }: { profile: Profile }) {
   return (
     <Panel
       title={t('Two-factor authentication', 'Zwei-Faktor-Authentifizierung')}
-      text={on ? t('Signing in also takes a code from the app on your phone.', 'Zum Anmelden brauchen Sie zusätzlich einen Code aus der App auf Ihrem Handy.') : t('Signing in then also takes a code from an app on your phone.', 'Zum Anmelden brauchen Sie dann zusätzlich einen Code aus einer App auf Ihrem Handy.')}
+      text={on ? t('Signing in also requires a code from the app on your phone.', 'Zum Anmelden brauchen Sie zusätzlich einen Code aus der App auf Ihrem Handy.') : t('Signing in will also require a code from an app on your phone.', 'Zum Anmelden brauchen Sie dann zusätzlich einen Code aus einer App auf Ihrem Handy.')}
       side={
         on ? (
           <button type="button" className="vs-btn-secondary s-btn small" onClick={() => setEnding(true)}>{t('Turn off', 'Ausschalten')}</button>
@@ -162,9 +162,9 @@ function TwoFactor({ profile }: { profile: Profile }) {
           {left !== undefined && (
             <p className={left > 2 ? 's-dim' : undefined}>
               {left
-                ? t(`${count(left, 'recovery code')} left, for when you don’t have your phone.`, `Noch ${count(left, 'Wiederherstellungscode', 'Wiederherstellungscodes')}, falls Sie Ihr Handy nicht haben.`)
+                ? t(`${count(left, 'recovery code')} left, for when you don’t have your phone with you.`, `Noch ${count(left, 'Wiederherstellungscode', 'Wiederherstellungscodes')}, falls Sie Ihr Handy nicht dabei haben.`)
                 : t('No recovery codes left.', 'Keine Wiederherstellungscodes mehr übrig.')}
-              {left <= 2 && ` ${t('For new ones, turn two-factor authentication off and set it up again.', 'Für neue schalten Sie die Zwei-Faktor-Authentifizierung aus und richten sie noch einmal ein.')}`}
+              {left <= 2 && ` ${t('To get new codes, turn two-factor authentication off and set it up again.', 'Für neue Codes schalten Sie die Zwei-Faktor-Authentifizierung aus und richten sie neu ein.')}`}
             </p>
           )}
         </>
@@ -236,7 +236,7 @@ function SetUp({ setup, onClose }: { setup: Setup; onClose: () => void }) {
         size="sm"
         onClose={done}
         title={t('Save your recovery codes', 'Speichern Sie Ihre Wiederherstellungscodes')}
-        description={t('Without your phone, one of these codes gets you in. Each works once. They are only shown now.', 'Ohne Ihr Handy melden Sie sich mit einem dieser Codes an. Jeder gilt einmal. Sie werden nur jetzt angezeigt.')}
+        description={t('Without your phone, one of these codes gets you in. Each works once. They are only shown this once.', 'Ohne Ihr Handy melden Sie sich mit einem dieser Codes an. Jeder gilt einmal. Sie werden nur jetzt angezeigt.')}
         footer={<><SaveCodes codes={codes} /><Btn onClick={done}>{t('I saved them', 'Ich habe sie gespeichert')}</Btn></>}
       >
         <ul className="d-codes">{codes.map((c) => <li key={c} className="d-code">{c}</li>)}</ul>
@@ -321,7 +321,7 @@ function Passkeys() {
   return (
     <Panel
       title="Passkeys"
-      text={t('Sign in with your fingerprint, your face or the PIN of your device, without password and code.', 'Melden Sie sich mit Fingerabdruck, Gesicht oder der PIN Ihres Geräts an, ohne Passwort und Code.')}
+      text={t('Sign in with your fingerprint, face or device PIN, without a password or code.', 'Melden Sie sich mit Fingerabdruck, Gesicht oder der PIN Ihres Geräts an, ohne Passwort und Code.')}
       side={possible && <Btn small soft onClick={() => setAdding(true)}>{t('Add', 'Hinzufügen')}</Btn>}
     >
       {loading ? (
@@ -352,7 +352,7 @@ function Passkeys() {
       {adding && (
         <Ask
           title={t('Add a passkey', 'Passkey hinzufügen')}
-          text={t('Your browser then asks you to confirm it on your device.', 'Danach fragt Ihr Browser nach der Bestätigung auf Ihrem Gerät.')}
+          text={t('Your browser will then ask you to confirm it on your device.', 'Danach fragt Ihr Browser nach der Bestätigung auf Ihrem Gerät.')}
           act={t('Continue', 'Weiter')}
           doing={t('Waiting for your device…', 'Warten auf Ihr Gerät …')}
           failed={t('The passkey could not be added.', 'Der Passkey konnte nicht hinzugefügt werden.')}
@@ -366,7 +366,7 @@ function Passkeys() {
               const added = await addPasskey(password, name.trim());
               put<PasskeyInfo[]>(PASSKEYS, (all) => [...all, added]);
             } catch (e) {
-              throw isPasskeyCancel(e) ? new Told(t('The passkey was not created: it was cancelled, or it took too long.', 'Der Passkey wurde nicht erstellt: Der Vorgang wurde abgebrochen oder hat zu lange gedauert.')) : e;
+              throw isPasskeyCancel(e) ? new Told(t('The passkey was not created: it was cancelled or timed out.', 'Der Passkey wurde nicht erstellt: Der Vorgang wurde abgebrochen oder hat zu lange gedauert.')) : e;
             }
             setAdding(false);
             changed(PASSKEYS);
@@ -384,7 +384,7 @@ function Passkeys() {
         busy={busy}
         danger
       >
-        {t('You can no longer sign in with this passkey.', 'Mit diesem Passkey können Sie sich dann nicht mehr anmelden.')}
+        {t('You will no longer be able to sign in with this passkey.', 'Mit diesem Passkey können Sie sich dann nicht mehr anmelden.')}
       </ConfirmModal>
     </Panel>
   );
@@ -445,8 +445,8 @@ function Files() {
             <Line label="Server" value={HOST} what="Server" />
             <Line label="Port" value={PORT} what="Port" />
           </Defs>
-          <h3 className="d-sub">{t('User name', 'Benutzername')}</h3>
-          <Defs>{servers.map((s) => <Line key={s.id} label={s.name} value={`${access.username}.${s.server}`} what={t('user name', 'Benutzername')} />)}</Defs>
+          <h3 className="d-sub">{t('Username', 'Benutzername')}</h3>
+          <Defs>{servers.map((s) => <Line key={s.id} label={s.name} value={`${access.username}.${s.server}`} what={t('username', 'Benutzername')} />)}</Defs>
         </Modal>
       )}
     </Panel>

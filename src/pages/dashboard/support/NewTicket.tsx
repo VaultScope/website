@@ -43,7 +43,7 @@ export function NewTicket() {
     if (busy) return;
     const found = {
       ...(!subject.trim() && { subject: t('Enter a subject.', 'Bitte geben Sie einen Betreff ein.') }),
-      ...(!text.trim() ? { text: t('Describe what it is about.', 'Bitte beschreiben Sie, worum es geht.') } : size > MOST_TEXT && { text: t('This text is too long. Leave something out, or send the rest as an answer.', 'Dieser Text ist zu lang. Bitte kürzen Sie ihn, oder schicken Sie den Rest als Antwort.') }),
+      ...(!text.trim() ? { text: t('Describe what it is about.', 'Bitte beschreiben Sie, worum es geht.') } : size > MOST_TEXT && { text: t('This text is too long. Please shorten it, or send the rest as a reply.', 'Dieser Text ist zu lang. Bitte kürzen Sie ihn, oder schicken Sie den Rest als Antwort.') }),
     };
     setWrong(found);
     const first = found.subject ? 'ticket-subject' : found.text ? 'ticket-text' : null;
@@ -57,7 +57,7 @@ export function NewTicket() {
         try {
           await api.post(`${ticketPath(ticket.id)}/messages`, { content: '', attachments: await pictures.send(ticket.id) });
         } catch (err) {
-          failed(`${t('Your ticket is open, but without the pictures. Add them there again.', 'Ihr Ticket ist eröffnet, aber ohne die Bilder. Bitte fügen Sie sie dort noch einmal hinzu.')} ${problem(err, '')}`.trim());
+          failed(`${t('Your ticket has been opened, but without the images. Please add them there again.', 'Ihr Ticket ist eröffnet, aber ohne die Bilder. Bitte fügen Sie sie dort noch einmal hinzu.')} ${problem(err, '')}`.trim());
         }
       }
       refresh(TICKETS);

@@ -29,7 +29,7 @@ export function Recipients() {
   const [busy, setBusy] = useState<string | null>(null);
   if (!me) return null;
   const others = company && Array.isArray(data) ? data : [];
-  const sent = (to: string) => success(t(`We sent a link to ${to}. Invoices go there once it has been opened.`, `Wir haben einen Link an ${to} geschickt. Sobald er geöffnet wurde, gehen die Rechnungen auch dorthin.`));
+  const sent = (to: string) => success(t(`We sent a link to ${to}. Invoices will also be sent there once it has been opened.`, `Wir haben einen Link an ${to} geschickt. Sobald er geöffnet wurde, gehen die Rechnungen auch dorthin.`));
 
   const run = async (id: string, work: () => Promise<unknown>, wrong: string) => {
     setBusy(id);
@@ -57,14 +57,14 @@ export function Recipients() {
           <li>
             <div>
               <b>{me.email}</b>
-              <small>{t('The address of your account', 'Die Adresse Ihres Kontos')}</small>
+              <small>{t('Your account address', 'Die Adresse Ihres Kontos')}</small>
             </div>
           </li>
           {others.map((r) => (
             <li key={r.id}>
               <div>
                 <b>{r.email}</b>
-                {!r.verified && <small>{t('Gets invoices once the link in our email has been opened.', 'Erhält Rechnungen, sobald der Link in unserer E-Mail geöffnet wurde.')}</small>}
+                {!r.verified && <small>{t('Receives invoices once the link in our email has been opened.', 'Erhält Rechnungen, sobald der Link in unserer E-Mail geöffnet wurde.')}</small>}
               </div>
               <span className="d-acts">
                 {!r.verified && (
@@ -74,7 +74,7 @@ export function Recipients() {
                     disabled={busy === r.id}
                     onClick={() => run(r.id, async () => { await api.post(`${RECIPIENTS}/${r.id}/resend`); sent(r.email); }, t('The email could not be sent.', 'Die E-Mail konnte nicht gesendet werden.'))}
                   >
-                    {t('Send again', 'Erneut senden')}
+                    {t('Resend', 'Erneut senden')}
                   </Btn>
                 )}
                 <button
@@ -95,7 +95,7 @@ export function Recipients() {
       {adding && (
         <Ask
           title={t('Add a recipient', 'Empfänger hinzufügen')}
-          text={t('Gets every invoice as a PDF, in addition to you.', 'Erhält jede Rechnung als PDF, zusätzlich zu Ihnen.')}
+          text={t('Receives every invoice as a PDF in addition to you.', 'Erhält jede Rechnung als PDF, zusätzlich zu Ihnen.')}
           act={t('Add', 'Hinzufügen')}
           doing={t('Adding…', 'Wird hinzugefügt …')}
           failed={t('The address could not be added.', 'Die Adresse konnte nicht hinzugefügt werden.')}

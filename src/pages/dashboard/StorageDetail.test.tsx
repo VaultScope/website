@@ -35,7 +35,7 @@ describe('StorageDetail', () => {
     );
     fireEvent.click(await screen.findByRole('tab', { name: 'FTHR' }).catch(() => screen.findByRole('button', { name: 'FTHR' })));
     expect(api.get).not.toHaveBeenCalledWith('/storefront/services/s1/credentials');
-    fireEvent.click(screen.getByRole('button', { name: 'Copy them' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
     await waitFor(() => expect(write).toHaveBeenCalled());
     // The port is a number, as FTHR expects it.
     expect(JSON.parse(write.mock.calls[0][0])).toEqual({ username: 'vs_user', password: 'decrypted-999', port: 2022, domain: 'sftp.vaultscope.de', providerName: 'VaultScope' });

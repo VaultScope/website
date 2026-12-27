@@ -69,23 +69,23 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
     }
   };
 
-  if (loading) return <Wait rows={4} what={t('Loading the backups', 'Die Backups werden geladen')} />;
+  if (loading) return <Wait rows={4} what={t('Loading backups', 'Die Backups werden geladen')} />;
   if (!data || data.unavailable === 'unreachable') {
     return error && !data ? (
       <LoadError what={t('the backups', 'die Backups')} onRetry={reload} />
     ) : (
-      <None title={t('The backups can’t be read right now', 'Die Backups lassen sich gerade nicht lesen')} act={<Btn soft onClick={reload}>{t('Try again', 'Erneut versuchen')}</Btn>}>
-        {t('The platform did not answer. Your backups are not affected.', 'Die Plattform hat nicht geantwortet. Ihre Backups sind davon nicht betroffen.')}
+      <None title={t('Backups can’t be loaded right now', 'Die Backups lassen sich gerade nicht laden')} act={<Btn soft onClick={reload}>{t('Try again', 'Erneut versuchen')}</Btn>}>
+        {t('The platform did not respond. Your backups are not affected.', 'Die Plattform hat nicht geantwortet. Ihre Backups sind davon nicht betroffen.')}
       </None>
     );
   }
   if (data.unavailable === 'own_server') {
-    return <None title={t('No backups from here', 'Keine Backups von hier aus')}>{t('This app runs on a server of your own. Back it up together with that server.', 'Diese App läuft auf Ihrem eigenen Server. Sichern Sie sie zusammen mit diesem Server.')}</None>;
+    return <None title={t('Backups aren’t managed here', 'Keine Backups von hier aus')}>{t('This app runs on your own server. Back it up together with that server.', 'Diese App läuft auf Ihrem eigenen Server. Sichern Sie sie zusammen mit diesem Server.')}</None>;
   }
   if (data.unavailable || !data.limit) {
     return (
       <None title={t('Backups are not available for this service yet', 'Backups sind für diesen Dienst noch nicht verfügbar')} act={<Btn soft href="/dashboard/support/new">{t('Ask support', 'Support fragen')}</Btn>}>
-        {t('Write to us, and we switch them on for you.', 'Schreiben Sie uns, dann schalten wir sie für Sie frei.')}
+        {t('Write to us, and we’ll enable them for you.', 'Schreiben Sie uns, dann schalten wir sie für Sie frei.')}
       </None>
     );
   }
@@ -102,7 +102,7 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
     void run('make', async () => {
       await api.post(path, label.trim() ? { name: label.trim() } : {});
       setLabel('');
-      return t('The backup is being made. You can leave this page.', 'Das Backup wird erstellt. Sie können diese Seite verlassen.');
+      return t('The backup is being created. You can leave this page.', 'Das Backup wird erstellt. Sie können diese Seite verlassen.');
     });
   };
   const fetchFile = (b: Backup) =>
@@ -116,11 +116,11 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
     <div className="d-panels">
       <Panel
         title="Backups"
-        text={t(`${used} of ${data.limit} places used. A backup holds all files of ${game ? 'the server' : 'the app'}.`, `${used} von ${data.limit} Plätzen belegt. Ein Backup enthält alle Dateien ${game ? 'des Servers' : 'der App'}.`)}
+        text={t(`${used} of ${data.limit} slots used. A backup contains all files of ${game ? 'the server' : 'the app'}.`, `${used} von ${data.limit} Plätzen belegt. Ein Backup enthält alle Dateien ${game ? 'des Servers' : 'der App'}.`)}
         side={
           <form className="d-acts" onSubmit={make}>
             <input className="vs-input d-short" value={label} maxLength={100} onChange={(e) => setLabel(e.target.value)} aria-label={t('Name of the backup (optional)', 'Name des Backups (optional)')} placeholder={t('Name (optional)', 'Name (optional)')} disabled={full} />
-            <Btn type="submit" disabled={full || making || !!busy}>{making || busy === 'make' ? t('Being made…', 'Wird erstellt …') : t('Back up now', 'Jetzt sichern')}</Btn>
+            <Btn type="submit" disabled={full || making || !!busy}>{making || busy === 'make' ? t('Creating…', 'Wird erstellt …') : t('Back up now', 'Jetzt sichern')}</Btn>
           </form>
         }
       >
@@ -134,10 +134,10 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
               {
                 name: 'Status',
                 width: 'minmax(max-content, 1fr)',
-                cell: (b) => <Status tone={b.state === 'done' ? 'ok' : b.state === 'failed' ? 'warn' : 'busy'}>{b.state === 'done' ? t('Done', 'Fertig') : b.state === 'failed' ? t('Failed', 'Fehlgeschlagen') : t('Being made', 'Wird erstellt')}</Status>,
+                cell: (b) => <Status tone={b.state === 'done' ? 'ok' : b.state === 'failed' ? 'warn' : 'busy'}>{b.state === 'done' ? t('Done', 'Fertig') : b.state === 'failed' ? t('Failed', 'Fehlgeschlagen') : t('Creating', 'Wird erstellt')}</Status>,
               },
               { name: t('Size', 'Größe'), width: 'minmax(80px, 0.6fr)', from: 's', end: true, cell: (b) => (b.state === 'done' ? bytes(b.size_bytes) : '–') },
-              { name: t('Made', 'Erstellt'), width: 'minmax(max-content, 1fr)', cell: (b) => <time dateTime={b.created_at} title={day(b.created_at)}>{time(b.created_at)}</time> },
+              { name: t('Created', 'Erstellt'), width: 'minmax(max-content, 1fr)', cell: (b) => <time dateTime={b.created_at} title={day(b.created_at)}>{time(b.created_at)}</time> },
               {
                 name: t('Actions', 'Aktionen'),
                 width: '116px',
@@ -162,9 +162,9 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
             ]}
           />
         ) : (
-          <p className="s-dim">{t('There is no backup yet.', 'Es gibt noch kein Backup.')}</p>
+          <p className="s-dim">{t('No backups yet.', 'Es gibt noch kein Backup.')}</p>
         )}
-        {full && <p className="s-note d-under">{t(`All ${data.limit} places are used. Delete a backup to make another one.`, `Alle ${data.limit} Plätze sind belegt. Löschen Sie ein Backup, um ein weiteres zu erstellen.`)}</p>}
+        {full && <p className="s-note d-under">{t(`All ${data.limit} slots are used. Delete a backup to create another one.`, `Alle ${data.limit} Plätze sind belegt. Löschen Sie ein Backup, um ein weiteres zu erstellen.`)}</p>}
       </Panel>
 
       {daily && (
@@ -181,7 +181,7 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
             label={t('Back up every night', 'Jede Nacht sichern')}
             text={
               <>
-                {t('Between 2 and 5 o’clock, German time. Once all places are used, it replaces the oldest backup that is not locked.', 'Zwischen 2 und 5 Uhr. Sind alle Plätze belegt, ersetzt es das älteste Backup, das nicht gesperrt ist.')}
+                {t('Between 02:00 and 05:00, German time. Once all slots are used, it replaces the oldest unlocked backup.', 'Zwischen 2 und 5 Uhr. Sind alle Plätze belegt, ersetzt es das älteste Backup, das nicht gesperrt ist.')}
                 {daily.on && daily.next_at && t(` Next one: ${time(daily.next_at)}.`, ` Nächstes: ${time(daily.next_at)}.`)}
               </>
             }
@@ -196,14 +196,14 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
           onClose={() => setAsking(null)}
           onConfirm={() => void run('delete', async () => {
             await api.delete(`${path}/${asking.backup.id}`);
-            return t('The backup is deleted.', 'Das Backup ist gelöscht.');
+            return t('The backup has been deleted.', 'Das Backup ist gelöscht.');
           })}
           title={t(`Delete “${nameOf(asking.backup)}”?`, `„${nameOf(asking.backup)}“ löschen?`)}
           confirmLabel={t('Delete', 'Löschen')}
           busyLabel={t('Deleting…', 'Wird gelöscht …')}
           busy={busy === 'delete'}
         >
-          {t(`The backup from ${time(asking.backup.created_at)} can’t be brought back. ${name} itself does not change.`, `Das Backup vom ${time(asking.backup.created_at)} lässt sich nicht zurückholen. An ${name} selbst ändert sich nichts.`)}
+          {t(`The backup from ${time(asking.backup.created_at)} can’t be recovered. ${name} itself will not change.`, `Das Backup vom ${time(asking.backup.created_at)} lässt sich nicht zurückholen. An ${name} selbst ändert sich nichts.`)}
         </ConfirmModal>
       )}
       {asking?.what === 'restore' && (
@@ -214,7 +214,7 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
           onConfirm={() => void run('restore', async () => {
             const res = await api.post<{ starts_again?: boolean }>(`${path}/${asking.backup.id}/restore`, { replace_all: clean });
             return res?.starts_again
-              ? t(`${name} is being restored and starts again on its own.`, `${name} wird wiederhergestellt und startet danach von selbst.`)
+              ? t(`${name} is being restored and will start automatically.`, `${name} wird wiederhergestellt und startet danach von selbst.`)
               : t(`${name} is being restored. Start it when that is done.`, `${name} wird wiederhergestellt. Starten Sie den Dienst danach selbst.`);
           })}
           title={t(`Restore “${nameOf(asking.backup)}”?`, `„${nameOf(asking.backup)}“ wiederherstellen?`)}
@@ -222,9 +222,9 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
           busyLabel={t('One moment…', 'Einen Moment …')}
           busy={busy === 'restore'}
         >
-          <p>{t(`${name} is stopped, and its files go back to how they were on ${time(asking.backup.created_at)}. What changed since then in these files is lost.`, `${name} wird gestoppt, und die Dateien werden auf den Stand vom ${time(asking.backup.created_at)} zurückgesetzt. Spätere Änderungen an diesen Dateien gehen verloren.`)}</p>
+          <p>{t(`${name} will be stopped, and its files will be restored to their state from ${time(asking.backup.created_at)}. Any changes made to these files since then will be lost.`, `${name} wird gestoppt, und die Dateien werden auf den Stand vom ${time(asking.backup.created_at)} zurückgesetzt. Spätere Änderungen an diesen Dateien gehen verloren.`)}</p>
           <div className="mt-3 text-[var(--fg)]">
-            <Switch checked={clean} onChange={setClean} label={t('Delete all current files first', 'Vorher alle aktuellen Dateien löschen')} text={t('Otherwise files that are not in the backup stay.', 'Sonst bleiben Dateien erhalten, die nicht im Backup sind.')} />
+            <Switch checked={clean} onChange={setClean} label={t('Delete all current files first', 'Vorher alle aktuellen Dateien löschen')} text={t('Otherwise, files that are not in the backup will remain.', 'Sonst bleiben Dateien erhalten, die nicht im Backup sind.')} />
           </div>
         </ConfirmModal>
       )}

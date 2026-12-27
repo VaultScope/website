@@ -51,15 +51,15 @@ export function ServerUsage({ id, server, range, table }: { id: string; server?:
     };
   }, [shown]);
 
-  if (!drawn) return error ? <LoadError what={t('the measurements', 'die Messwerte')} onRetry={reload} /> : <Wait rows={1} height={222} what={t('Loading the measurements', 'Die Messwerte werden geladen')} />;
+  if (!drawn) return error ? <LoadError what={t('the metrics', 'die Messwerte')} onRetry={reload} /> : <Wait rows={1} height={222} what={t('Loading metrics', 'Die Messwerte werden geladen')} />;
 
   if (table) {
     const minutes = drawn.step / 60_000;
     const step = minutes < 60 ? (minutes === 1 ? t('one minute', 'eine Minute') : t(`${minutes} minutes`, `${minutes} Minuten`)) : minutes === 60 ? t('one hour', 'eine Stunde') : t(`${minutes / 60} hours`, `${minutes / 60} Stunden`);
     return (
-      <Panel title={t('Measurements', 'Messwerte')} text={t(`Each line stands for ${step}.`, `Jede Zeile steht für ${step}.`)}>
+      <Panel title={t('Metrics', 'Messwerte')} text={t(`Each row represents ${step}.`, `Jede Zeile steht für ${step}.`)}>
         <Table
-          label={t('Measurements', 'Messwerte')}
+          label={t('Metrics', 'Messwerte')}
           rows={drawn.list.toReversed()}
           id={(p) => p.at}
           columns={[

@@ -29,14 +29,14 @@ export function ForumList() {
 
       <Section
         title={query ? t('Search results', 'Suchergebnisse') : t('Latest discussions', 'Neueste Diskussionen')}
-        aside={<Search id="forum-search" label={t('Search the forum', 'Forum durchsuchen')} value={query} onChange={setQuery} clear={t('Clear search', 'Suche leeren')} />}
+        aside={<Search id="forum-search" label={t('Search the forum', 'Forum durchsuchen')} value={query} onChange={setQuery} clear={t('Clear search', 'Suche zurücksetzen')} />}
       >
         {query ? (
           <ThreadList query={query} />
         ) : data ? (
-          data.latest.length ? <ThreadRows threads={data.latest} mixed /> : <Notice text={t('Nobody has written yet. Choose a category and start the first discussion.', 'Noch hat niemand geschrieben. Wählen Sie eine Kategorie und eröffnen Sie die erste Diskussion.')} />
+          data.latest.length ? <ThreadRows threads={data.latest} mixed /> : <Notice text={t('Nobody has posted yet. Choose a category and start the first discussion.', 'Noch hat niemand geschrieben. Wählen Sie eine Kategorie und eröffnen Sie die erste Diskussion.')} />
         ) : error ? (
-          <Notice text={t('The discussions can’t be loaded right now.', 'Die Diskussionen lassen sich gerade nicht laden.')} retry={{ label: t('Try again', 'Noch einmal'), onClick: reload }} />
+          <Notice text={t('The discussions can’t be loaded right now.', 'Die Diskussionen lassen sich gerade nicht laden.')} retry={{ label: t('Try again', 'Erneut versuchen'), onClick: reload }} />
         ) : (
           <Notice text={t('Loading discussions…', 'Diskussionen werden geladen …')} />
         )}

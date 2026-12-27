@@ -103,7 +103,7 @@ describe('The files of a game server', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select old.zip' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(api.post).not.toHaveBeenCalled();
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Delete 2 entries?' })).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Delete 2 items?' })).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith(`${BASE}/delete`, { directory: '/', names: ['plugins', 'old.zip'] }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
@@ -140,7 +140,7 @@ describe('The files of a game server', () => {
   it('explains when there is nothing to manage', async () => {
     api.get.mockResolvedValue({ directory: '/', files: [], unavailable: 'own_server' });
     show();
-    expect(await screen.findByText(/runs on a server of your own/)).toBeTruthy();
+    expect(await screen.findByText(/runs on your own server/)).toBeTruthy();
   });
 });
 

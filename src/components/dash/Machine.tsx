@@ -48,12 +48,12 @@ export function Machine({ service: s, name, server, plan, busy, onCancelled }: P
     <div className="d-two">
       <div className="d-panels">
         {!server ? (
-          <Panel title="System"><Wait rows={3} what={t('Loading the settings', 'Die Einstellungen werden geladen')} /></Panel>
+          <Panel title="System"><Wait rows={3} what={t('Loading settings', 'Die Einstellungen werden geladen')} /></Panel>
         ) : byHand ? (
           <Panel
             title={t('Restart or reinstall', 'Neu starten oder neu installieren')}
-            text={t('Our team does this for you. Write down what should happen and when.', 'Das übernimmt unser Team für Sie. Schreiben Sie uns, was wann passieren soll.')}
-            side={<Btn small soft href={askSupport(s)}>{t('Write to support', 'Support schreiben')}</Btn>}
+            text={t('Our team handles this for you. Let us know what should happen and when.', 'Das übernimmt unser Team für Sie. Schreiben Sie uns, was wann passieren soll.')}
+            side={<Btn small soft href={askSupport(s)}>{t('Contact support', 'Support kontaktieren')}</Btn>}
           />
         ) : (
           <System service={s} name={name} server={server} busy={busy} />
@@ -103,7 +103,7 @@ function System({ service: s, name, server, busy: working }: { service: Service;
     const login = await run('password', () => api.post<Login>(`${path}/root-password`, {}));
     if (!login) return;
     close();
-    setShown({ title: t('New root password', 'Neues Root-Passwort'), text: t('It works from now on. You also find it in the overview under “Connect”.', 'Es gilt ab sofort. Sie finden es auch in der Übersicht unter „Verbinden“.'), login });
+    setShown({ title: t('New root password', 'Neues Root-Passwort'), text: t('It works immediately. You can also find it in the overview under “Connect”.', 'Es gilt ab sofort. Sie finden es auch in der Übersicht unter „Verbinden“.'), login });
   };
   const rescue = async () => {
     const login = await run('rescue', () => api.post<Login>(`${path}/rescue`, {}));
@@ -111,7 +111,7 @@ function System({ service: s, name, server, busy: working }: { service: Service;
     close();
     setShown({
       title: t('The rescue system is starting', 'Das Rescue-System startet'),
-      text: t('In about a minute you can sign in over SSH at the same address. This password only works in the rescue system and is not shown again.', 'In etwa einer Minute können Sie sich per SSH unter derselben Adresse anmelden. Dieses Passwort gilt nur im Rescue-System und wird nicht noch einmal angezeigt.'),
+      text: t('In about a minute you can sign in via SSH at the same address. This password only works in the rescue system and will not be shown again.', 'In etwa einer Minute können Sie sich per SSH unter derselben Adresse anmelden. Dieses Passwort gilt nur im Rescue-System und wird nicht noch einmal angezeigt.'),
       login,
     });
   };
@@ -129,19 +129,19 @@ function System({ service: s, name, server, busy: working }: { service: Service;
     lines.push({
       id: 'rescue',
       title: t('Rescue system', 'Rescue-System'),
-      text: server.rescue ? t('It is running now. Your own system starts again with a restart.', 'Es läuft gerade. Ihr eigenes System startet mit einem Neustart wieder.') : t('A small Linux that starts instead of yours, to repair a system that no longer boots.', 'Ein kleines Linux, das statt Ihres Systems startet, zum Beispiel wenn dieses nicht mehr bootet.'),
-      act: server.rescue ? <Btn small soft disabled={blocked} onClick={() => setAsking('own')}>{t('Start my own system', 'Eigenes System starten')}</Btn> : <Btn small soft disabled={blocked} onClick={() => setAsking('rescue')}>{t('Start it', 'Starten')}</Btn>,
+      text: server.rescue ? t('It is running now. Restart the server to boot back into your own system.', 'Es läuft gerade. Ihr eigenes System startet mit einem Neustart wieder.') : t('A minimal Linux system that boots instead of yours, to repair a system that no longer starts.', 'Ein kleines Linux, das statt Ihres Systems startet, zum Beispiel wenn dieses nicht mehr bootet.'),
+      act: server.rescue ? <Btn small soft disabled={blocked} onClick={() => setAsking('own')}>{t('Start my own system', 'Eigenes System starten')}</Btn> : <Btn small soft disabled={blocked} onClick={() => setAsking('rescue')}>{t('Start', 'Starten')}</Btn>,
     });
   }
   if (can.has('iso')) {
     lines.push({
       id: 'iso',
       title: t('ISO image', 'ISO-Image'),
-      text: server.iso ? t(`“${server.iso}” is in the drive. The server starts from it at the next restart.`, `„${server.iso}“ liegt im Laufwerk. Beim nächsten Neustart startet der Server davon.`) : t('An installation disc for a system that is not in our list.', 'Eine Installations-CD für ein System, das nicht in unserer Liste steht.'),
+      text: server.iso ? t(`“${server.iso}” is mounted. The server will boot from it on the next restart.`, `„${server.iso}“ liegt im Laufwerk. Beim nächsten Neustart startet der Server davon.`) : t('An installation disc for a system that is not in our list.', 'Eine Installations-CD für ein System, das nicht in unserer Liste steht.'),
       act: server.iso ? (
-        <Btn small soft disabled={blocked} onClick={() => void run('iso', () => api.put(`${path}/iso`, { iso: null }), t('The drive is empty again.', 'Das Laufwerk ist wieder leer.'))}>{t('Take it out', 'Auswerfen')}</Btn>
+        <Btn small soft disabled={blocked} onClick={() => void run('iso', () => api.put(`${path}/iso`, { iso: null }), t('The drive is empty again.', 'Das Laufwerk ist wieder leer.'))}>{t('Unmount', 'Auswerfen')}</Btn>
       ) : (
-        <Btn small soft disabled={blocked} onClick={() => setAsking('iso')}>{t('Choose one', 'Auswählen')}</Btn>
+        <Btn small soft disabled={blocked} onClick={() => setAsking('iso')}>{t('Select', 'Auswählen')}</Btn>
       ),
     });
   }
@@ -169,36 +169,36 @@ function System({ service: s, name, server, busy: working }: { service: Service;
           ))}
         </ul>
       ) : (
-        <p className="s-dim">{t('The data center doesn’t answer right now. Try again in a moment.', 'Das Rechenzentrum antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal.')}</p>
+        <p className="s-dim">{t('The data center isn’t responding right now. Try again in a moment.', 'Das Rechenzentrum antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal.')}</p>
       )}
 
       {asking === 'password' && (
-        <ConfirmModal open onClose={close} onConfirm={() => void password()} title={t('Set a new root password?', 'Neues Root-Passwort setzen?')} confirmLabel={t('Set it', 'Setzen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy === 'password'}>
-          {t('We make one for you and show it to you. SSH keys and open connections stay as they are.', 'Wir erzeugen eines und zeigen es Ihnen an. SSH-Schlüssel und offene Verbindungen bleiben, wie sie sind.')}
+        <ConfirmModal open onClose={close} onConfirm={() => void password()} title={t('Set a new root password?', 'Neues Root-Passwort setzen?')} confirmLabel={t('Set', 'Setzen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy === 'password'}>
+          {t('We’ll generate one and show it to you. SSH keys and open connections remain unchanged.', 'Wir erzeugen eines und zeigen es Ihnen an. SSH-Schlüssel und offene Verbindungen bleiben, wie sie sind.')}
         </ConfirmModal>
       )}
       {asking === 'rescue' && (
-        <ConfirmModal open danger onClose={close} onConfirm={() => void rescue()} title={t('Start the rescue system?', 'Rescue-System starten?')} confirmLabel={t('Restart into it', 'Jetzt neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy === 'rescue'}>
-          {t(`${name} restarts at once, and its own system stands still until you start it again. Your files stay on the drive, where you can mount them.`, `${name} startet sofort neu, und das eigene System steht still, bis Sie es wieder starten. Ihre Dateien bleiben auf dem Laufwerk und lassen sich dort einbinden.`)}
+        <ConfirmModal open danger onClose={close} onConfirm={() => void rescue()} title={t('Start the rescue system?', 'Rescue-System starten?')} confirmLabel={t('Restart now', 'Jetzt neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy === 'rescue'}>
+          {t(`${name} will restart immediately, and your own system will remain stopped until you start it again. Your files remain on the drive, where you can mount them.`, `${name} startet sofort neu, und Ihr eigenes System bleibt gestoppt, bis Sie es wieder starten. Ihre Dateien bleiben auf dem Laufwerk und lassen sich dort einbinden.`)}
         </ConfirmModal>
       )}
       {asking === 'own' && (
-        <ConfirmModal open onClose={close} onConfirm={() => void run('own', () => api.delete(`${path}/rescue`), t(`${name} starts into its own system.`, `${name} startet in das eigene System.`)).then(close)} title={t('Start your own system again?', 'Eigenes System wieder starten?')} confirmLabel={t('Restart', 'Neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy === 'own'}>
-          {t('The rescue system ends. Unmount the drives there first, so that nothing is lost.', 'Das Rescue-System wird beendet. Hängen Sie dort vorher die Laufwerke aus, damit nichts verloren geht.')}
+        <ConfirmModal open onClose={close} onConfirm={() => void run('own', () => api.delete(`${path}/rescue`), t(`${name} is booting into its own system.`, `${name} startet in das eigene System.`)).then(close)} title={t('Start your own system again?', 'Eigenes System wieder starten?')} confirmLabel={t('Restart', 'Neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy === 'own'}>
+          {t('The rescue system will shut down. Unmount the drives there first so that nothing is lost.', 'Das Rescue-System wird beendet. Hängen Sie dort vorher die Laufwerke aus, damit nichts verloren geht.')}
         </ConfirmModal>
       )}
       {asking === 'iso' && (
         <Choose
           path={path}
           what="isos"
-          title={t('Put an ISO image into the drive', 'ISO-Image einlegen')}
+          title={t('Mount an ISO image', 'ISO-Image einlegen')}
           label={t('Image', 'Image')}
-          text={t('It is used at the next restart. The installation itself runs in the console.', 'Es wird beim nächsten Neustart verwendet. Die Installation selbst läuft in der Konsole.')}
-          act={t('Put it in', 'Einlegen')}
+          text={t('It will be used on the next restart. The installation itself runs in the console.', 'Es wird beim nächsten Neustart verwendet. Die Installation selbst läuft in der Konsole.')}
+          act={t('Mount', 'Einlegen')}
           doing={t('One moment…', 'Einen Moment …')}
           busy={busy === 'iso'}
           onClose={close}
-          onChoose={(iso) => void run('iso', () => api.put(`${path}/iso`, { iso: iso.id }), t(`“${iso.name}” is in the drive.`, `„${iso.name}“ ist eingelegt.`)).then((done) => done && close())}
+          onChoose={(iso) => void run('iso', () => api.put(`${path}/iso`, { iso: iso.id }), t(`“${iso.name}” is mounted.`, `„${iso.name}“ ist eingelegt.`)).then((done) => done && close())}
         />
       )}
       {asking === 'reinstall' && (
@@ -207,15 +207,15 @@ function System({ service: s, name, server, busy: working }: { service: Service;
           what="systems"
           danger
           title={t(`Reinstall ${name}`, `${name} neu installieren`)}
-          label={t('System', 'Betriebssystem')}
+          label={t('Operating system', 'Betriebssystem')}
           now={server.system}
           text={
             cloud
-              ? t('It takes a minute or two. Afterwards you sign in with a new root password, which stands in the overview, or with the SSH key that the server was ordered with.', 'Das dauert ein bis zwei Minuten. Danach melden Sie sich mit einem neuen Root-Passwort an, das in der Übersicht steht, oder mit dem SSH-Schlüssel, mit dem Sie den Server bestellt haben.')
-              : t('It takes up to half an hour. Afterwards you sign in with a new root password, which stands in the overview.', 'Das dauert bis zu einer halben Stunde. Danach melden Sie sich mit einem neuen Root-Passwort an, das in der Übersicht steht.')
+              ? t('It takes a minute or two. Afterwards, you can sign in with a new root password, which is shown in the overview, or with the SSH key that the server was ordered with.', 'Das dauert ein bis zwei Minuten. Danach melden Sie sich mit einem neuen Root-Passwort an, das in der Übersicht steht, oder mit dem SSH-Schlüssel, mit dem Sie den Server bestellt haben.')
+              : t('It takes up to half an hour. Afterwards, you can sign in with a new root password, which is shown in the overview.', 'Das dauert bis zu einer halben Stunde. Danach melden Sie sich mit einem neuen Root-Passwort an, das in der Übersicht steht.')
           }
-          sure={t(`I understand that all data on ${name} is deleted.`, `Mir ist klar, dass alle Daten auf ${name} gelöscht werden.`)}
-          act={t('Delete all and reinstall', 'Alles löschen und neu installieren')}
+          sure={t(`I understand that all data on ${name} will be deleted.`, `Mir ist klar, dass alle Daten auf ${name} gelöscht werden.`)}
+          act={t('Delete everything and reinstall', 'Alles löschen und neu installieren')}
           doing={t('Starting…', 'Wird gestartet …')}
           busy={busy === 'reinstall'}
           onClose={close}
@@ -313,7 +313,7 @@ function Names({ id, server }: { id: string; server: Server }) {
     key: 'name',
     label: t('Name', 'Name'),
     max: 253,
-    check: (v: string) => (HOST.test(v.trim().replace(/\.$/, '')) ? undefined : t('Enter a full name, such as mail.example.com.', 'Bitte geben Sie einen vollständigen Namen ein, zum Beispiel mail.example.com.')),
+    check: (v: string) => (HOST.test(v.trim().replace(/\.$/, '')) ? undefined : t('Enter a full hostname, such as mail.example.com.', 'Bitte geben Sie einen vollständigen Namen ein, zum Beispiel mail.example.com.')),
     empty: t('Enter the name.', 'Bitte geben Sie den Namen ein.'),
   };
   const rows = server.addresses.flatMap((a) => {
@@ -322,7 +322,7 @@ function Names({ id, server }: { id: string; server: Server }) {
     return [...a.names.map((n) => ({ ...n, network: undefined as string | undefined, free: false })), { address: a.address, name: '', network: a.address, free: true }];
   });
   return (
-    <Panel title="Reverse DNS" text={t('The name an address leads back to. Mail servers need one, or others refuse their mail.', 'Der Name, zu dem eine Adresse zurückführt. Mailserver brauchen ihn, sonst weisen andere ihre Mails ab.')}>
+    <Panel title="Reverse DNS" text={t('The hostname an address resolves to. Mail servers need one, or others will reject their mail.', 'Der Name, zu dem eine Adresse zurückführt. Mailserver brauchen ihn, sonst weisen andere ihre Mails ab.')}>
       <ul className="d-lines">
         {rows.map((row) => (
           <li key={row.address}>
@@ -339,7 +339,7 @@ function Names({ id, server }: { id: string; server: Server }) {
       {asking && (
         <Ask
           title={asking.network ? t('Name for an IPv6 address', 'Name für eine IPv6-Adresse') : t(`Name of ${asking.address}`, `Name von ${asking.address}`)}
-          text={t('Create a record with this name that points to the address, too. It can take some hours until everyone sees the change.', 'Legen Sie zu diesem Namen auch einen DNS-Eintrag an, der auf die Adresse zeigt. Bis die Änderung überall ankommt, können einige Stunden vergehen.')}
+          text={t('Also create a DNS record with this name that points to the address. It can take a few hours for the change to propagate.', 'Legen Sie zu diesem Namen auch einen DNS-Eintrag an, der auf die Adresse zeigt. Bis die Änderung überall ankommt, können einige Stunden vergehen.')}
           fields={
             asking.network
               ? [
@@ -356,14 +356,14 @@ function Names({ id, server }: { id: string; server: Server }) {
             const name = v.name.trim().replace(/\.$/, '').toLowerCase();
             await api.put(path, { address: (v.address ?? asking.address).trim(), name });
             await load(serverPath(id)).catch(() => {});
-            success(t('The name is saved.', 'Der Name ist gespeichert.'));
+            success(t('The name has been saved.', 'Der Name ist gespeichert.'));
             setAsking(null);
           }}
         >
           {!asking.network && asking.name && (
             <p className="s-dim">
-              {t('Without a name of your own, the data center’s applies. ', 'Ohne eigenen Namen gilt der des Rechenzentrums. ')}
-              <button type="button" className="s-link" disabled={!!busy} onClick={() => void run('remove', () => api.put(path, { address: asking.address, name: null }), t('The name is removed.', 'Der Name ist entfernt.')).then(() => setAsking(null))}>{t('Remove mine', 'Eigenen entfernen')}</button>
+              {t('Without a custom name, the data center’s default applies. ', 'Ohne eigenen Namen gilt der des Rechenzentrums. ')}
+              <button type="button" className="s-link" disabled={!!busy} onClick={() => void run('remove', () => api.put(path, { address: asking.address, name: null }), t('The name has been removed.', 'Der Name ist entfernt.')).then(() => setAsking(null))}>{t('Remove custom name', 'Eigenen entfernen')}</button>
             </p>
           )}
         </Ask>

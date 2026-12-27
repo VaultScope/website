@@ -150,7 +150,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
             <Menu
               label={t('More', 'Mehr')}
               items={[
-                !!address && { label: t('Copy the address', 'Adresse kopieren'), icon: Copy, onClick: copy },
+                !!address && { label: t('Copy address', 'Adresse kopieren'), icon: Copy, onClick: copy },
                 { label: t('Ask support', 'Support fragen'), icon: LifeBuoy, href: support },
                 can.has('kill') && !still && 'line',
                 can.has('kill') && !still && { label: t('Force restart', 'Neustart erzwingen'), icon: Zap, danger: true, onClick: () => setAsking('kill') },
@@ -207,7 +207,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
                 <Console id={s.id} name={name} live={state === 'running' && !working} />
               ) : (
                 <None title={t('The console is not available right now', 'Die Konsole ist gerade nicht verfügbar')} act={<Btn soft href={support}>{t('Ask support', 'Support fragen')}</Btn>}>
-                  {t('The data center doesn’t answer. Your server is not affected.', 'Das Rechenzentrum antwortet nicht. Ihr Server ist davon nicht betroffen.')}
+                  {t('The data center isn’t responding. Your server is not affected.', 'Das Rechenzentrum antwortet nicht. Ihr Server ist davon nicht betroffen.')}
                 </None>
               )
             ) : tab === 'snapshots' ? (
@@ -229,7 +229,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
                     <Panel title="Details">
                       <Defs>
                         <Def label={t('Plan', 'Tarif')}>{planText}</Def>
-                        {server?.system && <Def label={t('System', 'Betriebssystem')}>{server.system}</Def>}
+                        {server?.system && <Def label={t('Operating system', 'Betriebssystem')}>{server.system}</Def>}
                         {place && <Def label={t('Location', 'Standort')}>{place}</Def>}
                         <Def label={s.cancel_at_period_end ? t('Ends', 'Endet') : t('Next payment', 'Nächste Zahlung')}>{day(s.next_due)}</Def>
                         <IdDef id={s.id} />
@@ -255,8 +255,8 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
         </ConfirmModal>
       )}
       {asking === 'kill' && (
-        <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void run('kill')} title={t(`Force ${name} to restart?`, `Neustart von ${name} erzwingen?`)} confirmLabel={t('Force restart', 'Neustart erzwingen')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy}>
-          {t('The power is cut and comes back at once. What was not saved yet is lost. Only do this if a normal restart doesn’t work.', 'Der Strom wird kurz unterbrochen. Was noch nicht gespeichert war, geht verloren. Nutzen Sie das nur, wenn ein normaler Neustart nicht klappt.')}
+        <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void run('kill')} title={t(`Force restart ${name}?`, `Neustart von ${name} erzwingen?`)} confirmLabel={t('Force restart', 'Neustart erzwingen')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy}>
+          {t('Power is cut and restored immediately. Any unsaved data will be lost. Only do this if a normal restart doesn’t work.', 'Der Strom wird kurz unterbrochen. Was noch nicht gespeichert war, geht verloren. Nutzen Sie das nur, wenn ein normaler Neustart nicht klappt.')}
         </ConfirmModal>
       )}
     </Page>
@@ -288,50 +288,50 @@ function Notes({ service: s, name, server, vps, working }: { service: Service; n
         s.order_state === 'action_required' && !isOver(s) && {
           id: 'answer',
           warn: true,
-          title: t('We need an answer from you', 'Wir brauchen eine Antwort von Ihnen'),
-          text: s.order_state_note || t('Please write to support, so that we can go on with your server.', 'Bitte schreiben Sie dem Support, damit wir mit Ihrem Server weitermachen können.'),
-          act: <Btn small href={support}>{t('Write to support', 'Support schreiben')}</Btn>,
+          title: t('We need a response from you', 'Wir brauchen eine Antwort von Ihnen'),
+          text: s.order_state_note || t('Please contact support so we can proceed with your server.', 'Bitte schreiben Sie dem Support, damit wir mit Ihrem Server weitermachen können.'),
+          act: <Btn small href={support}>{t('Contact support', 'Support kontaktieren')}</Btn>,
         },
         server?.unavailable === 'unreachable' && {
           id: 'unreachable',
-          title: t('The data center doesn’t answer right now', 'Das Rechenzentrum antwortet gerade nicht'),
-          text: t('Your server is not affected. As soon as it answers, you can do everything here again.', 'Ihr Server ist davon nicht betroffen. Sobald es antwortet, können Sie hier wieder alles bedienen.'),
+          title: t('The data center isn’t responding right now', 'Das Rechenzentrum antwortet gerade nicht'),
+          text: t('Your server is not affected. As soon as it responds, you can manage everything here again.', 'Ihr Server ist davon nicht betroffen. Sobald es antwortet, können Sie hier wieder alles bedienen.'),
         },
         vps && server?.unavailable === 'not_connected' && {
           id: 'apart',
-          title: t('This server is not connected with the dashboard yet', 'Dieser Server ist noch nicht mit dem Dashboard verbunden'),
-          text: t('It works normally. If you want to restart or reinstall it, write to support.', 'Er funktioniert normal. Wenn Sie ihn neu starten oder neu installieren möchten, schreiben Sie dem Support.'),
-          act: <Btn small soft href={support}>{t('Write to support', 'Support schreiben')}</Btn>,
+          title: t('This server is not connected to the dashboard yet', 'Dieser Server ist noch nicht mit dem Dashboard verbunden'),
+          text: t('It works normally. If you want to restart or reinstall it, contact support.', 'Er funktioniert normal. Wenn Sie ihn neu starten oder neu installieren möchten, schreiben Sie dem Support.'),
+          act: <Btn small soft href={support}>{t('Contact support', 'Support kontaktieren')}</Btn>,
         },
         !!failure && !working && {
           id: 'failed',
           warn: true,
           title: failure === 'reinstall' ? t('The installation failed', 'Die Installation ist fehlgeschlagen') : failure === 'stop' ? t('The server could not be stopped', 'Der Server konnte nicht gestoppt werden') : failure === 'start' ? t('The server could not be started', 'Der Server konnte nicht gestartet werden') : t('The server could not be restarted', 'Der Server konnte nicht neu gestartet werden'),
-          text: t('Try again. If it doesn’t work then either, write to support.', 'Bitte versuchen Sie es noch einmal. Klappt es wieder nicht, schreiben Sie dem Support.'),
-          act: <Btn small soft href={support}>{t('Write to support', 'Support schreiben')}</Btn>,
+          text: t('Try again. If that doesn’t work either, contact support.', 'Bitte versuchen Sie es noch einmal. Klappt es wieder nicht, schreiben Sie dem Support.'),
+          act: <Btn small soft href={support}>{t('Contact support', 'Support kontaktieren')}</Btn>,
         },
         server?.task?.what === 'stop' && server.task.state === 'done' && server.state === 'running' && !working && {
           id: 'still-on',
           title: t('The server is still running', 'Der Server läuft noch'),
-          text: t('Its system did not react when it was asked to shut down. Sign in and shut it down from there, on Linux with “poweroff”.', 'Das System hat auf die Aufforderung zum Herunterfahren nicht reagiert. Melden Sie sich an und fahren Sie es von dort herunter, unter Linux mit „poweroff“.'),
+          text: t('The system did not respond to the shutdown request. Sign in and shut it down from there, on Linux with “poweroff”.', 'Das System hat auf die Aufforderung zum Herunterfahren nicht reagiert. Melden Sie sich an und fahren Sie es von dort herunter, unter Linux mit „poweroff“.'),
         },
         !!server?.rescue && {
           id: 'rescue',
           title: t('The rescue system is running', 'Das Rescue-System läuft'),
-          text: t('Your own system stands still. Its files are on the drive, which you can mount.', 'Ihr eigenes System steht still. Seine Dateien liegen auf dem Laufwerk, das Sie einbinden können.'),
+          text: t('Your own system is stopped. Its files are on the drive, which you can mount.', 'Ihr eigenes System steht still. Seine Dateien liegen auf dem Laufwerk, das Sie einbinden können.'),
           act: (
-            <Btn small soft disabled={busy || working} onClick={() => void act(() => api.delete(`${serverPath(s.id)}/rescue`), t(`${name} starts into its own system.`, `${name} startet in das eigene System.`))}>
+            <Btn small soft disabled={busy || working} onClick={() => void act(() => api.delete(`${serverPath(s.id)}/rescue`), t(`${name} is booting into its own system.`, `${name} startet in das eigene System.`))}>
               {t('Start my own system', 'Eigenes System starten')}
             </Btn>
           ),
         },
         !!server?.iso && {
           id: 'iso',
-          title: t('An ISO image is in the drive', 'Im Laufwerk liegt ein ISO-Image'),
-          text: t(`With the next restart the server starts from “${server.iso}”.`, `Beim nächsten Neustart startet der Server von „${server.iso}“.`),
+          title: t('An ISO image is mounted', 'Im Laufwerk liegt ein ISO-Image'),
+          text: t(`On the next restart, the server will boot from “${server.iso}”.`, `Beim nächsten Neustart startet der Server von „${server.iso}“.`),
           act: (
             <Btn small soft disabled={busy || working} onClick={() => void act(() => api.put(`${serverPath(s.id)}/iso`, { iso: null }), t('The drive is empty again.', 'Das Laufwerk ist wieder leer.'))}>
-              {t('Take it out', 'Auswerfen')}
+              {t('Unmount', 'Auswerfen')}
             </Btn>
           ),
         },
@@ -361,7 +361,7 @@ function Connect({ service: s, server, vps }: { service: Service; server?: Serve
         {main && !windows && <Def label="SSH" acts={<CopyIcon text={command} what={t('the command', 'Befehl')} />}><span className="d-code">{command}</span></Def>}
         {v4.map((a) => <Def key={a} label={windows ? t('Remote desktop', 'Remotedesktop') : 'IPv4'} acts={<CopyIcon text={a} what={t('the address', 'Adresse')} />}>{a}</Def>)}
         {v6.map((a) => <Def key={a} label={a.includes('/') ? t('IPv6 network', 'IPv6-Netz') : 'IPv6'} acts={<CopyIcon text={a} what={t('the address', 'Adresse')} />}>{a}</Def>)}
-        {!main && !v6.length && <Def label={t('Address', 'Adresse')}>{server ? t('We send it to you by email.', 'Sie erhalten sie per E-Mail.') : '…'}</Def>}
+        {!main && !v6.length && <Def label={t('Address', 'Adresse')}>{server ? t('We’ll send it to you by email.', 'Sie erhalten sie per E-Mail.') : '…'}</Def>}
         <Def label={t('User', 'Benutzer')} acts={<CopyIcon text={user} what={t('the user', 'Benutzer')} />}>{user}</Def>
         <SecretDef
           label={t('Password', 'Passwort')}
@@ -371,8 +371,8 @@ function Connect({ service: s, server, vps }: { service: Service; server?: Serve
             if (login?.password) return login.password;
             throw new Told(
               vps
-                ? t('No password is stored for this server. You sign in with your SSH key, or set a root password in the settings.', 'Für diesen Server ist kein Passwort gespeichert. Sie melden sich mit Ihrem SSH-Schlüssel an oder setzen in den Einstellungen ein Root-Passwort.')
-                : t('No password is stored for this server. It stands in the email with your login data; if you can’t find it, write to support.', 'Für diesen Server ist kein Passwort gespeichert. Es steht in der E-Mail mit Ihren Zugangsdaten. Falls Sie sie nicht finden, schreiben Sie dem Support.'),
+                ? t('No password is stored for this server. Sign in with your SSH key, or set a root password in settings.', 'Für diesen Server ist kein Passwort gespeichert. Sie melden sich mit Ihrem SSH-Schlüssel an oder setzen in den Einstellungen ein Root-Passwort.')
+                : t('No password is stored for this server. It is in the email with your login details; if you can’t find it, contact support.', 'Für diesen Server ist kein Passwort gespeichert. Es steht in der E-Mail mit Ihren Zugangsdaten. Falls Sie sie nicht finden, schreiben Sie dem Support.'),
             );
           }}
         />
@@ -393,7 +393,7 @@ function SettingUp({ service: s, loading, vps, plan }: { service: Service; loadi
       <div className="d-panels">
         <Panel
           title={t('Being set up', 'Wird eingerichtet')}
-          text={vps ? t('This usually takes a few minutes. The page shows it as soon as it is ready.', 'Das dauert meist nur wenige Minuten. Sobald alles bereit ist, erscheint es hier von selbst.') : t('Dedicated servers are usually ready within 7 business days after the payment. You get an email then.', 'Dedizierte Server sind in der Regel innerhalb von 7 Werktagen nach der Zahlung bereit. Sie erhalten dann eine E-Mail.')}
+          text={vps ? t('This usually takes a few minutes. It will appear here as soon as it’s ready.', 'Das dauert meist nur wenige Minuten. Sobald alles bereit ist, erscheint es hier von selbst.') : t('Dedicated servers are usually ready within 7 business days after payment. You’ll receive an email then.', 'Dedizierte Server sind in der Regel innerhalb von 7 Werktagen nach der Zahlung bereit. Sie erhalten dann eine E-Mail.')}
         >
           {!vps && (
             <ol className="d-steps" aria-label={t(`Step ${at + 1} of ${steps.length}`, `Schritt ${at + 1} von ${steps.length}`)}>

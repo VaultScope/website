@@ -25,7 +25,7 @@ export function Views<T extends string>({ tab, go, items, side, children }: { ta
   return (
     <>
       <div className="d-tools">
-        <Tabs<T> label={t('Parts of this service', 'Bereiche dieses Dienstes')} panel="view" value={tab} onChange={go} items={items} />
+        <Tabs<T> label={t('Sections of this service', 'Bereiche dieses Dienstes')} panel="view" value={tab} onChange={go} items={items} />
         {side}
       </div>
       <div id="view" role="tabpanel" aria-labelledby={`view-tab-${tab}`}>{children}</div>

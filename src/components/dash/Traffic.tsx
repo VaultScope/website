@@ -53,7 +53,7 @@ export function Traffic({ id }: { id: string }) {
     return cols >= 2 * DAYS && dayAt(col + 1) !== dayAt(col) || !all(d) ? null : [d.received_bytes / top, d.sent_bytes / top];
   });
 
-  if (!days) return <Panel title={title}>{error ? <LoadError one what={t('the traffic', 'der Traffic')} onRetry={reload} /> : <Wait rows={1} height={150} what={t('Loading the traffic', 'Der Traffic wird geladen')} />}</Panel>;
+  if (!days) return <Panel title={title}>{error ? <LoadError one what={t('the traffic', 'der Traffic')} onRetry={reload} /> : <Wait rows={1} height={150} what={t('Loading traffic', 'Der Traffic wird geladen')} />}</Panel>;
 
   const of = chosen === null ? undefined : days[chosen];
   const received = of?.received_bytes ?? days.reduce((sum, d) => sum + d.received_bytes, 0);
@@ -97,7 +97,7 @@ export function Traffic({ id }: { id: string }) {
           </p>
           <div className="d-chart">
             <span className="d-top">{bytes(top)}</span>
-            <div ref={ref} className="d-plot" tabIndex={0} role="img" aria-label={t(`Traffic of the last ${DAYS} days: ${bytes(received)} received, ${bytes(sent)} sent`, `Traffic der letzten ${DAYS} Tage: ${bytes(received)} empfangen, ${bytes(sent)} gesendet`)} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setChosen(null)} onKeyDown={key} onBlur={() => setChosen(null)}>
+            <div ref={ref} className="d-plot" tabIndex={0} role="img" aria-label={t(`Traffic over the last ${DAYS} days: ${bytes(received)} received, ${bytes(sent)} sent`, `Traffic der letzten ${DAYS} Tage: ${bytes(received)} empfangen, ${bytes(sent)} gesendet`)} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setChosen(null)} onKeyDown={key} onBlur={() => setChosen(null)}>
               <Pixels grid={grid} columns={columns} chosen={chosen === null ? undefined : Math.floor((chosen * cols) / DAYS)} />
             </div>
             <div className="d-hours" aria-hidden="true">

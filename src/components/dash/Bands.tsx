@@ -40,8 +40,8 @@ export function lifeOf(s: Service, name: string, settings = t(' in the settings'
   } else if (s.status === 'suspended') {
     bands.push(
       s.waits_for_payment
-        ? { id: 'paused', warn: true, title: t('Paused because of an unpaid invoice', 'Wegen einer offenen Rechnung pausiert'), text: t('It starts again once the invoice is paid. Your data is still there.', 'Sobald die Rechnung bezahlt ist, läuft der Dienst wieder. Ihre Daten sind noch da.'), act: <Btn small href="/dashboard/billing">{t('Pay now', 'Jetzt bezahlen')}</Btn> }
-        : { id: 'paused', warn: true, title: t('Paused by our team', 'Von unserem Team pausiert'), text: t('Please write to support to find out why, and how it goes on.', 'Bitte schreiben Sie dem Support, um den Grund und das weitere Vorgehen zu erfahren.'), act: <Btn small soft href={`/dashboard/support/new?service=${s.id}`}>{t('Write to support', 'Support schreiben')}</Btn> },
+        ? { id: 'paused', warn: true, title: t('Paused because of an unpaid invoice', 'Wegen einer offenen Rechnung pausiert'), text: t('It will start again once the invoice is paid. Your data is still there.', 'Sobald die Rechnung bezahlt ist, läuft der Dienst wieder. Ihre Daten sind noch da.'), act: <Btn small href="/dashboard/billing">{t('Pay now', 'Jetzt bezahlen')}</Btn> }
+        : { id: 'paused', warn: true, title: t('Paused by our team', 'Von unserem Team pausiert'), text: t('Please write to support to find out why and how to proceed.', 'Bitte schreiben Sie dem Support, um den Grund und das weitere Vorgehen zu erfahren.'), act: <Btn small soft href={`/dashboard/support/new?service=${s.id}`}>{t('Contact support', 'Support kontaktieren')}</Btn> },
     );
   }
   if (s.cancel_at_period_end && !isOver(s)) {

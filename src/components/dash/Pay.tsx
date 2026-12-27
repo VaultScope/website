@@ -141,7 +141,7 @@ function Form({ clientSecret, purchase, label, consents = [], onDone, children }
       {error && (
         <p role="alert" className="s-wrong !mx-0">
           {error}
-          {paid && t(` Your payment ${payment} has arrived. If trying again doesn't help, send this number to support.`, ` Ihre Zahlung ${payment} ist eingegangen. Falls ein neuer Versuch nicht hilft, schicken Sie diese Nummer bitte an den Support.`)}
+          {paid && t(` Your payment ${payment} has been received. If trying again doesn’t help, send this number to support.`, ` Ihre Zahlung ${payment} ist eingegangen. Falls ein neuer Versuch nicht hilft, schicken Sie diese Nummer bitte an den Support.`)}
         </p>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">

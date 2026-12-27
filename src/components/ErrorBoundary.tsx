@@ -66,7 +66,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <section className="s-plain" role="alert">
           <div className="vs-container">
             <h1 className="s-h1">{t('This page could not be shown', 'Diese Seite konnte nicht angezeigt werden')}</h1>
-            <p className="s-lead">{t('This usually happens right after an update. Loading the page again helps.', 'Das passiert meist direkt nach einer Aktualisierung. Meist hilft es, die Seite neu zu laden.')}</p>
+            <p className="s-lead">{t('This usually happens right after an update. Reloading the page should fix it.', 'Das passiert meist direkt nach einer Aktualisierung. In der Regel hilft es, die Seite neu zu laden.')}</p>
             {this.state.error?.message && <p className="s-note mt-3 break-words">{this.state.error.message}</p>}
             <div className="s-btns">
               <Btn onClick={this.handleReload}>{t('Reload the page', 'Seite neu laden')}</Btn>

@@ -131,7 +131,7 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
   }
   if (!loading && !mine.length && !now) {
     return (
-      <Page title={t('No services yet', 'Noch keine Dienste')} text={t('What do you want to run? You can cancel everything to the end of each period.', 'Was möchten Sie betreiben? Alles ist zum Ende jedes Zeitraums kündbar.')}>
+      <Page title={t('No services yet', 'Noch keine Dienste')} text={t('What do you want to run? Everything can be cancelled at the end of each period.', 'Was möchten Sie betreiben? Alles ist zum Ende jedes Zeitraums kündbar.')}>
         <StartChoices />
         <AccountSteps className="mt-2.5" />
         {dialogs}
@@ -169,7 +169,7 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
           {/* On a wide screen the navigation has these. */}
           <Tabs
             className="d-types"
-            label={t('Kind of service', 'Art des Dienstes')}
+            label={t('Service type', 'Art des Dienstes')}
             value={type ?? 'all'}
             onChange={(kind) => navigate(localePath(KINDS.find((k) => k.kind === kind)?.path ?? '/dashboard'), { replace: true })}
             items={[
@@ -294,7 +294,7 @@ function Cpu({ glance }: { glance?: Glance }) {
   const cpu = load(glance);
   if (!cpu) return <>–</>;
   return (
-    <span className="flex items-center gap-3" title={t(`${percent(cpu.last, 1)} of the CPU of its plan in the last hour`, `${percent(cpu.last, 1)} der CPU des Tarifs in der letzten Stunde`)}>
+    <span className="flex items-center gap-3" title={t(`${percent(cpu.last, 1)} of the plan’s CPU in the last hour`, `${percent(cpu.last, 1)} der CPU des Tarifs in der letzten Stunde`)}>
       <Spark values={cpu.values} max={25} />
       <span className="tabular-nums whitespace-nowrap">{percent(cpu.last)}</span>
     </span>
@@ -305,16 +305,16 @@ export const POWER_SAID: Record<Power, (name: string) => string> = {
   start: (name) => t(`${name} is starting.`, `${name} startet.`),
   stop: (name) => t(`${name} is stopping.`, `${name} wird gestoppt.`),
   restart: (name) => t(`${name} is restarting.`, `${name} startet neu.`),
-  kill: (name) => t(`${name} was stopped at once.`, `${name} wurde sofort gestoppt.`),
+  kill: (name) => t(`${name} was stopped immediately.`, `${name} wurde sofort gestoppt.`),
 };
 
 /** What stopping means, before it happens. */
 export const stopText = (kind: ServiceKind) =>
   kind === 'game'
-    ? t('Players on it will be disconnected. You keep paying for it, and all data stays.', 'Wer gerade spielt, wird getrennt. Der Server kostet weiter, und alle Daten bleiben erhalten.')
+    ? t('Connected players will be disconnected. You’ll keep paying for it, and all data will be kept.', 'Wer gerade spielt, wird getrennt. Der Server kostet weiter, und alle Daten bleiben erhalten.')
     : kind === 'vps' || kind === 'dedicated'
-      ? t('Its system shuts down, and nothing on it can be reached until you start it again. You keep paying for it, and all data stays.', 'Das System fährt herunter, und bis zum nächsten Start ist nichts darauf erreichbar. Der Server kostet weiter, und alle Daten bleiben erhalten.')
-      : t('It can’t be reached until you start it again. You keep paying for it, and all data stays.', 'Die App ist erst wieder erreichbar, wenn Sie sie starten. Sie kostet weiter, und alle Daten bleiben erhalten.');
+      ? t('The system will shut down, and nothing on it will be reachable until you start it again. You’ll keep paying for it, and all data will be kept.', 'Das System fährt herunter, und bis zum nächsten Start ist nichts darauf erreichbar. Der Server kostet weiter, und alle Daten bleiben erhalten.')
+      : t('It won’t be reachable until you start it again. You’ll keep paying for it, and all data will be kept.', 'Die App ist erst wieder erreichbar, wenn Sie sie starten. Sie kostet weiter, und alle Daten bleiben erhalten.');
 
 function Actions({ line: l }: { line: Line }) {
   const { success, error: failed } = useToast();
@@ -335,8 +335,8 @@ function Actions({ line: l }: { line: Line }) {
   const powered = l.s.status === 'running' && !l.s.ocd_target_node_id && (l.kind === 'ocd' || l.kind === 'game' || (l.kind === 'vps' && !!l.glance));
   const off = l.glance?.running === false;
   const items = [
-    l.web && !!l.address && { label: t('Open in the browser', 'Im Browser öffnen'), icon: ExternalLink, href: `https://${l.address}` },
-    !!l.address && { label: t('Copy the address', 'Adresse kopieren'), icon: Copy, onClick: () => void navigator.clipboard?.writeText(l.address).then(() => success(t('Address copied.', 'Adresse kopiert.')), () => failed(t('The address could not be copied.', 'Die Adresse konnte nicht kopiert werden.'))) },
+    l.web && !!l.address && { label: t('Open in browser', 'Im Browser öffnen'), icon: ExternalLink, href: `https://${l.address}` },
+    !!l.address && { label: t('Copy address', 'Adresse kopieren'), icon: Copy, onClick: () => void navigator.clipboard?.writeText(l.address).then(() => success(t('Address copied.', 'Adresse kopiert.')), () => failed(t('The address could not be copied.', 'Die Adresse konnte nicht kopiert werden.'))) },
     powered && 'line' as const,
     powered && off && { label: t('Start', 'Starten'), icon: Play, onClick: () => void run('start') },
     powered && !off && { label: t('Restart', 'Neu starten'), icon: RotateCw, onClick: () => void run('restart') },
@@ -380,7 +380,7 @@ function Notices() {
       {waiting.slice(0, 2).map((ticket) => (
         <div key={ticket.id} className="s-band">
           <div>
-            <h2>{t('Support has answered', 'Der Support hat geantwortet')}</h2>
+            <h2>{t('Support has replied', 'Der Support hat geantwortet')}</h2>
             <p>{ticket.subject}</p>
           </div>
           <div className="s-btns"><Btn small soft href={`/dashboard/support/${ticket.id}`}>{t('Read', 'Lesen')}</Btn></div>
@@ -418,7 +418,7 @@ function Next({ services }: { services: Service[] }) {
           <p className="s-dim">{t('Nothing is due.', 'Es steht nichts an.')}</p>
         )}
       </Panel>
-      <Panel title="Support" side={<Btn small soft href="/dashboard/support">{open.length ? t('All tickets', 'Alle Tickets') : t('Ask something', 'Frage stellen')}</Btn>}>
+      <Panel title="Support" side={<Btn small soft href="/dashboard/support">{open.length ? t('All tickets', 'Alle Tickets') : t('Ask a question', 'Frage stellen')}</Btn>}>
         {open.length ? (
           <ul className="d-lines">
             {open.slice(0, 4).map((ticket) => (

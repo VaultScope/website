@@ -63,8 +63,8 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
     run(async () => {
       const res = await api.post<{ affected_instances?: number; total_instances?: number }>(`/storefront/ocd/groups/${g.id}/action`, { action });
       const [done, all] = [Number(res?.affected_instances ?? 0), Number(res?.total_instances ?? 0)];
-      if (done < all) throw new Told(t(`That worked for ${done} of ${count(all, 'app')}. The others are paused or did not answer.`, `Das hat bei ${done} von ${all} Apps geklappt. Die anderen sind pausiert oder haben nicht geantwortet.`));
-      return all === 1 ? t('One moment, the app is on it.', 'Einen Moment, die App führt es aus.') : POWER[action](count(all, 'app', t('apps', 'Apps')));
+      if (done < all) throw new Told(t(`That worked for ${done} of ${count(all, 'app')}. The others are paused or did not respond.`, `Das hat bei ${done} von ${all} Apps geklappt. Die anderen sind pausiert oder haben nicht geantwortet.`));
+      return all === 1 ? t('One moment, the app is processing that.', 'Einen Moment, die App verarbeitet das gerade.') : POWER[action](count(all, 'app', t('apps', 'Apps')));
     });
 
   const save = (e: FormEvent) => {
@@ -100,7 +100,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
           </>
         }
       >
-        <p>{t('Its apps keep running. They just don’t belong together any more.', 'Die Apps laufen weiter. Sie gehören nur nicht mehr zusammen.')}</p>
+        <p>{t('The apps will keep running. They are just no longer grouped together.', 'Die Apps laufen weiter. Sie gehören nur nicht mehr zusammen.')}</p>
       </Modal>
     );
   }
@@ -126,7 +126,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
       onClose={onClose}
       busy={busy}
       title={t('Groups', 'Gruppen')}
-      description={t('Start, stop or restart apps that belong together with one click. In an export they share one network.', 'Apps, die zusammengehören, mit einem Klick starten, stoppen oder neu starten. Im Export teilen sie sich ein Netzwerk.')}
+      description={t('Start, stop or restart related apps with one click. When exported, they share a network.', 'Apps, die zusammengehören, mit einem Klick starten, stoppen oder neu starten. Im Export teilen sie sich ein Netzwerk.')}
       footer={groups.length ? <Btn onClick={() => setForm({ name: '', apps: [] })}>{t('New group', 'Neue Gruppe')}</Btn> : undefined}
     >
       {error && !data ? (
@@ -143,7 +143,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
               <li key={g.id}>
                 <div>
                   <h3 className="s-h3">{g.name}</h3>
-                  <small>{inside.length ? inside.map((a) => describe(a).name).join(', ') : t('No apps in it yet', 'Noch keine Apps darin')}</small>
+                  <small>{inside.length ? inside.map((a) => describe(a).name).join(', ') : t('No apps in this group yet', 'Noch keine Apps darin')}</small>
                 </div>
                 <Menu
                   label={t(`Actions for ${g.name}`, `Aktionen für ${g.name}`)}
@@ -200,8 +200,8 @@ function Export({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
       title={t('Export as Docker Compose', 'Als Docker Compose exportieren')}
       description={
         bundle
-          ? t('Put the files on your server and run restore.sh there.', 'Legen Sie die Dateien auf Ihren Server und führen Sie dort restore.sh aus.')
-          : t('Files to run your apps on a server of your own. Here they keep running until you cancel them.', 'Dateien, mit denen Ihre Apps auf einem eigenen Server laufen. Hier laufen sie weiter, bis Sie sie kündigen.')
+          ? t('Copy the files to your server and run restore.sh there.', 'Kopieren Sie die Dateien auf Ihren Server und führen Sie dort restore.sh aus.')
+          : t('Files to run your apps on your own server. They will keep running here until you cancel them.', 'Dateien, mit denen Ihre Apps auf einem eigenen Server laufen. Hier laufen sie weiter, bis Sie sie kündigen.')
       }
       footer={
         bundle ? (
@@ -221,7 +221,7 @@ function Export({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
           <Switch
             checked={volumes}
             onChange={setVolumes}
-            label={t('Steps for the data', 'Schritte für die Daten')}
+            label={t('Data restore steps', 'Schritte zur Datenwiederherstellung')}
             text={t('The files don’t contain your data. With this on, restore.sh unpacks archives (.tar.zst) that you put into ./volumes.', 'Ihre Daten sind in den Dateien nicht enthalten. Ist das hier eingeschaltet, entpackt restore.sh Archive (.tar.zst), die Sie in ./volumes ablegen.')}
           />
         </div>

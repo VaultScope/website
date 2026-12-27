@@ -325,7 +325,7 @@ export function problem(error: unknown, fallback?: string): string {
   const lead = fallback ?? t('That did not work. Please try again.', 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.');
   if (OFFLINE.test(said)) return t('VaultScope can’t be reached right now. Check your connection, and try again.', 'VaultScope ist gerade nicht erreichbar. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.');
   if (/^unauthorized$/i.test(said)) return t('You are signed out. Please sign in again.', 'Sie sind abgemeldet. Bitte melden Sie sich neu an.');
-  if (errorStatus(error) === 429 && EMPTY.test(said)) return t('That was a bit too fast. Wait a minute, then try again.', 'Das waren zu viele Anfragen. Bitte warten Sie eine Minute und versuchen Sie es dann noch einmal.');
+  if (errorStatus(error) === 429 && EMPTY.test(said)) return t('Too many requests. Wait a minute, then try again.', 'Das waren zu viele Anfragen. Bitte warten Sie eine Minute und versuchen Sie es dann noch einmal.');
   if (/^forbidden$/i.test(said)) return t('Your account is not allowed to do that.', 'Das ist mit Ihrem Konto nicht möglich.');
   if (EMPTY.test(said)) return lead;
 

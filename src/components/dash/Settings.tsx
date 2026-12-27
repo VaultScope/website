@@ -67,7 +67,7 @@ export function problemsOf(fields: SettingField[], values: Values, known?: Set<s
   for (const f of fields) {
     const value = (values[f.key] ?? '').trim();
     if (!value) {
-      if (f.required && f.type !== 'checkbox' && !known?.has(f.key)) wrong[f.key] = t('This is needed.', 'Bitte ausfüllen.');
+      if (f.required && f.type !== 'checkbox' && !known?.has(f.key)) wrong[f.key] = t('This field is required.', 'Bitte ausfüllen.');
       continue;
     }
     if (f.type !== 'number') continue;
@@ -80,7 +80,7 @@ export function problemsOf(fields: SettingField[], values: Values, known?: Set<s
           ? t(`Enter a number from ${min} to ${max}.`, `Bitte geben Sie eine Zahl von ${min} bis ${max} ein.`)
           : f.min !== undefined
             ? t(`Enter at least ${min}.`, `Mindestens ${min}.`)
-            : t(`Enter ${max} at most.`, `Höchstens ${max}.`);
+            : t(`Enter at most ${max}.`, `Höchstens ${max}.`);
     }
   }
   return wrong;
@@ -143,7 +143,7 @@ export function Setting({ field: f, value, onChange, wrong, known }: SettingProp
   const [open, setOpen] = useState(false);
   const label = labelOf(f);
   // What happens when a secret stays empty differs from app to app, so its form has to say it.
-  const help = wrong ?? (f.secret && known ? t('It is set. Enter a new one to change it.', 'Ist gesetzt. Zum Ändern einen neuen Wert eingeben.') : helpOf(f) || undefined);
+  const help = wrong ?? (f.secret && known ? t('Currently set. Enter a new value to change it.', 'Ist gesetzt. Zum Ändern einen neuen Wert eingeben.') : helpOf(f) || undefined);
   const about = help ? `${id}-help` : undefined;
   const note = help && <p id={about} className={wrong ? 's-wrong' : 'd-help'} role={wrong ? 'alert' : undefined}>{help}</p>;
 

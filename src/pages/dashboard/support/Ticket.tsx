@@ -108,7 +108,7 @@ function Messages({ list }: { list: Message[] }) {
         const more = goesOn(list[i - 1], m);
         const pictures = (m.attachments ?? []).flatMap((a) => {
           const url = pictureUrl(a.url);
-          return url ? [{ url, name: a.filename || t('Picture', 'Bild') }] : [];
+          return url ? [{ url, name: a.filename || t('Image', 'Bild') }] : [];
         });
         return (
           <div key={m.id}>
@@ -177,9 +177,9 @@ function Answer({ id, closed }: { id: string; closed: boolean }) {
   const wrong = error || pictures.wrong;
   return (
     <div className="d-answer">
-      {closed && <p className="s-dim">{t('This ticket is closed. An answer opens it again.', 'Dieses Ticket ist geschlossen. Eine Antwort öffnet es wieder.')}</p>}
+      {closed && <p className="s-dim">{t('This ticket is closed. Replying will reopen it.', 'Dieses Ticket ist geschlossen. Eine Antwort öffnet es wieder.')}</p>}
       {wrong && <p id="answer-wrong" role="alert" className="s-wrong">{wrong}</p>}
-      <Write id="answer" label={t('Your answer', 'Ihre Antwort')} rows={2} value={text} onChange={(value) => { setText(value); setError(''); }} pictures={pictures} busy={busy} invalid={!!error} describedBy={wrong ? 'answer-wrong' : undefined} onSend={send}>
+      <Write id="answer" label={t('Your reply', 'Ihre Antwort')} rows={2} value={text} onChange={(value) => { setText(value); setError(''); }} pictures={pictures} busy={busy} invalid={!!error} describedBy={wrong ? 'answer-wrong' : undefined} onSend={send}>
         {size > MOST_TEXT * 0.9 && <small className={size > MOST_TEXT ? 's-wrong' : 's-dim'}>{num(size)} / {num(MOST_TEXT)}</small>}
         <Btn small onClick={send} disabled={busy || (!text.trim() && !pictures.shots.length)}>{busy ? t('Sending…', 'Wird gesendet …') : t('Send', 'Senden')}</Btn>
       </Write>

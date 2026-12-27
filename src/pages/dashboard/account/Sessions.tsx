@@ -42,9 +42,9 @@ const place = (s: Session) => [s.ip, s.country && country(s.country)].filter(Boo
 
 function since(s: Session): string {
   const on = day(s.created_at);
-  if (s.method === 'support') return t(`Our team opened your account on ${on}.`, `Unser Team hat Ihr Konto am ${on} geöffnet.`);
+  if (s.method === 'support') return t(`Our team accessed your account on ${on}.`, `Unser Team hat am ${on} auf Ihr Konto zugegriffen.`);
   if (s.method === 'passkey') return t(`Signed in with a passkey on ${on}`, `Mit einem Passkey angemeldet am ${on}`);
-  if (s.method === 'password') return t(`Signed in with the password on ${on}`, `Mit dem Passwort angemeldet am ${on}`);
+  if (s.method === 'password') return t(`Signed in with your password on ${on}`, `Mit dem Passwort angemeldet am ${on}`);
   return t(`Signed in on ${on}`, `Angemeldet am ${on}`);
 }
 
@@ -63,9 +63,9 @@ export function Sessions() {
     try {
       await api.delete(ending === 'others' ? SESSIONS : `${SESSIONS}/${ending.id}`);
       put<Session[]>(SESSIONS, (known) => known.filter((s) => (ending === 'others' ? s.current : s.id !== ending.id)));
-      success(ending === 'others' ? t('All other devices are signed out.', 'Alle anderen Geräte sind abgemeldet.') : t('That device is signed out.', 'Das Gerät ist abgemeldet.'));
+      success(ending === 'others' ? t('All other devices have been signed out.', 'Alle anderen Geräte sind abgemeldet.') : t('That device has been signed out.', 'Das Gerät ist abgemeldet.'));
     } catch (e) {
-      failed(problem(e, t('Signing out there didn’t work.', 'Das Abmelden hat nicht funktioniert.')));
+      failed(problem(e, t('That device could not be signed out.', 'Das Abmelden hat nicht funktioniert.')));
       reload();
     } finally {
       setBusy(false);
@@ -114,7 +114,7 @@ export function Sessions() {
       >
         {ending === 'others'
           ? t('You stay signed in here. API keys and connected apps keep their access.', 'Hier bleiben Sie angemeldet. API-Schlüssel und verbundene Apps behalten ihren Zugriff.')
-          : t('Whoever uses that device has to sign in again.', 'Wer dieses Gerät benutzt, muss sich dort neu anmelden.')}
+          : t('Anyone using that device will have to sign in again.', 'Wer dieses Gerät benutzt, muss sich dort neu anmelden.')}
       </ConfirmModal>
     </Panel>
   );

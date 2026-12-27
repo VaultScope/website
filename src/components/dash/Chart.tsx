@@ -135,4 +135,4 @@ export function roundTop(highest: number, least: number, base: 10 | 1024 = 10): 
 }
 
 /** What stands in place of a chart that has nothing to show yet. */
-export const NoData = () => <p className="d-chart d-empty">{t('The first measurements show up here in a few minutes.', 'Die ersten Messwerte erscheinen hier in wenigen Minuten.')}</p>;
+export const NoData = () => <p className="d-chart d-empty">{t('The first metrics will appear here in a few minutes.', 'Die ersten Messwerte erscheinen hier in wenigen Minuten.')}</p>;

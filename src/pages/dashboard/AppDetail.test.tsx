@@ -45,7 +45,7 @@ describe('AppDetail', () => {
   it('opens the OCD panel at its sign-in, never at a script address', async () => {
     answers['/storefront/ocd/instances/a1/pelican'] = { panel_url: 'javascript:alert(1)' };
     show();
-    const link = await menu('View in OCD');
+    const link = await menu('Open in OCD panel');
     expect(link.getAttribute('href')).toBe('https://ocd.vaultscope.de/auth/oauth/redirect/authentik');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });

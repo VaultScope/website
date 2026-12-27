@@ -24,7 +24,7 @@ export function Notifications() {
   const change = (n: Notice) => setHidden(n, !n.hidden).catch((e) => failed(problem(e, t('That could not be saved.', 'Das konnte nicht gespeichert werden.'))));
 
   return (
-    <Page title={t('Notifications', 'Mitteilungen')} text={t('News and maintenance that concern your account.', 'Neuigkeiten und Wartungen, die Ihr Konto betreffen.')}>
+    <Page title={t('Notifications', 'Mitteilungen')} text={t('News and maintenance affecting your account.', 'Neuigkeiten und Wartungen, die Ihr Konto betreffen.')}>
       {loading ? (
         <Wait rows={3} height={72} what={t('Loading your notifications', 'Ihre Mitteilungen werden geladen')} />
       ) : error && !data ? (
@@ -37,7 +37,7 @@ export function Notifications() {
             <div className="d-notices">
               {current.map((n) => (
                 <NoticeBox key={n.id} notice={n} meta={when(n)}>
-                  {!support && <button type="button" className="d-never" onClick={() => change(n)}>{n.hidden ? t('Show above every page', 'Über jeder Seite anzeigen') : t('Only show here', 'Nur hier anzeigen')}</button>}
+                  {!support && <button type="button" className="d-never" onClick={() => change(n)}>{n.hidden ? t('Show at the top of every page', 'Über jeder Seite anzeigen') : t('Only show here', 'Nur hier anzeigen')}</button>}
                 </NoticeBox>
               ))}
             </div>

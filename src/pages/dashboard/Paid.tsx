@@ -54,14 +54,14 @@ export function Paid() {
   }
   if (!purchase) {
     return (
-      <Page title={t('Payment received', 'Zahlung eingegangen')} text={t(`What you paid for shows up in a few minutes. If it doesn’t, send the number ${payment} to support.`, `Was Sie bezahlt haben, erscheint in wenigen Minuten. Falls nicht, schicken Sie die Nummer ${payment} an den Support.`)}>
+      <Page title={t('Payment received', 'Zahlung eingegangen')} text={t(`What you paid for will appear in a few minutes. If it doesn’t, send the number ${payment} to support.`, `Was Sie bezahlt haben, erscheint in wenigen Minuten. Falls nicht, schicken Sie die Nummer ${payment} an den Support.`)}>
         <div className="s-btns">{services}{support}</div>
       </Page>
     );
   }
   if (error) {
     return (
-      <Page title={t('Paid, but not finished yet', 'Bezahlt, aber noch nicht abgeschlossen')} text={<>{error} {t(`Your payment ${payment} has arrived. If trying again doesn’t help, send this number to support.`, `Ihre Zahlung ${payment} ist eingegangen. Falls ein neuer Versuch nicht hilft, schicken Sie diese Nummer bitte an den Support.`)}</>}>
+      <Page title={t('Paid, but not completed yet', 'Bezahlt, aber noch nicht abgeschlossen')} text={<>{error} {t(`Your payment ${payment} has been received. If retrying doesn’t help, send this number to support.`, `Ihre Zahlung ${payment} ist eingegangen. Falls ein neuer Versuch nicht hilft, schicken Sie diese Nummer bitte an den Support.`)}</>}>
         <div className="s-btns"><Btn onClick={() => void finish()}>{again}</Btn>{support}</div>
       </Page>
     );

@@ -24,7 +24,7 @@ export function Plan({ service: s, name, plan, onCancelled }: { service: Service
     setBusy(true);
     try {
       await keepService(s.id);
-      success(t(`${name} stays.`, `${name} bleibt bestehen.`));
+      success(t(`${name} will remain active.`, `${name} bleibt bestehen.`));
     } catch (e) {
       failed(problem(e, t('The cancellation could not be undone.', 'Die Kündigung konnte nicht zurückgenommen werden.')));
     } finally {

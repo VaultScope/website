@@ -26,29 +26,29 @@ export function Connect({ open, onClose }: { open: boolean; onClose: () => void 
     claude: signIn
       ? [
           [t('Enter this in a terminal:', 'Geben Sie das in einem Terminal ein:'), `claude mcp add --transport http vaultscope ${MCP_URL}`],
-          [t('Then sign in. Your browser opens this site.', 'Melden Sie sich dann an. Ihr Browser öffnet diese Seite.'), 'claude mcp login vaultscope'],
+          [t('Then sign in. Your browser will open this site.', 'Melden Sie sich dann an. Ihr Browser öffnet diese Seite.'), 'claude mcp login vaultscope'],
         ]
-      : [[t('Enter this in a terminal, with your key in it:', 'Geben Sie das mit Ihrem Schlüssel in einem Terminal ein:'), `claude mcp add --transport http vaultscope ${MCP_URL} --header "Authorization: Bearer ${t('YOUR_KEY', 'IHR_SCHLÜSSEL')}"`]],
+      : [[t('Enter this in a terminal with your key:', 'Geben Sie das mit Ihrem Schlüssel in einem Terminal ein:'), `claude mcp add --transport http vaultscope ${MCP_URL} --header "Authorization: Bearer ${t('YOUR_KEY', 'IHR_SCHLÜSSEL')}"`]],
     codex: signIn
       ? [
           [t('Enter this in a terminal:', 'Geben Sie das in einem Terminal ein:'), `codex mcp add vaultscope --url ${MCP_URL}`],
-          [t('Then sign in. Your browser opens this site.', 'Melden Sie sich dann an. Ihr Browser öffnet diese Seite.'), 'codex mcp login vaultscope'],
+          [t('Then sign in. Your browser will open this site.', 'Melden Sie sich dann an. Ihr Browser öffnet diese Seite.'), 'codex mcp login vaultscope'],
         ]
       : [
           [t('Add this to ~/.codex/config.toml:', 'Ergänzen Sie das in ~/.codex/config.toml:'), `[mcp_servers.vaultscope]\nurl = "${MCP_URL}"\nbearer_token_env_var = "VAULTSCOPE_API_KEY"`],
-          [t('Put your key into the environment variable VAULTSCOPE_API_KEY.', 'Legen Sie Ihren Schlüssel in der Umgebungsvariable VAULTSCOPE_API_KEY ab.')],
+          [t('Set the environment variable VAULTSCOPE_API_KEY to your key.', 'Setzen Sie die Umgebungsvariable VAULTSCOPE_API_KEY auf Ihren Schlüssel.')],
         ],
     vscode: [
       [t('Save this as .mcp.json in your project:', 'Speichern Sie das als .mcp.json in Ihrem Projekt:'), asFile(!signIn)],
-      [signIn ? t('Start the server in VS Code. Your browser opens this site.', 'Starten Sie den Server in VS Code. Ihr Browser öffnet diese Seite.') : t('Put your key into the environment variable VAULTSCOPE_API_KEY.', 'Legen Sie Ihren Schlüssel in der Umgebungsvariable VAULTSCOPE_API_KEY ab.')],
+      [signIn ? t('Start the server in VS Code. Your browser will open this site.', 'Starten Sie den Server in VS Code. Ihr Browser öffnet diese Seite.') : t('Set the environment variable VAULTSCOPE_API_KEY to your key.', 'Setzen Sie die Umgebungsvariable VAULTSCOPE_API_KEY auf Ihren Schlüssel.')],
     ],
     vi: [
       [<>{t('Go to ', 'Gehen Sie auf ')}<To href={DISCORD_INVITE} className="s-link">{t('our Discord server', 'unseren Discord-Server')}</To>{t(' and type /connect.', ' und geben Sie /connect ein.')}</>],
-      [t('Vi sends you a link that only you can see. It leads back here.', 'Vi schickt Ihnen einen Link, den nur Sie sehen. Er führt hierher zurück.')],
+      [t('Vi will send you a link that only you can see. It leads back here.', 'Vi schickt Ihnen einen Link, den nur Sie sehen. Er führt hierher zurück.')],
     ],
     other: [
-      [t('Add a remote MCP server with this address:', 'Fügen Sie einen entfernten MCP-Server mit dieser Adresse hinzu:'), MCP_URL],
-      [signIn ? t('If the app can sign in, your browser opens this site. If it can’t, make a key and enter it there as a bearer token.', 'Wenn die App sich anmelden kann, öffnet Ihr Browser diese Seite. Wenn nicht, erstellen Sie einen Schlüssel und tragen ihn dort als Bearer-Token ein.') : t('Enter your key there as a bearer token.', 'Tragen Sie Ihren Schlüssel dort als Bearer-Token ein.')],
+      [t('Add a remote MCP server with this address:', 'Fügen Sie einen Remote-MCP-Server mit dieser Adresse hinzu:'), MCP_URL],
+      [signIn ? t('If the app can sign in, your browser will open this site. If it can’t, create a key and enter it there as a bearer token.', 'Wenn die App sich anmelden kann, öffnet Ihr Browser diese Seite. Wenn nicht, erstellen Sie einen Schlüssel und tragen ihn dort als Bearer-Token ein.') : t('Enter your key there as a bearer token.', 'Tragen Sie Ihren Schlüssel dort als Bearer-Token ein.')],
     ],
   };
   const needsKey = app !== 'vi' && !signIn;
@@ -59,10 +59,10 @@ export function Connect({ open, onClose }: { open: boolean; onClose: () => void 
       onClose={onClose}
       size="md"
       title={t('Connect an app', 'App verbinden')}
-      description={t('Then you can simply say what you want, such as “Restart my game server” or “Is an invoice open?”.', 'Danach sagen Sie einfach, was Sie möchten, zum Beispiel „Starte meinen Gameserver neu“ oder „Ist noch eine Rechnung offen?“.')}
+      description={t('Then you can simply say what you want, such as “Restart my game server” or “Do I have any unpaid invoices?”.', 'Danach sagen Sie einfach, was Sie möchten, zum Beispiel „Starte meinen Gameserver neu“ oder „Ist noch eine Rechnung offen?“.')}
       footer={
         <>
-          {needsKey && <Btn href={`/dashboard/api?action=new_key&permissions=${toNumber(presets()[0].may)}${name ? `&key_name=${encodeURIComponent(name)}` : ''}`}>{t('Make a key', 'Schlüssel erstellen')}</Btn>}
+          {needsKey && <Btn href={`/dashboard/api?action=new_key&permissions=${toNumber(presets()[0].may)}${name ? `&key_name=${encodeURIComponent(name)}` : ''}`}>{t('Create key', 'Schlüssel erstellen')}</Btn>}
           <Btn soft={needsKey} onClick={onClose}>{t('Done', 'Fertig')}</Btn>
         </>
       }

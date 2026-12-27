@@ -19,7 +19,7 @@ describe('API keys', () => {
     const apps = await screen.findByRole('table', { name: 'Connected apps' });
     expect(within(apps).getByText('Version 2.1.4, Windows')).toBeInTheDocument();
     expect(within(apps).getByText('Discord account robin_h')).toBeInTheDocument();
-    expect(within(apps).getByText('See services, start and stop')).toBeInTheDocument();
+    expect(within(apps).getByText('View services, start and stop')).toBeInTheDocument();
     const keys = screen.getByRole('table', { name: 'Your keys' });
     expect(within(keys).getByText('vs_live_11223344…')).toBeInTheDocument();
     expect(within(keys).getByText('Everything')).toBeInTheDocument();
@@ -32,13 +32,13 @@ describe('API keys', () => {
     const remove = vi.spyOn(api, 'delete').mockResolvedValue({});
     show(<Keys />, '/dashboard/api');
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove the access of Vi' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Revoke access for Vi' }));
     expect(remove).not.toHaveBeenCalled();
-    fireEvent.click(button('Remove access'));
+    fireEvent.click(button('Revoke access'));
     await waitFor(() => expect(remove).toHaveBeenCalledWith(`${KEYS}/app-2`));
     await waitFor(() => expect(screen.queryByText('Discord account robin_h')).toBeNull());
 
-    fireEvent.click(button('Delete the key Existing CLI'));
+    fireEvent.click(button('Delete key Existing CLI'));
     fireEvent.click(button('Delete'));
     await waitFor(() => expect(remove).toHaveBeenLastCalledWith(`${KEYS}/key-1`));
   });
@@ -74,7 +74,7 @@ describe('API keys', () => {
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ordering' } });
     fireEvent.click(screen.getByRole('radio', { name: /^Order apps/ }));
     fireEvent.click(button('Individual permissions'));
-    fireEvent.click(screen.getByRole('switch', { name: /^See invoices/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /^View invoices/ }));
     fireEvent.change(screen.getByLabelText('Works with'), { target: { value: 'mcp' } });
     fireEvent.change(screen.getByLabelText('Expiration'), { target: { value: '0' } });
     fireEvent.click(button('Create key'));
@@ -85,7 +85,7 @@ describe('API keys', () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue({ ...key({}), token: 'vs_live_x' });
     show(<Keys />, '/dashboard/api?action=new_key&permissions=262&key_name=Vi&key_application_connected=true');
     expect(screen.getByLabelText('Name')).toHaveValue('Vi');
-    expect(screen.getAllByRole('switch', { checked: true }).map((it) => it.textContent)).toEqual([expect.stringMatching(/^See services/), expect.stringMatching(/^Start and stop/), expect.stringMatching(/^See invoices/)]);
+    expect(screen.getAllByRole('switch', { checked: true }).map((it) => it.textContent)).toEqual([expect.stringMatching(/^View services/), expect.stringMatching(/^Start and stop/), expect.stringMatching(/^View invoices/)]);
     expect(screen.getByRole('note')).toHaveTextContent('A link filled in this form');
     expect(post).not.toHaveBeenCalled();
     fireEvent.click(button('Create key'));
@@ -98,7 +98,7 @@ describe('API keys', () => {
     fireEvent.click(button('Create key'));
     expect(screen.getByText('Give the key a name.')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'x' } });
-    fireEvent.click(screen.getByRole('switch', { name: /^See account data/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /^View account data/ }));
     fireEvent.click(button('Create key'));
     expect(screen.getByText('Choose at least one permission.')).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();

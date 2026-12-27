@@ -65,7 +65,7 @@ export function ForumCategory() {
 
       <Section>
         <div className="mb-5">
-          <Search id="thread-search" label={t('Search this category', 'Diese Kategorie durchsuchen')} value={query} onChange={setQuery} clear={t('Clear search', 'Suche leeren')} />
+          <Search id="thread-search" label={t('Search this category', 'Diese Kategorie durchsuchen')} value={query} onChange={setQuery} clear={t('Clear search', 'Suche zurücksetzen')} />
         </div>
         <ThreadList
           key={category.slug}

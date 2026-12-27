@@ -30,7 +30,7 @@ export function Tickets() {
   return (
     <Page
       title="Support"
-      text={t('We answer here and by email.', 'Wir antworten hier und per E-Mail.')}
+      text={t('We reply here and by email.', 'Wir antworten hier und per E-Mail.')}
       side={
         <>
           {all.length > 8 && <Search label={t('Subject or service', 'Betreff oder Dienst')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />}
@@ -44,7 +44,7 @@ export function Tickets() {
         <LoadError what={t('your tickets', 'Ihre Tickets')} onRetry={reload} />
       ) : !all.length ? (
         <None title={t('No tickets yet', 'Noch keine Tickets')} act={<Btn href="/dashboard/support/new">{t('Write to us', 'Schreiben Sie uns')}</Btn>}>
-          {t('Something doesn’t work, or you have a question about a service or an invoice? Write to us.', 'Etwas funktioniert nicht, oder Sie haben eine Frage zu einem Dienst oder einer Rechnung? Schreiben Sie uns.')}
+          {t('Something not working, or have a question about a service or invoice? Write to us.', 'Etwas funktioniert nicht, oder Sie haben eine Frage zu einem Dienst oder einer Rechnung? Schreiben Sie uns.')}
         </None>
       ) : (
         <>
@@ -75,7 +75,7 @@ export function Tickets() {
             </section>
           ) : (
             <None title={wanted ? t('Nothing found', 'Nichts gefunden') : t('No open tickets', 'Keine offenen Tickets')}>
-              {wanted ? t(`No ticket matches “${words.trim()}”.`, `Zu „${words.trim()}“ gibt es kein Ticket.`) : t('Everything is answered.', 'Alles ist beantwortet.')}
+              {wanted ? t(`No ticket matches “${words.trim()}”.`, `Zu „${words.trim()}“ gibt es kein Ticket.`) : t('Everything has been answered.', 'Alles ist beantwortet.')}
             </None>
           )}
         </>

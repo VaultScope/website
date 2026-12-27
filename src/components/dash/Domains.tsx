@@ -80,7 +80,7 @@ export function Domains({ service, game, port, srv }: Props) {
     }
   };
 
-  if (!data) return error ? <LoadError what={t('the addresses', 'die Adressen')} onRetry={reload} /> : <Wait rows={4} what={t('Loading the addresses', 'Die Adressen werden geladen')} />;
+  if (!data) return error ? <LoadError what={t('the addresses', 'die Adressen')} onRetry={reload} /> : <Wait rows={4} what={t('Loading addresses', 'Die Adressen werden geladen')} />;
 
   const quota = data.quota ?? {};
   const base = quota.subdomain_base || 'vaultscope.dev';
@@ -101,13 +101,13 @@ export function Domains({ service, game, port, srv }: Props) {
       setName('');
       setTo('');
       const what = made?.domain || domain;
-      return own ? t(`${what} is added. Now create the DNS records shown below.`, `${what} ist hinzugefügt. Legen Sie jetzt die DNS-Einträge an, die unten stehen.`) : t(`${what} is added.`, `${what} ist hinzugefügt.`);
+      return own ? t(`${what} has been added. Now create the DNS records shown below.`, `${what} ist hinzugefügt. Legen Sie jetzt die DNS-Einträge an, die unten stehen.`) : t(`${what} has been added.`, `${what} ist hinzugefügt.`);
     });
   };
   const check = (d: Domain) =>
     run(d.id, async () => {
       const res = await api.post<{ verified?: boolean; message?: string }>(`/storefront/ocd/domains/${d.id}/verify`, { set_as_primary_hostname: false });
-      if (!res?.verified) throw new Told(t(`The DNS records of ${d.domain} are not visible yet. After a change that can take up to an hour.`, `Die DNS-Einträge von ${d.domain} sind noch nicht sichtbar. Nach einer Änderung kann das bis zu einer Stunde dauern.`));
+      if (!res?.verified) throw new Told(t(`The DNS records for ${d.domain} are not visible yet. After a change, this can take up to an hour.`, `Die DNS-Einträge von ${d.domain} sind noch nicht sichtbar. Nach einer Änderung kann das bis zu einer Stunde dauern.`));
       return t(`${d.domain} works.`, `${d.domain} funktioniert.`);
     });
 
@@ -121,7 +121,7 @@ export function Domains({ service, game, port, srv }: Props) {
               ? srv
                 ? t('Players join with the name alone. DNS tells the game the port.', 'Zum Beitreten genügt der Name. Den Port erfährt das Spiel über DNS.')
                 : t('Players join with the name and the port.', 'Zum Beitreten braucht man den Namen und den Port.')
-              : t('With HTTPS. The certificate is made and renewed for you.', 'Mit HTTPS. Das Zertifikat wird automatisch erstellt und erneuert.')
+              : t('With HTTPS. The certificate is issued and renewed automatically.', 'Mit HTTPS. Das Zertifikat wird automatisch erstellt und erneuert.')
           }
         >
           {list.length ? (
@@ -149,7 +149,7 @@ export function Domains({ service, game, port, srv }: Props) {
                   width: 'minmax(max-content, 1fr)',
                   cell: (d) => (
                     <Status tone={d.dns_verified ? 'ok' : 'wait'}>
-                      {d.dns_verified ? (d.domain === service.hostname ? t('Main address', 'Hauptadresse') : t('Works', 'Funktioniert')) : d.domain_type === 'custom_domain' ? t('Needs your DNS records', 'Ihre DNS-Einträge fehlen') : t('DNS is not set up yet', 'DNS noch nicht eingerichtet')}
+                      {d.dns_verified ? (d.domain === service.hostname ? t('Main address', 'Hauptadresse') : t('Works', 'Funktioniert')) : d.domain_type === 'custom_domain' ? t('DNS records missing', 'Ihre DNS-Einträge fehlen') : t('DNS is not set up yet', 'DNS noch nicht eingerichtet')}
                     </Status>
                   ),
                 },
@@ -165,13 +165,13 @@ export function Domains({ service, game, port, srv }: Props) {
                       items={[
                         { label: t('Check DNS', 'DNS prüfen'), icon: RefreshCw, onClick: () => void check(d), disabled: !!busy },
                         d.dns_verified && d.domain !== service.hostname && {
-                          label: t('Make it the main address', 'Zur Hauptadresse machen'),
+                          label: t('Set as main address', 'Zur Hauptadresse machen'),
                           icon: Star,
                           disabled: !!busy,
                           onClick: () =>
                             void run(d.id, async () => {
                               await api.post(`/storefront/ocd/domains/${d.id}/primary`, {});
-                              return t(`${d.domain} is the main address now.`, `${d.domain} ist jetzt die Hauptadresse.`);
+                              return t(`${d.domain} is now the main address.`, `${d.domain} ist jetzt die Hauptadresse.`);
                             }),
                         },
                         'line',
@@ -183,7 +183,7 @@ export function Domains({ service, game, port, srv }: Props) {
               ]}
             />
           ) : (
-            <p className="s-dim">{t('There is no address yet. Add a subdomain.', 'Es gibt noch keine Adresse. Legen Sie eine Subdomain an.')}</p>
+            <p className="s-dim">{t('No addresses yet. Add a subdomain.', 'Es gibt noch keine Adresse. Legen Sie eine Subdomain an.')}</p>
           )}
         </Panel>
 
@@ -196,7 +196,7 @@ export function Domains({ service, game, port, srv }: Props) {
         <Panel title={t('Add an address', 'Adresse hinzufügen')}>
           <form className="grid gap-4" onSubmit={add}>
             <Choice
-              label={t('Kind of address', 'Art der Adresse')}
+              label={t('Address type', 'Art der Adresse')}
               value={own ? 'own' : 'sub'}
               onChange={(kind) => setOwn(kind === 'own')}
               items={[['sub', t(`Under ${base}`, `Unter ${base}`)], ['own', t('Your own domain', 'Eigene Domain')]]}
@@ -212,11 +212,11 @@ export function Domains({ service, game, port, srv }: Props) {
                   ? own
                     ? t('Your own domains come with the Domain Add-On.', 'Eigene Domains gibt es mit dem Domain-Add-on.')
                     : addon?.active
-                      ? t('All subdomains of your account are used. Remove one, or use your own domain.', 'Alle Subdomains Ihres Kontos sind vergeben. Entfernen Sie eine oder nutzen Sie eine eigene Domain.')
-                      : t('All subdomains of your account are used. Remove one, or book the Domain Add-On for 5 more.', 'Alle Subdomains Ihres Kontos sind vergeben. Entfernen Sie eine oder buchen Sie das Domain-Add-on für 5 weitere.')
+                      ? t('All subdomains in your account are used. Remove one, or use your own domain.', 'Alle Subdomains Ihres Kontos sind vergeben. Entfernen Sie eine oder nutzen Sie eine eigene Domain.')
+                      : t('All subdomains in your account are used. Remove one, or subscribe to the Domain Add-On for 5 more.', 'Alle Subdomains Ihres Kontos sind vergeben. Entfernen Sie eine oder buchen Sie das Domain-Add-on für 5 weitere.')
                   : own
                     ? t('You then create two or three DNS records where you manage the domain.', 'Danach legen Sie dort, wo Sie die Domain verwalten, zwei bis drei DNS-Einträge an.')
-                    : t(`${left} of ${quota.total_subdomain_limit ?? left} left on your account. Every app and game server brings one.`, `Noch ${left} von ${quota.total_subdomain_limit ?? left} in Ihrem Konto frei. Jede App und jeder Gameserver bringt eine mit.`)}
+                    : t(`${left} of ${quota.total_subdomain_limit ?? left} left in your account. Every app and game server includes one.`, `Noch ${left} von ${quota.total_subdomain_limit ?? left} in Ihrem Konto frei. Jede App und jeder Gameserver bringt eine mit.`)}
               </p>
             </div>
             {!game && (
@@ -231,7 +231,7 @@ export function Domains({ service, game, port, srv }: Props) {
 
         <Panel
           title={t('Domain Add-On', 'Domain-Add-on')}
-          text={t('Your own domains and 5 more subdomains, for all apps and game servers of your account.', 'Eigene Domains und 5 weitere Subdomains für alle Apps und Gameserver Ihres Kontos.')}
+          text={t('Your own domains and 5 more subdomains for all apps and game servers in your account.', 'Eigene Domains und 5 weitere Subdomains für alle Apps und Gameserver Ihres Kontos.')}
         >
           {addon?.active ? (
             <Defs>
@@ -249,14 +249,14 @@ export function Domains({ service, game, port, srv }: Props) {
                           void run('addon', async () => {
                             if (addon.subscription?.cancel_at_period_end) {
                               await api.post(ADDON, {});
-                              return t('The Domain Add-On continues.', 'Das Domain-Add-on läuft weiter.');
+                              return t('The Domain Add-On will continue.', 'Das Domain-Add-on läuft weiter.');
                             }
                             await api.delete(ADDON);
                             return t('The Domain Add-On ends with the current period.', 'Das Domain-Add-on endet mit dem laufenden Zeitraum.');
                           })
                         }
                       >
-                        {addon.subscription.cancel_at_period_end ? t('Keep it', 'Behalten') : t('Cancel', 'Kündigen')}
+                        {addon.subscription.cancel_at_period_end ? t('Keep', 'Behalten') : t('Cancel', 'Kündigen')}
                       </Btn>
                     }
                   >
@@ -269,8 +269,8 @@ export function Domains({ service, game, port, srv }: Props) {
             </Defs>
           ) : (
             <div className="d-inset-box">
-              <div><b>{t(`${price} a month`, `${price} pro Monat`)}</b><small>{t('Can be cancelled to the end of each month.', 'Zum Ende jedes Monats kündbar.')}</small></div>
-              <Btn small soft onClick={() => setPaying(true)}>{t('Book it', 'Buchen')}</Btn>
+              <div><b>{t(`${price} a month`, `${price} pro Monat`)}</b><small>{t('Can be cancelled at the end of any month.', 'Zum Ende jedes Monats kündbar.')}</small></div>
+              <Btn small soft onClick={() => setPaying(true)}>{t('Subscribe', 'Buchen')}</Btn>
             </div>
           )}
         </Panel>
@@ -284,7 +284,7 @@ export function Domains({ service, game, port, srv }: Props) {
           onConfirm={() =>
             void run(removing.id, async () => {
               await api.delete(`/storefront/ocd/domains/${removing.id}`);
-              return t(`${removing.domain} is removed.`, `${removing.domain} ist entfernt.`);
+              return t(`${removing.domain} has been removed.`, `${removing.domain} ist entfernt.`);
             })
           }
           title={t(`Remove ${removing.domain}?`, `${removing.domain} entfernen?`)}
@@ -293,8 +293,8 @@ export function Domains({ service, game, port, srv }: Props) {
           busy={busy === removing.id}
         >
           {list.length === 1
-            ? t('It is the only address. Until you add another one, nobody can open it by name.', 'Es ist die einzige Adresse. Bis Sie eine neue anlegen, ist der Dienst unter keinem Namen erreichbar.')
-            : t('It stops leading here right away. The other addresses stay.', 'Sie führt ab sofort nicht mehr hierher. Die anderen Adressen bleiben.')}
+            ? t('This is the only address. Until you add another one, the service won’t be reachable by name.', 'Es ist die einzige Adresse. Bis Sie eine neue anlegen, ist der Dienst unter keinem Namen erreichbar.')
+            : t('It will stop pointing here immediately. The other addresses will remain.', 'Sie führt ab sofort nicht mehr hierher. Die anderen Adressen bleiben.')}
         </ConfirmModal>
       )}
       {paying && <BookAddon back={`/dashboard/${game ? 'games' : 'odp'}/${service.id}?tab=domains`} onClose={() => setPaying(false)} onDone={() => { setPaying(false); changed('/storefront/ocd/domains'); changed('/storefront/billing'); success(t('The Domain Add-On is active.', 'Das Domain-Add-on ist aktiv.')); }} />}
@@ -356,12 +356,12 @@ export function BookAddon({ back, onClose, onDone }: { back: string; onClose: ()
   }, []);
   const purchase: Purchase = { path: ADDON, body: {}, back, done: t('The Domain Add-On is active.', 'Das Domain-Add-on ist aktiv.') };
   return (
-    <Modal open onClose={onClose} title={t('Domain Add-On', 'Domain-Add-on')} description={t('For all apps and game servers of your account', 'Für alle Apps und Gameserver Ihres Kontos')}>
+    <Modal open onClose={onClose} title={t('Domain Add-On', 'Domain-Add-on')} description={t('For all apps and game servers in your account', 'Für alle Apps und Gameserver Ihres Kontos')}>
       <div className="grid gap-4">
         <ul className="d-points">
           <li>{t('Your own domains, as many as you like', 'Beliebig viele eigene Domains')}</li>
           <li>{t('5 more subdomains', '5 weitere Subdomains')}</li>
-          <li>{t('Paid by the month, and it can be cancelled to the end of each', 'Monatliche Zahlung, zum Ende jedes Monats kündbar')}</li>
+          <li>{t('Billed monthly, can be cancelled at the end of any month', 'Monatliche Zahlung, zum Ende jedes Monats kündbar')}</li>
         </ul>
         {error ? (
           <p role="alert" className="s-wrong !mx-0">{error}</p>
@@ -369,7 +369,7 @@ export function BookAddon({ back, onClose, onDone }: { back: string; onClose: ()
           <Wait rows={3} what={t('Preparing the payment', 'Die Zahlung wird vorbereitet')} />
         ) : (
           <Suspense fallback={<Wait rows={3} what={t('Loading the payment form', 'Das Zahlungsformular wird geladen')} />}>
-            <p className="d-sum">{t('To pay now', 'Jetzt zu zahlen')}<b>{euro(intent.total)}</b></p>
+            <p className="d-sum">{t('Due now', 'Jetzt zu zahlen')}<b>{euro(intent.total)}</b></p>
             <Pay stripeKey={intent.publishable_key!} clientSecret={intent.client_secret} purchase={purchase} label={`${t('Order with obligation to pay', 'Zahlungspflichtig bestellen')} (${euro(intent.total)})`} consents={orderConsents()} onDone={onDone} />
           </Suspense>
         )}

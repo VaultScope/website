@@ -124,7 +124,7 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
     <Panel
       className={short ? 'd-log' : console ? 'd-log full typed' : 'd-log full'}
       title={console ? t('Console', 'Konsole') : 'Log'}
-      text={!short && all.length > 0 && t(`${wanted ? `${lines.length} of ` : ''}${count(all.length, 'line')}, new ones come in on their own.`, `${wanted ? `${lines.length} von ` : ''}${count(all.length, 'Zeile', 'Zeilen')}, neue kommen von selbst dazu.`)}
+      text={!short && all.length > 0 && t(`${wanted ? `${lines.length} of ` : ''}${count(all.length, 'line')}, new ones appear automatically.`, `${wanted ? `${lines.length} von ` : ''}${count(all.length, 'Zeile', 'Zeilen')}, neue kommen von selbst dazu.`)}
       side={
         <>
           {!short && all.length > 0 && (
@@ -146,10 +146,10 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
         <p className="s-dim">
           {data?.source === 'unavailable'
             ? t('The log can’t be read right now. Try again in a moment.', 'Das Log lässt sich gerade nicht lesen. Bitte versuchen Sie es gleich noch einmal.')
-            : t('Nothing has been written yet. After a start it takes a moment.', 'Es wurde noch nichts geschrieben. Nach einem Start dauert es einen Moment.')}
+            : t('Nothing has been written yet. It takes a moment after starting.', 'Es wurde noch nichts geschrieben. Nach einem Start dauert es einen Moment.')}
         </p>
       ) : !lines.length ? (
-        <p className="s-dim">{t(`No line has “${words.trim()}” in it.`, `In keiner Zeile steht „${words.trim()}“.`)}</p>
+        <p className="s-dim">{t(`No line contains “${words.trim()}”.`, `In keiner Zeile steht „${words.trim()}“.`)}</p>
       ) : (
         <pre
           ref={box}
@@ -166,7 +166,7 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
         </pre>
       )}
       {console && <Command id={id} on={console === 'on'} />}
-      {data?.source === 'sample' && <p className="s-note mt-2">{t('This is an example. The real log shows up once the app runs on our platform.', 'Das ist ein Beispiel. Das echte Log erscheint, sobald die App auf unserer Plattform läuft.')}</p>}
+      {data?.source === 'sample' && <p className="s-note mt-2">{t('This is an example. The real log will appear once the app is running on our platform.', 'Das ist ein Beispiel. Das echte Log erscheint, sobald die App auf unserer Plattform läuft.')}</p>}
     </Panel>
   );
 }

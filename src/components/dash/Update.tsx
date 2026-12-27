@@ -24,11 +24,11 @@ const write = (v: string | null) => v ?? t('unknown', 'unbekannt');
 /** The API's remarks on a version. */
 function noteOf(note: string | null): string {
   if (!note) return '';
-  if (/installed version couldn't be read/.test(note)) return t('The installed version could not be read. If the app doesn’t start, reinstall it.', 'Die installierte Version ließ sich nicht ermitteln. Falls die App nicht startet, installieren Sie sie neu.');
+  if (/installed version couldn't be read/.test(note)) return t('The installed version could not be determined. If the app doesn’t start, reinstall it.', 'Die installierte Version ließ sich nicht ermitteln. Falls die App nicht startet, installieren Sie sie neu.');
   const newer = note.match(/^Version (\S+) is available for new apps/)?.[1];
   if (newer) {
     return t(
-      `Version ${newer} is available for new apps. A database can’t be moved to a new major version in place: order a new one, and move your data with a dump.`,
+      `Version ${newer} is available for new apps. A database can’t be upgraded to a new major version in place: order a new one and migrate your data with a dump.`,
       `Für neue Apps gibt es Version ${newer}. Eine Datenbank lässt sich nicht direkt auf eine neue Hauptversion heben: Bestellen Sie eine neue und übertragen Sie Ihre Daten per Dump.`,
     );
   }
@@ -77,7 +77,7 @@ function Update({ id, name, version, running, onClose, onDone }: { id: string; n
     setBusy(true);
     try {
       await api.post(`/storefront/ocd/instances/${id}/update`, { accept_risks: true });
-      success(running ? t(`${name} is being updated and starts again on its own.`, `${name} wird aktualisiert und startet danach von selbst.`) : t(`${name} is being updated.`, `${name} wird aktualisiert.`));
+      success(running ? t(`${name} is being updated and will restart automatically.`, `${name} wird aktualisiert und startet danach von selbst.`) : t(`${name} is being updated.`, `${name} wird aktualisiert.`));
       changed(`/storefront/ocd/instances/${id}/`);
       onDone();
       onClose();
@@ -107,18 +107,18 @@ function Update({ id, name, version, running, onClose, onDone }: { id: string; n
           <h3 className="s-h3">{t('What can go wrong', 'Was schiefgehen kann')}</h3>
           <ul className="d-points">
             <li>{t('The update may cause unexpected application behavior.', 'Die App kann sich nach der Aktualisierung unerwartet verhalten.')}</li>
-            <li>{t('Existing data may become corrupted, inaccessible, or lost.', 'Vorhandene Daten können beschädigt, unzugänglich oder gelöscht werden.')}</li>
+            <li>{t('Existing data may become corrupted, inaccessible, or lost.', 'Vorhandene Daten können beschädigt werden, nicht mehr zugänglich sein oder verloren gehen.')}</li>
             <li>{t('Database schemas or persistent storage formats may change.', 'Datenbankschemata oder Speicherformate können sich ändern.')}</li>
             <li>{t('The container may fail to start after the update.', 'Der Container startet nach der Aktualisierung möglicherweise nicht mehr.')}</li>
           </ul>
         </div>
         <div className="d-inset-box">
           <div>
-            <b>{making ? t('The backup is being made…', 'Das Backup wird erstellt …') : latest ? t(`Last backup: ${ago(latest.created_at)}`, `Letztes Backup: ${ago(latest.created_at)}`) : t('There is no backup yet', 'Es gibt noch kein Backup')}</b>
+            <b>{making ? t('The backup is being created…', 'Das Backup wird erstellt …') : latest ? t(`Last backup: ${ago(latest.created_at)}`, `Letztes Backup: ${ago(latest.created_at)}`) : t('No backups yet', 'Es gibt noch kein Backup')}</b>
             <small>{t('We strongly recommend creating a full backup before updating.', 'Wir empfehlen dringend, vorher ein vollständiges Backup zu erstellen.')}</small>
           </div>
           {!!list?.limit && !making && !full && <Btn small soft onClick={() => void backUp()}>{t('Back up now', 'Jetzt sichern')}</Btn>}
-          {full && <small>{t('All places are used.', 'Alle Plätze sind belegt.')}</small>}
+          {full && <small>{t('All slots are used.', 'Alle Plätze sind belegt.')}</small>}
         </div>
         <label className="s-check">
           <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} disabled={busy} />

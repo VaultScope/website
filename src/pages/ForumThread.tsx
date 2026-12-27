@@ -49,7 +49,7 @@ export function ForumThread() {
   if (!thread) {
     return error ? (
       <Missing title={t('The discussion can’t be loaded', 'Die Diskussion lässt sich nicht laden')} text={problem(error)}>
-        <Btn onClick={reload}>{t('Try again', 'Noch einmal')}</Btn>
+        <Btn onClick={reload}>{t('Try again', 'Erneut versuchen')}</Btn>
       </Missing>
     ) : (
       <Missing title={t('Loading…', 'Wird geladen …')} />
@@ -61,7 +61,7 @@ export function ForumThread() {
   const first = (thread.page - 1) * POSTS_PER_PAGE;
   return (
     <>
-      <SeoHead title={thread.title} description={t(`A discussion in the VaultScope forum about: ${thread.title}`, `Eine Diskussion im VaultScope-Forum: ${thread.title}`)} path={threadHref(thread)} noIndex />
+      <SeoHead title={thread.title} description={t(`A discussion in the VaultScope forum: ${thread.title}`, `Eine Diskussion im VaultScope-Forum: ${thread.title}`)} path={threadHref(thread)} noIndex />
 
       <section className="s-plain !pt-7">
         <div className="vs-container">
@@ -159,7 +159,7 @@ function PostView({ post, number, thread, linked }: { post: Post; number: number
         <div className="mt-5 flex flex-wrap items-center gap-2.5" role="group" aria-label={t('Delete this post', 'Diesen Beitrag löschen')}>
           <p className="mr-2">{post.opening ? t('Delete the whole discussion?', 'Die ganze Diskussion löschen?') : t('Delete this post?', 'Diesen Beitrag löschen?')}</p>
           <Btn small danger disabled={busy} onClick={remove}>{busy ? t('Deleting…', 'Wird gelöscht …') : t('Delete', 'Löschen')}</Btn>
-          <Btn small soft disabled={busy} onClick={() => { setMode('read'); setError(''); }}>{t('Keep it', 'Behalten')}</Btn>
+          <Btn small soft disabled={busy} onClick={() => { setMode('read'); setError(''); }}>{t('Keep', 'Behalten')}</Btn>
         </div>
       )}
       {mode === 'read' && acts.length > 0 && <div className="mt-5 flex flex-wrap gap-2">{acts}</div>}
@@ -213,7 +213,7 @@ function Answer({ thread }: { thread: FullThread }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (thread.locked) return <Notice text={t('This discussion is closed. Nobody can reply any more.', 'Diese Diskussion ist geschlossen. Antworten sind nicht mehr möglich.')} />;
+  if (thread.locked) return <Notice text={t('This discussion is closed. Replies are no longer possible.', 'Diese Diskussion ist geschlossen. Antworten sind nicht mehr möglich.')} />;
   if (!signedIn) {
     return (
       <Notice text={t('To reply, you need a VaultScope account.', 'Zum Antworten brauchen Sie ein VaultScope-Konto.')}>
