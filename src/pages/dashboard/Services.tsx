@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, type CSSProperties } from 'react';
 import { Copy, Download, ExternalLink, Layers, LayoutGrid, List as Rows, Play, RotateCw, Square } from 'lucide-react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { CopyIcon, Kind, Menu, None, Page, Panel, Spark, Status, Table, Tabs, Wait } from '../../components/dash';
+import { AccountSteps } from '../../components/dash/FirstSteps';
 import { StartChoices } from '../../components/dash/Start';
 import { LoadError } from '../../components/LoadError';
 import { ConfirmModal } from '../../components/Modal';
@@ -132,6 +133,7 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
     return (
       <Page title={t('No services yet', 'Noch keine Dienste')} text={t('What do you want to run? You can cancel everything to the end of each period.', 'Was möchten Sie betreiben? Alles ist zum Ende jedes Zeitraums kündbar.')}>
         <StartChoices />
+        <AccountSteps className="mt-2.5" />
         {dialogs}
       </Page>
     );
@@ -161,6 +163,7 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
       }
     >
       {!now && <Notices />}
+      {!now && <AccountSteps className="mb-2.5" />}
       {!loading && (
         <div className="d-tools">
           {/* On a wide screen the navigation has these. */}

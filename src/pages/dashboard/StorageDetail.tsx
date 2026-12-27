@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Tabs, Wait } from '../../components/dash';
 import { Ask } from '../../components/dash/Ask';
 import { Bands, lifeOf } from '../../components/dash/Bands';
+import { StorageSteps } from '../../components/dash/FirstSteps';
 import { Plan } from '../../components/dash/Plan';
 import { Meter } from '../../components/dash/ServerUsage';
 import { LoadError } from '../../components/LoadError';
@@ -151,6 +152,8 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
       ) : !box ? (
         !error && <Wait rows={5} what={t('Loading the storage', 'Der Speicher wird geladen')} />
       ) : (
+        <>
+        {!box.unavailable && <StorageSteps id={s.id} used={!!box.last_login_at} keys={box.keys.length > 0} />}
         <div className="d-two">
           <div className="d-panels">
             <Space box={box} quota={quota} />
@@ -168,6 +171,7 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
             </Panel>
           </div>
         </div>
+        </>
       )}
     </Page>
   );

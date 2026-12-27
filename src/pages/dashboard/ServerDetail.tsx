@@ -3,6 +3,7 @@ import { Copy, LifeBuoy, RotateCw, Square, Zap } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Wait } from '../../components/dash';
 import { Bands, lifeOf } from '../../components/dash/Bands';
+import { ServerSteps } from '../../components/dash/FirstSteps';
 import { chosenOf, Hardware } from '../../components/dash/Hardware';
 import { ServerUsage, type ServerRange } from '../../components/dash/ServerUsage';
 import { Period, useTab, Views } from '../../components/dash/Views';
@@ -215,6 +216,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
               <Machine service={s} name={name} server={server} plan={planText} busy={still} onCancelled={() => navigate(localePath(back[0]))} />
             ) : (
               <>
+                <ServerSteps id={s.id} address={address} windows={/windows/i.test(systemOf(s, server))} snapshots={can.has('snapshots')} onSnapshots={() => go('snapshots')} />
                 {vps && (cloud || !server) && <ServerUsage id={s.id} server={server} range={range} table={table} />}
                 <div className={vps ? 'd-two mt-2.5' : 'd-two'}>
                   <div className="d-panels">
@@ -338,15 +340,19 @@ function Notes({ service: s, name, server, vps, working }: { service: Service; n
   );
 }
 
+/** What the server says it runs, or else what was ordered. */
+function systemOf(s: Service, server?: Server): string {
+  const chosen = Array.isArray(s.config?.quote_line_items) ? s.config.quote_line_items.find((one: { group_name?: string }) => /operating system/i.test(one?.group_name ?? ''))?.label : undefined;
+  return String(server?.system ?? chosen ?? s.config?.os_template ?? '');
+}
+
 /** What someone needs to sign in to the server. */
 function Connect({ service: s, server, vps }: { service: Service; server?: Server; vps: boolean }) {
   const all = server?.addresses.map((a) => a.address) ?? [];
   const main = mainAddress(server) ?? s.ip ?? '';
   const v4 = all.length ? all.filter((a) => a.includes('.')) : [main].filter((a) => a.includes('.'));
   const v6 = all.filter((a) => a.includes(':'));
-  const chosen = Array.isArray(s.config?.quote_line_items) ? s.config.quote_line_items.find((one: { group_name?: string }) => /operating system/i.test(one?.group_name ?? ''))?.label : undefined;
-  const system = String(server?.system ?? chosen ?? s.config?.os_template ?? '');
-  const windows = /windows/i.test(system);
+  const windows = /windows/i.test(systemOf(s, server));
   const user = windows ? 'Administrator' : 'root';
   const command = `ssh ${user}@${main}`;
   return (

@@ -159,6 +159,17 @@
 .d-lines > li > .s-btn { flex: none; }
 .d-lines small { display: block; font-size: 14px; line-height: 1.4; color: var(--fg-secondary); }
 .d-lines b { font-weight: 600; }
+.d-first > li { justify-content: flex-start; }
+.d-first > li > div { flex: 1; }
+.d-first > li > i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 99px; box-shadow: inset 0 0 0 2px var(--soft-hover); }
+.d-first > li[data-done] > i { background: var(--ok-bg); color: var(--ok); box-shadow: none; }
+.d-first > li > i svg { width: 13px; height: 13px; stroke-width: 3; }
+.d-first > li[data-done] { min-height: 40px; }
+.d-first > li[data-done] b { font-weight: 400; color: var(--fg-secondary); }
+.d-start-list > header { flex-wrap: nowrap; }
+.d-start-list > header > div:first-child { flex-basis: 0; }
+.d-hide { padding: 6px 10px; border-radius: 99px; font-size: 14px; font-weight: 500; color: var(--fg-secondary); cursor: pointer; }
+.d-hide:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
 .d-devices small { overflow-wrap: anywhere; }
 @media (min-width: 1000px) {
   .d-devices > li > div { display: grid; grid-template-columns: 220px 340px minmax(0, 1fr); align-items: baseline; gap: 16px; flex: 1; }

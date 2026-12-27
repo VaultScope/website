@@ -5,6 +5,7 @@ import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, S
 import { Bands, lifeOf } from '../../components/dash/Bands';
 import type { PanelInfo, Template } from '../../components/dash/Configure';
 import type { Bundle } from '../../components/dash/Files';
+import { AppSteps } from '../../components/dash/FirstSteps';
 import { Logs } from '../../components/dash/Logs';
 import { VersionDef } from '../../components/dash/Update';
 import { Usage, type Range, type Stats } from '../../components/dash/Usage';
@@ -267,6 +268,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
           {
             tab === 'overview' ? (
               <>
+                {!installing && <AppSteps id={s.id} slug={s.ocd_template_slug} game={game} database={database} address={address} panel={ocdPanelLoginUrl(info?.pelican_url || info?.panel_url)} go={go} />}
                 <Usage id={s.id} stats={stats} range={range} table={table} />
                 <div className="d-two mt-2.5">
                   <Logs short id={s.id} name={name} side={<Btn small soft onClick={() => go('logs')}>{t('Whole log', 'Ganzes Log')}</Btn>} />
