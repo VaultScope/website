@@ -230,7 +230,7 @@ export const SEO_GUIDES: SeoGuide[] = [
           heading: 'Wann dedizierte Hardware die bessere Wahl ist',
           paragraphs: [
             'Für Datenbank-Cluster, eigene Virtualisierungs-Hosts (Proxmox VE / KVM), rechenintensive Backends oder konstante I/O-Last bietet physische Single-Tenant-Hardware maximale Planbarkeit ohne geteilte Ressourcen.',
-            'Konfigurierbare Dedicated Server bei VaultScope bieten frei wählbare Hardware-Upgrades, verschiedene Abrechnungszyklen (monatlich bis dreijährlich) und direkte Konfigurationshinweise im Checkout.',
+            'Konfigurierbare Dedicated Server bei VaultScope bieten frei wählbare Hardware-Optionen, verschiedene Abrechnungszyklen (monatlich bis dreijährlich) und direkte Konfigurationshinweise im Checkout.',
           ],
           bullets: [
             '100 % exklusive Hardware-Ressourcen ohne Hypervisor-Overhead',
@@ -363,7 +363,7 @@ export const SEO_GUIDES: SeoGuide[] = [
           heading: 'Wann sich ein Dedizierter Bare-Metal-Server lohnt',
           paragraphs: [
             'Für eigene Hypervisoren (z. B. Proxmox VE), große Datenbank-Cluster oder dauerhaft hohe I/O-Last bietet physische Hardware ohne Hypervisor-Layer maximale Planbarkeit.',
-            'Konfigurierbare Dedicated Server bei VaultScope bieten individuelle Hardware-Upgrades, wählbare Laufzeiten (monatlich bis dreijährlich) und eine reguläre Bereitstellungszeit von bis zu 7 Werktagen für Standardkonfigurationen (bis zu 2 Wochen bei Vorbestellungen).',
+            'Konfigurierbare Dedicated Server bei VaultScope bieten individuelle Hardware-Optionen, wählbare Laufzeiten (monatlich bis dreijährlich) und eine reguläre Bereitstellungszeit von bis zu 7 Werktagen für Standardkonfigurationen (bis zu 2 Wochen bei Vorbestellungen).',
           ],
         },
       ],

@@ -18,7 +18,7 @@ export interface Metric {
 }
 
 export const highest = (points: Point[]) => points.reduce((most, p) => Math.max(most, p.value), 0);
-export const then = (points: Point[], time: number | null) => (time === null ? undefined : near(points, time)?.value);
+export const readAt = (points: Point[], time: number | null) => (time === null ? undefined : near(points, time)?.value);
 
 /** The measured values of a list, without the gaps. */
 export function pointsOf<T extends { time: number }>(list: T[], value: (p: T) => number | null | undefined, first?: (p: T) => number): Point[] {

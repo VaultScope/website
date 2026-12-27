@@ -5,7 +5,7 @@ import { useData } from '../../lib/live';
 import { LoadError } from '../LoadError';
 import { near, roundTop, type Point } from './Chart';
 import { Panel, Table, Wait } from './index';
-import { highest, Metrics, pointsOf, then, useKept, type Metric } from './Metrics';
+import { highest, Metrics, pointsOf, readAt, useKept, type Metric } from './Metrics';
 
 /** How an app or a game server is doing at this moment. A limit of 0 means there is none. */
 export interface Stats {
@@ -88,7 +88,7 @@ export function Usage({ id, stats, range, table }: { id: string; stats?: Stats; 
     points,
     top: limit || roundTop(highest(points), 1024 * 1024, 1024),
     format: bytes,
-    read: (at) => ({ value: bytes(then(points, at) ?? now), more: limit ? t(`of ${bytes(limit)}`, `von ${bytes(limit)}`) : '' }),
+    read: (at) => ({ value: bytes(readAt(points, at) ?? now), more: limit ? t(`of ${bytes(limit)}`, `von ${bytes(limit)}`) : '' }),
   });
 
   const metrics: Metric[] = [
@@ -98,7 +98,7 @@ export function Usage({ id, stats, range, table }: { id: string; stats?: Stats; 
       top: roundTop(highest(drawn.cpu), 10),
       format: (v) => percent(v),
       read: (at) => {
-        const v = then(drawn.cpu, at) ?? cpuNow;
+        const v = readAt(drawn.cpu, at) ?? cpuNow;
         return { value: v === undefined ? '–' : percent(v, v < 10 ? 1 : 0), more: cores ? t(`of ${num(cores / 100, 1)} vCPU`, `von ${num(cores / 100, 1)} vCPU`) : t('of one core', 'eines Kerns') };
       },
     },

@@ -6,7 +6,7 @@ import { serverPath, type Server } from '../../lib/server';
 import { LoadError } from '../LoadError';
 import { near, roundTop, type Point } from './Chart';
 import { Panel, Table, Wait } from './index';
-import { highest, Metrics, pointsOf, then, useKept, type Metric } from './Metrics';
+import { highest, Metrics, pointsOf, readAt, useKept, type Metric } from './Metrics';
 
 export type ServerRange = 'hour' | 'day' | 'week' | 'month';
 
@@ -95,7 +95,7 @@ export function ServerUsage({ id, server, range, table }: { id: string; server?:
       top: roundTop(highest(drawn.cpu), 10),
       format: (v) => percent(v),
       read: (at) => {
-        const v = then(drawn.cpu, at) ?? drawn.cpu.at(-1)?.value;
+        const v = readAt(drawn.cpu, at) ?? drawn.cpu.at(-1)?.value;
         return { value: v === undefined ? '–' : percent(v, v < 10 ? 1 : 0), more: cores ? t(`of ${num(cores)} vCPU`, `von ${num(cores)} vCPU`) : '' };
       },
     },

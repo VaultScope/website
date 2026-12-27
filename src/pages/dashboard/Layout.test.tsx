@@ -170,3 +170,32 @@ describe('DashboardLayout auth & session hygiene', () => {
     expect(shell.hasAttribute('data-slim')).toBe(false);
   });
 });
+
+describe('DashboardLayout navigation', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem('vs_claims', JSON.stringify({ sub: 'u1', email: 'a@b.de', role: 'customer', audience: 'storefront', exp: Math.floor(Date.now() / 1000) + 3600 }));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => [] } as Response);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ['profile', 'Account'],
+    ['profile/mfa', 'Security'],
+    ['profile/activity', 'Activity'],
+    ['profile/logs', 'Activity'],
+  ])('marks where /dashboard/%s is', (path, name) => {
+    render(
+      <MemoryRouter initialEntries={[`/dashboard/${path}`]}><ToastProvider>
+        <Routes>
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route path="*" element={<div />} />
+          </Route>
+        </Routes>
+      </ToastProvider></MemoryRouter>,
+    );
+    const nav = screen.getByRole('navigation', { name: 'Dashboard' });
+    const current = [...nav.querySelectorAll('[aria-current="page"]')].map((a) => a.textContent);
+    expect(current).toEqual([name]);
+  });
+});
