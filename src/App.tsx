@@ -93,6 +93,7 @@ const Sessions = lazyWithRetry(() => import('./pages/dashboard/account/Sessions'
 const AccountKeys = lazyWithRetry(() => import('./pages/dashboard/account/Keys').then(m => ({ default: m.Keys })));
 const Security = lazyWithRetry(() => import('./pages/dashboard/account/Security').then(m => ({ default: m.Security })));
 const Activity = lazyWithRetry(() => import('./pages/dashboard/Activity').then(m => ({ default: m.Activity })));
+const Move = lazyWithRetry(() => import('./pages/dashboard/Move'));
 const Notifications = lazyWithRetry(() => import('./pages/dashboard/Notifications').then(m => ({ default: m.Notifications })));
 const OcdLogin = lazyWithRetry(() => import('./pages/dashboard/OcdLogin').then(m => ({ default: m.OcdLogin })));
 const DiscordCallback = lazyWithRetry(() => import('./pages/DiscordLink').then(m => ({ default: m.DiscordCallback })));
@@ -157,6 +158,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'ds/:id', element: <ServerDetail /> },
       { path: 'odp', element: <Services type="ocd" /> },
       { path: 'odp/:id', element: <AppDetail /> },
+      { path: 'move', element: <Move /> },
       // Game servers run on the OCD engine; their page is the OCD detail page in game mode.
       { path: 'games', element: <Services type="game" /> },
       { path: 'games/:id', element: <AppDetail /> },

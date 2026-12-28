@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Pencil, Play, RotateCw, Square, Trash2 } from 'lucide-react';
+import { Pencil, Play, RotateCw, Server, Square, Trash2 } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { api } from '../../lib/api';
 import { GROUPS, powerGroup, type Group, type GroupPower } from '../../lib/groups';
@@ -10,18 +10,13 @@ import { LoadError } from '../LoadError';
 import { Modal } from '../Modal';
 import { Btn, Field } from '../site';
 import { useToast } from '../Toast';
-import { Files, type Bundle } from './Files';
-import { Many, Menu, None, Switch, Wait } from './index';
-
-/** Dialogs of the list of apps: groups, and taking apps along as Docker Compose files. */
-export default function Stack({ view, services, onClose }: { view: 'groups' | 'export'; services: Service[]; onClose: () => void }) {
-  const apps = services.filter((s) => kindOf(s) === 'ocd');
-  return view === 'groups' ? <Groups apps={apps} onClose={onClose} /> : <Export apps={apps} onClose={onClose} />;
-}
+import { Many, Menu, None, Wait } from './index';
 
 const choices = (apps: Service[]) => apps.map((a) => [a.id, describe(a).name] as const);
 
-function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
+/** Apps that belong together. */
+export default function Groups({ services, onClose }: { services: Service[]; onClose: () => void }) {
+  const apps = services.filter((s) => kindOf(s) === 'ocd');
   const { success, error: failed } = useToast();
   const { data, error, loading, reload } = useData<Group[]>(GROUPS);
   const [form, setForm] = useState<{ id?: string; name: string; apps: string[] } | null>(null);
@@ -108,7 +103,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
       onClose={onClose}
       busy={busy}
       title={t('Groups', 'Gruppen')}
-      description={t('Start, stop or restart related apps with one click. When exported, they share a network.', 'Apps, die zusammengehören, mit einem Klick starten, stoppen oder neu starten. Im Export teilen sie sich ein Netzwerk.')}
+      description={t('Start, stop or restart related apps with one click. On a server of your own, they share a network.', 'Apps, die zusammengehören, mit einem Klick starten, stoppen oder neu starten. Auf einem eigenen Server teilen sie sich ein Netzwerk.')}
       footer={groups.length ? <Btn onClick={() => setForm({ name: '', apps: [] })}>{t('New group', 'Neue Gruppe')}</Btn> : undefined}
     >
       {error && !data ? (
@@ -134,6 +129,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
                     !!inside.length && { label: t('Restart all', 'Alle neu starten'), icon: RotateCw, onClick: () => power(g, 'restart') },
                     !!inside.length && { label: t('Stop all', 'Alle stoppen'), icon: Square, onClick: () => power(g, 'stop') },
                     !!inside.length && 'line',
+                    !!inside.length && { label: t('Move to your own server', 'Auf eigenen Server umziehen'), icon: Server, href: `/dashboard/move?group=${g.id}` },
                     { label: t('Edit group', 'Gruppe bearbeiten'), icon: Pencil, onClick: () => setForm({ id: g.id, name: g.name, apps: inside.map((a) => a.id) }) },
                     { label: t('Delete group', 'Gruppe löschen'), icon: Trash2, danger: true, onClick: () => setEnding(g) },
                   ]}
@@ -142,71 +138,6 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
             );
           })}
         </ul>
-      )}
-    </Modal>
-  );
-}
-
-function Export({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
-  const { error: failed } = useToast();
-  const [chosen, setChosen] = useState(() => apps.map((a) => a.id));
-  const [volumes, setVolumes] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [bundle, setBundle] = useState<Bundle | null>(null);
-
-  const create = async () => {
-    setBusy(true);
-    try {
-      const all = chosen.length === apps.length;
-      const res = await api.post<{ portable_bundle: Bundle }>('/storefront/ocd/migrate', {
-        scope: all && apps.length > 1 ? 'stack' : 'app',
-        service_ids: chosen,
-        group_ids: [],
-        destination_type: 'export_bundle',
-        include_volumes: volumes,
-      });
-      setBundle(res.portable_bundle);
-    } catch (e) {
-      failed(problem(e, t('The files could not be created. Try again.', 'Die Dateien konnten nicht erstellt werden. Bitte versuchen Sie es noch einmal.')));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      busy={busy}
-      size={bundle ? 'lg' : 'md'}
-      title={t('Export as Docker Compose', 'Als Docker Compose exportieren')}
-      description={
-        bundle
-          ? t('Copy the files to your server and run restore.sh there.', 'Kopieren Sie die Dateien auf Ihren Server und führen Sie dort restore.sh aus.')
-          : t('Files to run your apps on your own server. They will keep running here until you cancel them.', 'Dateien, mit denen Ihre Apps auf einem eigenen Server laufen. Hier laufen sie weiter, bis Sie sie kündigen.')
-      }
-      footer={
-        bundle ? (
-          <Btn soft onClick={() => setBundle(null)}>{t('Choose other apps', 'Andere Apps wählen')}</Btn>
-        ) : (
-          apps.length > 0 && <Btn onClick={create} disabled={busy || !chosen.length}>{busy ? t('Creating files…', 'Dateien werden erstellt …') : t('Create files', 'Dateien erstellen')}</Btn>
-        )
-      }
-    >
-      {bundle ? (
-        <Files bundle={bundle} />
-      ) : !apps.length ? (
-        <None title={t('No apps to export', 'Keine Apps zum Exportieren')} act={<Btn href="/dashboard/new?category=odp">{t('Order an app', 'App bestellen')}</Btn>}>{t('Once you have an OCD app, you can take it with you as Docker Compose files at any time.', 'Sobald Sie eine OCD-App haben, können Sie sie jederzeit als Docker-Compose-Dateien mitnehmen.')}</None>
-      ) : (
-        <div className="grid gap-5">
-          <Many label="Apps" value={chosen} onChange={setChosen} items={choices(apps)} />
-          <Switch
-            checked={volumes}
-            onChange={setVolumes}
-            label={t('Data restore steps', 'Schritte zur Datenwiederherstellung')}
-            text={t('The files don’t contain your data. When enabled, restore.sh unpacks archives (.tar.zst) that you place in ./volumes.', 'Ihre Daten sind in den Dateien nicht enthalten. Ist diese Option aktiviert, entpackt restore.sh Archive (.tar.zst), die Sie in ./volumes ablegen.')}
-          />
-        </div>
       )}
     </Modal>
   );

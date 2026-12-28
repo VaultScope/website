@@ -1,19 +1,18 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { Copy, Download, ExternalLink, OctagonX, RotateCw, Square, SquareTerminal } from 'lucide-react';
+import { Copy, ExternalLink, OctagonX, RotateCw, Server, Square, SquareTerminal } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Wait } from '../../components/dash';
 import { Bands, lifeOf } from '../../components/dash/Bands';
 import { Affected } from '../../components/dash/Notices';
 import { Details as MissingDetails, waitsForDetails } from '../../components/dash/Details';
 import type { PanelInfo, Template } from '../../components/dash/Configure';
-import type { Bundle } from '../../components/dash/Files';
 import { AppSteps } from '../../components/dash/FirstSteps';
 import { Logs } from '../../components/dash/Logs';
 import { VersionDef } from '../../components/dash/Update';
 import { Usage, type Range, type Stats } from '../../components/dash/Usage';
 import { Period, useTab, Views } from '../../components/dash/Views';
 import { LoadError } from '../../components/LoadError';
-import { ConfirmModal, Modal } from '../../components/Modal';
+import { ConfirmModal } from '../../components/Modal';
 import { ServiceName } from '../../components/ServiceName';
 import { Btn, useCopy } from '../../components/site';
 import { useToast } from '../../components/Toast';
@@ -39,7 +38,6 @@ const Configure = lazy(() => import('../../components/dash/Configure').then((m) 
 const AutoUpdate = lazy(() => import('../../components/dash/AutoUpdate').then((m) => ({ default: m.AutoUpdate })));
 const Domains = lazy(() => import('../../components/dash/Domains').then((m) => ({ default: m.Domains })));
 const FileManager = lazy(() => import('../../components/dash/FileManager').then((m) => ({ default: m.FileManager })));
-const Files = lazy(() => import('../../components/dash/Files').then((m) => ({ default: m.Files })));
 
 type Tab = 'overview' | 'logs' | 'files' | 'backups' | 'schedules' | 'settings' | 'domains';
 const TABS: Tab[] = ['overview', 'logs', 'files', 'backups', 'schedules', 'settings', 'domains'];
@@ -135,7 +133,6 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
 
   const [asking, setAsking] = useState<'stop' | 'kill' | 'reinstall' | null>(null);
   const [busy, setBusy] = useState(false);
-  const [bundle, setBundle] = useState<Bundle | null>(null);
 
   const run = async (action: Power) => {
     setBusy(true);
@@ -161,13 +158,6 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
     } finally {
       setBusy(false);
       setAsking(null);
-    }
-  };
-  const take = async () => {
-    try {
-      setBundle(await api.get<Bundle>(`/storefront/ocd/export?scope=app&service_id=${encodeURIComponent(s.id)}`));
-    } catch (e) {
-      failed(problem(e, t('The files could not be created.', 'Die Dateien konnten nicht erstellt werden.')));
     }
   };
 
@@ -226,7 +216,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
               items={[
                 !!address && !game && { label: t('Copy address', 'Adresse kopieren'), icon: Copy, onClick: copy },
                 !!base && { label: t('Open in OCD panel', 'Im OCD-Panel öffnen'), icon: SquareTerminal, href: ocdPanelLoginUrl(info?.pelican_url || info?.panel_url) },
-                !game && { label: t('Export as Docker Compose', 'Als Docker Compose exportieren'), icon: Download, onClick: () => void take() },
+                !!base && { label: t('Move to your own server', 'Auf eigenen Server umziehen'), icon: Server, href: `/dashboard/move?app=${s.id}` },
                 powered && on && 'line',
                 powered && on && { label: t('Force stop', 'Sofort beenden'), icon: OctagonX, danger: true, onClick: () => setAsking('kill') },
               ]}
@@ -325,11 +315,6 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
           {t('The installation will run again. Files belonging to the installation may be overwritten, so create a backup first.', 'Die Installation läuft noch einmal durch. Dateien, die zur Installation gehören, können dabei überschrieben werden. Erstellen Sie vorher ein Backup.')}
           {on && ` ${t('It will be unreachable in the meantime and will start again automatically.', 'Währenddessen ist der Dienst nicht erreichbar, danach startet er von selbst.')}`}
         </ConfirmModal>
-      )}
-      {bundle && (
-        <Modal open size="lg" onClose={() => setBundle(null)} title={t(`Export ${name}`, `${name} exportieren`)} description={t('Files to run it on your own server with Docker Compose. Nothing changes here, and your data is not included: transfer that using a backup.', 'Dateien, um die App mit Docker Compose auf einem eigenen Server zu betreiben. Hier ändert sich nichts. Ihre Daten sind nicht enthalten: Die nehmen Sie per Backup mit.')}>
-          <Suspense fallback={<Wait rows={4} />}><Files bundle={bundle} /></Suspense>
-        </Modal>
       )}
       {paused && <span className="sr-only" role="status">{state.text}</span>}
     </Page>

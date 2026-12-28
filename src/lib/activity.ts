@@ -139,6 +139,11 @@ const WORDS: Record<string, Words> = {
   file_extracted: w('Extracted “{x}” on {it}', '„{x}“ auf {it} entpackt', /^Unpacked "(?<x>.*)" on "/, 'archive Archiv Datei'),
   command_sent: w('Sent a command to {it}', 'Befehl an {it} gesendet', undefined, 'console Konsole'),
   app_version_update: w('Updated {it} from {x} to {y}', '{it} von {x} auf {y} aktualisiert', /from (?<x>(?:Build )?\S+) to (?<y>(?:Build )?\S+) started/, 'version update'),
+  ocd_move_command: w('Created a command to move {x} to another server', 'Befehl für den Umzug von {x} auf einen anderen Server erstellt', /that moves (?<x>.+) to another server$/, 'Umzug migration'),
+  ocd_move_started: w('The move to the server {x} started', 'Umzug auf den Server {x} begonnen', /server "(?<x>.*)" started$/, 'Umzug migration'),
+  ocd_moved: w('Moved apps to the server {x}', 'Apps auf den Server {x} umgezogen', /server "(?<x>.*)"$/, 'Umzug migration'),
+  ocd_move_failed: w('The move to the server {x} failed', 'Umzug auf den Server {x} fehlgeschlagen', /server "(?<x>.*)" failed$/, 'Umzug migration'),
+  ocd_move_cancelled: w('Cancelled the move of apps to another server', 'Umzug von Apps auf einen anderen Server abgebrochen', undefined, 'Umzug migration'),
   ocd_bundle_exported: w('Exported {x} as Docker Compose files', '{x} als Docker-Compose-Dateien exportiert'),
 
   /* Billing */

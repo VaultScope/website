@@ -27,6 +27,10 @@ const NOT_AN_IMAGE = 'Nur Bilder im Format PNG, JPEG oder WebP sind möglich.';
 const NOT_CONFIGURED: Known = ['Online payment is not available right now. Please contact support.', 'Die Online-Zahlung ist gerade nicht verfügbar. Bitte schreiben Sie dem Support.'];
 
 const KNOWN: Record<string, Known> = {
+  /* Moving to another server */
+  'choose between 1 and 20 apps': 'Bitte wählen Sie 1 bis 20 Apps.',
+  'one of these apps is being moved right now': 'Eine dieser Apps zieht gerade um.',
+  'this move is over already': 'Dieser Umzug ist schon beendet.',
   /* Automatic updates */
   "the server doesn't answer right now. try again in a minute": 'Der Server antwortet gerade nicht. Bitte versuchen Sie es in einer Minute noch einmal.',
   "this time zone isn't known": 'Diese Zeitzone ist nicht bekannt.',
@@ -413,6 +417,7 @@ const WITH: [RegExp, Known][] = [
   [/^Domain '(.+)' is already registered/, ['$1 is taken. Please choose another name.', '$1 ist bereits vergeben. Bitte wählen Sie einen anderen Namen.']],
   [/^Your Account-Level OCD Domain Add-On .+ is no longer active/, ['Your Domain Add-On has ended. Subscribe again to use your own domains.', 'Ihr Domain-Add-on ist beendet. Für eigene Domains müssen Sie es wieder buchen.']],
   [/^Domain '(.+)' is already verified on another account/, ['$1 already belongs to another account.', '$1 gehört bereits zu einem anderen Konto.']],
+  [/^All backup slots of "(.+)" are used, but the move needs one/, 'Alle Backup-Plätze von „$1“ sind belegt, der Umzug braucht aber einen. Bitte löschen Sie zuerst ein Backup.'],
   [/^A firewall has at most (\d+) rules/, 'Eine Firewall hat höchstens $1 Regeln.'],
   [/^A rule has at most (\d+) addresses/, 'Eine Regel hat höchstens $1 Adressen.'],
   [/^You can have up to (\d+) firewalls/, 'Mehr als $1 Firewalls sind nicht möglich. Bitte löschen Sie zuerst eine.'],

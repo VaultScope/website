@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react';
-import { Copy, Download, ExternalLink, Layers, LayoutGrid, List as Rows, Play, RotateCw, Square, SquareTerminal } from 'lucide-react';
+import { Copy, ExternalLink, Layers, LayoutGrid, List as Rows, Play, RotateCw, Server, Square, SquareTerminal } from 'lucide-react';
 import { waitsForDetails } from '../../components/dash/Details';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { CopyIcon, Kind, Menu, None, Page, Panel, Spark, Status, Table, Tabs, Wait } from '../../components/dash';
@@ -24,7 +24,7 @@ import { isNew, isOver, kindOf, parts, period, serviceState, type Glance, type S
 import { grossOf, parseTaxPolicy } from '../../lib/taxPolicy';
 import { ticketState } from '../../lib/tickets';
 
-const Stack = lazy(() => import('../../components/dash/Stack'));
+const Groups = lazy(() => import('../../components/dash/Groups'));
 
 export interface Bill {
   amount_due?: string;
@@ -47,8 +47,8 @@ export function Services({ type }: { type?: ServiceKind }) {
   const [query] = useSearchParams();
   const { localePath } = useLanguage();
   const app = query.get('deploy')?.trim();
-  if (app && query.get('mode') !== 'vps') return <Navigate to={localePath(orderAddress({ category: 'odp', app }))} replace />;
-  return <List key={type} type={type} exporting={!!app} />;
+  if (app) return <Navigate to={localePath(query.get('mode') === 'vps' ? '/dashboard/move' : orderAddress({ category: 'odp', app }))} replace />;
+  return <List key={type} type={type} />;
 }
 
 /** A service with everything its line in the table says. */
@@ -93,12 +93,12 @@ function line(s: Service, glance?: Glance): Line {
 type View = 'list' | 'grid';
 const VIEW = 'vs_services_view';
 
-function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
+function List({ type }: { type?: ServiceKind }) {
   const { data, error, loading, reload } = useData<Service[]>('/storefront/services', { every: 30_000 });
   const mine = (Array.isArray(data) ? data : []).filter((s) => !isOver(s));
   const glances = useGlances(mine.some((s) => s.ocd_template_slug || kindOf(s) === 'vps'));
   const [words, setWords] = useState('');
-  const [dialog, setDialog] = useState<'groups' | 'export' | null>(exporting ? 'export' : null);
+  const [grouping, setGrouping] = useState(false);
   const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW) === 'grid' ? 'grid' : 'list'));
   const look = (as: View) => {
     setView(as);
@@ -120,7 +120,7 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
   const wanted = words.trim().toLowerCase();
   const shown = all.filter((l) => !wanted || [l.name, l.type, l.plan, l.s.hostname, l.s.ip].join(' ').toLowerCase().includes(wanted));
   const starting = all.filter((l) => isNew(l.s)).length;
-  const dialogs = dialog && <Suspense fallback={null}><Stack view={dialog} onClose={() => setDialog(null)} services={mine} /></Suspense>;
+  const dialogs = grouping && <Suspense fallback={null}><Groups onClose={() => setGrouping(false)} services={mine} /></Suspense>;
   const title = now?.name ?? t('Services', 'Dienste');
   const services = count(all.length, t('service', 'Dienst'), t('services', 'Dienste'));
 
@@ -158,8 +158,8 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
           )}
           {type === 'ocd' && all.length > 0 && (
             <>
-              <Btn soft onClick={() => setDialog('groups')}><Layers aria-hidden="true" />{t('Groups', 'Gruppen')}</Btn>
-              <Btn soft onClick={() => setDialog('export')}><Download aria-hidden="true" />Export</Btn>
+              <Btn soft onClick={() => setGrouping(true)}><Layers aria-hidden="true" />{t('Groups', 'Gruppen')}</Btn>
+              <Btn soft href="/dashboard/move"><Server aria-hidden="true" />{t('Move', 'Umziehen')}</Btn>
             </>
           )}
           <Btn href={now ? orderAddress({ category: now.id }) : '/dashboard/new'}>{now ? now.add : t('New service', 'Neuer Dienst')}</Btn>

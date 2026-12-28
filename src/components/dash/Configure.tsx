@@ -16,7 +16,7 @@ import { Guests } from './Guests';
 import { Plan } from './Plan';
 import { problemsOf, Settings, startValues, toSend, type SettingField, type Values } from './Settings';
 
-const Stack = lazy(() => import('./Stack'));
+const Groups = lazy(() => import('./Groups'));
 
 /** An app or game type, as `GET /storefront/ocd/apps/{slug}` describes it. */
 export interface Template {
@@ -400,7 +400,7 @@ function Group({ service: s }: { service: Service }) {
           {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
       )}
-      {open && <Suspense fallback={null}><Stack view="groups" services={(Array.isArray(all) ? all : []).filter((one) => one.status !== 'terminated')} onClose={() => { setOpen(false); void load(`/storefront/services/${s.id}`).catch(() => {}); }} /></Suspense>}
+      {open && <Suspense fallback={null}><Groups services={(Array.isArray(all) ? all : []).filter((one) => one.status !== 'terminated')} onClose={() => { setOpen(false); void load(`/storefront/services/${s.id}`).catch(() => {}); }} /></Suspense>}
     </Panel>
   );
 }
