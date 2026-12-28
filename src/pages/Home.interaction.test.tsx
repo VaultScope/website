@@ -65,7 +65,7 @@ describe('Landing page: structure and interaction', () => {
     const link = () => section.getByRole('link');
     expect(section.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Dashboard', 'API', 'AI assistants']);
     expect(section.getByRole('tabpanel')).toHaveAccessibleName('Dashboard');
-    expect(link()).toHaveAttribute('href', '/apps/');
+    expect(section.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/apps/', '/dashboard?demo']);
 
     await user.click(section.getByRole('tab', { name: 'Dashboard' }));
     await user.keyboard('{ArrowRight}');

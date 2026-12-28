@@ -1,5 +1,6 @@
 import { language } from '../i18n/pair';
 import { clearAuthStorage, sanitizeRedirectPath } from './auth';
+import { demo, demoAnswer } from './demo';
 
 function resolveApiBase(): string {
   if (typeof window !== 'undefined') {
@@ -81,7 +82,12 @@ class ApiClient {
   }
 
   private async request<T>(path: string, options: RequestInit = {}, retriedCsrf = false): Promise<T> {
-    const token = this.getToken();
+    const example = demo();
+    if (example) {
+      const answer = demoAnswer(path, options.method);
+      if (answer) return answer as Promise<T>;
+    }
+    const token = example ? null : this.getToken();
     const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
     const headers: Record<string, string> = {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
@@ -99,7 +105,7 @@ class ApiClient {
       }
     }
 
-    const res = await this.fetchWithRetry(path, { ...options, headers, credentials: 'include' });
+    const res = await this.fetchWithRetry(path, { ...options, headers, credentials: example ? 'omit' : 'include' });
 
     if (res.status === 403 && isMutating && !retriedCsrf) {
       this.csrfToken = null;
@@ -109,7 +115,7 @@ class ApiClient {
       }
     }
 
-    if (res.status === 401) {
+    if (res.status === 401 && !example) {
       clearAuthStorage();
       if (typeof window !== 'undefined' && !path.startsWith('/storefront/auth/')) {
         // The dashboard's address doesn't tell the language, so the reader's counts.

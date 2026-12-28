@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { DashShot } from '../components/DashShot';
 import { VERIFIED_OPEN_SOURCE_PARTNERS } from '../components/PartnerEcosystemSection';
 import { SeoHead } from '../components/SeoHead';
 import { Band, Btn, Faq, Photo, Seg, Section, Settle, Swap, To, Px } from '../components/site';
@@ -9,10 +10,6 @@ import { ServerRows } from '../components/site/HardwarePlans';
 import { Domains, Newsletter, Stage, Tile, type Kind } from '../components/site/products';
 import { useLanguage } from '../i18n';
 import { DOCS_URL, KB_URL } from '../lib/docsSite';
-
-/** Captures of the real customer dashboard with a demo account: `dash-overview-<theme>-<size>.webp`. */
-const SHOTS = import.meta.glob<string>('../assets/landing/dash-*.webp', { eager: true, query: '?url', import: 'default' });
-const shot = (theme: string, size: string) => SHOTS[`../assets/landing/dash-overview-${theme}-${size}.webp`];
 
 /** "from €2.49", or nothing while there is no price to show. */
 function useFrom() {
@@ -99,21 +96,7 @@ function Developers() {
     ai: { label: developers.aiLink, href: `${DOCS_URL}/mcp/setup` },
   }[way];
   const panels = {
-    dashboard: (['dark', 'light'] as const).map((theme) => (
-      <picture key={theme} data-theme-only={theme}>
-        <source media="(max-width: 639px)" srcSet={shot(theme, 'phone')} width={780} height={1120} />
-        <img
-          src={shot(theme, '1080')}
-          srcSet={`${shot(theme, '1080')} 1080w, ${shot(theme, '1800')} 1800w`}
-          sizes="(min-width: 860px) 620px, 94vw"
-          width={1080}
-          height={580}
-          alt={developers.dashboardAlt}
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-    )),
+    dashboard: <DashShot name="overview" alt={developers.dashboardAlt} />,
     api: (
       <Code>{`API="https://api.vaultscope.de/api/storefront"
 
@@ -149,7 +132,10 @@ codex mcp add vaultscope \\
       <h2 id="developers-title" className="s-h2">{developers.title}</h2>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mt-4 mb-4">
         <Seg label={developers.tabs} value={way} onChange={setWay} panel="ways" items={WAYS.map((id) => [id, developers[id]] as const)} />
-        <To className="s-link" href={link.href}>{link.label}</To>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <To className="s-link" href={link.href}>{link.label}</To>
+          {way === 'dashboard' && <Btn small href="/dashboard?demo">{developers.demo}</Btn>}
+        </div>
       </div>
       <div role="tabpanel" id="ways" aria-labelledby={`ways-tab-${way}`}>
         <Swap id={way}>{way === 'dashboard' ? <Settle className="s-shot">{panels.dashboard}</Settle> : panels[way]}</Swap>

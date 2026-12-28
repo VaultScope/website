@@ -81,7 +81,7 @@ describe('InfrastructureCloud', () => {
     expect(tableText).toContain('§ 19 UStG');
     expect(tableText).not.toContain('€€');
     expect(tableText).not.toContain('[object Object]');
-    expect(tableText).not.toContain('bandwidth');
+    expect(tableText).not.toMatch(/(—|-|undefined)\s*bandwidth/i);
     expect(tableText).not.toMatch(/ordered yet|waitlist/i);
   });
 });

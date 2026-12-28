@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { t } from '../i18n/pair';
 import { api } from './api';
 import { isAuthenticated, type AuthClaims } from './auth';
+import { demo } from './demo';
 import { problem } from './problem';
 
 /** Takes the one-time code of a support session out of the address, before anything else sees it. */
@@ -21,7 +22,7 @@ function takeCode(): string | null {
 
 /** Whether staff only look at this account. Null outside a support session. */
 export function supportMode(): 'look' | 'act' | null {
-  if (localStorage.getItem('vs_impersonating') !== 'true') return null;
+  if (demo() || localStorage.getItem('vs_impersonating') !== 'true') return null;
   try {
     return String(JSON.parse(localStorage.getItem('vs_claims') ?? '{}').jti ?? '').endsWith(':view') ? 'look' : 'act';
   } catch {

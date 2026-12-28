@@ -1,4 +1,4 @@
-import { SCREENSHOTS, SFTP_PRESETS_CLOSE_UP, type Screenshot } from '../assets/screenshots';
+import type { ShotName } from '../components/DashShot';
 
 /** English and German copy. */
 export interface Copy {
@@ -7,262 +7,163 @@ export interface Copy {
 }
 
 export interface ShowcaseView {
-  id: string;
-  /** Tab label; only shown when a showcase has more than one view. */
-  tab?: Copy;
-  /** Headline and one line for this view; leave out when the section heading says it all. */
-  title?: Copy;
-  body?: Copy;
-  /** What the screenshot shows, for screen readers. */
+  shot: ShotName;
+  /** The same page in the example account, below /dashboard. */
+  path: string;
+  /** Only shown when a showcase has more than one view. */
+  tab: Copy;
+  title: Copy;
+  body: Copy;
+  /** What the picture shows, for screen readers. */
   alt: Copy;
-  shot: Screenshot;
-  /** A detail shown at 1:1 next to the desktop screenshot (desktop only). */
-  callout?: { src: string; width: number; height: number; caption: Copy; alt: Copy };
 }
 
 export interface Showcase {
-  eyebrow: Copy;
   title: Copy;
   intro: Copy;
   views: ShowcaseView[];
 }
 
-const IN_DASHBOARD: Copy = { en: 'In your dashboard', de: 'Im Dashboard' };
+/* Services of the example account (`src/demo/account.json`) */
+const FORGEJO = '/odp/d10f5f0f-538f-42bd-a52e-7f547bd59722';
+const SURVIVAL = '/games/69a08ff2-3d60-48e8-a41e-fc64e31fb345';
+const WEB = '/vps/74588db4-ee1a-4d54-a5bd-704739956326';
+const DB = '/ds/a3224c8a-7ffa-470d-a1de-792c638f410e';
+const NIGHTLY = '/sftp/7ecc17fb-8790-46ff-a383-4c975fd9eb9d';
 
-/** Landing page: the dashboard overview. */
-export const OVERVIEW_SHOWCASE: Showcase = {
-  eyebrow: { en: 'Your dashboard', de: 'Ihr Dashboard' },
-  title: { en: 'Everything you run, on one screen.', de: 'Alles, was Sie betreiben, auf einem Bildschirm.' },
-  intro: {
-    en: 'Servers, apps, game servers and storage share one list, with live status, monthly cost and the next renewal date. Same on your phone.',
-    de: 'Server, Apps, Gameserver und Speicher stehen in einer Liste – mit Live-Status, monatlichen Kosten und dem nächsten Verlängerungsdatum. Auf dem Handy genauso.',
-  },
-  views: [
-    {
-      id: 'overview',
-      alt: {
-        en: 'VaultScope dashboard overview listing servers, apps, game servers and storage with status, price and renewal date',
-        de: 'VaultScope-Dashboard-Übersicht mit Servern, Apps, Gameservern und Speicher samt Status, Preis und Verlängerungsdatum',
-      },
-      shot: SCREENSHOTS.overview,
-    },
-  ],
-};
+const OVERVIEW: Copy = { en: 'Overview', de: 'Übersicht' };
+const TITLE: Copy = { en: 'In your dashboard', de: 'In Ihrem Dashboard' };
 
 export const VPS_SHOWCASE: Showcase = {
-  eyebrow: IN_DASHBOARD,
-  title: { en: 'Every server at a glance.', de: 'Alle Server auf einen Blick.' },
-  intro: {
-    en: 'IP address, vCPUs, memory, operating system and next renewal for each VPS, with the controls one click away.',
-    de: 'IP-Adresse, vCPUs, Arbeitsspeicher, Betriebssystem und nächste Verlängerung für jeden VPS – die Steuerung ist nur einen Klick entfernt.',
-  },
+  title: TITLE,
+  intro: { en: 'Everything about a server is on one page.', de: 'Alles zu einem Server steht auf einer Seite.' },
   views: [
     {
-      id: 'vps',
-      alt: {
-        en: 'Cloud VPS list in the VaultScope dashboard with IPv4, vCPU, memory, OS, price and renewal for each server',
-        de: 'Cloud-VPS-Liste im VaultScope-Dashboard mit IPv4, vCPU, Arbeitsspeicher, Betriebssystem, Preis und Verlängerung je Server',
+      shot: 'vps',
+      path: WEB,
+      tab: OVERVIEW,
+      title: { en: 'See how your server is doing', de: 'Sehen, wie es dem Server geht' },
+      body: {
+        en: 'CPU, bandwidth and drive over the last 30 days, and how much traffic is left this month. Restart it, open its screen in the browser, set up a firewall or take a snapshot.',
+        de: 'CPU, Bandbreite und Laufwerk der letzten 30 Tage und wie viel Traffic diesen Monat noch übrig ist. Starten Sie ihn neu, öffnen Sie seinen Bildschirm im Browser, richten Sie eine Firewall ein oder erstellen Sie einen Snapshot.',
       },
-      shot: SCREENSHOTS.vps,
+      alt: { en: 'Page of a cloud VPS with charts for CPU, bandwidth and drive, and its addresses', de: 'Seite eines Cloud VPS mit Diagrammen zu CPU, Bandbreite und Laufwerk sowie seinen Adressen' },
     },
   ],
 };
 
 export const DEDICATED_SHOWCASE: Showcase = {
-  eyebrow: IN_DASHBOARD,
-  title: { en: 'Bare metal you can actually reach.', de: 'Bare Metal, an das Sie wirklich herankommen.' },
-  intro: {
-    en: 'See every machine and its hardware in one table, then manage each one from its own page.',
-    de: 'Alle Maschinen samt Hardware in einer Tabelle – verwaltet wird jede auf ihrer eigenen Seite.',
-  },
+  title: TITLE,
+  intro: { en: 'Everything about a server is on one page.', de: 'Alles zu einem Server steht auf einer Seite.' },
   views: [
     {
-      id: 'servers',
-      tab: { en: 'Your servers', de: 'Ihre Server' },
-      title: { en: 'Hardware, location and billing per machine.', de: 'Hardware, Standort und Abrechnung pro Maschine.' },
+      shot: 'dedicated',
+      path: DB,
+      tab: OVERVIEW,
+      title: { en: 'Your hardware and how to reach it', de: 'Ihre Hardware und der Weg dorthin' },
       body: {
-        en: 'Processor, memory, storage and location for each server, plus when it renews or whether it is set to cancel.',
-        de: 'Prozessor, Arbeitsspeicher, Speicher und Standort jedes Servers – dazu, wann er sich verlängert oder ob er zum Laufzeitende gekündigt ist.',
+        en: 'The parts in your server, its addresses and the first password. The credentials for its remote console are there, too. It works even when the system doesn’t start.',
+        de: 'Die Teile in Ihrem Server, seine Adressen und das erste Passwort. Auch die Zugangsdaten für die Fernkonsole stehen dort. Sie funktioniert selbst dann, wenn das System nicht startet.',
       },
-      alt: {
-        en: 'Dedicated server list with processor, memory, storage, location and renewal',
-        de: 'Liste dedizierter Server mit Prozessor, Arbeitsspeicher, Speicher, Standort und Verlängerung',
-      },
-      shot: SCREENSHOTS['dedicated-servers'],
-    },
-    {
-      id: 'controls',
-      tab: { en: 'Server controls', de: 'Serversteuerung' },
-      title: { en: 'Reboot, power and console without a ticket.', de: 'Neustart, Strom und Konsole ohne Ticket.' },
-      body: {
-        en: 'Hardware reboot, power off, the IPMI/KVM console and an OS reinstall, right on the server’s page.',
-        de: 'Hardware-Neustart, Ausschalten, die IPMI/KVM-Konsole und eine Neuinstallation des Betriebssystems – direkt auf der Seite des Servers.',
-      },
-      alt: {
-        en: 'Dedicated server page with hardware reboot, power off, IPMI/KVM and OS reinstall buttons',
-        de: 'Seite eines dedizierten Servers mit Schaltflächen für Hardware-Neustart, Ausschalten, IPMI/KVM und Neuinstallation',
-      },
-      shot: SCREENSHOTS['dedicated-controls'],
+      alt: { en: 'Page of a dedicated server with its hardware, SSH access and remote console', de: 'Seite eines dedizierten Servers mit Hardware, SSH-Zugang und Fernkonsole' },
     },
   ],
 };
 
 export const OCD_SHOWCASE: Showcase = {
-  eyebrow: IN_DASHBOARD,
-  title: { en: 'Your apps, from first deploy to migration.', de: 'Ihre Apps – vom ersten Deploy bis zur Migration.' },
-  intro: {
-    en: 'Group apps into stacks, give them addresses, and take the Compose file with you whenever you like.',
-    de: 'Fassen Sie Apps zu Stacks zusammen, geben Sie ihnen Adressen und nehmen Sie die Compose-Datei mit, wann immer Sie wollen.',
-  },
+  title: TITLE,
+  intro: { en: 'Look after your apps without a terminal.', de: 'Ihre Apps verwalten, ganz ohne Terminal.' },
   views: [
     {
-      id: 'apps',
-      tab: { en: 'Apps & stacks', de: 'Apps & Stacks' },
-      title: { en: 'Every app with its address, location and plan.', de: 'Jede App mit Adresse, Standort und Tarif.' },
+      shot: 'app',
+      path: FORGEJO,
+      tab: { en: 'App', de: 'App' },
+      title: { en: 'Everything about an app', de: 'Alles zu einer App' },
       body: {
-        en: 'Group related apps into a stack and start, restart or stop them together.',
-        de: 'Fassen Sie zusammengehörige Apps zu einem Stack zusammen und starten, starten neu oder stoppen Sie sie gemeinsam.',
+        en: 'Usage, log, files, backups and settings. When a new version is out, you update with one click, or let it happen at night.',
+        de: 'Auslastung, Log, Dateien, Backups und Einstellungen. Gibt es eine neue Version, aktualisieren Sie mit einem Klick oder lassen es nachts von selbst geschehen.',
       },
-      alt: {
-        en: 'OCD app list grouped into stacks, with each app’s address, location, plan and price',
-        de: 'OCD-App-Liste, nach Stacks gruppiert, mit Adresse, Standort, Tarif und Preis jeder App',
-      },
-      shot: SCREENSHOTS['ocd-apps'],
+      alt: { en: 'Page of an app with charts for CPU, RAM, bandwidth and storage, and its log', de: 'Seite einer App mit Diagrammen zu CPU, RAM, Bandbreite und Speicherplatz sowie dem Log' },
     },
     {
-      id: 'runtime',
-      tab: { en: 'Runtime', de: 'Laufzeit' },
-      title: { en: 'Run it like your own server.', de: 'Betreiben Sie sie wie Ihren eigenen Server.' },
+      shot: 'apps',
+      path: '/odp',
+      tab: { en: 'All apps', de: 'Alle Apps' },
+      title: { en: 'Apps that belong together', de: 'Apps, die zusammengehören' },
       body: {
-        en: 'Restart, stop or reinstall an app, open it in the OCD panel, and see where it runs and on what resources.',
-        de: 'Starten Sie eine App neu, stoppen oder installieren Sie sie neu, öffnen Sie sie im OCD-Panel und sehen Sie, wo und mit welchen Ressourcen sie läuft.',
+        en: 'Put them into a group and start, restart or stop all of them at once.',
+        de: 'Fassen Sie sie in einer Gruppe zusammen und starten oder stoppen Sie alle auf einmal.',
       },
-      alt: {
-        en: 'OCD app page with restart, stop and reinstall controls, endpoint details and runtime environment',
-        de: 'OCD-App-Seite mit Neustart, Stopp und Neuinstallation, Endpunkt-Details und Laufzeitumgebung',
-      },
-      shot: SCREENSHOTS['ocd-runtime'],
+      alt: { en: 'List of apps with their status and address, sorted into groups', de: 'Liste der Apps mit Status und Adresse, in Gruppen sortiert' },
     },
     {
-      id: 'addresses',
-      tab: { en: 'Addresses', de: 'Adressen' },
-      title: { en: 'A vaultscope.dev address for every app.', de: 'Eine vaultscope.dev-Adresse für jede App.' },
+      shot: 'domains',
+      path: `${FORGEJO}?tab=domains`,
+      tab: { en: 'Domains', de: 'Domains' },
+      title: { en: 'Your address, with HTTPS', de: 'Ihre Adresse, mit HTTPS' },
       body: {
-        en: 'Each app gets its own subdomain with HTTPS. With the Domain Add-On you add your own domain and check its DNS in the same tab.',
-        de: 'Jede App bekommt eine eigene Subdomain mit HTTPS. Mit dem Domain-Add-On fügen Sie Ihre eigene Domain hinzu und prüfen ihr DNS im selben Tab.',
+        en: 'Every app comes with an address ending in vaultscope.dev. Add your own domain, or put a password in front of the app.',
+        de: 'Jede App hat eine Adresse, die auf vaultscope.dev endet. Verbinden Sie Ihre eigene Domain oder schützen Sie die App mit einem Passwort.',
       },
-      alt: {
-        en: 'Addresses tab of an OCD app showing its HTTPS address and the account’s subdomain allowance',
-        de: 'Adressen-Tab einer OCD-App mit HTTPS-Adresse und dem Subdomain-Kontingent des Kontos',
-      },
-      shot: SCREENSHOTS['ocd-addresses'],
+      alt: { en: 'Domains of an app: a vaultscope.dev address and a domain of one’s own', de: 'Domains einer App: eine Adresse unter vaultscope.dev und eine eigene Domain' },
     },
     {
-      id: 'compose',
-      tab: { en: 'Compose', de: 'Compose' },
-      title: { en: 'No lock-in: the Compose file is yours.', de: 'Kein Lock-in: Die Compose-Datei gehört Ihnen.' },
+      shot: 'move',
+      path: `/move?app=${FORGEJO.slice(5)}`,
+      tab: { en: 'Moving out', de: 'Umziehen' },
+      title: { en: 'Take it with you', de: 'Alles mitnehmen' },
       body: {
-        en: 'Edit the Docker Compose file, let it detect variables for you, and export the stack to run on any VPS.',
-        de: 'Bearbeiten Sie die Docker-Compose-Datei, lassen Sie Variablen automatisch erkennen und exportieren Sie den Stack für jeden beliebigen VPS.',
+        en: 'One command moves an app with its data to your own server, in the same container and with the same settings. The Docker Compose files are there, too.',
+        de: 'Ein Befehl zieht eine App mitsamt Daten auf Ihren eigenen Server um, im selben Container und mit denselben Einstellungen. Die Dateien für Docker Compose gibt es auch.',
       },
-      alt: {
-        en: 'Docker Compose editor for an OCD app with variable detection, save and migrate options',
-        de: 'Docker-Compose-Editor einer OCD-App mit Variablenerkennung, Speichern und Migration',
-      },
-      shot: SCREENSHOTS['ocd-compose'],
+      alt: { en: 'Page for moving apps to one’s own server', de: 'Seite zum Umziehen von Apps auf einen eigenen Server' },
     },
   ],
 };
 
 export const GAMES_SHOWCASE: Showcase = {
-  eyebrow: IN_DASHBOARD,
-  title: { en: 'Your game servers, ready to share.', de: 'Ihre Gameserver, bereit zum Teilen.' },
-  intro: {
-    en: 'Each server shows its game, the address your players join and when it renews.',
-    de: 'Jeder Server zeigt sein Spiel, die Adresse, über die Ihre Spieler beitreten, und wann er sich verlängert.',
-  },
+  title: TITLE,
+  intro: { en: 'Run your server without extra tools.', de: 'Den Server ohne zusätzliche Programme verwalten.' },
   views: [
     {
-      id: 'servers',
-      tab: { en: 'Your servers', de: 'Ihre Server' },
-      title: { en: 'All your worlds in one list.', de: 'Alle Ihre Welten in einer Liste.' },
+      shot: 'game',
+      path: SURVIVAL,
+      tab: OVERVIEW,
+      title: { en: 'One address for your players', de: 'Eine Adresse für Ihre Mitspieler' },
       body: {
-        en: 'Start, restart or stop each server straight from the list.',
-        de: 'Starten, starten Sie neu oder stoppen Sie jeden Server direkt aus der Liste.',
+        en: 'Copy it and share it. Next to it you see how much CPU and RAM the server uses, and whether it is time for a bigger plan.',
+        de: 'Kopieren Sie sie und schicken Sie sie herum. Daneben sehen Sie, wie viel CPU und RAM der Server braucht und ob es Zeit für einen größeren Tarif ist.',
       },
-      alt: {
-        en: 'Game server list with each server’s game, join address, price and renewal',
-        de: 'Gameserver-Liste mit Spiel, Beitrittsadresse, Preis und Verlängerung je Server',
-      },
-      shot: SCREENSHOTS['games-servers'],
+      alt: { en: 'Page of a Minecraft server with its address and charts for CPU, RAM and bandwidth', de: 'Seite eines Minecraft-Servers mit Adresse und Diagrammen zu CPU, RAM und Bandbreite' },
     },
     {
-      id: 'server',
-      tab: { en: 'Server page', de: 'Serverseite' },
-      title: { en: 'One address to share with your players.', de: 'Eine Adresse für Ihre Spieler.' },
+      shot: 'console',
+      path: `${SURVIVAL}?tab=logs`,
+      tab: { en: 'Console', de: 'Konsole' },
+      title: { en: 'Commands and chat', de: 'Befehle und Chat' },
       body: {
-        en: 'Copy the address players type, see the ports reserved for your server, and restart or stop it in a click.',
-        de: 'Kopieren Sie die Adresse, die Ihre Spieler eingeben, sehen Sie die für Ihren Server reservierten Ports und starten Sie ihn mit einem Klick neu oder stoppen Sie ihn.',
+        en: 'Read along live, search the log and type commands. Friends can get access of their own, only to what you allow.',
+        de: 'Lesen Sie live mit, durchsuchen Sie das Log und geben Sie Befehle ein. Freunde können einen eigenen Zugang bekommen, nur zu dem, was Sie erlauben.',
       },
-      alt: {
-        en: 'Minecraft server page with the join address, reserved port and restart and stop controls',
-        de: 'Seite eines Minecraft-Servers mit Beitrittsadresse, reserviertem Port sowie Neustart und Stopp',
-      },
-      shot: SCREENSHOTS['games-runtime'],
+      alt: { en: 'Console of a Minecraft server with messages and a field for commands', de: 'Konsole eines Minecraft-Servers mit Meldungen und einem Feld für Befehle' },
     },
   ],
 };
 
 export const SFTP_SHOWCASE: Showcase = {
-  eyebrow: IN_DASHBOARD,
-  title: { en: 'Connect in seconds.', de: 'In Sekunden verbunden.' },
-  intro: {
-    en: 'Host, port, username and a ready-to-copy command for each storage vault, with quota and renewal right next to them.',
-    de: 'Host, Port, Benutzername und ein fertiger Befehl zum Kopieren für jeden Speicher – Kontingent und Verlängerung direkt daneben.',
-  },
+  title: TITLE,
+  intro: { en: 'Connect with your own program, or use the browser.', de: 'Verbinden Sie sich mit Ihrem Programm oder nutzen Sie den Browser.' },
   views: [
     {
-      id: 'sftp',
-      alt: {
-        en: 'SFTP storage list with host, port, username, quota, renewal and a copyable connect command',
-        de: 'SFTP-Speicherliste mit Host, Port, Benutzername, Kontingent, Verlängerung und kopierbarem Verbindungsbefehl',
-      },
-      shot: SCREENSHOTS.sftp,
-      callout: {
-        ...SFTP_PRESETS_CLOSE_UP,
-        caption: {
-          en: 'Client presets: copy a ready-made setup for FTHR.',
-          de: 'Client-Vorlagen: fertige Einstellungen für FTHR kopieren.',
-        },
-        alt: {
-          en: 'Configurations menu with the FTHR client preset and a copy button',
-          de: 'Konfigurationsmenü mit der FTHR-Client-Vorlage und einer Kopieren-Schaltfläche',
-        },
-      },
-    },
-  ],
-};
-
-/** Landing page: the overview plus one screen per main product, as tabs. */
-export const LANDING_SHOWCASE: Showcase = {
-  ...OVERVIEW_SHOWCASE,
-  views: [
-    {
-      ...OVERVIEW_SHOWCASE.views[0],
-      tab: { en: 'Overview', de: 'Übersicht' },
-      title: { en: 'All your services in one list.', de: 'Alle Ihre Services in einer Liste.' },
+      shot: 'storage',
+      path: NIGHTLY,
+      tab: OVERVIEW,
+      title: { en: 'Ready to connect', de: 'Bereit zum Verbinden' },
       body: {
-        en: 'Status, monthly cost and next renewal for every server, app, game server and storage vault.',
-        de: 'Status, monatliche Kosten und nächste Verlängerung für jeden Server, jede App, jeden Gameserver und jeden Speicher.',
+        en: 'Copy the access data, or the finished setup for rclone, SSHFS and FTHR. In the browser you see your files and share them through a link.',
+        de: 'Kopieren Sie die Zugangsdaten oder die fertigen Einstellungen für rclone, SSHFS und FTHR. Im Browser sehen Sie Ihre Dateien und teilen sie über einen Link.',
       },
-    },
-    { ...GAMES_SHOWCASE.views[1], id: 'game-server', tab: { en: 'Game server', de: 'Gameserver' } },
-    { ...OCD_SHOWCASE.views[0], id: 'ocd-apps', tab: { en: 'OCD apps', de: 'OCD-Apps' } },
-    {
-      ...SFTP_SHOWCASE.views[0],
-      tab: { en: 'Storage', de: 'Speicher' },
-      title: SFTP_SHOWCASE.title,
-      body: SFTP_SHOWCASE.intro,
+      alt: { en: 'Page of an SFTP storage with access data and used space', de: 'Seite eines SFTP-Speichers mit Zugangsdaten und belegtem Platz' },
     },
   ],
 };

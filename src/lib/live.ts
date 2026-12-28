@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { api } from './api';
+import { demo } from './demo';
 
 /**
  * What the API answered last, kept between the dashboard's pages. A page shows what is known at
@@ -28,9 +29,11 @@ const CURRENT = 4000;
 let entries = new Map<string, Entry>();
 let owner: string | null = null;
 
+const whose = () => (demo() ? '{"sub":"demo"}' : localStorage.getItem('vs_claims'));
+
 /** Everything here belongs to one account. Another one starts with nothing. */
 function entry(path: string): Entry {
-  const claims = localStorage.getItem('vs_claims');
+  const claims = whose();
   if (claims !== owner) {
     if (account(claims) !== account(owner)) forget();
     owner = claims;
@@ -109,7 +112,7 @@ export function changed(start: string) {
 export function forget() {
   const old = entries;
   entries = new Map();
-  owner = localStorage.getItem('vs_claims');
+  owner = whose();
   old.forEach((it) => it.watchers.forEach((tell) => tell()));
 }
 

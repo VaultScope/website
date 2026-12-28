@@ -1,3 +1,5 @@
+import { demo, DEMO_CLAIMS, leaveDemo } from './demo';
+
 export interface AuthClaims {
   sub: string;
   email: string;
@@ -152,6 +154,7 @@ export function clearAuthStorage(): void {
 }
 
 export function getStoredClaims(): AuthClaims | null {
+  if (demo()) return DEMO_CLAIMS;
   const raw = localStorage.getItem('vs_claims');
   if (!raw) return null;
   try {
@@ -195,6 +198,8 @@ export async function redirectToLogin(customRedirect?: string) {
 }
 
 export function logout() {
+  // Whoever looks at the example account may be signed in to their own.
+  if (demo()) return leaveDemo();
   const token = typeof window !== 'undefined' ? localStorage.getItem('vs_token') : null;
   const shouldRevoke = Boolean(token) || isAuthenticated();
   if (shouldRevoke && typeof fetch === 'function') {

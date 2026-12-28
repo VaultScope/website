@@ -5,7 +5,7 @@ import { useDocumentMeta } from '../../lib/useDocumentMeta';
 import { AccountPage } from './AccountPage';
 import { AuthPanel, FormError } from './AuthPage';
 import { fill, money, serverSpec, useLive } from './catalog';
-import { Btn } from './index';
+import { Btn, To } from './index';
 import { PixelMark } from './PixelMark';
 import { TaxNote } from './products';
 
@@ -18,6 +18,7 @@ const TEXT = {
     other: { title: 'Sign in to continue', text: 'This page is part of your account. It opens as soon as you are signed in.' },
     signIn: 'Sign in',
     register: 'Create an account',
+    example: 'Look around an example account',
     selection: 'Your selection',
   },
   de: {
@@ -28,6 +29,7 @@ const TEXT = {
     other: { title: 'Bitte melden Sie sich an', text: 'Diese Seite gehört zu Ihrem Konto. Nach der Anmeldung öffnet sie sich sofort.' },
     signIn: 'Anmelden',
     register: 'Konto erstellen',
+    example: 'Beispielkonto ansehen',
     selection: 'Ihre Auswahl',
   },
 };
@@ -57,6 +59,7 @@ function Gate({ error }: { error?: string | null }) {
         {error && <FormError>{error}</FormError>}
         <Btn href={`/login${back}`}>{text.signIn}</Btn>
         <Btn soft href={`/register${back}`}>{text.register}</Btn>
+        {kind === 'other' && !error && <p className="s-note text-center"><To href="/dashboard?demo">{text.example}</To></p>}
       </div>
     </AuthPanel>
   );

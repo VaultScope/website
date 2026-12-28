@@ -10,6 +10,7 @@ import { Btn, To } from '../../../components/site';
 import { t } from '../../../i18n/pair';
 import { Modal } from '../../../components/Modal';
 import { api } from '../../../lib/api';
+import { demo, noFiles } from '../../../lib/demo';
 import { bytes, clock, day, longDay, num, time } from '../../../lib/format';
 import { errorStatus } from '../../../lib/httpError';
 import { put, refresh, useData } from '../../../lib/live';
@@ -116,6 +117,7 @@ function Messages({ list, offers, ticket }: { list: Message[]; offers: TicketOff
   const [shown, setShown] = useState<{ url: string; name: string } | null>(null);
   const keep = async (file: { url: string; name: string }) => {
     try {
+      if (demo()) throw new Told(noFiles());
       const res = await fetch(file.url, { credentials: 'include' });
       if (!res.ok) throw new Told(t('The file could not be downloaded. Try again.', 'Die Datei konnte nicht heruntergeladen werden. Bitte versuchen Sie es noch einmal.'));
       save(file.name, await res.blob());

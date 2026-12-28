@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { api, API_BASE } from './api';
+import { demo } from './demo';
 
 /**
  * Hands over what the API reports at this address, while the page is open. `null`: nothing to listen
@@ -11,7 +12,7 @@ export function useStream<T>(path: string | null, onEvent: (event: T) => void, o
     tell.current = { onEvent, onReturn };
   });
   useEffect(() => {
-    if (!path || typeof EventSource === 'undefined') return;
+    if (!path || typeof EventSource === 'undefined' || demo()) return;
     let over = false;
     let tries = 0;
     let timer = 0;

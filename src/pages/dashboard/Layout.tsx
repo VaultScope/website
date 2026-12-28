@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent as Click, type ReactNode } from 'react';
 import { Bell, BookOpen, Globe, History, KeyRound, Languages, Layers, LifeBuoy, LogOut, Moon, PanelLeftClose, PanelLeftOpen, ReceiptText, Search, ShieldCheck, Sun, UserRound, type LucideIcon } from 'lucide-react';
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import '../../dash.css';
@@ -7,13 +7,15 @@ import { Approvals } from '../../components/dash/Approvals';
 import { Notices } from '../../components/dash/Notices';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { Logo } from '../../components/Logo';
-import { To } from '../../components/site';
+import { Btn, To } from '../../components/site';
 import { SignInGate } from '../../components/site/SignInGate';
+import { useToast } from '../../components/Toast';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage } from '../../i18n';
 import { t } from '../../i18n/pair';
 import { ACTIVITY } from '../../lib/activity';
 import { getStoredClaims, logout, type AuthClaims } from '../../lib/auth';
+import { demo } from '../../lib/demo';
 import { forget, prefetch, useData } from '../../lib/live';
 import { NOTICES, type Notice } from '../../lib/notices';
 import { KINDS, orderType } from '../../lib/order';
@@ -59,6 +61,7 @@ export function DashboardLayout() {
   const { pathname, search } = useLocation();
   const arrived = useNavigationType();
   const navigate = useNavigate();
+  const { info: told } = useToast();
   const support = useSupportSession();
   const rail = useRef<HTMLElement>(null);
   const [slim, setSlim] = useState(() => localStorage.getItem(SLIM) === 'true');
@@ -149,17 +152,26 @@ export function DashboardLayout() {
 
   const mode = supportMode();
   const staff = !!mode;
+  const example = demo();
 
   const signOut = () => {
-    localStorage.removeItem('vs_impersonating');
+    if (!example) localStorage.removeItem('vs_impersonating');
     logout();
     forget();
-    navigate(localePath('/login'));
+    // Out of the example account it goes back to where it was opened, or to one's own.
+    navigate(example ? (getStoredClaims() ? '/dashboard' : localePath('/')) : localePath('/login'));
+  };
+  // The apps of the example account don't run anywhere.
+  const outside = (e: Click) => {
+    const link = example && (e.target as Element).closest<HTMLAnchorElement>('a[target="_blank"]');
+    if (!link || /^(docs|kb|status)\.vaultscope\.de$/.test(link.hostname)) return;
+    e.preventDefault();
+    told(t('This address belongs to the example account. Nothing runs there.', 'Diese Adresse gehört zum Beispielkonto. Dort läuft nichts.'));
   };
 
   return (
     // Every text is read while rendering, so another language builds the whole dashboard anew.
-    <div key={locale} className="dash d-shell" data-slim={slim || undefined}>
+    <div key={locale} className="dash d-shell" data-slim={slim || undefined} onClickCapture={outside}>
       <aside className="d-rail">
         <a href="#page" className="d-skip">{t('Skip navigation', 'Navigation überspringen')}</a>
         <div className="d-brand">
@@ -206,7 +218,7 @@ export function DashboardLayout() {
               // Named in the language it leads to, for whoever can't read this one.
               { label: t('Deutsch', 'English'), icon: Languages, onClick: () => switchLocale(locale === 'de' ? 'en' : 'de') },
               'line',
-              { label: t('Sign out', 'Abmelden'), icon: LogOut, onClick: signOut },
+              { label: example ? t('Leave the example', 'Beispiel verlassen') : t('Sign out', 'Abmelden'), icon: LogOut, onClick: signOut },
             ]}
           >
             <b aria-hidden="true">{name.replace('@', '').charAt(0)}</b>
@@ -232,6 +244,15 @@ export function DashboardLayout() {
         </Suspense>
       )}
       <div id="page" className="d-main" tabIndex={-1}>
+        {example && (
+          <div className="d-note d-example">
+            <span>{t('An example account. Have a look around: nothing here can be changed.', 'Ein Beispielkonto. Sehen Sie sich um: Hier lässt sich nichts ändern.')}</span>
+            <div className="d-acts">
+              <Btn small soft onClick={signOut}>{t('Leave', 'Verlassen')}</Btn>
+              {!localStorage.getItem('vs_claims') && <Btn small soft href="/register">{t('Create an account', 'Konto erstellen')}</Btn>}
+            </div>
+          </div>
+        )}
         {staff && (
           <div className="d-note" role="status">
             <span>{t('Support session: you are viewing the account of', 'Support-Sitzung: Sie sehen das Konto von')} <b>{claims.email || username || t('a customer', 'einem Kunden')}</b>. {mode === 'look' ? t('View only, changes are not possible.', 'Nur Ansicht, Änderungen sind nicht möglich.') : t('Changes apply to the customer’s account.', 'Änderungen gelten für das Konto des Kunden.')}</span>

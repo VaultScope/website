@@ -10,6 +10,7 @@ import { useToast } from '../../components/Toast';
 import { t } from '../../i18n/pair';
 import { countryName } from '../../lib/address';
 import { api, API_BASE } from '../../lib/api';
+import { demo, noFiles } from '../../lib/demo';
 import { count, day, daysUntil, euro, percent } from '../../lib/format';
 import { changed, load, useData } from '../../lib/live';
 import { problem, Told } from '../../lib/problem';
@@ -56,6 +57,7 @@ const notSaved = () => t('The invoice could not be downloaded. Try again.', 'Die
 const thanks = () => t('Invoice paid. Thank you.', 'Rechnung bezahlt. Vielen Dank.');
 
 async function pdfOf(invoice: Invoice): Promise<Blob> {
+  if (demo()) throw new Told(noFiles());
   const res = await fetch(`${API_BASE}/storefront/invoices/${encodeURIComponent(invoice.id)}/pdf`, { credentials: 'include' });
   if (!res.ok) throw new Told(notSaved());
   return res.blob();

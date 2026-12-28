@@ -79,7 +79,8 @@
 .d-user > .d-menu-at > button > b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--cta-bg); color: #fff; font-size: 13px; font-weight: 600; text-transform: uppercase; }
 .d-user .d-menu { left: 0; right: auto; top: auto; bottom: calc(100% + 8px); }
 .d-note { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 8px; padding: 9px 20px; border-radius: 22px; background: var(--warn-bg); color: var(--warn); }
-.d-note button { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; cursor: pointer; }
+.d-note.d-example { justify-content: space-between; padding: 8px 8px 8px 20px; background: var(--panel); color: var(--fg); }
+.d-note:not(.d-example) button { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; cursor: pointer; }
 
 .d-notices { display: grid; gap: 6px; margin-bottom: 8px; }
 .d-notice { --ink: var(--fg); --tone: var(--fg-secondary); display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 10px 10px 10px 20px; border-radius: 26px; background: var(--panel); color: var(--ink); }
@@ -732,6 +733,8 @@ button.d-chip:hover { background: var(--soft-hover); }
   [data-slim] .d-user > .d-menu-at > button > :is(span, svg) { display: none; }
 }
 @media (max-width: 960px) {
+  /* The filters of the order page run to the edge of the screen, which is closer here than on the website. */
+  .dash .s-pills { margin-inline: -10px; padding-inline: 10px; }
   /* The navigation lies on top: logo and account in the first line, the parts of the dashboard in the second, which stays. */
   .d-shell { display: block; }
   .d-rail { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 0; height: auto; top: -56px; margin: 0; padding: 0 10px; border-radius: 0; background: var(--bg); }

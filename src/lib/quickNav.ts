@@ -1,3 +1,5 @@
+import { demo } from './demo';
+
 export interface QuickNavItem {
   id: string;
   label: string;
@@ -105,7 +107,7 @@ export function getQuickNavItems(): QuickNavItem[] {
 }
 
 export function getStoredUsername(): string {
-  if (typeof window === 'undefined') return '';
+  if (typeof window === 'undefined' || demo()) return '';
   try {
     const direct = localStorage.getItem('vs_username');
     if (direct && direct.trim()) return direct.trim();
