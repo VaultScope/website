@@ -382,6 +382,17 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 20px; }
 .d-codes > li { padding: 7px 0; border-top: 1px solid var(--line); }
 /* On or off */
+.d-two-lines { display: block; min-width: 0; }
+.d-two-lines small { font-size: 13.5px; font-weight: 400; color: var(--fg-secondary); }
+.d-tr .d-switch { width: auto; min-height: 0; gap: 0; margin-right: 6px; }
+.d-cron { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px 8px; }
+.d-tasks { display: grid; gap: 8px; margin-bottom: 10px; counter-reset: task; }
+.d-tasks li { display: flex; align-items: flex-start; gap: 8px; counter-increment: task; }
+.d-tasks li::before { content: counter(task); flex: 0 0 18px; line-height: 42px; text-align: right; font-variant-numeric: tabular-nums; color: var(--fg-secondary); }
+.d-tasks li:only-child::before { content: none; }
+.d-tasks li > span { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.d-tasks select { flex: 0 1 192px; min-width: 0; }
+.d-tasks input { flex: 1 1 180px; min-width: 0; }
 .d-switch { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 42px; width: 100%; text-align: left; cursor: pointer; }
 .d-switch > span:first-child { font-weight: 600; }
 .d-switch small { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--fg-secondary); }
@@ -662,6 +673,8 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
   .d-tr > :first-child:has(.d-kind) { flex-basis: calc(100% + 44px); margin: 0 0 -4px -44px; }
   .d-tr > :not(:first-child) { font-size: 14px; }
   .d-tr > .end:last-child { position: absolute; right: 6px; top: 9px; }
+  .d-tr > .end:last-child:has(.d-switch) { position: static; flex: 1 1 100%; margin-left: -4px; }
+  .d-tasks select { flex-grow: 1; }
   .d-days > section { grid-template-columns: minmax(0, 1fr); }
   .d-days h2 { position: static; padding: 9px 0 1px; }
   /* The total stays at the bottom of the screen, with the button beside it. */
