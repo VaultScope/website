@@ -166,3 +166,31 @@ describe('Ticket', () => {
     expect(Source).not.toHaveBeenCalled();
   });
 });
+
+describe('Offers', () => {
+  const offer = { id: 'o1', message_id: 'm2', title: 'Moving the shop', net: '49.90', tax_rate: '0', tax: '0.00', total: '49.90', valid_until: new Date(Date.now() + 864e5).toISOString(), state: 'open', decided_at: null, invoice_id: null };
+  const path = '/storefront/tickets/tkt-1/offers/o1';
+
+  it('orders what costs something only with both consents', async () => {
+    answers['/storefront/tickets/tkt-1'] = { ...talk, offers: [offer] };
+    show('/dashboard/support/tkt-1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Order' }));
+    const order = screen.getByRole('button', { name: 'Order with obligation to pay (€49.90)' });
+    expect(order).toBeDisabled();
+    screen.getAllByRole('checkbox').forEach((box) => fireEvent.click(box));
+    const done = { ...offer, state: 'accepted', decided_at: new Date().toISOString(), invoice_id: 'inv' };
+    api.post.mockResolvedValue(done);
+    answers['/storefront/tickets/tkt-1'] = { ...talk, offers: [done] };
+    fireEvent.click(order);
+    expect(await screen.findByRole('link', { name: 'Go to the invoice' })).toHaveAttribute('href', '/dashboard/billing');
+    expect(api.post).toHaveBeenCalledWith(path, { accept: true, total: '49.90' });
+  });
+
+  it('agrees to a question with one click, and to nothing that has expired', async () => {
+    answers['/storefront/tickets/tkt-1'] = { ...talk, offers: [{ ...offer, total: '0.00', net: '0.00' }, { ...offer, id: 'o2', message_id: 'm1', title: 'Old', valid_until: '2026-01-01T00:00:00Z' }] };
+    show('/dashboard/support/tkt-1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Agree' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith(path, { accept: true, total: '0.00' }));
+    expect(screen.getByText(/^Expired/)).toBeInTheDocument();
+  });
+});

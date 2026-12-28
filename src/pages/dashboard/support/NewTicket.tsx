@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Choice, Page, Panel } from '../../../components/dash';
+import { Choice, Page, Panel, Status } from '../../../components/dash';
 import { Affected } from '../../../components/dash/Notices';
 import { usePictures, Write } from '../../../components/dash/Write';
 import { Btn, To } from '../../../components/site';
@@ -11,6 +11,7 @@ import { api } from '../../../lib/api';
 import { DOCS_URL, KB_URL, STATUS_PAGE } from '../../../lib/docsSite';
 import { num } from '../../../lib/format';
 import { put, refresh, useData } from '../../../lib/live';
+import { useTroubled } from '../../../lib/notices';
 import { problem } from '../../../lib/problem';
 import { describe, isOver, type Service } from '../../../lib/services';
 import { MOST_TEXT, sizeOf, ticketPath, TICKETS, URGENCY, type Ticket } from '../../../lib/tickets';
@@ -29,6 +30,7 @@ export function NewTicket() {
   const [wrong, setWrong] = useState<{ subject?: string; text?: string; all?: string }>({});
   const [busy, setBusy] = useState(false);
   const pictures = usePictures();
+  const troubled = useTroubled();
 
   const services = useMemo(
     () => (Array.isArray(data) ? data : []).filter((s) => !isOver(s)).map((s) => ({ id: s.id, ...describe(s) })).sort((a, b) => a.name.localeCompare(b.name)),
@@ -134,6 +136,13 @@ export function NewTicket() {
                 <div>
                   <b><To href={href} className="s-quiet">{name}</To></b>
                   <small>{what}</small>
+                  {href === STATUS_PAGE && troubled !== null && services.length > 0 && (
+                    <small className="mt-1">
+                      {troubled
+                        ? <Status tone="wait">{t(`${troubled} of your services ${troubled === 1 ? 'is' : 'are'} affected right now`, `${troubled} Ihrer Dienste ${troubled === 1 ? 'ist' : 'sind'} gerade betroffen`)}</Status>
+                        : <Status tone="ok">{t('No known problem with your services', 'Kein bekanntes Problem bei Ihren Diensten')}</Status>}
+                    </small>
+                  )}
                 </div>
               </li>
             ))}

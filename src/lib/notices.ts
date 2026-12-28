@@ -44,6 +44,12 @@ export function useAffected(service: string | null | undefined): { notices: Noti
   }, [hits, all, service]);
 }
 
+/** How many of the customer's services are down or have maintenance right now. `null` until it is known. */
+export function useTroubled(): number | null {
+  const { data } = useData<Hit[]>(`${NOTICES}/services`, { every: 60_000 });
+  return Array.isArray(data) ? data.length : null;
+}
+
 const ICONS: Record<string, LucideIcon> = { info: Info, megaphone: Megaphone, wrench: Wrench, alert: TriangleAlert, shield: ShieldCheck, server: Server, gift: Gift, sparkles: Sparkles };
 export const iconOf = (notice: Notice) => ICONS[notice.icon] ?? Info;
 

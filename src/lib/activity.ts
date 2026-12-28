@@ -133,6 +133,8 @@ const WORDS: Record<string, Words> = {
 
   /* Support, and the forum */
   ticket_created: w('Opened the ticket “{x}”', 'Ticket „{x}“ eröffnet'),
+  ticket_offer_accepted: w('Accepted the offer “{x}”', 'Angebot „{x}“ angenommen', undefined, 'ticket quote approve order Ticket Freigabe zustimmen'),
+  ticket_offer_declined: w('Declined the offer “{x}”', 'Angebot „{x}“ abgelehnt', undefined, 'ticket quote reject Ticket Freigabe'),
   ticket_closed: w('Closed the ticket “{x}”', 'Ticket „{x}“ geschlossen', undefined, 'solved gelöst'),
   ticket_replied: w('Replied to the ticket “{x}”', 'Auf das Ticket „{x}“ geantwortet', undefined, 'answer Antwort'),
   post_removed: w('Your post in “{x}” was removed from the forum: {y}', 'Ihr Beitrag in „{x}“ wurde aus dem Forum entfernt: {y}', /^[^:]+: (?<x>.+?) \((?<y>.+)\)$/),

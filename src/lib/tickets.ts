@@ -29,9 +29,24 @@ export interface Message {
   attachments?: Picture[] | null;
   created_at: string;
 }
+/** What support asks the customer to agree to. The price is due once, and "0.00" for a mere question. */
+export interface TicketOffer {
+  id: string;
+  message_id: string;
+  title: string;
+  net: string;
+  tax_rate: string;
+  tax: string;
+  total: string;
+  valid_until: string;
+  state: 'open' | 'accepted' | 'declined' | 'withdrawn';
+  decided_at: string | null;
+  invoice_id: string | null;
+}
 export interface Conversation {
   ticket: Ticket;
   messages: Message[];
+  offers?: TicketOffer[];
   related_service?: Service | null;
 }
 

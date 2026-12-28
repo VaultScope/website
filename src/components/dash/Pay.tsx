@@ -144,7 +144,7 @@ function Form({ clientSecret, purchase, label, consents = [], onDone, children }
           {paid && t(` Your payment ${payment} has been received. If trying again doesn’t help, send this number to support.`, ` Ihre Zahlung ${payment} ist eingegangen. Falls ein neuer Versuch nicht hilft, schicken Sie diese Nummer bitte an den Support.`)}
         </p>
       )}
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="d-pay-end flex flex-wrap items-center justify-end gap-2">
         {children}
         <Btn type="submit" disabled={!stripe || busy || !agreed}>{busy ? t('Processing…', 'Wird verarbeitet …') : paid ? t('Try again', 'Erneut versuchen') : label}</Btn>
       </div>

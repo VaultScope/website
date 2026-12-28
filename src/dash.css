@@ -658,6 +658,11 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-msg.mine { grid-template-columns: minmax(0, 1fr); width: fit-content; max-width: min(86%, 720px); margin: 6px 0 6px auto; padding: 11px 18px 13px; border-radius: 22px; background: var(--soft); --said-code: var(--soft-hover); }
 .d-msg[data-more] { padding-top: 0; }
 .d-msg.mine[data-more] { margin-top: -2px; padding-top: 13px; }
+/* What support asks the customer to agree to */
+.d-offer { max-width: 560px; margin-top: 12px; padding: 14px 18px 16px; border-radius: 20px; background: var(--soft); }
+.d-offer > .d-sum + p { color: var(--fg-secondary); font-size: 14px; }
+.d-offer > .d-acts { margin-top: 12px; }
+.d-offer .d-state { white-space: normal; }
 .d-pictures { display: flex; flex-wrap: wrap; gap: 8px; }
 * + .d-pictures { margin-top: 10px; }
 .d-pictures button { display: block; overflow: hidden; border-radius: 14px; background: var(--bg-input); cursor: zoom-in; }
@@ -806,6 +811,8 @@ button.d-chip:hover { background: var(--soft-hover); }
   form.d-acts > * { order: 0; }
   form.d-acts > .vs-input { flex: 1 1 150px; min-width: 0; }
   form.d-acts > .s-btn { flex-grow: 1; }
+  /* "Order with obligation to pay" and the price take two lines. */
+  :is(.d-save, .d-pay-end) > .s-btn { max-width: 100%; height: auto; padding-block: 8px; white-space: normal; line-height: 1.15; text-align: center; }
   .d-metrics { grid-template-columns: minmax(0, 1fr); }
   .d-steps { grid-auto-flow: row; }
   /* The server's screen is wider than high, and so is this one, whatever stands above it. */

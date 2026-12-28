@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, Page, Panel, Status, Wait } from '../../../components/dash';
+import { Offer } from '../../../components/dash/Offer';
 import { Attached, usePictures, Write } from '../../../components/dash/Write';
 import { LoadError } from '../../../components/LoadError';
 import { Logo } from '../../../components/Logo';
@@ -17,7 +18,7 @@ import { useToast } from '../../../components/Toast';
 import { problem, Told } from '../../../lib/problem';
 import { managePath } from '../../../lib/serviceKind';
 import { describe, isOver, kindOf } from '../../../lib/services';
-import { isPicture, MOST_TEXT, pictureUrl, sizeOf, ticketPath, TICKETS, ticketState, URGENCY, useNewMessages, type Conversation, type Message } from '../../../lib/tickets';
+import { isPicture, MOST_TEXT, pictureUrl, sizeOf, ticketPath, TICKETS, ticketState, URGENCY, useNewMessages, type Conversation, type Message, type TicketOffer } from '../../../lib/tickets';
 
 /** /dashboard/support/:id: the conversation with our support. */
 export function Ticket() {
@@ -63,7 +64,7 @@ function Talk({ id }: { id: string }) {
     <Page title={ticket.subject} back={back} text={<Status tone={state.tone}>{state.text}</Status>} side={ticket.status !== 'closed' && <Close id={id} />}>
       <div className="d-order">
         <div className="d-talk">
-          <Messages list={messages} />
+          <Messages list={messages} offers={data.offers ?? []} ticket={id} />
           <Answer id={id} closed={ticket.status === 'closed'} />
         </div>
         <Panel title={t('About this ticket', 'Zu diesem Ticket')}>
@@ -110,7 +111,7 @@ const add = (path: string, message: Message) =>
 const goesOn = (one: Message | undefined, next: Message) =>
   one?.author_type === next.author_type && Date.parse(next.created_at) - Date.parse(one.created_at) < 300_000 && longDay(one.created_at) === longDay(next.created_at);
 
-function Messages({ list }: { list: Message[] }) {
+function Messages({ list, offers, ticket }: { list: Message[]; offers: TicketOffer[]; ticket: string }) {
   const { error: failed } = useToast();
   const [shown, setShown] = useState<{ url: string; name: string } | null>(null);
   const keep = async (file: { url: string; name: string }) => {
@@ -144,6 +145,7 @@ function Messages({ list }: { list: Message[] }) {
         });
         const pictures = attached.filter((a) => isPicture(a.url));
         const files = attached.filter((a) => !isPicture(a.url));
+        const offer = offers.find((o) => o.message_id === m.id);
         return (
           <div key={m.id}>
             {(!i || longDay(list[i - 1].created_at) !== date) && <p className="d-date">{date}</p>}
@@ -155,6 +157,7 @@ function Messages({ list }: { list: Message[] }) {
                   <time dateTime={m.created_at} title={time(m.created_at)}>{clock(m.created_at)}</time>
                 </header>
                 {m.content.trim() && <Prose text={m.content} />}
+                {offer && <Offer offer={offer} ticket={ticket} />}
                 {pictures.length > 0 && (
                   <ul className="d-pictures">
                     {pictures.map((p) => (
