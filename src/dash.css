@@ -90,6 +90,7 @@
 .d-notice .d-acts { justify-content: flex-end; min-height: 36px; }
 .d-notice .d-never { padding: 6px 10px; border-radius: 99px; font-size: 14px; font-weight: 500; cursor: pointer; }
 .d-notice .d-never:hover { text-decoration: underline; text-underline-offset: 4px; }
+.d-unfold { display: none; }
 .d-notice .s-icon { width: 34px; height: 34px; color: inherit; }
 .d-notice[data-color='violet'] { --ink: #fff; --tone: var(--on-violet); background: #3a01a9; }
 .d-notice[data-color='violet'] .meta { color: var(--on-violet); }
@@ -374,6 +375,7 @@ button.d-entry:hover > span { text-decoration: underline; text-underline-offset:
 html.light .d-menu { box-shadow: 0 20px 50px rgb(30 10 80 / 0.18), 0 0 0 1px var(--line); }
 @media (prefers-reduced-motion: no-preference) { .d-menu { animation: d-menu 0.14s var(--ease); } }
 @keyframes d-menu { from { opacity: 0; transform: translateY(-4px); } }
+.d-menu[data-up] { top: auto; bottom: calc(100% + 6px); }
 .d-menu > :is(a, button) { display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 0 14px; border-radius: 19px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; }
 .d-menu > :is(a, button):is(:hover, :focus-visible) { background: var(--soft); outline: 0; }
 .d-menu > :is(a, button)[aria-disabled] { color: var(--fg-subtle); cursor: default; }
@@ -756,6 +758,13 @@ button.d-chip:hover { background: var(--soft-hover); }
   .d-notice .d-acts { grid-column: 1 / -1; justify-content: flex-start; padding-left: 34px; }
   .d-notice .d-acts:not(:has(.s-btn, .d-never)) { min-height: 0; }
   .d-notice .d-acts > .s-icon { position: absolute; top: 5px; right: 8px; }
+  .d-notice:has(> .d-unfold) h2 { padding-right: 62px; }
+  .d-unfold { position: absolute; inset: 0 44px auto 0; height: 44px; display: flex; align-items: center; justify-content: flex-end; border-radius: 22px; cursor: pointer; }
+  .d-unfold svg { width: 18px; height: 18px; transition: transform 0.15s; }
+  .d-unfold[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .d-notice[data-folded] { padding-block: 11px; }
+  .d-notice[data-folded] :is(p, .d-acts > :not(.s-icon)) { display: none; }
+  .d-notice[data-folded] .d-acts { min-height: 0; }
   .d-user > .d-menu-at > button { padding: 0 8px; }
   .d-user > .d-menu-at > button > :is(span, svg) { display: none; }
   /* Every row of a table is a few lines of its own: the name, then the rest one after the other. */

@@ -438,6 +438,14 @@ export function Menu({ label, items, head, children }: { label: string; items: (
     if (back) root.current?.querySelector('button')?.focus();
   };
 
+  // Below the button, unless it would run out of the window there and fits above.
+  useLayoutEffect(() => {
+    const menu = open && root.current?.querySelector<HTMLElement>('[role="menu"]');
+    if (!menu) return;
+    const { bottom, height } = menu.getBoundingClientRect();
+    if (bottom > window.innerHeight && root.current!.getBoundingClientRect().top > height + 60) menu.dataset.up = '';
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });

@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ChevronDown, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { t } from '../../i18n/pair';
 import { STATUS_PAGE } from '../../lib/docsSite';
 import { useData } from '../../lib/live';
@@ -10,18 +10,25 @@ import { Btn, To } from '../site';
 import { useToast } from '../Toast';
 import { Bands } from './Bands';
 
-/** One notice in its colour, with what can be done about it at the end. */
-export function NoticeBox({ notice, meta, children }: { notice: Notice; meta?: ReactNode; children?: ReactNode }) {
+/**
+ * One notice in its colour, with what can be done about it at the end. `folds`: on phones only its
+ * title stands there until it is tapped, so that the page below isn't pushed away.
+ */
+export function NoticeBox({ notice, meta, folds, children }: { notice: Notice; meta?: ReactNode; folds?: boolean; children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
   const Icon = iconOf(notice);
   const { title, text, link } = words(notice);
   return (
-    <section className="d-notice" data-color={notice.color} aria-label={title}>
+    <section className="d-notice" data-color={notice.color} data-folded={folds && !open ? '' : undefined} aria-label={title}>
       <Icon aria-hidden="true" />
       <div>
         <h2>{title}</h2>
         {text && <p>{text}</p>}
         {meta && <p className="meta">{meta}</p>}
       </div>
+      {folds && (
+        <button type="button" className="d-unfold" aria-expanded={open} aria-label={title} onClick={() => setOpen(!open)}><ChevronDown aria-hidden="true" /></button>
+      )}
       <div className="d-acts">
         {link && <Btn small soft href={link.href}>{link.label}</Btn>}
         {children}
@@ -68,7 +75,7 @@ export function Notices({ support, service }: { support: boolean; service?: stri
   return (
     <div className="d-notices">
       {open.slice(0, SHOWN).map((n) => (
-        <NoticeBox key={n.id} notice={n}>
+        <NoticeBox key={n.id} notice={n} folds={n.color !== 'red' && !!(n.link || !support || words(n).text)}>
           {!support && <button type="button" className="d-never" onClick={() => never(n)}>{t('Don’t show again', 'Nicht mehr anzeigen')}</button>}
           <button type="button" className="s-icon" onClick={() => close(n.id)} aria-label={later} title={later}><X aria-hidden="true" /></button>
         </NoticeBox>

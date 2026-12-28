@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react';
-import { Copy, Download, ExternalLink, Layers, LayoutGrid, List as Rows, Play, RotateCw, Square } from 'lucide-react';
+import { Copy, Download, ExternalLink, Layers, LayoutGrid, List as Rows, Play, RotateCw, Square, SquareTerminal } from 'lucide-react';
 import { waitsForDetails } from '../../components/dash/Details';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { CopyIcon, Kind, Menu, None, Page, Panel, Spark, Status, Table, Tabs, Wait } from '../../components/dash';
@@ -416,6 +416,7 @@ function Actions({ line: l }: { line: Line }) {
     powered && off && { label: t('Start', 'Starten'), icon: Play, onClick: () => void run('start') },
     powered && !off && { label: t('Restart', 'Neu starten'), icon: RotateCw, onClick: () => void run('restart') },
     powered && !off && { label: t('Stop', 'Stoppen'), icon: Square, onClick: () => setAsking(true) },
+    (l.kind === 'ocd' || l.kind === 'game') && l.s.status === 'running' && { label: l.kind === 'game' ? t('Console', 'Konsole') : 'Logs', icon: SquareTerminal, href: `${managePath(l.kind, l.s.id)}?tab=logs` },
   ];
   if (!items.some(Boolean)) return null;
   return (

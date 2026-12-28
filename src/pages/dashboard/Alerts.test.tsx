@@ -33,7 +33,7 @@ describe('Alerts', () => {
     fireEvent.click(box.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/alerts/a/test'));
     expect(api.post.mock.calls[0]).toEqual(['/storefront/alerts', { kind: 'ntfy', url: 'https://ntfy.sh/alex', events: ['storage', 'crash', 'backup', 'update', 'invoice'], storage_percent: 90, language: 'en' }]);
-    expect(await screen.findByText(/Full storage, crashes and failed backups/)).toBeTruthy();
+    expect(await screen.findByText(/Full storage, crashes, failed backups and automatic updates/)).toBeTruthy();
   });
 
   it('offers no invoices by email and asks to link Discord first', async () => {
