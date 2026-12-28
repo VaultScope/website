@@ -5,7 +5,7 @@ import { Choice, CopyIcon, Def, Defs, Panel, Wait } from '../../../components/da
 import { LoadError } from '../../../components/LoadError';
 import { Btn, To } from '../../../components/site';
 import { useToast } from '../../../components/Toast';
-import { useTheme } from '../../../hooks/useTheme';
+import { useTheme, type Mode } from '../../../hooks/useTheme';
 import { useLanguage, type Locale } from '../../../i18n';
 import { t } from '../../../i18n/pair';
 import { cleanVatId, countries, postalCodeProblem, vatIdProblem } from '../../../lib/address';
@@ -219,7 +219,7 @@ function Field({ id, label, help, wrong, children }: { id: string; label: string
 
 function Display() {
   const { locale, switchLocale } = useLanguage();
-  const { isDark, toggleTheme } = useTheme();
+  const { mode, setTheme } = useTheme();
   return (
     <Panel title={t('Display', 'Darstellung')}>
       <div className="d-form" style={{ '--form': '200px' } as CSSProperties}>
@@ -229,7 +229,7 @@ function Display() {
         </div>
         <div className="s-field">
           <span>Design</span>
-          <Choice label="Design" value={isDark ? 'dark' : 'light'} onChange={(to) => { if ((to === 'dark') !== isDark) toggleTheme(); }} items={[['light', t('Light', 'Hell')], ['dark', t('Dark', 'Dunkel')]]} />
+          <Choice label="Design" value={mode} onChange={(to) => setTheme(to as Mode)} items={[['light', t('Light', 'Hell')], ['dark', t('Dark', 'Dunkel')], ['system', t('Like the device', 'Wie das Gerät')]]} />
         </div>
       </div>
     </Panel>

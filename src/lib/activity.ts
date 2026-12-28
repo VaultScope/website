@@ -19,6 +19,7 @@ export interface Entry {
   /** Name of the API key that did it. */
   api_key?: string | null;
   by_support?: boolean;
+  actor?: 'you' | 'api_key' | 'support' | 'system';
 }
 
 export interface Answer {
@@ -53,6 +54,7 @@ const w = (en: string, de: string, from?: RegExp, also?: string): Words => ({ en
 const WORDS: Record<string, Words> = {
   /* Services */
   order_placed: w('Ordered {it}[ ({x})]', '{it}[ ({x})] bestellt', /^Ordered (?<x>.+)$/, 'order Bestellung'),
+  details_added: w('Added the missing details of an order', 'Fehlende Angaben zu einer Bestellung ergänzt', undefined, 'order Bestellung'),
   service_renamed: w('Renamed “{x}” to {it}', '„{x}“ in {it} umbenannt', /^Renamed "(?<x>.*)" to "(?<name>.*)"$/, 'rename'),
   service_reinstalled: w('Reinstalled {it}[ with {x}]', '{it}[ mit {x}] neu installiert', /" with (?<x>.+)$/, 'Neuinstallation'),
   service_cancelled: w('Cancelled {it} with immediate effect', '{it} mit sofortiger Wirkung gekündigt', undefined, 'cancellation Kündigung'),

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Check, Copy, Download } from 'lucide-react';
+import { Check, Copy, Download, Pause, Play, WrapText } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { api } from '../../lib/api';
 import { count } from '../../lib/format';
@@ -29,7 +29,28 @@ export function joinLines(seen: string[], now: string[]): string[] {
   return [...seen, ...now].slice(-2000);
 }
 
-const levelOf = (line: string) => (/\b(error|fatal|panic|exception)\b/i.test(line) ? 'error' : /\bwarn(ing)?\b/i.test(line) ? 'warn' : undefined);
+const levelOf = (line: string) => (/\b(error|fatal|panic|exception)\b|\[[EF]\]/i.test(line) ? 'error' : /\bwarn(ing)?\b|\[W\]/i.test(line) ? 'warn' : undefined);
+/** "[I]", "INFO" or "[INFO]" on its own is coloured, so that the eye finds where the text begins. */
+const INFO = /(\[I\]|\bINFO\b)/;
+
+const WRAP = 'vs-log-wrap';
+/** Whether long lines break. Kept for every log, on this device. */
+function useWrap(): [boolean, () => void] {
+  const [wrap, setWrap] = useState(() => localStorage.getItem(WRAP) !== 'off');
+  return [
+    wrap,
+    () => {
+      localStorage.setItem(WRAP, wrap ? 'off' : 'on');
+      setWrap(!wrap);
+    },
+  ];
+}
+
+function Line({ text }: { text: string }) {
+  const level = levelOf(text);
+  const [before, info, ...after] = level ? [text] : text.split(INFO, 3);
+  return <span data-level={level}>{before}{info && <i>{info}</i>}{after}{'\n'}</span>;
+}
 
 /** A line for the console of a game server. What it answers comes in with the log. */
 function Command({ id, on }: { id: string; on: boolean }) {
@@ -86,7 +107,9 @@ function Command({ id, on }: { id: string; on: boolean }) {
 
 /** What an app writes out, with the newest line at the bottom. `short` shows the end of it, without tools. `console` adds a line to send commands. */
 export function Logs({ id, name, short, side, console }: { id: string; name: string; short?: boolean; side?: ReactNode; console?: 'on' | 'off' }) {
-  const { data, error, loading, reload } = useData<Answer>(`/storefront/ocd/instances/${id}/logs`, { every: short ? 15_000 : 5000 });
+  const [live, setLive] = useState(true);
+  const [wrap, turnWrap] = useWrap();
+  const { data, error, loading, reload } = useData<Answer>(`/storefront/ocd/instances/${id}/logs`, { every: live ? (short ? 15_000 : 5000) : undefined });
   const seen = useRef<string[]>([]);
   const all = useMemo(() => (seen.current = joinLines(seen.current, linesOf(data?.logs))), [data]);
   const [words, setWords] = useState('');
@@ -97,6 +120,9 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
   const atEnd = useRef(true);
   const last = useRef(0);
   const { done, copy } = useCopy(lines.join('\n'));
+  const copyName = done ? t('Copied', 'Kopiert') : t('Copy the log', 'Log kopieren');
+  const wrapName = wrap ? t('Don’t break long lines', 'Lange Zeilen nicht umbrechen') : t('Break long lines', 'Lange Zeilen umbrechen');
+  const liveName = live ? t('Pause', 'Anhalten') : t('Continue', 'Fortsetzen');
 
   useLayoutEffect(() => {
     const pre = box.current;
@@ -124,15 +150,21 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
     <Panel
       className={short ? 'd-log' : console ? 'd-log full typed' : 'd-log full'}
       title={console ? t('Console', 'Konsole') : 'Log'}
-      text={!short && all.length > 0 && t(`${wanted ? `${lines.length} of ` : ''}${count(all.length, 'line')}, new ones appear automatically.`, `${wanted ? `${lines.length} von ` : ''}${count(all.length, 'Zeile', 'Zeilen')}, neue kommen von selbst dazu.`)}
+      text={!short && all.length > 0 && (!live ? t('Paused. New lines are not loaded.', 'Angehalten. Neue Zeilen werden nicht geladen.') : t(`${wanted ? `${lines.length} of ` : ''}${count(all.length, 'line')}, new ones appear automatically.`, `${wanted ? `${lines.length} von ` : ''}${count(all.length, 'Zeile', 'Zeilen')}, neue kommen von selbst dazu.`))}
       side={
         <>
           {!short && all.length > 0 && (
             <>
               <Search label={t('Search the log', 'Log durchsuchen')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />
-              <Btn small soft onClick={copy}>{done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{done ? t('Copied', 'Kopiert') : t('Copy', 'Kopieren')}</Btn>
               <Btn small soft onClick={save}><Download aria-hidden="true" />{t('Download', 'Herunterladen')}</Btn>
             </>
+          )}
+          {all.length > 0 && (
+            <span className="d-acts">
+              {!short && <button type="button" className="s-icon" aria-pressed={!live} onClick={() => setLive(!live)} aria-label={liveName} title={liveName}>{live ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}</button>}
+              <button type="button" className="s-icon" aria-pressed={wrap} onClick={turnWrap} aria-label={wrapName} title={wrapName}><WrapText aria-hidden="true" /></button>
+              <button type="button" className="s-icon" data-done={done || undefined} onClick={copy} aria-label={copyName} title={copyName}>{done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}</button>
+            </span>
           )}
           {side}
         </>
@@ -155,6 +187,7 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
           ref={box}
           tabIndex={0}
           aria-label="Log"
+          data-wrap={wrap ? 'on' : 'off'}
           onScroll={(e) => {
             const pre = e.currentTarget;
             if (pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40) atEnd.current = true;
@@ -162,7 +195,7 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
             last.current = pre.scrollTop;
           }}
         >
-          <code>{lines.map((line, i) => <span key={i} data-level={levelOf(line)}>{line}{'\n'}</span>)}</code>
+          <code>{lines.map((line, i) => <Line key={i} text={line} />)}</code>
         </pre>
       )}
       {console && <Command id={id} on={console === 'on'} />}

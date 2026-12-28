@@ -314,7 +314,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
         </ConfirmModal>
       )}
       {asking === 'reinstall' && (
-        <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void reinstall()} title={t(`Reinstall ${name}?`, `${name} neu installieren?`)} confirmLabel={t('Reinstall', 'Neu installieren')} busyLabel={t('Starting…', 'Wird gestartet …')} busy={busy}>
+        <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void reinstall()} retype={name} title={t(`Reinstall ${name}?`, `${name} neu installieren?`)} confirmLabel={t('Reinstall', 'Neu installieren')} busyLabel={t('Starting…', 'Wird gestartet …')} busy={busy}>
           {t('The installation will run again. Files belonging to the installation may be overwritten, so create a backup first.', 'Die Installation läuft noch einmal durch. Dateien, die zur Installation gehören, können dabei überschrieben werden. Erstellen Sie vorher ein Backup.')}
           {on && ` ${t('It will be unreachable in the meantime and will start again automatically.', 'Solange ist der Dienst nicht erreichbar, danach startet er von selbst.')}`}
         </ConfirmModal>

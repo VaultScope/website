@@ -11,6 +11,7 @@ import { LoadError } from '../LoadError';
 import { ConfirmModal, Modal } from '../Modal';
 import { Btn } from '../site';
 import { useToast } from '../Toast';
+import { Code } from './Code';
 import { Menu, None, Panel, Table, Wait } from './index';
 
 export interface Entry {
@@ -375,8 +376,8 @@ function Editor({ base, path, game, back }: { base: string; path: string; game: 
     body = why === 400 || why === 404 ? <p className="s-dim">{problem(error, t('This file can’t be opened here.', 'Diese Datei lässt sich hier nicht öffnen.'))}</p> : <LoadError one what={t('the file', 'die Datei')} onRetry={reload} />;
   } else {
     body = (
-      <textarea
-        className="vs-input d-editor"
+      <Code
+        name={name}
         value={text}
         onChange={(e) => change(e.target.value)}
         onKeyDown={(e) => {
@@ -385,10 +386,6 @@ function Editor({ base, path, game, back }: { base: string; path: string; game: 
           void save();
         }}
         aria-label={t(`Contents of ${name}`, `Inhalt von ${name}`)}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        wrap="off"
       />
     );
   }

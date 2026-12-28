@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { KeyRound, Layers, LifeBuoy, ReceiptText, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Cog, KeyRound, Layers, LifeBuoy, ReceiptText, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { None, Page, Tabs, Wait } from '../../components/dash';
+import { Finder } from '../../components/dash/Finder';
 import { LoadError } from '../../components/LoadError';
 import { Btn, Search, To } from '../../components/site';
 import { useToast } from '../../components/Toast';
@@ -113,8 +114,6 @@ export function Activity() {
   const total = area ? counts.get(area) ?? 0 : everything;
 
   const services = (Array.isArray(all) ? all : []).map((s) => ({ id: s.id, name: describe(s).name, over: isOver(s) })).sort((a, b) => a.name.localeCompare(b.name));
-  const option = (s: { id: string; name: string }) => <option key={s.id} value={s.id}>{s.name}</option>;
-  const ended = services.filter((s) => s.over);
 
   return (
     <Page
@@ -134,11 +133,12 @@ export function Activity() {
         />
         <div className="d-filters">
           {services.length > 0 && (
-            <select className="vs-input" aria-label={t('Service', 'Dienst')} value={service} onChange={(e) => choose({ service: e.target.value })}>
-              <option value="">{t('All services', 'Alle Dienste')}</option>
-              {services.filter((s) => !s.over).map(option)}
-              {ended.length > 0 && <optgroup label={t('Ended', 'Beendet')}>{ended.map(option)}</optgroup>}
-            </select>
+            <Finder
+              label={t('Service', 'Dienst')}
+              value={service}
+              onChange={(id) => choose({ service: id })}
+              items={[{ id: '', name: t('All services', 'Alle Dienste') }, ...services.filter((s) => !s.over), ...services.filter((s) => s.over).map((s) => ({ ...s, group: t('Ended', 'Beendet') }))]}
+            />
           )}
           <select className="vs-input" aria-label={t('Period', 'Zeitraum')} value={period} onChange={(e) => choose({ period: e.target.value, from: '', to: '' })}>
             <option value="">{t('Any time', 'Gesamter Zeitraum')}</option>
@@ -171,7 +171,7 @@ export function Activity() {
           {days.map(([day, lines]) => (
             <section key={day} aria-label={day}>
               <h2>{day}</h2>
-              <ol>{lines.map((e) => <Line key={e.id} entry={e} services={all} />)}</ol>
+              <ol>{alike(lines).map((same) => <Line key={same[same.length - 1].id} entries={same} services={all} />)}</ol>
             </section>
           ))}
           <div className="d-more">
@@ -184,7 +184,10 @@ export function Activity() {
   );
 }
 
-function Line({ entry, services }: { entry: Entry; services?: Service[] }) {
+/** The same thing several times in a row is one line, which opens to show each time. */
+function Line({ entries, services }: { entries: Entry[]; services?: Service[] }) {
+  const [open, setOpen] = useState(false);
+  const [entry] = entries;
   const Icon = AREAS.find((a) => a.id === entry.area)?.icon ?? UserRound;
   const service = Array.isArray(services) ? services.find((s) => s.id === entry.service_id) : undefined;
   return (
@@ -196,15 +199,38 @@ function Line({ entry, services }: { entry: Entry; services?: Service[] }) {
           {say(entry).map((piece, i) =>
             typeof piece === 'string' ? piece : service && !isOver(service) ? <To key={i} href={managePath(kindOf(service), service.id)} className="s-quiet">{piece.service}</To> : <b key={i}>{piece.service}</b>,
           )}
+          {entries.length > 1 && (
+            <button type="button" className="d-times" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {t(`${entries.length} times`, `${entries.length}-mal`)}
+              <ChevronDown aria-hidden="true" />
+            </button>
+          )}
         </p>
-        {entry.by_support ? (
-          <small><LifeBuoy aria-hidden="true" />{t('by VaultScope support', 'durch den VaultScope-Support')}</small>
-        ) : entry.api_key ? (
-          <small><KeyRound aria-hidden="true" />{t(`with the API key ${entry.api_key}`, `mit dem API-Schlüssel ${entry.api_key}`)}</small>
-        ) : null}
+        <Who entry={entry} />
+        {open && <ul>{entries.map((e) => <li key={e.id}><time dateTime={e.created_at}>{clock(e.created_at)}</time></li>)}</ul>}
       </div>
     </li>
   );
+}
+
+function Who({ entry: e }: { entry: Entry }) {
+  if (e.actor === 'support' || e.by_support) return <small><LifeBuoy aria-hidden="true" />{t('VaultScope support', 'VaultScope-Support')}</small>;
+  if (e.actor === 'system') return <small><Cog aria-hidden="true" />{t('Automatic', 'Automatisch')}</small>;
+  if (e.actor === 'api_key' || e.api_key) return <small title={t('API key', 'API-Schlüssel')}><KeyRound aria-hidden="true" /><span>{e.api_key ?? t('Deleted API key', 'Gelöschter API-Schlüssel')}</span></small>;
+  return <small className="you"><UserRound aria-hidden="true" />{t('You', 'Sie')}</small>;
+}
+
+/** Neighbours that say the same and were done by the same. */
+export function alike(entries: Entry[]): Entry[][] {
+  const groups: Entry[][] = [];
+  let before = '';
+  for (const e of entries) {
+    const what = JSON.stringify([say(e), e.service_id, e.actor, e.api_key, e.by_support]);
+    if (what === before) groups[groups.length - 1].push(e);
+    else groups.push([e]);
+    before = what;
+  }
+  return groups;
 }
 
 /** Entries by the day they happened on, in the order they came. */

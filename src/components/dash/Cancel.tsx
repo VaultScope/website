@@ -4,7 +4,7 @@ import { api } from '../../lib/api';
 import { day } from '../../lib/format';
 import { changed, load } from '../../lib/live';
 import { problem } from '../../lib/problem';
-import { Modal } from '../Modal';
+import { Modal, Retype, retyped } from '../Modal';
 import { useToast } from '../Toast';
 import { Pick } from './index';
 
@@ -28,7 +28,9 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
   const [mode, setMode] = useState<Mode>('end_of_period');
   const [reason, setReason] = useState('');
   const [feedback, setFeedback] = useState('');
-  const [sure, setSure] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const [typed, setTyped] = useState('');
+  const sure = agreed && (mode !== 'immediate' || retyped(name, typed));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const until = service.next_due ? day(service.next_due) : '';
@@ -109,9 +111,10 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
           </div>
         </div>
         <label className="s-check">
-          <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           <span>{t('I understand that this permanently ends my service and deletes all data stored on it.', 'Mir ist klar, dass mein Dienst damit endgültig beendet wird und alle darauf gespeicherten Daten gelöscht werden.')}</span>
         </label>
+        {mode === 'immediate' && <Retype name={name} value={typed} onChange={setTyped} />}
         {error && <p role="alert" className="s-wrong !mx-0">{error}</p>}
       </div>
     </Modal>

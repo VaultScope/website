@@ -10,6 +10,7 @@ import { LoadError } from '../LoadError';
 import { ConfirmModal } from '../Modal';
 import { Btn } from '../site';
 import { useToast } from '../Toast';
+import { ImportEnv, saveEnv } from './Env';
 import { Def, Defs, Panel, SecretDef, Wait } from './index';
 import { Plan } from './Plan';
 import { problemsOf, Settings, startValues, toSend, type SettingField, type Values } from './Settings';
@@ -110,6 +111,7 @@ function Fields({ service, fields, info, running, onRestart }: { service: Servic
   const [wrong, setWrong] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [before, setBefore] = useState(start);
   const dirty = fields.some((f) => (values[f.key] ?? '') !== (before[f.key] ?? ''));
 
@@ -140,7 +142,27 @@ function Fields({ service, fields, info, running, onRestart }: { service: Servic
   };
 
   return (
-    <Panel title={t('Settings', 'Einstellungen')}>
+    <Panel
+      title={t('Settings', 'Einstellungen')}
+      side={
+        <>
+          <Btn small soft onClick={() => setImporting(true)}>{t('Import .env', '.env importieren')}</Btn>
+          <Btn small soft onClick={() => saveEnv(service.name || 'app', fields, values, known)}>{t('Export .env', '.env exportieren')}</Btn>
+        </>
+      }
+    >
+      {importing && (
+        <ImportEnv
+          fields={fields}
+          onClose={() => setImporting(false)}
+          onTake={(taken) => {
+            setValues((old) => ({ ...old, ...taken }));
+            setWrong({});
+            setReady(false);
+            setImporting(false);
+          }}
+        />
+      )}
       <form onSubmit={save} noValidate>
         <Settings
           fields={fields}

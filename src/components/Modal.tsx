@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { t } from '../i18n/pair';
@@ -149,6 +149,18 @@ export function Modal({
   );
 }
 
+/** What can't be undone waits until the name of it was typed. */
+export function Retype({ name, value, onChange }: { name: string; value: string; onChange: (text: string) => void }) {
+  const id = useId();
+  return (
+    <div className="s-field">
+      <label htmlFor={id}>{t('To confirm, type', 'Zum Bestätigen eingeben:')} <span className="select-all">{name}</span></label>
+      <input id={id} className="vs-input w-full" value={value} onChange={(e) => onChange(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+    </div>
+  );
+}
+export const retyped = (name: string, text: string) => text.trim().toLowerCase() === name.trim().toLowerCase();
+
 /** Small yes/no dialog for destructive or important actions. */
 export function ConfirmModal({
   open,
@@ -160,6 +172,7 @@ export function ConfirmModal({
   busyLabel,
   busy = false,
   danger = false,
+  retype,
 }: {
   open: boolean;
   onClose: () => void;
@@ -170,7 +183,11 @@ export function ConfirmModal({
   busyLabel?: string;
   busy?: boolean;
   danger?: boolean;
+  /** This has to be typed before it can be confirmed. */
+  retype?: string;
 }) {
+  const [typed, setTyped] = useState('');
+  const blocked = busy || (retype !== undefined && !retyped(retype, typed));
   return (
     <Modal
       open={open}
@@ -183,7 +200,7 @@ export function ConfirmModal({
           {/* Whoever only presses Enter changes nothing that can't be undone. */}
           <button type="button" data-autofocus={danger || undefined} onClick={onClose} disabled={busy} className="vs-btn-secondary s-btn">{t('Cancel', 'Abbrechen')}</button>
           {danger ? (
-            <button type="button" onClick={onConfirm} disabled={busy} className="vs-btn-secondary s-btn" data-danger>
+            <button type="button" onClick={onConfirm} disabled={blocked} className="vs-btn-secondary s-btn" data-danger>
               {busy ? busyLabel ?? confirmLabel : confirmLabel}
             </button>
           ) : (
@@ -193,6 +210,7 @@ export function ConfirmModal({
       }
     >
       <div className="s-dim">{children}</div>
+      {retype !== undefined && <div className="mt-4"><Retype name={retype} value={typed} onChange={setTyped} /></div>}
     </Modal>
   );
 }

@@ -24,14 +24,27 @@ export function getInitialDark(): boolean {
   return true;
 }
 
-export function applyDark(dark: boolean) {
+export type Mode = 'dark' | 'light' | 'system';
+
+/** What was chosen. Without a choice the device decides. */
+export function getMode(): Mode {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'dark' || saved === 'light' ? saved : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export function applyDark(dark: boolean, chosen = true) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.classList.remove('dark', 'light');
   root.classList.add(dark ? 'dark' : 'light');
   root.setAttribute('data-theme', dark ? 'dark' : 'light');
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light');
+    if (chosen) localStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light');
+    else localStorage.removeItem(THEME_STORAGE_KEY);
   } catch {
     // Ignore storage errors
   }
@@ -53,6 +66,7 @@ function syncThemeClassesOnly(dark: boolean) {
 
 export function useTheme() {
   const [isDark, setIsDark] = useState<boolean>(getInitialDark);
+  const [mode, setMode] = useState<Mode>(getMode);
 
   useEffect(() => {
     syncThemeClassesOnly(isDark);
@@ -60,6 +74,7 @@ export function useTheme() {
 
   useEffect(() => {
     const handleSync = (e: Event) => {
+      setMode(getMode());
       const detail = (e as CustomEvent<boolean>).detail;
       if (typeof detail === 'boolean') {
         setIsDark(detail);
@@ -69,6 +84,7 @@ export function useTheme() {
     };
     const handleStorage = (e: StorageEvent) => {
       if (e.key === THEME_STORAGE_KEY) {
+        setMode(getMode());
         setIsDark(getInitialDark());
       }
     };
@@ -104,9 +120,10 @@ export function useTheme() {
     };
   }, []);
 
-  const setTheme = useCallback((mode: 'dark' | 'light') => {
-    const nextDark = mode === 'dark';
-    applyDark(nextDark);
+  const setTheme = useCallback((next: Mode) => {
+    const nextDark = next === 'system' ? !window.matchMedia?.('(prefers-color-scheme: light)').matches : next === 'dark';
+    applyDark(nextDark, next !== 'system');
+    setMode(next);
     setIsDark(nextDark);
   }, []);
 
@@ -114,5 +131,5 @@ export function useTheme() {
     setTheme(isDark ? 'light' : 'dark');
   }, [isDark, setTheme]);
 
-  return { isDark, theme: isDark ? ('dark' as const) : ('light' as const), setTheme, toggleTheme };
+  return { isDark, mode, theme: isDark ? ('dark' as const) : ('light' as const), setTheme, toggleTheme };
 }

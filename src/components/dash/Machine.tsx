@@ -6,7 +6,7 @@ import { load, useData } from '../../lib/live';
 import { problem } from '../../lib/problem';
 import { prefixOf, serverPath, type Server } from '../../lib/server';
 import type { Service } from '../../lib/services';
-import { ConfirmModal, Modal } from '../Modal';
+import { ConfirmModal, Modal, Retype, retyped } from '../Modal';
 import { Btn } from '../site';
 import { useToast } from '../Toast';
 import { Ask } from './Ask';
@@ -214,7 +214,7 @@ function System({ service: s, name, server, busy: working }: { service: Service;
               ? t('It takes a minute or two. Afterwards, you can sign in with a new root password, which is shown in the overview, or with the SSH key that the server was ordered with.', 'Das dauert ein bis zwei Minuten. Danach melden Sie sich mit einem neuen Root-Passwort an, das in der Übersicht steht, oder mit dem SSH-Schlüssel, mit dem Sie den Server bestellt haben.')
               : t('It takes up to half an hour. Afterwards, you can sign in with a new root password, which is shown in the overview.', 'Das dauert bis zu einer halben Stunde. Danach melden Sie sich mit einem neuen Root-Passwort an, das in der Übersicht steht.')
           }
-          sure={t(`I understand that all data on ${name} will be deleted.`, `Mir ist klar, dass alle Daten auf ${name} gelöscht werden.`)}
+          retype={name}
           act={t('Delete everything and reinstall', 'Alles löschen und neu installieren')}
           doing={t('Starting…', 'Wird gestartet …')}
           busy={busy === 'reinstall'}
@@ -242,8 +242,8 @@ interface ChooseProps {
   text: string;
   /** The one it has now. */
   now?: string | null;
-  /** What has to be confirmed before. */
-  sure?: string;
+  /** Its name has to be typed before. */
+  retype?: string;
   act: string;
   doing: string;
   danger?: boolean;
@@ -253,12 +253,13 @@ interface ChooseProps {
 }
 
 /** Asks for one of the systems or images that the data center has. */
-function Choose({ path, what, title, label, text, now, sure, act, doing, danger, busy, onClose, onChoose }: ChooseProps) {
+function Choose({ path, what, title, label, text, now, retype, act, doing, danger, busy, onClose, onChoose }: ChooseProps) {
   const id = useId();
   const { data, error } = useData<Images>(`${path}/images`);
   const list = data?.[what] ?? [];
   const [picked, setPicked] = useState('');
-  const [confirmed, setConfirmed] = useState(!sure);
+  const [typed, setTyped] = useState('');
+  const confirmed = !retype || retyped(retype, typed);
   const chosen = list.find((one) => one.id === picked) ?? list.find((one) => one.name === now) ?? (what === 'systems' ? list[0] : undefined);
   return (
     <Modal
@@ -288,11 +289,11 @@ function Choose({ path, what, title, label, text, now, sure, act, doing, danger,
               {list.map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}
             </select>
           </div>
-          {sure && (
-            <label className="s-check">
-              <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} disabled={busy} />
-              <span>{sure}</span>
-            </label>
+          {retype && (
+            <>
+              <p className="s-dim">{t(`All data on ${retype} will be deleted.`, `Alle Daten auf ${retype} werden gelöscht.`)}</p>
+              <Retype name={retype} value={typed} onChange={setTyped} />
+            </>
           )}
         </div>
       )}

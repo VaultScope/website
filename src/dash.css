@@ -320,6 +320,14 @@ button.d-entry:hover > span { text-decoration: underline; text-underline-offset:
 .d-drop.over { outline: 2px dashed var(--accent); outline-offset: -8px; }
 .d-nofiles { padding: 26px 0; }
 .dash .vs-input.d-editor { display: block; width: 100%; height: calc(100dvh - 226px); min-height: 320px; padding: 14px 18px; border-radius: 18px; font: 400 13px/1.6 var(--font-mono); white-space: pre; overflow: auto; resize: none; tab-size: 2; }
+.d-edit { position: relative; }
+.d-edit > pre { position: absolute; inset: 0; margin: 0; padding: 15px 19px; border-radius: 18px; background: var(--bg-input); overflow: hidden; font: 400 13px/1.6 var(--font-mono); letter-spacing: normal; white-space: pre; tab-size: 2; pointer-events: none; }
+.dash .d-edit > .d-editor.over { position: relative; background: none; color: transparent; caret-color: var(--fg); }
+.d-edit [data-kind='comment'] { color: var(--fg-muted); }
+.d-edit [data-kind='key'] { color: var(--link); }
+.d-edit [data-kind='string'] { color: var(--ok); }
+.d-edit :is([data-kind='number'], [data-kind='word']) { color: var(--warn); }
+.d-edit [data-kind='section'] { color: var(--link); font-weight: 600; }
 .d-command { position: sticky; bottom: 0; display: flex; gap: 8px; margin: 0 -8px -10px; padding: 10px 8px; border-radius: 0 0 22px 22px; background: var(--panel); }
 .dash .d-command > .vs-input { flex: 1; min-width: 0; font-family: var(--font-mono); }
 .d-log.typed pre { margin-bottom: 0; height: calc(100dvh - 286px) !important; }
@@ -521,6 +529,15 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 
 .d-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dash .d-filters select.vs-input { width: auto; max-width: 240px; text-overflow: ellipsis; }
+.d-finder > button { display: flex; align-items: center; gap: 10px; width: 240px; max-width: 100%; text-align: left; cursor: pointer; }
+.d-finder > button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-finder > button > svg { flex: none; width: 16px; height: 16px; color: var(--fg-secondary); }
+.d-finder .d-menu { left: 0; right: auto; width: 290px; max-width: calc(100vw - 32px); }
+.d-finder [role='listbox'] { max-height: 300px; overflow-y: auto; margin-top: 4px; }
+.d-finder [role='option'] { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 14px; border-radius: 18px; font-weight: 500; cursor: pointer; }
+.d-finder [role='option'] > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-finder [role='option'][data-at] { background: var(--soft); }
+.d-finder p { padding: 8px 14px 4px; font-size: 14px; color: var(--fg-secondary); }
 .d-span { display: inline-flex; align-items: center; gap: 8px; }
 .dash .d-span .vs-input { width: 158px; }
 .d-days { padding-block: 4px 12px; transition: opacity 0.15s; }
@@ -533,8 +550,15 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-days li:first-child { border-top: 0; }
 .d-days time { color: var(--fg-secondary); font-variant-numeric: tabular-nums; }
 .d-days li > svg { width: 17px; height: 17px; color: var(--fg-muted); }
-.d-days li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
-.d-days li p { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.d-days ol > li > div { display: grid; grid-template-columns: minmax(0, 1fr) 210px; align-items: center; gap: 0 20px; }
+.d-days li p { min-width: 0; overflow-wrap: anywhere; }
+.d-days small > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-days ul { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 0 2px; font-size: 14px; }
+.d-days ul li { display: block; min-height: 0; padding: 0; border: 0; }
+.d-times { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; padding: 0 9px; border-radius: 99px; background: var(--soft); font-size: 14px; font-weight: 500; line-height: 24px; cursor: pointer; }
+.d-times:hover { background: var(--soft-hover); }
+.d-times svg { width: 13px; height: 13px; transition: transform 0.2s; }
+.d-times[aria-expanded='true'] svg { transform: rotate(180deg); }
 .d-days li :is(b, a) { font-weight: 600; }
 .d-days small { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--fg-secondary); }
 .d-days small > svg { flex: none; width: 14px; height: 14px; }
@@ -549,6 +573,8 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 /* Only its end is shown, so the line at the top runs out softly instead of being cut. */
 .d-log:not(.full) pre { mask-image: linear-gradient(transparent, #000 34px); }
 .d-log.full pre { flex: none; height: calc(100dvh - 226px); min-height: 320px; max-height: none; }
+.d-log pre[data-wrap='off'] { white-space: pre; overflow-wrap: normal; }
+.d-log pre i { font-style: normal; color: var(--link); }
 .d-log [data-level='error'] { color: var(--err); }
 .d-log [data-level='warn'] { color: var(--warn); }
 
@@ -677,6 +703,8 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
   .d-tasks select { flex-grow: 1; }
   .d-days > section { grid-template-columns: minmax(0, 1fr); }
   .d-days h2 { position: static; padding: 9px 0 1px; }
+  .d-days ol > li > div { grid-template-columns: minmax(0, 1fr); }
+  .d-days .you { display: none; }
   /* The total stays at the bottom of the screen, with the button beside it. */
   .d-order { grid-template-columns: minmax(0, 1fr); }
   .d-side { display: contents; }
