@@ -198,5 +198,19 @@ const CLIENTS: Record<string, string> = {
 };
 export const clientName = (raw: string) => CLIENTS[raw.toLowerCase()] ?? raw;
 
+/** Which logo of `assets/clients.svg` goes with a program. It names itself, so the logo is no proof of who it is. */
+const MARKS: [RegExp, string][] = [
+  [/claude/i, 'claude'],
+  [/codex|chatgpt|openai/i, 'codex'],
+  [/cursor/i, 'cursor'],
+  [/copilot/i, 'copilot'],
+  [/visual studio code|vs ?code/i, 'vscode'],
+  [/gemini/i, 'gemini'],
+  [/windsurf/i, 'windsurf'],
+  [/^zed\b/i, 'zed'],
+  [/jetbrains|intellij|webstorm|pycharm/i, 'jetbrains'],
+];
+export const clientMark = (name: string) => MARKS.find(([words]) => words.test(name))?.[1];
+
 /** Until when a key or an access counts. */
 export const PERIODS = [30, 90, 365, 0] as const;

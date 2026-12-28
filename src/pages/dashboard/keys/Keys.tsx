@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Bot, KeyRound, SquareTerminal, Trash2, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import marks from '../../../assets/clients.svg';
 import { Page, Panel, Status, Table, Wait } from '../../../components/dash';
 import { LoadError } from '../../../components/LoadError';
 import { ConfirmModal } from '../../../components/Modal';
@@ -8,7 +9,7 @@ import { Btn, To } from '../../../components/site';
 import { useToast } from '../../../components/Toast';
 import { t } from '../../../i18n/pair';
 import { api } from '../../../lib/api';
-import { channelsOf, clientName, inWords, KEYS, MOST_KEYS, namesOf, type ApiKey } from '../../../lib/apiKeys';
+import { channelsOf, clientMark, clientName, inWords, KEYS, MOST_KEYS, namesOf, type ApiKey } from '../../../lib/apiKeys';
 import { DOCS_URL } from '../../../lib/docsSite';
 import { ago, count, day, daysUntil } from '../../../lib/format';
 import { put, useData } from '../../../lib/live';
@@ -90,7 +91,7 @@ function Everything() {
                 rows={apps}
                 id={(k) => k.id}
                 columns={[
-                  { name: 'App', width: 'minmax(190px, 1.4fr)', cell: (k) => <Named icon={k.app!.kind === 'bot' ? Bot : SquareTerminal} name={k.name} text={whose(k)} /> },
+                  { name: 'App', width: 'minmax(190px, 1.4fr)', cell: (k) => <Named icon={k.app!.kind === 'bot' ? Bot : SquareTerminal} mark={k.app!.kind === 'bot' ? 'discord' : clientMark(k.name)} name={k.name} text={whose(k)} /> },
                   may,
                   used,
                   { name: t('Connected', 'Verbunden'), width: 'minmax(max-content, 0.8fr)', from: 'm', cell: (k) => day(k.created_at) },
@@ -146,10 +147,10 @@ function Everything() {
 /** Says on a phone, where the columns have no names, what a value is. */
 const Small = ({ children }: { children: string }) => <span className="hidden max-[760px]:inline">{children} </span>;
 
-function Named({ icon: Icon, name, text }: { icon: LucideIcon; name: string; text?: ReactNode }) {
+function Named({ icon: Icon, mark, name, text }: { icon: LucideIcon; mark?: string; name: string; text?: ReactNode }) {
   return (
     <div className="d-name">
-      <span className="d-kind" aria-hidden="true"><Icon /></span>
+      <span className="d-kind" aria-hidden="true">{mark ? <svg fill="currentColor"><use href={`${marks}#${mark}`} /></svg> : <Icon />}</span>
       <div>
         <b className="d-cut" title={name}>{name}</b>
         {text && <small>{text}</small>}

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { speak } from '../i18n/pair';
-import { clientName, fromNumber, inWords, permissionsOf, PERMISSIONS, presets, toNumber, toScopes } from './apiKeys';
+import { clientMark, clientName, fromNumber, inWords, permissionsOf, PERMISSIONS, presets, toNumber, toScopes } from './apiKeys';
 
 describe('permissions of API keys', () => {
   afterEach(() => speak('en'));
@@ -37,5 +37,6 @@ describe('permissions of API keys', () => {
     expect(clientName('codex-mcp-client')).toBe('Codex');
     expect(clientName('Visual Studio Code')).toBe('VS Code');
     expect(clientName('my-agent')).toBe('my-agent');
+    expect(['Claude Code', 'Codex', 'VS Code', 'my-agent', 'amazed'].map(clientMark)).toEqual(['claude', 'codex', 'vscode', undefined, undefined]);
   });
 });
