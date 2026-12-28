@@ -9,6 +9,7 @@ import { api } from '../../../lib/api';
 import { ago, day } from '../../../lib/format';
 import { put, useData } from '../../../lib/live';
 import { problem } from '../../../lib/problem';
+import { Frame } from './Frame';
 
 const SESSIONS = '/storefront/sessions';
 
@@ -48,7 +49,7 @@ function since(s: Session): string {
   return t(`Signed in on ${on}`, `Angemeldet am ${on}`);
 }
 
-/** Where the account is signed in, and signing out there. */
+/** /dashboard/profile/sessions: where the account is signed in, and signing out there. */
 export function Sessions() {
   const { success, error: failed } = useToast();
   const { data, error, loading, reload } = useData<Session[]>(SESSIONS);
@@ -74,6 +75,7 @@ export function Sessions() {
   };
 
   return (
+    <Frame page="sessions">
     <Panel
       title={t('Signed-in devices', 'Angemeldete Geräte')}
       text={t('If you don’t recognise one, sign it out and change your password.', 'Wenn Sie eines nicht kennen, melden Sie es ab und ändern Sie Ihr Passwort.')}
@@ -117,5 +119,6 @@ export function Sessions() {
           : t('Anyone using that device will have to sign in again.', 'Wer dieses Gerät benutzt, muss sich dort neu anmelden.')}
       </ConfirmModal>
     </Panel>
+    </Frame>
   );
 }

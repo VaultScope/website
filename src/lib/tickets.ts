@@ -15,8 +15,10 @@ export interface Ticket {
   /** Only in the list: whether support wrote last. */
   answered?: boolean;
 }
+/** What came with a message: a picture, a text file or an archive. */
 export interface Picture {
   id?: string;
+  size?: number;
   filename?: string;
   url: string;
 }
@@ -41,7 +43,7 @@ export function ticketState({ status, answered }: Pick<Ticket, 'status' | 'answe
   if (status === 'waiting_customer') return { tone: 'wait', text: t('Waiting for your reply', 'Wartet auf Ihre Antwort') };
   if (status === 'closed') return { tone: 'off', text: t('Closed', 'Geschlossen') };
   if (answered) return { tone: 'ok', text: t('Answered', 'Beantwortet') };
-  return { tone: 'ok', text: status === 'in_progress' ? t('We’re on it', 'Wir kümmern uns darum') : t('We’ll get back to you', 'Wir melden uns') };
+  return { tone: 'ours', text: status === 'in_progress' ? t('We’re on it', 'Wir kümmern uns darum') : t('We’ll get back to you', 'Wir melden uns') };
 }
 
 /** Pictures in tickets are not public. The API hands them out, to whoever may read the ticket. */
@@ -49,6 +51,8 @@ export function pictureUrl(url: string): string | null {
   const name = /^(?:\/api)?\/uploads\/tickets\/([\w-][\w.-]*)$/.exec(url)?.[1];
   return name ? `${API_BASE}/uploads/tickets/${name}` : null;
 }
+
+export const isPicture = (url: string) => !/\.(txt|zip)$/i.test(url);
 
 export const URGENCY: { id: string; readonly name: string; readonly text: string }[] = [
   { id: 'low', get name() { return t('Low', 'Niedrig'); }, get text() { return t('There is no hurry.', 'Es eilt nicht.'); } },
@@ -61,7 +65,7 @@ export const URGENCY: { id: string; readonly name: string; readonly text: string
 export const MOST_TEXT = 5000;
 export const sizeOf = (text: string) => new TextEncoder().encode(text).length;
 
-/** Uploads a picture to a ticket. It only shows once a message comes with it. */
+/** Uploads a picture or a file to a ticket. It only shows once a message comes with it. */
 export function upload(ticket: string, file: File): Promise<Picture> {
   const form = new FormData();
   form.append('file', file);

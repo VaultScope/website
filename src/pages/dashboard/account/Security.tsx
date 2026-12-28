@@ -16,7 +16,6 @@ import { problem, Told } from '../../../lib/problem';
 import { PROFILE, type Profile } from '../../../lib/profile';
 import { describe, isOver, kindOf, type Service } from '../../../lib/services';
 import { Frame } from './Frame';
-import { Sessions } from './Sessions';
 
 /** /dashboard/profile/mfa: everything about signing in, and the password for files. */
 export function Security() {
@@ -24,7 +23,6 @@ export function Security() {
   return (
     <Frame
       page="security"
-      title={t('Security', 'Sicherheit')}
       text={
         <>
           {t('Every sign-in and every change is listed under ', 'Jede Anmeldung und jede Änderung steht unter ')}<To href="/dashboard/profile/activity?area=security" className="s-link">{t('Activity', 'Aktivitäten')}</To>
@@ -45,7 +43,6 @@ export function Security() {
             <Passkeys />
             <Files />
           </div>
-          <Sessions />
         </>
       )}
     </Frame>

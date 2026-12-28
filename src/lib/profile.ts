@@ -18,3 +18,6 @@ export interface Profile {
   created_at?: string | null;
 }
 export const PROFILE = '/storefront/profile';
+
+/** The end of the account's ID, short enough to be read out. CAMOS finds the customer by it. */
+export const customerNumber = (id: string) => `VS-${id.replace(/-/g, '').slice(-8).toUpperCase()}`;

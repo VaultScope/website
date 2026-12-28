@@ -102,6 +102,8 @@
 .s-icon[aria-pressed='true'] { background: var(--soft); color: var(--fg); }
 /* A small choice that stands beside the page's tabs */
 .d-switcher { display: flex; padding: 3px; border-radius: 99px; background: var(--panel); }
+.d-panel .d-switcher { background: var(--soft); }
+.d-switcher.whole > button { flex: 1; min-height: 40px; padding: 0 8px; white-space: nowrap; }
 .d-switcher > button { min-height: 32px; padding: 0 14px; border-radius: 99px; font-weight: 500; color: var(--fg-secondary); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
 .d-switcher > button:hover { color: var(--fg); }
 .d-switcher > button[aria-pressed='true'] { background: var(--soft-hover); color: var(--fg); }
@@ -238,6 +240,7 @@
 .d-state::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 8px; background: var(--tone, var(--fg-subtle)); }
 .d-state[data-tone='ok'] { --tone: var(--ok); }
 .d-state:is([data-tone='busy'], [data-tone='wait']) { --tone: var(--warn); }
+.d-state[data-tone='ours'] { --tone: var(--link); }
 .d-state[data-tone='warn'] { --tone: var(--err); }
 @media (prefers-reduced-motion: no-preference) { .d-state[data-tone='busy']::before { animation: d-busy 0.9s ease-in-out infinite alternate; } }
 @keyframes d-busy { to { opacity: 0.25; } }
@@ -371,8 +374,10 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 /* What is typed gets an ending: ".vaultscope.dev" */
 .d-ending { display: flex; align-items: center; gap: 8px; }
 .d-ending > span { flex: none; color: var(--fg-secondary); }
-/* A postal code and its city share one place. */
-.d-place { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: 12px; }
+/* Postal code, city and country stand in one row where there is room. */
+.d-place { display: flex; flex-wrap: wrap; gap: 16px 12px; align-items: flex-start; }
+.d-place > * { flex: 2 1 170px; min-width: 0; }
+.d-place > :first-child { flex: 1 1 110px; }
 /* A heading within a panel or a dialog */
 .d-sub { margin: 20px 0 10px; font-size: 16px; font-weight: 600; }
 /* The button of a form, and how it went */
@@ -410,6 +415,10 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-switch[aria-checked='true'] > i::after { transform: translateX(20px); }
 /* What something may do: a switch for each permission, in groups */
 .d-may { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px 32px; padding-top: 4px; }
+/* What can delete something or cost money. */
+.d-switch[data-risky][aria-checked='true'] > span, .d-pick:has([data-risky]:checked) b { color: var(--warn); }
+.d-switch[data-risky][aria-checked='true'] small { color: var(--fg-secondary); }
+.d-switch[data-risky][aria-checked='true'] > i { background: var(--warn); }
 .d-may legend { margin-bottom: 2px; font-size: 14px; color: var(--fg-secondary); }
 :is(.d-may, .d-asked) .d-switch { padding: 6px 0; line-height: 1.35; }
 .d-asked { padding: 4px 20px; border-radius: 26px; background: var(--soft); }
@@ -634,6 +643,15 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-add { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 40px; font-size: 15px; font-weight: 500; color: var(--fg-secondary); cursor: pointer; }
 .d-add:hover { background: var(--soft); color: var(--fg); }
 .d-add svg { width: 18px; height: 18px; }
+.d-attached { display: flex; flex-wrap: wrap; gap: 8px; }
+* + .d-attached { margin-top: 10px; }
+.d-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding: 0 16px 0 12px; border-radius: 40px; background: var(--bg-input); font-size: 15px; font-weight: 500; }
+button.d-chip { cursor: pointer; }
+button.d-chip:hover { background: var(--soft-hover); }
+.d-chip svg { flex: none; width: 18px; height: 18px; }
+.d-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-chip small { font-size: 14px; font-weight: 400; color: var(--fg-secondary); white-space: nowrap; }
+.d-shots .d-chip { height: 72px; max-width: 220px; border-radius: 14px; background: var(--soft); }
 .d-shots { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px 4px; }
 .d-shots li { position: relative; }
 .d-shots img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; background: var(--soft); }

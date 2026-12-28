@@ -51,6 +51,9 @@ export function DomainAddonBillingRow() {
   };
 
   return (
+    <>
+    <h3 className="d-sub">Add-ons</h3>
+    <ul className="d-lines">
     <li data-testid="domain-addon-billing-row">
       <div>
         <b>{t('Domain Add-On', 'Domain-Add-on')}</b>
@@ -68,5 +71,7 @@ export function DomainAddonBillingRow() {
         <small>{paid ? `${ending ? t('ends', 'endet') : t('next', 'nächste')} ${day(sub?.next_due)}` : t(`then ${price} a month if you subscribe`, `danach ${price} pro Monat, wenn Sie es buchen`)}</small>
       </span>
     </li>
+    </ul>
+    </>
   );
 }

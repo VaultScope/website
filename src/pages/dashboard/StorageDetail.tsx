@@ -8,6 +8,7 @@ import { Details, waitsForDetails } from '../../components/dash/Details';
 import { StorageSteps } from '../../components/dash/FirstSteps';
 import { Plan } from '../../components/dash/Plan';
 import { Meter } from '../../components/dash/ServerUsage';
+import { useTab, Views } from '../../components/dash/Views';
 import { LoadError } from '../../components/LoadError';
 import { ConfirmModal } from '../../components/Modal';
 import { ServiceName } from '../../components/ServiceName';
@@ -45,6 +46,8 @@ interface Storage {
 }
 
 const MOST_KEYS = 10;
+const TABS = ['overview', 'settings'] as const;
+type Tab = (typeof TABS)[number];
 const BACK: [string, () => string] = ['/dashboard/sftp', () => t('SFTP storage', 'SFTP-Speicher')];
 
 /** Space for files, reached over SFTP. */
@@ -92,6 +95,7 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
   const { localePath } = useLanguage();
   const { name, plan } = parts(s);
   const active = s.status === 'running';
+  const [tab, go] = useTab<Tab>(TABS);
   const path = `/storefront/services/${s.id}/storage`;
   const { data: box, error, reload } = useData<Storage>(active ? path : null, { every: 60_000 });
   const state = serviceState(active ? { ...s, status: 'active' } : s);
@@ -157,16 +161,20 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
       ) : (
         <>
         {!box.unavailable && <StorageSteps id={s.id} used={!!box.last_login_at} keys={box.keys.length > 0} />}
-        <div className="d-two">
-          <div className="d-panels">
-            <Space box={box} quota={quota} />
-            <Connect service={s} box={box} />
-          </div>
-          <div className="d-panels">
+        <Views<Tab> tab={tab} go={go} items={[{ id: 'overview', name: t('Overview', 'Übersicht') }, { id: 'settings', name: t('Settings', 'Einstellungen') }]}>
+        {tab === 'settings' ? (
+          <div className="d-grid even">
             {!box.unavailable && <Keys path={path} keys={box.keys} />}
             <Plan service={s} name={name} plan={planText} onCancelled={() => navigate(localePath(back[0]))} />
+          </div>
+        ) : (
+        <div className="d-two">
+          <Connect service={s} box={box} />
+          <div className="d-panels">
+            <Space box={box} quota={quota} />
             <Panel title="Details">
               <Defs>
+                <Def label={t('Plan', 'Tarif')}>{planText}</Def>
                 {!box.unavailable && <Def label={t('Last sign-in', 'Letzte Anmeldung')}>{box.last_login_at ? time(box.last_login_at) : t('None yet', 'Noch keine')}</Def>}
                 <Def label={t('Ordered', 'Bestellt')}>{day(s.created_at)}</Def>
                 <IdDef id={s.id} />
@@ -174,6 +182,8 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
             </Panel>
           </div>
         </div>
+        )}
+        </Views>
         </>
       )}
     </Page>

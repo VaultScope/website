@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react';
-import { Download } from 'lucide-react';
+import { Archive, Download } from 'lucide-react';
 import { Page, Panel, Status, Table, Wait } from '../../components/dash';
 import { Recipients } from '../../components/dash/Recipients';
 import { DomainAddonBillingRow } from '../../components/DomainAddonBillingRow';
@@ -18,6 +18,8 @@ import { stripeKeyOf } from '../../lib/purchase';
 import { managePath } from '../../lib/serviceKind';
 import { describe, isOver, kindOf, period, type Service, type Tone } from '../../lib/services';
 import { grossOf, parseTaxPolicy } from '../../lib/taxPolicy';
+import { buildUncompressedZip } from '../../lib/zipBundle';
+import { save as keep } from '../../lib/save';
 import type { Bill } from './Services';
 
 const Pay = lazy(() => import('../../components/dash/Pay'));
@@ -43,6 +45,8 @@ const State = ({ of }: { of: string }) => {
   return <Status tone={tone}>{t(...words)}</Status>;
 };
 const FIRST = 12;
+/** From so many invoices on, they can be filtered. */
+const MANY = 6;
 
 const number = (i: Invoice) => i.invoice_number || `INV-${i.id.slice(0, 8).toUpperCase()}`;
 const isOpen = (i: Invoice) => i.status === 'pending' || i.status === 'overdue';
@@ -50,6 +54,13 @@ const isOpen = (i: Invoice) => i.status === 'pending' || i.status === 'overdue';
 const invoiceNo = (i: Invoice) => `${t('Invoice', 'Rechnung')} ${number(i)}`;
 const notSaved = () => t('The invoice could not be downloaded. Try again.', 'Die Rechnung konnte nicht heruntergeladen werden. Bitte versuchen Sie es noch einmal.');
 const thanks = () => t('Invoice paid. Thank you.', 'Rechnung bezahlt. Vielen Dank.');
+
+async function pdfOf(invoice: Invoice): Promise<Blob> {
+  const res = await fetch(`${API_BASE}/storefront/invoices/${encodeURIComponent(invoice.id)}/pdf`, { credentials: 'include' });
+  if (!res.ok) throw new Told(notSaved());
+  return res.blob();
+}
+const yearOf = (i: Invoice) => String(i.issue_date ?? '').slice(0, 4);
 
 export function Billing() {
   const { success, error: failed } = useToast();
@@ -60,10 +71,16 @@ export function Billing() {
   const { data: config } = useData('/storefront/config');
   const [everything, setEverything] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
+  const [packed, setPacked] = useState(0);
+  const [state, setState] = useState('');
+  const [year, setYear] = useState('');
   const [paying, setPaying] = useState<{ invoice: Invoice; stripeKey?: string; clientSecret?: string; error?: string } | null>(null);
 
   const invoices = Array.isArray(data) ? data : [];
   const open = invoices.filter(isOpen).sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+  const years = [...new Set(invoices.map(yearOf))].filter(Boolean).sort().reverse();
+  // What still has to be paid stands first.
+  const shown = [...open, ...invoices.filter((i) => !isOpen(i))].filter((i) => (!year || yearOf(i) === year) && (!state || (state === 'open' ? isOpen(i) : i.status === 'paid')));
   const services = (Array.isArray(all) ? all : []).filter((s) => !isOver(s)).sort((a, b) => String(a.next_due ?? '9').localeCompare(String(b.next_due ?? '9')));
   const tax = parseTaxPolicy(config);
   const monthly = grossOf(services.filter((s) => !s.is_trial).reduce((sum, s) => sum + Number(s.price || 0) / period(s).months, 0), tax);
@@ -89,16 +106,24 @@ export function Billing() {
   const save = async (invoice: Invoice) => {
     setSaving(invoice.id);
     try {
-      const res = await fetch(`${API_BASE}/storefront/invoices/${encodeURIComponent(invoice.id)}/pdf`, { credentials: 'include' });
-      if (!res.ok) throw new Told(notSaved());
-      const url = URL.createObjectURL(await res.blob());
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${number(invoice)}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      keep(`${number(invoice)}.pdf`, await pdfOf(invoice));
+    } catch (e) {
+      failed(problem(e, notSaved()));
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  /** One after the other: many at once would run into the limit of the API. */
+  const saveAll = async () => {
+    setSaving('all');
+    try {
+      const files = [];
+      for (const i of shown) {
+        setPacked(files.length);
+        files.push({ name: `${number(i)}.pdf`, data: new Uint8Array(await (await pdfOf(i)).arrayBuffer()) });
+      }
+      keep(`${t('invoices', 'rechnungen')}${year && `-${year}`}.zip`, buildUncompressedZip(files));
     } catch (e) {
       failed(problem(e, notSaved()));
     } finally {
@@ -148,9 +173,29 @@ export function Billing() {
             <p className="s-dim">{t('No invoices yet. The first one comes with your first order.', 'Noch keine Rechnungen. Die erste kommt mit Ihrer ersten Bestellung.')}</p>
           ) : (
             <>
-              <Table
+              {invoices.length >= MANY && (
+                <div className="d-filters mb-2">
+                  <select className="vs-input" aria-label="Status" value={state} onChange={(e) => setState(e.target.value)}>
+                    <option value="">{t('All invoices', 'Alle Rechnungen')}</option>
+                    <option value="open">{t('Open', 'Offen')}</option>
+                    <option value="paid">{t('Paid', 'Bezahlt')}</option>
+                  </select>
+                  {years.length > 1 && (
+                    <select className="vs-input" aria-label={t('Year', 'Jahr')} value={year} onChange={(e) => setYear(e.target.value)}>
+                      <option value="">{t('All years', 'Alle Jahre')}</option>
+                      {years.map((y) => <option key={y}>{y}</option>)}
+                    </select>
+                  )}
+                  <Btn small soft onClick={() => void saveAll()} disabled={!!saving || !shown.length}>
+                    <Archive aria-hidden="true" />
+                    {saving === 'all' ? t(`${packed + 1} of ${shown.length}…`, `${packed + 1} von ${shown.length} …`) : t(`Download ${shown.length} as ZIP`, `${shown.length} als ZIP herunterladen`)}
+                  </Btn>
+                </div>
+              )}
+              {!shown.length && <p className="s-dim">{t('No invoice matches.', 'Dazu gibt es keine Rechnung.')}</p>}
+              {shown.length > 0 && <Table
                 label={t('Invoices', 'Rechnungen')}
-                rows={everything ? invoices : invoices.slice(0, FIRST)}
+                rows={everything ? shown : shown.slice(0, FIRST)}
                 id={(i) => i.id}
                 columns={[
                   { name: t('Invoice', 'Rechnung'), width: 'minmax(max-content, 1.2fr)', cell: (i) => number(i) },
@@ -172,9 +217,9 @@ export function Billing() {
                     ),
                   },
                 ]}
-              />
-              {!everything && invoices.length > FIRST && (
-                <div className="d-more"><Btn soft onClick={() => setEverything(true)}>{t(`Show all ${invoices.length} invoices`, `Alle ${invoices.length} Rechnungen anzeigen`)}</Btn></div>
+              />}
+              {!everything && shown.length > FIRST && (
+                <div className="d-more"><Btn soft onClick={() => setEverything(true)}>{t(`Show all ${shown.length} invoices`, `Alle ${shown.length} Rechnungen anzeigen`)}</Btn></div>
               )}
             </>
           )}
@@ -202,9 +247,9 @@ export function Billing() {
                   </li>
                 );
               })}
-              <DomainAddonBillingRow />
             </ul>
           )}
+          <DomainAddonBillingRow />
         </Panel>
 
         <div className="d-grid even" style={{ '--col': '260px' } as CSSProperties}>

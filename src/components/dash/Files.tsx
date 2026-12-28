@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { buildUncompressedZip } from '../../lib/zipBundle';
+import { save } from '../../lib/save';
 import { Btn } from '../site';
 import { CopyIcon, Tabs } from './index';
 
@@ -13,17 +14,6 @@ export interface Bundle {
   restore_sh?: string;
   readme_md?: string;
   apps_count?: number;
-}
-
-function save(name: string, content: Blob) {
-  const url = URL.createObjectURL(content);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }
 
 /** The files to read, to copy, and to download one by one or all together. */

@@ -14,7 +14,7 @@ import { logout } from '../../../lib/auth';
 import { count, day } from '../../../lib/format';
 import { changed, forget, put, useData } from '../../../lib/live';
 import { problem } from '../../../lib/problem';
-import { PROFILE, type Profile } from '../../../lib/profile';
+import { customerNumber, PROFILE, type Profile } from '../../../lib/profile';
 import { setStoredUsername } from '../../../lib/quickNav';
 import { isOver, type Service } from '../../../lib/services';
 import { DiscordPanel } from './Discord';
@@ -22,9 +22,11 @@ import { Frame } from './Frame';
 
 /** /dashboard/profile: who the customer is, and what belongs to the account as a whole. */
 export function Account() {
+  const { success } = useToast();
   const { data, error, loading, reload } = useData<Profile>(PROFILE);
+  const [moving, setMoving] = useState(false);
   return (
-    <Frame page="account" title={t('Account', 'Konto')}>
+    <Frame page="account">
       {loading ? (
         <Wait rows={4} height={96} what={t('Loading your account', 'Ihr Konto wird geladen')} />
       ) : !data ? (
@@ -35,13 +37,30 @@ export function Account() {
           <div className="d-panels">
             <Panel title={t('Your account', 'Ihr Konto')}>
               <Defs>
-                <Def label={t('Email', 'E-Mail')}>
-                  {data.email}
-                  <small>{t('To change it, ', 'Zum Ändern ')}<To href="/dashboard/support/new" className="s-link">{t('contact support', 'schreiben Sie dem Support')}</To>.</small>
-                </Def>
-                <Def label={t('Customer number', 'Kundennummer')} acts={<CopyIcon text={data.id} what={t('customer number', 'Kundennummer')} />}><span className="d-code">{data.id}</span></Def>
+                <Def label={t('Email', 'E-Mail')} acts={<Btn small soft onClick={() => setMoving(true)}>{t('Change', 'Ändern')}</Btn>}>{data.email}</Def>
+                <Def label={t('Customer number', 'Kundennummer')} acts={<CopyIcon text={customerNumber(data.id)} what={t('customer number', 'Kundennummer')} />}><span className="d-code">{customerNumber(data.id)}</span></Def>
+                <Def label={t('Account ID', 'Konto-ID')} acts={<CopyIcon text={data.id} what={t('account ID', 'Konto-ID')} />}><span className="d-code d-cut block" title={data.id}>{data.id}</span></Def>
                 {data.created_at && <Def label={t('Customer since', 'Kunde seit')}>{day(data.created_at)}</Def>}
               </Defs>
+              {moving && (
+                <Ask
+                  title={t('Change your email address', 'E-Mail-Adresse ändern')}
+                  text={t('We send a link to the new address. Once you open it, the new address counts, and you sign in again on every device.', 'Wir senden einen Link an die neue Adresse. Sobald Sie ihn öffnen, gilt die neue Adresse, und Sie melden sich auf jedem Gerät neu an.')}
+                  fields={[
+                    { key: 'email', label: t('New email address', 'Neue E-Mail-Adresse'), type: 'email', max: 255, empty: t('Enter the new address.', 'Bitte geben Sie die neue Adresse ein.'), check: (v) => (/^\S+@\S+\.\S+$/.test(v.trim()) ? undefined : t('Enter a valid email address.', 'Bitte geben Sie eine gültige E-Mail-Adresse ein.')) },
+                    passwordField(),
+                  ]}
+                  act={t('Send link', 'Link senden')}
+                  doing={t('Sending…', 'Wird gesendet …')}
+                  failed={t('The link could not be sent.', 'Der Link konnte nicht gesendet werden.')}
+                  onClose={() => setMoving(false)}
+                  onSubmit={async ({ email, password }) => {
+                    await api.post('/storefront/profile/email', { email: email.trim(), current_password: password });
+                    setMoving(false);
+                    success(t(`We sent a link to ${email.trim()}. It is valid for 1 hour.`, `Ein Link ist unterwegs an ${email.trim()}. Er gilt 1 Stunde.`));
+                  }}
+                />
+              )}
             </Panel>
             <Display />
             <DiscordPanel />
@@ -180,11 +199,10 @@ function Details({ profile }: { profile: Profile }) {
               t('For companies. It is checked when you save.', 'Für Unternehmen. Sie wird beim Speichern geprüft.')
             ),
           )}
-          {field('address', t('Street and number', 'Straße und Hausnummer'), { autoComplete: 'street-address', maxLength: 255 })}
-          <div className="d-place">
+          <div className="wide">{field('address', t('Street and number', 'Straße und Hausnummer'), { autoComplete: 'street-address', maxLength: 255 })}</div>
+          <div className="d-place wide">
             {field('postal_code', t('Postal code', 'Postleitzahl'), { autoComplete: 'postal-code', maxLength: 20 })}
             {field('city', t('City', 'Ort'), { autoComplete: 'address-level2', maxLength: 100 })}
-          </div>
           <Field id="account-country" label={t('Country', 'Land')} wrong={wrong.country}>
             {(aria) => (
               <select {...aria} name="country" className="vs-input w-full" autoComplete="country" value={values.country} onChange={(e) => change('country', e.target.value)}>
@@ -194,6 +212,7 @@ function Details({ profile }: { profile: Profile }) {
               </select>
             )}
           </Field>
+          </div>
         </div>
         <div className="d-save">
           <Btn type="submit" disabled={!dirty || busy}>{busy ? t('Saving…', 'Wird gespeichert …') : t('Save', 'Speichern')}</Btn>

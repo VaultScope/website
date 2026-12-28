@@ -383,9 +383,9 @@ export function Many({ label, value, onChange, items }: { label: string; value: 
 }
 
 /** On or off. */
-export function Switch({ checked, onChange, label, text, disabled }: { checked: boolean; onChange: (on: boolean) => void; label: ReactNode; text?: ReactNode; disabled?: boolean }) {
+export function Switch({ checked, onChange, label, text, disabled, risky }: { risky?: boolean; checked: boolean; onChange: (on: boolean) => void; label: ReactNode; text?: ReactNode; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} className="d-switch" onClick={() => onChange(!checked)} disabled={disabled}>
+    <button type="button" role="switch" aria-checked={checked} className="d-switch" data-risky={risky || undefined} onClick={() => onChange(!checked)} disabled={disabled}>
       <span>
         {label}
         {text && <small>{text}</small>}

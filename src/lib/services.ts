@@ -55,7 +55,8 @@ export interface Glance {
   srv: string | null;
 }
 
-export type Tone = 'ok' | 'busy' | 'wait' | 'warn' | 'off';
+/** `ours`: it is our turn. */
+export type Tone = 'ours' | 'ok' | 'busy' | 'wait' | 'warn' | 'off';
 
 type Words = [tone: Tone, en: string, de: string];
 

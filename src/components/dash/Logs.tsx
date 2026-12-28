@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { count } from '../../lib/format';
 import { load, useData } from '../../lib/live';
 import { problem } from '../../lib/problem';
+import { fileName, save } from '../../lib/save';
 import { LoadError } from '../LoadError';
 import { Btn, Search, useCopy } from '../site';
 import { useToast } from '../Toast';
@@ -137,15 +138,6 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
     return () => watch?.disconnect();
   }, [lines.length, all]);
 
-  const save = () => {
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'}.log`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <Panel
       className={short ? 'd-log' : console ? 'd-log full typed' : 'd-log full'}
@@ -156,7 +148,7 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
           {!short && all.length > 0 && (
             <>
               <Search label={t('Search the log', 'Log durchsuchen')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />
-              <Btn small soft onClick={save}><Download aria-hidden="true" />{t('Download', 'Herunterladen')}</Btn>
+              <Btn small soft onClick={() => save(`${fileName(name)}.log`, lines.join('\n'))}><Download aria-hidden="true" />{t('Download', 'Herunterladen')}</Btn>
             </>
           )}
           {all.length > 0 && (

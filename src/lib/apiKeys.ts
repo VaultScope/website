@@ -49,6 +49,10 @@ export interface Question {
   ends_at: string | null;
 }
 
+/** Can delete something, or cost money. The API asks for a code or the password before an app gets one of these. */
+const RISKY: readonly string[] = ['services:manage', 'orders:create', 'billing:pay'];
+export const isRisky = (may: readonly string[]) => may.some((p) => RISKY.includes(p));
+
 interface Area {
   name: string;
   permissions: { id: Permission; name: string; text: string }[];

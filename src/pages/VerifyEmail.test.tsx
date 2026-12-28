@@ -100,6 +100,15 @@ describe('VerifyEmail', () => {
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 
+  it('says that a new address counts, and signs this device out', async () => {
+    localStorage.setItem('vs_token', 'old');
+    fetched.mockResolvedValue(answer(200));
+    open('/verify-email?token=change-1&type=change');
+    expect(await heading('Your email address was changed')).toBeInTheDocument();
+    expect(localStorage.getItem('vs_token')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
   it('offers a new link when opened without one, in German on /de', () => {
     open('/de/verify-email');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('E\u2011Mail\u2011Adresse bestätigen');

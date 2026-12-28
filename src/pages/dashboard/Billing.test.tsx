@@ -61,4 +61,24 @@ describe('Billing', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/invoices/open/create-payment-intent'));
     expect(await screen.findByText('Payment form pi_secret_1')).toBeInTheDocument();
   });
+
+  it('puts what is open first, filters many invoices and packs them into one file', async () => {
+    const of = (n: number, status: string, issued: string) => ({ id: `i${n}`, invoice_number: `INV-${n}`, total: '5.00', status, issue_date: issued, due_date: '2099-01-01' });
+    answers['/storefront/invoices'] = [of(1, 'paid', '2026-05-01'), of(2, 'paid', '2026-04-01'), of(3, 'paid', '2025-12-01'), of(4, 'void', '2025-11-01'), of(5, 'paid', '2025-10-01'), of(6, 'pending', '2025-09-01')];
+    const fetched = vi.fn(async () => ({ ok: true, blob: async () => new Blob(['%PDF']) }));
+    vi.stubGlobal('fetch', fetched);
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() }));
+    Blob.prototype.arrayBuffer ??= async () => new ArrayBuffer(4);
+    show();
+    const table = await screen.findByRole('table', { name: 'Invoices' });
+    const numbers = () => [...table.querySelectorAll('*')].filter((e) => !e.children.length && /^INV-\d$/.test(e.textContent ?? '')).map((e) => e.textContent);
+    expect(numbers()).toEqual(['INV-6', 'INV-1', 'INV-2', 'INV-3', 'INV-4', 'INV-5']);
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'paid' } });
+    fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2025' } });
+    expect(numbers()).toEqual(['INV-3', 'INV-5']);
+    fireEvent.click(screen.getByRole('button', { name: 'Download 2 as ZIP' }));
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalledOnce());
+    expect(fetched).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
 });

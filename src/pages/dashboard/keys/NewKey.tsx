@@ -7,7 +7,7 @@ import { Btn, useCopy } from '../../../components/site';
 import { useLanguage } from '../../../i18n';
 import { t } from '../../../i18n/pair';
 import { api } from '../../../lib/api';
-import { clientName, fromNumber, KEYS, MCP_URL, presets, toScopes, type ApiKey, type Channel } from '../../../lib/apiKeys';
+import { clientName, fromNumber, isRisky, KEYS, MCP_URL, presets, toScopes, type ApiKey, type Channel } from '../../../lib/apiKeys';
 import { changed } from '../../../lib/live';
 import { problem } from '../../../lib/problem';
 
@@ -78,13 +78,12 @@ export function NewKey({ query }: { query: URLSearchParams }) {
             </div>
             <Ends value={days} onChange={setDays} forever={t('Until I delete it', 'Bis ich ihn lösche')} />
             <div className="s-field">
-              <label htmlFor={`${id}-where`}>{t('Works with', 'Gilt für')}</label>
-              <select id={`${id}-where`} className="vs-input w-full" value={where} onChange={(e) => setWhere(e.target.value as Channel | 'both')}>
-                <option value="both">{t('REST API and MCP', 'REST-API und MCP')}</option>
-                <option value="api">{t('REST API only', 'Nur REST-API')}</option>
-                <option value="mcp">{t('MCP only', 'Nur MCP')}</option>
-              </select>
+              <span>{t('Works with', 'Gilt für')}</span>
+              <div className="d-switcher whole" role="group" aria-label={t('Works with', 'Gilt für')}>
+                {([['both', t('Both', 'Beides')], ['api', t('REST API', 'REST-API')], ['mcp', 'MCP']] as const).map(([to, name]) => <button key={to} type="button" aria-pressed={to === where} onClick={() => setWhere(to)}>{name}</button>)}
+              </div>
             </div>
+            {isRisky(may) && <p className="d-help wide">{t('With these permissions, the key can delete something or cost money. Set an end date, and never put it in a repository.', 'Mit diesen Berechtigungen kann der Schlüssel etwas löschen oder Kosten auslösen. Geben Sie ihm ein Ablaufdatum, und legen Sie ihn nie in ein Repository.')}</p>}
             {wrong.all && <p role="alert" className="s-wrong wide">{wrong.all}</p>}
             <div className="s-btns wide"><Btn type="submit" disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('Create key', 'Schlüssel erstellen')}</Btn></div>
           </div>

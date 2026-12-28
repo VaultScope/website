@@ -75,7 +75,7 @@ describe('API keys', () => {
     fireEvent.click(screen.getByRole('radio', { name: /^Order apps/ }));
     fireEvent.click(button('Individual permissions'));
     fireEvent.click(screen.getByRole('switch', { name: /^View invoices/ }));
-    fireEvent.change(screen.getByLabelText('Works with'), { target: { value: 'mcp' } });
+    fireEvent.click(button('MCP'));
     fireEvent.change(screen.getByLabelText('Expiration'), { target: { value: '0' } });
     fireEvent.click(button('Create key'));
     await waitFor(() => expect(post).toHaveBeenCalledWith(KEYS, { name: 'Ordering', scopes: ['services:read', 'ocd:read', 'orders:ocd', 'billing:read'], channels: ['mcp'] }));

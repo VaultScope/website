@@ -30,7 +30,6 @@ const WORD = /[A-Za-z_][\w-]*/y;
 const NUMBER = /[+-]?\d[\w.:-]*/y;
 const KNOWN = /^(?:true|false|null|yes|no|on|off)$/i;
 const PLAIN_NUMBER = /^[+-]?(?:0x[\da-f]+|\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?)$/i;
-const NAME = /<[/?!]?[\w:.-]*|[/?]?>/y;
 
 export function highlight(text: string, language: Language): Part[] {
   const parts: Part[] = [];
@@ -87,10 +86,14 @@ export function highlight(text: string, language: Language): Part[] {
         const end = text.indexOf('-->', i + 4);
         piece = text.slice(i, end < 0 ? text.length : end + 3);
         kind = 'comment';
-      } else if (text[i] === '<' || (tag && (piece = at(NAME, i)))) {
-        piece = at(NAME, i);
-        tag = piece[0] === '<';
-        kind = piece.length > 1 ? 'section' : undefined;
+      } else if (text[i] === '<' || (tag && at(/[/?]?>/y, i))) {
+        const mark = at(/<[/?!]?|[/?]?>/y, i);
+        put(mark);
+        i += mark.length;
+        tag = mark[0] === '<';
+        piece = tag ? at(/[\w:.-]+/y, i) : '';
+        kind = 'section';
+        if (!piece) continue;
       } else if (tag) {
         piece = at(/"[^"]*"?|'[^']*'?/y, i);
         kind = piece ? 'string' : (piece = at(/[\w:.-]+/y, i)) ? 'key' : undefined;

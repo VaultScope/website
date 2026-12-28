@@ -1,6 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import { t } from '../../i18n/pair';
-import { areas, PERIODS, PERMISSIONS, presetOf, presets, type Permission } from '../../lib/apiKeys';
+import { areas, isRisky, PERIODS, PERMISSIONS, presetOf, presets, type Permission } from '../../lib/apiKeys';
 import { day } from '../../lib/format';
 import { Fold, Pick, Switch } from '.';
 
@@ -16,7 +16,7 @@ export function Permissions({ value, onChange }: Props) {
   return (
     <>
       <div className="d-picks" style={{ '--col': '250px' } as CSSProperties} role="radiogroup" aria-label={t('Permissions', 'Berechtigungen')}>
-        {presets().map((p) => <Pick key={p.id} name={name} title={p.name} text={p.text} checked={p.id === chosen?.id} onChange={() => onChange([...p.may])} />)}
+        {presets().map((p) => <Pick key={p.id} name={name} title={p.name} text={p.text} data-risky={isRisky(p.may) || undefined} checked={p.id === chosen?.id} onChange={() => onChange([...p.may])} />)}
       </div>
       <Fold label={t('Individual permissions', 'Einzelne Berechtigungen')} start={!chosen}><Single value={value} onChange={onChange} /></Fold>
     </>
@@ -31,7 +31,7 @@ export function Single({ value, onChange }: Props) {
         <fieldset key={area.name}>
           <legend>{area.name}</legend>
           {area.permissions.map((p) => (
-            <Switch key={p.id} checked={value.includes(p.id)} onChange={(on) => onChange(PERMISSIONS.filter((it) => (it === p.id ? on : value.includes(it))))} label={p.name} text={p.text} />
+            <Switch key={p.id} checked={value.includes(p.id)} onChange={(on) => onChange(PERMISSIONS.filter((it) => (it === p.id ? on : value.includes(it))))} label={p.name} text={p.text} risky={isRisky([p.id])} />
           ))}
         </fieldset>
       ))}

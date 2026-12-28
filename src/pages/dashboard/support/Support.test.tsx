@@ -112,12 +112,27 @@ describe('Ticket', () => {
     await waitFor(() => expect(screen.getByRole('log').textContent).toContain('Thanks!'));
   });
 
-  it('refuses files that are no pictures, or too large', async () => {
+  it('takes log files along, and closes the ticket', async () => {
+    api.post.mockImplementation(async (path: string) =>
+      path.endsWith('/attachments') ? { id: 'f1', filename: 'latest.log', url: '/api/uploads/tickets/f1.txt', size: 2048 }
+        : path.endsWith('/close') ? { ...ticket, status: 'closed' }
+          : { ...message('m3', 'customer', ''), attachments: [{ id: 'f1', filename: 'latest.log', url: '/api/uploads/tickets/f1.txt', size: 2048 }] });
+    const { container } = show('/dashboard/support/tkt-1');
+    await screen.findByText('My server is down!');
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File(['x'], 'latest.log')] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByRole('button', { name: /^latest\.log/ })).toHaveTextContent('2 KB');
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as solved' }));
+    expect(await screen.findByText(/This ticket is closed/)).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith('/storefront/tickets/tkt-1/close', {});
+  });
+
+  it('refuses other files, and those that are too large', async () => {
     const { container } = show('/dashboard/support/tkt-1');
     await screen.findByText('My server is down!');
     const input = container.querySelector('input[type="file"]')!;
     fireEvent.change(input, { target: { files: [new File(['x'], 'document.pdf', { type: 'application/pdf' })] } });
-    expect(screen.getByText(/is not a PNG, JPEG or WebP image/)).toBeInTheDocument();
+    expect(screen.getByText(/can’t be attached/)).toBeInTheDocument();
     const big = new File(['x'], 'huge.png', { type: 'image/png' });
     Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
     fireEvent.change(input, { target: { files: [big] } });

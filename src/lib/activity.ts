@@ -55,6 +55,8 @@ const WORDS: Record<string, Words> = {
   /* Services */
   order_placed: w('Ordered {it}[ ({x})]', '{it}[ ({x})] bestellt', /^Ordered (?<x>.+)$/, 'order Bestellung'),
   details_added: w('Added the missing details of an order', 'Fehlende Angaben zu einer Bestellung ergänzt', undefined, 'order Bestellung'),
+  email_change_requested: w('Asked to change the email address to {x}', 'Änderung der E-Mail-Adresse auf {x} angefordert', undefined, 'mail'),
+  email_changed: w('Changed the email address to {x}', 'E-Mail-Adresse auf {x} geändert', undefined, 'mail'),
   service_renamed: w('Renamed “{x}” to {it}', '„{x}“ in {it} umbenannt', /^Renamed "(?<x>.*)" to "(?<name>.*)"$/, 'rename'),
   service_reinstalled: w('Reinstalled {it}[ with {x}]', '{it}[ mit {x}] neu installiert', /" with (?<x>.+)$/, 'Neuinstallation'),
   service_cancelled: w('Cancelled {it} with immediate effect', '{it} mit sofortiger Wirkung gekündigt', undefined, 'cancellation Kündigung'),
@@ -117,6 +119,7 @@ const WORDS: Record<string, Words> = {
 
   /* Support, and the forum */
   ticket_created: w('Opened the ticket “{x}”', 'Ticket „{x}“ eröffnet'),
+  ticket_closed: w('Closed the ticket “{x}”', 'Ticket „{x}“ geschlossen', undefined, 'solved gelöst'),
   ticket_replied: w('Replied to the ticket “{x}”', 'Auf das Ticket „{x}“ geantwortet', undefined, 'answer Antwort'),
   post_removed: w('Your post in “{x}” was removed from the forum: {y}', 'Ihr Beitrag in „{x}“ wurde aus dem Forum entfernt: {y}', /^[^:]+: (?<x>.+?) \((?<y>.+)\)$/),
   thread_removed: w('Your discussion “{x}” was removed from the forum: {y}', 'Ihre Diskussion „{x}“ wurde aus dem Forum entfernt: {y}', /^[^:]+: (?<x>.+?) \((?<y>.+)\)$/),

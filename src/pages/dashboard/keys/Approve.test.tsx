@@ -40,6 +40,26 @@ describe('an app that asks for access', () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
+  it('asks for the password, or a code, before an app can delete something or cost money', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ go_to: null });
+    const first = open(VI_LINK, { request: 'abc' }, { ...VI, permissions: ['services:read', 'services:manage'] });
+    const allow = await button('Allow');
+    expect(allow).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Your password'), { target: { value: 'secret-pw' } });
+    fireEvent.click(allow);
+    await waitFor(() => expect(post).toHaveBeenCalledWith(`${REQUEST}/allow`, { asked: { request: 'abc' }, permissions: ['services:read', 'services:manage'], confirm: { password: 'secret-pw' } }));
+    first.unmount();
+
+    answers({ [`${REQUEST}?request=abc`]: { ...VI, permissions: ['services:read', 'services:manage'] }, '/storefront/profile': { id: 'c1', two_factor_enabled: true } });
+    show(<Approve />, `/dashboard/api?${VI_LINK}`);
+    fireEvent.change(await screen.findByLabelText('Code from your authenticator app'), { target: { value: '123456' } });
+    // Without the risky one, nothing has to be confirmed.
+    fireEvent.click(screen.getByRole('switch', { name: /^Reinstall and cancel/ }));
+    expect(screen.queryByLabelText('Code from your authenticator app')).toBeNull();
+    fireEvent.click(await button('Allow'));
+    await waitFor(() => expect(post).toHaveBeenLastCalledWith(`${REQUEST}/allow`, { asked: { request: 'abc' }, permissions: ['services:read'] }));
+  });
+
   it('warns when another Discord account asks than the one that is linked', async () => {
     open(VI_LINK, { request: 'abc' }, { ...VI, linked_user_name: 'someone_else' });
     expect(await screen.findByRole('note')).toHaveTextContent('linked to another Discord account, someone_else');

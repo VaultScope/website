@@ -83,6 +83,7 @@ function Everything() {
             text={t('AI assistants such as Claude Code or Codex, and Vi in Discord. You choose what each of them can do.', 'KI-Assistenten wie Claude Code oder Codex, und Vi in Discord. Sie bestimmen, was jede App darf.')}
             side={<Btn small soft onClick={() => setConnecting(true)}>{t('Connect an app', 'App verbinden')}</Btn>}
           >
+            {!apps.length && <p className="s-dim">{t('No app is connected.', 'Keine App ist verbunden.')}</p>}
             {apps.length > 0 && (
               <Table
                 label={t('Connected apps', 'Verbundene Apps')}
@@ -104,6 +105,7 @@ function Everything() {
             text={<>{t('For your own scripts, and for apps that can’t sign in. How to use them is in the ', 'Für Ihre eigenen Skripte und für Apps, die sich nicht anmelden können. Wie man sie benutzt, steht in der ')}<To href={`${DOCS_URL}/api/keys`} className="s-link">{t('documentation', 'Dokumentation')}</To>{t('.', ' (auf Englisch).')}</>}
           >
             {full && <p className="s-dim">{t(`You can have at most ${MOST_KEYS} keys. Delete one before creating a new one.`, `Sie können höchstens ${MOST_KEYS} Schlüssel haben. Löschen Sie erst einen, bevor Sie einen neuen erstellen.`)}</p>}
+            {!keys.length && <p className="s-dim">{t('No keys yet.', 'Noch keine Schlüssel.')}</p>}
             {keys.length > 0 && (
               <Table
                 label={t('Your keys', 'Ihre Schlüssel')}

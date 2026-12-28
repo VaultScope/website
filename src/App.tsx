@@ -89,6 +89,7 @@ const Keys = lazyWithRetry(() => import('./pages/dashboard/keys/Keys').then(m =>
 const DashboardCheckout = lazyWithRetry(() => import('./pages/dashboard/Checkout').then(m => ({ default: m.Checkout })));
 
 const Account = lazyWithRetry(() => import('./pages/dashboard/account/Account').then(m => ({ default: m.Account })));
+const Sessions = lazyWithRetry(() => import('./pages/dashboard/account/Sessions').then(m => ({ default: m.Sessions })));
 const Security = lazyWithRetry(() => import('./pages/dashboard/account/Security').then(m => ({ default: m.Security })));
 const Activity = lazyWithRetry(() => import('./pages/dashboard/Activity').then(m => ({ default: m.Activity })));
 const Notifications = lazyWithRetry(() => import('./pages/dashboard/Notifications').then(m => ({ default: m.Notifications })));
@@ -174,6 +175,7 @@ const PAGE_ROUTES: RouteConfig[] = [
       { path: 'profile/preferences', element: <Account /> },
       { path: 'profile/privacy', element: <Account /> },
       { path: 'profile/mfa', element: <Security /> },
+      { path: 'profile/sessions', element: <Sessions /> },
       { path: 'profile/security', element: <Security /> },
       { path: 'profile/billing', element: <Billing /> },
       { path: 'profile/activity', element: <Activity /> },

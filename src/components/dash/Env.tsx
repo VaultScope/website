@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { t } from '../../i18n/pair';
 import { readEnv, writeEnv } from '../../lib/dotenv';
 import { count } from '../../lib/format';
+import { fileName, save } from '../../lib/save';
 import { Modal } from '../Modal';
 import { Btn } from '../site';
 import type { SettingField, Values } from './Settings';
@@ -11,11 +12,7 @@ export function saveEnv(name: string, fields: SettingField[], values: Values, kn
   const left = fields.filter((f) => f.secret && known.has(f.key) && !values[f.key]).map((f) => f.key);
   const text = writeEnv(Object.fromEntries(fields.filter((f) => values[f.key]).map((f) => [f.key, values[f.key]])));
   const note = left.length ? `# ${t('Secrets are not exported', 'Geheime Werte werden nicht exportiert')}: ${left.join(', ')}\n` : '';
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([note + text], { type: 'text/plain' }));
-  link.download = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'}.env`;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  save(`${fileName(name)}.env`, note + text);
 }
 
 /** Fills the settings from a `.env` file. Nothing is saved yet: that still takes the form's own button. */

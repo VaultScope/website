@@ -5,7 +5,7 @@ import { AuthPanel, FormError } from '../components/site/AuthPage';
 import { fill } from '../components/site/catalog';
 import { PixelMark, type Picture } from '../components/site/PixelMark';
 import { useLanguage } from '../i18n';
-import { isAuthenticated } from '../lib/auth';
+import { clearAuthStorage, isAuthenticated } from '../lib/auth';
 import { useDocumentMeta } from '../lib/useDocumentMeta';
 
 const API_BASE =
@@ -21,6 +21,8 @@ const TEXT = {
     checking: ['Checking your link…', 'This only takes a moment.'],
     confirmed: ['Email address confirmed', 'You can now order servers, apps and storage.'],
     billing: ['Billing email confirmed', 'Invoices for this account are now also sent to this address.'],
+    changed: ['Your email address was changed', 'Sign in with the new address from now on. Your password stays the same.'],
+    expiredChange: ['This link no longer works', 'It is valid for 1 hour and works once. You can ask for a new one in your account. Your address has not changed.'],
     missing: ['Confirm your email address', 'Open the link in the email we sent you. If it didn’t arrive, we send you a new one.'],
     expired: ['This link no longer works', 'A link is valid for 24 hours and works once. If your address is already confirmed, just sign in.'],
     expiredBilling: ['This link no longer works', 'A link is valid for 24 hours and works once. Whoever manages the account can send a new one from its billing settings.'],
@@ -46,6 +48,8 @@ const TEXT = {
     checking: ['Ihr Link wird geprüft …', 'Das dauert nur einen Moment.'],
     confirmed: ['E-Mail-Adresse bestätigt', 'Sie können jetzt Server, Apps und Speicher bestellen.'],
     billing: ['E-Mail für Rechnungen bestätigt', 'Rechnungen für dieses Konto gehen jetzt auch an diese Adresse.'],
+    changed: ['Ihre E-Mail-Adresse ist geändert', 'Melden Sie sich ab jetzt mit der neuen Adresse an. Ihr Passwort bleibt gleich.'],
+    expiredChange: ['Dieser Link funktioniert nicht mehr', 'Er gilt 1 Stunde und funktioniert einmal. In Ihrem Konto können Sie einen neuen anfordern. Ihre Adresse ist unverändert.'],
     missing: ['E-Mail-Adresse bestätigen', 'Öffnen Sie den Link in unserer E-Mail. Falls sie nicht angekommen ist, senden wir Ihnen eine neue.'],
     expired: ['Dieser Link funktioniert nicht mehr', 'Ein Link gilt 24 Stunden und funktioniert einmal. Ist Ihre Adresse schon bestätigt, melden Sie sich einfach an.'],
     expiredBilling: ['Dieser Link funktioniert nicht mehr', 'Ein Link gilt 24 Stunden und funktioniert einmal. Wer das Konto verwaltet, kann in den Rechnungseinstellungen einen neuen senden.'],
@@ -70,7 +74,7 @@ const TEXT = {
 
 const PICTURE = {
   checking: 'mail', missing: 'mail', sent: 'mail', confirmed: 'check', billing: 'check',
-  expired: 'expired', expiredBilling: 'expired', offline: 'offline', busy: 'expired',
+  expired: 'expired', expiredBilling: 'expired', changed: 'check', expiredChange: 'expired', offline: 'offline', busy: 'expired',
 } satisfies Record<string, Picture>;
 type Step = keyof typeof PICTURE;
 
@@ -80,14 +84,21 @@ const post = (path: string, body: unknown) =>
 /** A link works only once, so it is sent only once: also if the page opens again, in the other language for example. */
 const answers = new Map<string, Promise<Step>>();
 
-function check(token: string, billing: boolean): Promise<Step> {
+type Kind = 'account' | 'billing' | 'change';
+
+function check(token: string, kind: Kind): Promise<Step> {
   const answer = post('/auth/verify-email', { token }).then(
     async (res): Promise<Step> => {
       if (res.status === 429) return 'busy';
       if (res.status >= 500) return 'offline';
-      if (!res.ok) return billing ? 'expiredBilling' : 'expired';
+      if (!res.ok) return kind === 'billing' ? 'expiredBilling' : kind === 'change' ? 'expiredChange' : 'expired';
       const { message } = await res.json().catch(() => ({}));
-      return billing || /billing/i.test(message ?? '') ? 'billing' : 'confirmed';
+      if (kind === 'change') {
+        // Every device was signed out, this one too.
+        clearAuthStorage();
+        return 'changed';
+      }
+      return kind === 'billing' || /billing/i.test(message ?? '') ? 'billing' : 'confirmed';
     },
     (): Step => 'offline',
   );
@@ -102,7 +113,7 @@ export function VerifyEmail() {
   const { locale } = useLanguage();
   const text = TEXT[locale];
   // The token stays in memory only: it is dropped from the address bar and the history.
-  const [{ token, billing }] = useState(() => ({ token: searchParams.get('token'), billing: searchParams.get('type') === 'billing' }));
+  const [{ token, kind }] = useState(() => ({ token: searchParams.get('token'), kind: ((of) => (of === 'billing' || of === 'change' ? of : 'account'))(searchParams.get('type')) as Kind }));
   const [step, setStep] = useState<Step>(token ? 'checking' : 'missing');
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
@@ -113,8 +124,8 @@ export function VerifyEmail() {
   const verify = useCallback((again?: boolean) => {
     if (!token) return;
     setStep('checking');
-    void ((!again && answers.get(token)) || check(token, billing)).then(setStep);
-  }, [token, billing]);
+    void ((!again && answers.get(token)) || check(token, kind)).then(setStep);
+  }, [token, kind]);
 
   useEffect(() => {
     if (!token) return;
@@ -144,6 +155,8 @@ export function VerifyEmail() {
     confirmed: isAuthenticated() ? <Btn href="/dashboard">{text.dashboard}</Btn> : <Btn href="/login">{text.signIn}</Btn>,
     billing: <Btn href="/">{text.home}</Btn>,
     expiredBilling: <Btn href="/">{text.home}</Btn>,
+    changed: <Btn href="/login">{text.signIn}</Btn>,
+    expiredChange: <Btn href="/dashboard/profile">{text.dashboard}</Btn>,
     offline: <><Btn onClick={() => verify(true)}>{text.retry}</Btn><Btn soft href="/company/contact/">{text.contact}</Btn></>,
     busy: <><Btn onClick={() => verify(true)}>{text.retry}</Btn><Btn soft href="/company/contact/">{text.contact}</Btn></>,
     sent: <><Btn href="/login">{text.signIn}</Btn><Btn soft onClick={() => setStep('missing')}>{text.other}</Btn></>,

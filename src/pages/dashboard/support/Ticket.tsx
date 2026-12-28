@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, Page, Panel, Status, Wait } from '../../../components/dash';
-import { usePictures, Write } from '../../../components/dash/Write';
+import { Attached, usePictures, Write } from '../../../components/dash/Write';
 import { LoadError } from '../../../components/LoadError';
 import { Logo } from '../../../components/Logo';
 import { Prose } from '../../../components/Prose';
@@ -9,13 +9,15 @@ import { Btn, To } from '../../../components/site';
 import { t } from '../../../i18n/pair';
 import { Modal } from '../../../components/Modal';
 import { api } from '../../../lib/api';
-import { clock, day, longDay, num, time } from '../../../lib/format';
+import { bytes, clock, day, longDay, num, time } from '../../../lib/format';
 import { errorStatus } from '../../../lib/httpError';
 import { put, refresh, useData } from '../../../lib/live';
-import { problem } from '../../../lib/problem';
+import { save } from '../../../lib/save';
+import { useToast } from '../../../components/Toast';
+import { problem, Told } from '../../../lib/problem';
 import { managePath } from '../../../lib/serviceKind';
 import { describe, isOver, kindOf } from '../../../lib/services';
-import { MOST_TEXT, pictureUrl, sizeOf, ticketPath, TICKETS, ticketState, URGENCY, useNewMessages, type Conversation, type Message } from '../../../lib/tickets';
+import { isPicture, MOST_TEXT, pictureUrl, sizeOf, ticketPath, TICKETS, ticketState, URGENCY, useNewMessages, type Conversation, type Message } from '../../../lib/tickets';
 
 /** /dashboard/support/:id: the conversation with our support. */
 export function Ticket() {
@@ -58,7 +60,7 @@ function Talk({ id }: { id: string }) {
   const state = ticketState({ status: ticket.status, answered: messages.at(-1)?.author_type === 'staff' });
   const urgency = URGENCY.find((u) => u.id === ticket.priority);
   return (
-    <Page title={ticket.subject} back={back} text={<Status tone={state.tone}>{state.text}</Status>}>
+    <Page title={ticket.subject} back={back} text={<Status tone={state.tone}>{state.text}</Status>} side={ticket.status !== 'closed' && <Close id={id} />}>
       <div className="d-order">
         <div className="d-talk">
           <Messages list={messages} />
@@ -81,6 +83,26 @@ function Talk({ id }: { id: string }) {
   );
 }
 
+/** Done with it: the ticket goes to the closed ones. A new message opens it again. */
+function Close({ id }: { id: string }) {
+  const { success, error: failed } = useToast();
+  const [busy, setBusy] = useState(false);
+  const path = ticketPath(id);
+  const close = async () => {
+    setBusy(true);
+    try {
+      const ticket = await api.post<Conversation['ticket']>(`${path}/close`, {});
+      put<Conversation>(path, (now) => ({ ...now, ticket }));
+      refresh(TICKETS);
+      success(t('Ticket closed. Replying will reopen it.', 'Ticket geschlossen. Eine Antwort öffnet es wieder.'));
+    } catch (e) {
+      failed(problem(e, t('The ticket could not be closed.', 'Das Ticket konnte nicht geschlossen werden.')));
+      setBusy(false);
+    }
+  };
+  return <Btn soft onClick={() => void close()} disabled={busy}>{t('Mark as solved', 'Als gelöst markieren')}</Btn>;
+}
+
 const add = (path: string, message: Message) =>
   put<Conversation>(path, (now) => (now.messages.some((m) => m.id === message.id) ? now : { ...now, messages: [...now.messages, message] }));
 
@@ -89,7 +111,17 @@ const goesOn = (one: Message | undefined, next: Message) =>
   one?.author_type === next.author_type && Date.parse(next.created_at) - Date.parse(one.created_at) < 300_000 && longDay(one.created_at) === longDay(next.created_at);
 
 function Messages({ list }: { list: Message[] }) {
+  const { error: failed } = useToast();
   const [shown, setShown] = useState<{ url: string; name: string } | null>(null);
+  const keep = async (file: { url: string; name: string }) => {
+    try {
+      const res = await fetch(file.url, { credentials: 'include' });
+      if (!res.ok) throw new Told(t('The file could not be downloaded. Try again.', 'Die Datei konnte nicht heruntergeladen werden. Bitte versuchen Sie es noch einmal.'));
+      save(file.name, await res.blob());
+    } catch (e) {
+      failed(problem(e, t('The file could not be downloaded. Try again.', 'Die Datei konnte nicht heruntergeladen werden. Bitte versuchen Sie es noch einmal.')));
+    }
+  };
   const end = useRef<HTMLDivElement>(null);
   const before = useRef({ count: 0, tall: 0 });
   const mineLast = list.at(-1)?.author_type === 'customer';
@@ -106,10 +138,12 @@ function Messages({ list }: { list: Message[] }) {
         const mine = m.author_type === 'customer';
         const date = longDay(m.created_at);
         const more = goesOn(list[i - 1], m);
-        const pictures = (m.attachments ?? []).flatMap((a) => {
+        const attached = (m.attachments ?? []).flatMap((a) => {
           const url = pictureUrl(a.url);
-          return url ? [{ url, name: a.filename || t('Image', 'Bild') }] : [];
+          return url ? [{ url, size: a.size, name: a.filename || (isPicture(url) ? t('Image', 'Bild') : t('File', 'Datei')) }] : [];
         });
+        const pictures = attached.filter((a) => isPicture(a.url));
+        const files = attached.filter((a) => !isPicture(a.url));
         return (
           <div key={m.id}>
             {(!i || longDay(list[i - 1].created_at) !== date) && <p className="d-date">{date}</p>}
@@ -127,6 +161,11 @@ function Messages({ list }: { list: Message[] }) {
                       <li key={p.url}><button type="button" onClick={() => setShown(p)} title={p.name}><img src={p.url} alt={p.name} /></button></li>
                     ))}
                   </ul>
+                )}
+                {files.length > 0 && (
+                  <div className="d-attached">
+                    {files.map((f) => <Attached key={f.url} name={f.name} size={f.size ? bytes(f.size) : undefined} onClick={() => void keep(f)} />)}
+                  </div>
                 )}
               </div>
             </article>

@@ -30,8 +30,21 @@ describe('Account', () => {
     show();
     expect(await screen.findByText('max@example.com')).toBeInTheDocument();
     expect(screen.getByText('cust-123')).toBeInTheDocument();
+    expect(screen.getByText('VS-CUST123')).toBeInTheDocument();
     expect(screen.getByText('15 Jan 2026')).toBeInTheDocument();
     expect(screen.getByLabelText('Full name')).toHaveValue('Max');
+  });
+
+  it('sends a link to a new email address, with the password', async () => {
+    api.post.mockResolvedValue({ ok: true });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Change' }));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.change(dialog.getByLabelText('New email address'), { target: { value: 'new@example.com' } });
+    fireEvent.change(dialog.getByLabelText('Your password'), { target: { value: 'secret-pw' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Send link' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/profile/email', { email: 'new@example.com', current_password: 'secret-pw' }));
+    expect(await screen.findByText(/We sent a link to new@example.com/)).toBeInTheDocument();
   });
 
   it('says when the account can’t be loaded', async () => {

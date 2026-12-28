@@ -34,7 +34,7 @@ interface Section {
   data: string[];
 }
 
-/** The dashboard's parts. The kinds of services stand below the first one, and security below the account. */
+/** The dashboard's parts. The kinds of services stand below the first one. */
 const SECTIONS: Section[] = [
   { id: 'services', get name() { return t('Services', 'Dienste'); }, icon: Layers, path: '/dashboard', pages: /^\/dashboard(\/(orders|new|vps|ds|odp|games|sftp)(\/.*)?)?\/?$/, load: () => import('./Services'), data: ['/storefront/services', '/storefront/billing'] },
   { id: 'billing', get name() { return t('Billing', 'Abrechnung'); }, icon: ReceiptText, path: '/dashboard/billing', pages: /^\/dashboard\/(billing|profile\/billing|checkout|paid)(\/|$)/, load: () => import('./Billing'), data: ['/storefront/billing', '/storefront/invoices'] },
@@ -44,7 +44,6 @@ const SECTIONS: Section[] = [
   { id: 'notices', get name() { return t('Notifications', 'Mitteilungen'); }, icon: Bell, path: '/dashboard/notifications', pages: /^\/dashboard\/notifications(\/|$)/, load: () => import('./Notifications'), data: [NOTICES] },
   { id: 'account', get name() { return t('Account', 'Konto'); }, icon: UserRound, path: '/dashboard/profile', pages: /^\/dashboard\/(profile|discord)(\/|$)/, load: () => import('./account/Account'), data: [PROFILE] },
 ];
-const SECURITY = '/dashboard/profile/mfa';
 /** Whether the navigation is narrow. The old dashboard kept it under the same name. */
 const SLIM = 'vs_dashboard_sidebar_collapsed';
 
@@ -72,7 +71,7 @@ export function DashboardLayout() {
   const query = new URLSearchParams(search);
   const ordered = page === '/dashboard/new' && (query.get('category') ? orderType(query.get('category')) : query.get('app') ? 'odp' : query.get('game') ? 'game' : null);
   const kind = KINDS.find((k) => k.id === ordered || page === k.path || page.startsWith(`${k.path}/`));
-  const here = kind?.path ?? (/^\/dashboard\/profile\/(mfa|security)$/.test(page) ? SECURITY : section?.path) ?? '';
+  const here = kind?.path ?? section?.path ?? '';
   useDrop(rail, `${here} ${signedIn} ${locale}`);
 
   // A new page starts at the top. Going back keeps the place, as the browser does it.
@@ -164,11 +163,6 @@ export function DashboardLayout() {
                 </RailLink>
               );
             })),
-            s.id === 'account' && (
-              <RailLink key={SECURITY} href={SECURITY} on={here === SECURITY} load={() => import('./account/Security')} data={s.data} sub>
-                <span>{t('Security', 'Sicherheit')}</span>
-              </RailLink>
-            ),
           ])}
         </nav>
         <div className="d-user">

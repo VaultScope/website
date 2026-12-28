@@ -9,9 +9,10 @@ import { DiscordLogo, Prompt, Slabs } from '../../../components/site/marks';
 import { PixelMark, type Picture } from '../../../components/site/PixelMark';
 import { t } from '../../../i18n/pair';
 import { api } from '../../../lib/api';
-import { areas, inWords, KEYS, permissionsOf, PERMISSIONS, presetOf, presets, REQUEST, type Permission, type Question } from '../../../lib/apiKeys';
+import { areas, inWords, isRisky, KEYS, permissionsOf, PERMISSIONS, presetOf, presets, REQUEST, type Permission, type Question } from '../../../lib/apiKeys';
 import { errorStatus } from '../../../lib/httpError';
-import { changed } from '../../../lib/live';
+import { changed, useData } from '../../../lib/live';
+import { PROFILE, type Profile } from '../../../lib/profile';
 import { problem } from '../../../lib/problem';
 import { useDocumentMeta } from '../../../lib/useDocumentMeta';
 
@@ -35,6 +36,10 @@ export function Approve() {
   const [may, setMay] = useState<Permission[]>([]);
   const [days, setDays] = useState(0);
   const [reason, setReason] = useState('');
+  const [proof, setProof] = useState('');
+  const { data: me } = useData<Profile>(PROFILE);
+  const second = !!me?.two_factor_enabled;
+  const risky = isRisky(may);
   const [busy, setBusy] = useState<'allow' | 'refuse' | null>(null);
   const [next, setNext] = useState('');
   const started = useRef(false);
@@ -68,7 +73,7 @@ export function Approve() {
     setBusy(what);
     setReason('');
     try {
-      const { go_to } = await api.post<{ go_to: string | null }>(`${REQUEST}/${what}`, { asked, ...(what === 'allow' && { permissions: may, ...(days && { expires_in_days: days }) }) });
+      const { go_to } = await api.post<{ go_to: string | null }>(`${REQUEST}/${what}`, { asked, ...(what === 'allow' && { permissions: may, ...(days && { expires_in_days: days }), ...(risky && { confirm: second ? { code: proof.trim() } : { password: proof } }) }) });
       changed(KEYS);
       const open = go_to && MAY_OPEN.test(go_to) ? go_to : '';
       setNext(open);
@@ -119,10 +124,24 @@ export function Approve() {
           <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); void answer('allow'); }}>
             {question.kind === 'bot' ? <Offered of={permissionsOf(question.permissions)} value={may} onChange={setMay} name={name} /> : <Free of={permissionsOf(question.permissions)} value={may} onChange={setMay} name={name} />}
             <Ends value={days} onChange={setDays} forever={t('Until I revoke access', 'Bis ich den Zugriff entziehe')} />
+            {risky && (
+              <div className="s-field">
+                <label htmlFor="approve-proof">{second ? t('Code from your authenticator app', 'Code aus Ihrer Authenticator-App') : t('Your password', 'Ihr Passwort')}</label>
+                <input
+                  id="approve-proof"
+                  className="vs-input w-full"
+                  value={proof}
+                  onChange={(e) => { setProof(e.target.value); setReason(''); }}
+                  {...(second ? { inputMode: 'numeric', autoComplete: 'one-time-code' } : { type: 'password', autoComplete: 'current-password' })}
+                  aria-describedby="approve-proof-text"
+                />
+                <p id="approve-proof-text" className="d-help">{t('Needed because the app could delete something or cause costs.', 'Nötig, weil die App damit etwas löschen oder Kosten auslösen könnte.')}</p>
+              </div>
+            )}
             {reason && <FormError>{reason}</FormError>}
             <div className="grid grid-cols-2 gap-2.5">
               <Btn soft disabled={!!busy} onClick={() => void answer('refuse')}>{t('Don’t allow', 'Ablehnen')}</Btn>
-              <Btn type="submit" disabled={!!busy || !may.length}>{t('Allow', 'Zulassen')}</Btn>
+              <Btn type="submit" disabled={!!busy || !may.length || (risky && !proof.trim())}>{t('Allow', 'Zulassen')}</Btn>
             </div>
             <p className="s-note">{t('The app cannot access your account, server or storage passwords. You can revoke access at any time under “API keys”.', 'An die Passwörter von Konto, Servern und Speicher kommt die App nicht heran. Den Zugriff können Sie jederzeit unter „API-Schlüssel“ entziehen.')}</p>
           </form>
@@ -183,7 +202,7 @@ function Offered({ of, value, onChange, name }: MayProps) {
       <div className="d-asked">
         {of.map((id) => {
           const p = all.find((it) => it.id === id)!;
-          return <Switch key={id} checked={value.includes(id)} onChange={(on) => onChange(PERMISSIONS.filter((it) => (it === id ? on : value.includes(it))))} label={p.name} text={p.text} />;
+          return <Switch key={id} checked={value.includes(id)} onChange={(on) => onChange(PERMISSIONS.filter((it) => (it === id ? on : value.includes(it))))} label={p.name} text={p.text} risky={isRisky([id])} />;
         })}
       </div>
     </fieldset>

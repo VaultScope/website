@@ -181,7 +181,7 @@ describe('DashboardLayout navigation', () => {
 
   it.each([
     ['profile', 'Account'],
-    ['profile/mfa', 'Security'],
+    ['profile/mfa', 'Account'],
     ['profile/activity', 'Activity'],
     ['profile/logs', 'Activity'],
   ])('marks where /dashboard/%s is', (path, name) => {
