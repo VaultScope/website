@@ -16,7 +16,7 @@ export function saveEnv(name: string, fields: SettingField[], values: Values, kn
 }
 
 /** Fills the settings from a `.env` file. Nothing is saved yet: that still takes the form's own button. */
-export function ImportEnv({ fields, onClose, onTake }: { fields: SettingField[]; onClose: () => void; onTake: (values: Values) => void }) {
+export function ImportEnv({ fields, own, onClose, onTake }: { fields: SettingField[]; /** The app takes other variables as well, in a list of their own. */ own?: boolean; onClose: () => void; onTake: (values: Values) => void }) {
   const id = useId();
   const file = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
@@ -59,7 +59,7 @@ export function ImportEnv({ fields, onClose, onTake }: { fields: SettingField[];
         <input ref={file} type="file" hidden onChange={(e) => void e.target.files?.[0]?.slice(0, 200_000).text().then(setText)} aria-label={t('Choose file', 'Datei auswählen')} />
         {text.trim() && <span role="status">{found.length ? t(`${count(found.length, 'setting')} found`, `${count(found.length, 'Einstellung', 'Einstellungen')} gefunden`) : t('No setting of this app found', 'Keine Einstellung dieser App gefunden')}</span>}
       </div>
-      {other.length > 0 && <p className="s-note mt-2">{t(`Not a setting of this app: ${list(other)}`, `Keine Einstellung dieser App: ${list(other)}`)}</p>}
+      {other.length > 0 && <p className="s-note mt-2">{t(`Not a setting of this app: ${list(other)}`, `Keine Einstellung dieser App: ${list(other)}`)}{own && ` ${t('Add it under “Your own variables”.', 'Fügen Sie sie unter „Eigene Variablen“ hinzu.')}`}</p>}
       {bad.length > 0 && <p className="s-note mt-2">{t(`Can’t be read: line ${list(bad)}`, `Nicht lesbar: Zeile ${list(bad)}`)}</p>}
     </Modal>
   );

@@ -14,6 +14,7 @@ import { ImportEnv, saveEnv } from './Env';
 import { Def, Defs, Panel, SecretDef, Wait } from './index';
 import { Guests } from './Guests';
 import { Plan } from './Plan';
+import { Variables } from './Variables';
 import { problemsOf, Settings, startValues, toSend, type SettingField, type Values } from './Settings';
 
 const Groups = lazy(() => import('./Groups'));
@@ -55,6 +56,12 @@ interface Props {
   onCancelled: () => void;
 }
 
+/** Node.js, Python and the like, which take variables of the customer's own. */
+const runsOwnCode = (template?: Template) => template?.category === 'Developer Runtimes';
+
+/** Settings that only the installer reads, such as the version of Minecraft or the modpack: a restart alone changes nothing. */
+const INSTALLED = /^(?:(?:MC|MINECRAFT|VANILLA|LOADER)_VERSION|BUILD_TYPE|PROJECT_ID|VERSION_ID|FTB_\w+|GO_PACKAGE)$/;
+
 /** Everything about an app or a game server that is set once: its settings, database, group and plan. */
 export function Configure(props: Props) {
   const { game, info } = props;
@@ -62,6 +69,7 @@ export function Configure(props: Props) {
     <div className="d-two">
       <div className="d-panels">
         <Form {...props} />
+        {runsOwnCode(props.template) && <Variables id={props.service.id} running={props.running} onRestart={props.onRestart} />}
         <Start id={props.service.id} running={props.running} />
         {!game && <Databases id={props.service.id} limit={info?.live_server?.feature_limits?.databases ?? 2} />}
         <Guests id={props.service.id} name={props.name} game={game} />
@@ -81,7 +89,7 @@ export function Configure(props: Props) {
 
 /* ── The app's own settings ────────────────────────────────────────────────── */
 
-function Form({ service, template, info, game, running, onRestart }: Props) {
+function Form({ service, template, info, game, running, onRestart, onReinstall }: Props) {
   if (!template) return <Panel title={t('Settings', 'Einstellungen')}><Wait rows={3} what={t('Loading settings', 'Die Einstellungen werden geladen')} /></Panel>;
   const fields = (template.env_schema ?? []).filter((f) => f?.key);
   if (!fields.length) {
@@ -93,10 +101,10 @@ function Form({ service, template, info, game, running, onRestart }: Props) {
   }
   // What the server says counts, so the form waits for it. Without an answer, what was saved stands there.
   if (!info) return <Panel title={t('Settings', 'Einstellungen')}><Wait rows={fields.length} height={64} what={t('Loading settings', 'Die Einstellungen werden geladen')} /></Panel>;
-  return <Fields key={service.id} service={service} fields={fields} info={info} running={running} onRestart={onRestart} />;
+  return <Fields key={service.id} service={service} fields={fields} info={info} running={running} own={runsOwnCode(template)} onRestart={onRestart} onReinstall={onReinstall} />;
 }
 
-function Fields({ service, fields, info, running, onRestart }: { service: Service; fields: SettingField[]; info: PanelInfo; running: boolean; onRestart: () => void }) {
+function Fields({ service, fields, info, running, own, onRestart, onReinstall }: { service: Service; fields: SettingField[]; info: PanelInfo; running: boolean; own: boolean; onRestart: () => void; onReinstall: () => void }) {
   const { error: failed } = useToast();
   const saved = (service.config?.env ?? {}) as Values;
   const vars = useMemo(() => new Map((info.egg_variables ?? []).map((v) => [v.env_variable, v])), [info]);
@@ -113,7 +121,7 @@ function Fields({ service, fields, info, running, onRestart }: { service: Servic
   const [values, setValues] = useState(start);
   const [wrong, setWrong] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState<false | 'restart' | 'reinstall'>(false);
   const [importing, setImporting] = useState(false);
   const [before, setBefore] = useState(start);
   const dirty = fields.some((f) => (values[f.key] ?? '') !== (before[f.key] ?? ''));
@@ -136,7 +144,8 @@ function Fields({ service, fields, info, running, onRestart }: { service: Servic
       for (const f of fields) if (f.secret) next[f.key] = '';
       setValues(next);
       setBefore(next);
-      setReady(true);
+      // Saved twice in a row, the first change still waits for the installer.
+      setReady(ready === 'reinstall' || fields.some((f) => INSTALLED.test(f.key) && (values[f.key] ?? '') !== (before[f.key] ?? '')) ? 'reinstall' : 'restart');
     } catch (err) {
       failed(problem(err, t('The settings could not be saved.', 'Die Einstellungen konnten nicht gespeichert werden.')));
     } finally {
@@ -157,11 +166,12 @@ function Fields({ service, fields, info, running, onRestart }: { service: Servic
       {importing && (
         <ImportEnv
           fields={fields}
+          own={own}
           onClose={() => setImporting(false)}
           onTake={(taken) => {
             setValues((old) => ({ ...old, ...taken }));
             setWrong({});
-            setReady(false);
+            if (ready === 'restart') setReady(false);
             setImporting(false);
           }}
         />
@@ -175,13 +185,19 @@ function Fields({ service, fields, info, running, onRestart }: { service: Servic
           onChange={(key, value) => {
             setValues((old) => ({ ...old, [key]: value }));
             setWrong(({ [key]: _, ...rest }) => rest);
-            setReady(false);
+            if (ready === 'restart') setReady(false);
           }}
         />
         <div className="s-btns items-center">
           <Btn type="submit" disabled={!dirty || busy}>{busy ? t('Saving…', 'Wird gespeichert …') : t('Save', 'Speichern')}</Btn>
           {dirty && !busy && <Btn soft onClick={() => { setValues(before); setWrong({}); }}>{t('Discard changes', 'Änderungen verwerfen')}</Btn>}
-          {ready && !dirty && (
+          {ready === 'reinstall' && !dirty && (
+            <span role="status" className="flex flex-wrap items-center gap-3">
+              {t('Saved. This change needs a reinstall. Make a backup first.', 'Gespeichert. Diese Änderung wird erst mit einer Neuinstallation wirksam. Machen Sie vorher ein Backup.')}
+              <Btn small soft onClick={onReinstall}>{t('Reinstall', 'Neu installieren')}</Btn>
+            </span>
+          )}
+          {ready === 'restart' && !dirty && (
             <span role="status" className="flex flex-wrap items-center gap-3">
               {running ? t('Saved. Changes take effect after a restart.', 'Gespeichert. Wirksam nach einem Neustart.') : t('Saved. Changes take effect on the next start.', 'Gespeichert. Wirksam ab dem nächsten Start.')}
               {running && <Btn small soft onClick={() => { setReady(false); onRestart(); }}>{t('Restart now', 'Jetzt neu starten')}</Btn>}

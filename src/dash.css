@@ -432,6 +432,9 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-mfa .s-field { margin-top: 14px; }
 .d-key { display: flex; align-items: center; gap: 4px; }
 .d-rule { display: grid; grid-template-columns: 96px 130px minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; }
+.d-var { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: 8px; align-items: start; padding: 4px 0; }
+.d-var > .d-acts { flex-wrap: nowrap; }
+.d-var > textarea[data-hidden] { -webkit-text-security: disc; }
 .d-rule.head { padding: 0; font-size: 14px; color: var(--fg-secondary); }
 .d-key > .d-code { min-width: 0; overflow-wrap: anywhere; }
 .d-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 20px; }
@@ -805,6 +808,8 @@ button.d-chip:hover { background: var(--soft-hover); }
   .d-rule { grid-template-columns: 96px minmax(0, 1fr) auto; padding: 8px 0; }
   .d-rule > .from { grid-column: 1 / 3; grid-row: 2; }
   .d-rule.head { display: none; }
+  .d-var { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; }
+  .d-var > :nth-child(2) { grid-area: 2 / 1; }
   .d-shared > li { flex-wrap: wrap; } .d-shared > li > div:first-child { flex: 1 1 100%; } .d-shared small { white-space: normal; }
   /* Below 16px a phone zooms into a field that is typed into. */
   .site .dash .vs-input, .site.dash .vs-input { font-size: 16px; }
