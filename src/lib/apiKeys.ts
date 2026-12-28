@@ -32,6 +32,10 @@ export interface ApiKey {
   app?: { kind: 'bot' | 'mcp'; user_name: string | null; device: string | null; described_by: string | null } | null;
   /** Programs that came with the key through the MCP server, the last one first. */
   clients?: { name: string; version: string | null; last_seen_at: string }[];
+  /** The only services and groups it counts for. */
+  /** What has consequences waits for a yes in the dashboard. */
+  ask_first?: boolean;
+  only?: { id: string; kind: 'service' | 'group'; name: string }[] | null;
 }
 
 /** What an app asks for. */
@@ -49,6 +53,13 @@ export interface Question {
   ends_at: string | null;
 }
 
+/** What a key for single services can be allowed to do. The rest is about the whole account. */
+const FITTING: readonly Permission[] = ['services:read', 'services:power', 'services:manage', 'ocd:read', 'ocd:manage'];
+export const fitting = (may: readonly Permission[]) => may.filter((p) => FITTING.includes(p));
+
+/** Has something that a key can be told to ask about first. */
+export const canAsk = (may: readonly Permission[]) => may.some((p) => p === 'ocd:manage' || p === 'orders:ocd' || isRisky([p]));
+
 /** Can delete something, or cost money. The API asks for a code or the password before an app gets one of these. */
 const RISKY: readonly string[] = ['services:manage', 'orders:create', 'billing:pay'];
 export const isRisky = (may: readonly string[]) => may.some((p) => RISKY.includes(p));
@@ -59,7 +70,8 @@ interface Area {
 }
 
 /** What a key can be allowed to do. */
-export const areas = (): Area[] => [
+export const areas = (part = false): Area[] => every().filter((a) => !part || a.permissions.some((p) => FITTING.includes(p.id)));
+const every = (): Area[] => [
   {
     name: t('Services', 'Dienste'),
     permissions: [
@@ -121,6 +133,16 @@ export const presets = (): Preset[] => [
   { id: 'tickets', name: t('Manage tickets', 'Tickets bearbeiten'), text: t('And view the services they relate to', 'Und die Dienste ansehen, um die es geht'), may: ['services:read', 'tickets:read', 'tickets:write'] },
   { id: 'all', name: t('Everything', 'Alles'), text: t('Except passwords for your account, servers and storage', 'Aber nicht die Passwörter von Konto, Servern und Speicher'), may: PERMISSIONS },
 ];
+
+/** The ones for single services. */
+export const partPresets = (): Preset[] => {
+  const [look, run] = presets();
+  return [
+    { ...look, text: t('Status, addresses, logs and usage', 'Status, Adressen, Logs und Auslastung'), may: fitting(look.may) },
+    run,
+    { id: 'all', name: t('Everything', 'Alles'), text: t('Also reinstall and cancel them', 'Auch neu installieren und kündigen'), may: FITTING },
+  ];
+};
 
 /** Names for several permissions at once, which older keys still have. */
 const BUNDLES: Record<string, readonly Permission[]> = {

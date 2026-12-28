@@ -300,6 +300,8 @@ a.d-link:hover { color: var(--fg); text-decoration: underline; text-underline-of
 .dash .s-band p { font-size: 15px; }
 .dash .s-band .s-btns { margin: 0; }
 .dash .s-band[data-tone='warn'] { background: var(--err-bg); }
+.dash .s-band[data-tone='soon'] { background: var(--warn-bg); }
+.dash .s-band[data-tone='soon'] h2 { color: var(--warn); }
 .dash .s-band[data-tone='warn'] :is(h2, h3) { color: var(--err); }
 .d-none { padding: 30px 24px 32px; border-radius: 26px; background: var(--panel); text-align: center; }
 .d-none p { margin: 4px auto 0; max-width: 60ch; color: var(--fg-secondary); }
@@ -419,6 +421,9 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-switch[data-risky][aria-checked='true'] > span, .d-pick:has([data-risky]:checked) b { color: var(--warn); }
 .d-switch[data-risky][aria-checked='true'] small { color: var(--fg-secondary); }
 .d-switch[data-risky][aria-checked='true'] > i { background: var(--warn); }
+.d-reach { display: grid; gap: 12px; margin-top: 12px; }
+.d-reach:has(> .d-help) { margin-bottom: 14px; }
+.d-reach .d-choice > label { min-height: 34px; padding: 0 14px; font-size: 15px; }
 .d-may legend { margin-bottom: 2px; font-size: 14px; color: var(--fg-secondary); }
 :is(.d-may, .d-asked) .d-switch { padding: 6px 0; line-height: 1.35; }
 .d-asked { padding: 4px 20px; border-radius: 26px; background: var(--soft); }
@@ -588,8 +593,10 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-log [data-level='warn'] { color: var(--warn); }
 
 /* The screen of a server. It keeps its shape, so its edges stay empty. */
-.d-screen { position: relative; height: calc(100dvh - 252px); min-height: 320px; margin: 0 -8px; border-radius: 18px; overflow: hidden; background: #000; }
-.d-screen > div:first-child { position: absolute; inset: 0; }
+.d-screen { position: relative; height: calc(100dvh - 252px); min-height: 320px; margin: 0 -8px; padding-top: 10px; border-radius: 18px; overflow: hidden; background: #000; }
+.d-screen > div:first-child { position: absolute; inset: 10px 0 0; }
+.d-at > button { cursor: pointer; border-radius: 6px; }
+.d-at > button:hover { color: var(--fg); }
 .d-screen:not([data-phase='on']) > div:first-child { opacity: 0.35; }
 .d-screen:fullscreen { height: 100dvh; margin: 0; border-radius: 0; }
 .d-screen-note { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; color: #f1f1f4; }
@@ -742,6 +749,7 @@ button.d-chip:hover { background: var(--soft-hover); }
   /* The main button stands beside the title, the others below, the search last. */
   .d-head { padding-left: 10px; }
   .d-head > div:not(.d-acts) { flex-basis: 140px; }
+  .d-head:has(> div > p):has(> .d-acts > .vs-btn-primary) > div:not(.d-acts) { flex-basis: calc(100% - 60px); }
   .d-head > .d-acts { display: contents; }
   .d-head:has(.s-search):not(:has(.vs-btn-primary)) > div:not(.d-acts) { flex-basis: 100%; }
   /* One service: its whole width for the name, then the main button, and the others as icons. */

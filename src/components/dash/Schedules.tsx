@@ -84,7 +84,7 @@ export function Schedules({ id, name, game }: { id: string; name: string; game: 
             columns={[
               { name: 'Name', width: 'minmax(140px, 1.6fr)', cell: (s) => <span className="d-two-lines"><span className="d-cut" title={s.name}>{s.name}</span><small className="d-cut" title={stepsText(s.steps)}>{stepsText(s.steps) || t('Nothing to do', 'Keine Aufgabe')}</small></span> },
               { name: t('When', 'Wann'), width: 'minmax(140px, 1.2fr)', cell: (s) => <span className="d-cut" title={s.timezone}>{timesText(s.times)}{s.timezone !== here() && ` (${s.timezone.replace(/_/g, ' ')})`}</span> },
-              { name: t('Next run', 'Nächster Lauf'), width: 'minmax(max-content, 0.8fr)', from: 'm', cell: (s) => (s.running ? <Status tone="busy">{t('Running', 'Läuft')}</Status> : s.on ? <time dateTime={s.next_at ?? undefined}>{time(s.next_at)}</time> : t('Off', 'Aus')) },
+              { name: t('Next run', 'Nächste Ausführung'), width: 'minmax(max-content, 0.8fr)', from: 'm', cell: (s) => (s.running ? <Status tone="busy">{t('Running', 'Läuft')}</Status> : s.on ? <time dateTime={s.next_at ?? undefined}>{time(s.next_at)}</time> : t('Off', 'Aus')) },
               {
                 name: t('Actions', 'Aktionen'),
                 width: '190px',
@@ -197,7 +197,7 @@ function Editor({ it, backups, busy, onClose, onSave }: { it: Schedule | null; b
         {when.rhythm === 'hours' && (
           <>
             <div className="s-field">
-              <label htmlFor={`${id}-every`}>{t('Interval', 'Abstand')}</label>
+              <label htmlFor={`${id}-every`}>{t('Interval', 'Intervall')}</label>
               <select id={`${id}-every`} className="vs-input w-full" value={when.every} onChange={(e) => change({ every: Number(e.target.value) })}>
                 {HOURS.map((h) => <option key={h} value={h}>{h === 1 ? t('Every hour', 'Jede Stunde') : t(`Every ${h} hours`, `Alle ${h} Stunden`)}</option>)}
               </select>

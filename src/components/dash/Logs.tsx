@@ -122,7 +122,7 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
   const last = useRef(0);
   const { done, copy } = useCopy(lines.join('\n'));
   const copyName = done ? t('Copied', 'Kopiert') : t('Copy the log', 'Log kopieren');
-  const wrapName = wrap ? t('Don’t break long lines', 'Lange Zeilen nicht umbrechen') : t('Break long lines', 'Lange Zeilen umbrechen');
+  const wrapName = wrap ? t('Don’t wrap long lines', 'Lange Zeilen nicht umbrechen') : t('Wrap long lines', 'Lange Zeilen umbrechen');
   const liveName = live ? t('Pause', 'Anhalten') : t('Continue', 'Fortsetzen');
 
   useLayoutEffect(() => {

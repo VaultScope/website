@@ -133,7 +133,7 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
     >
       <Bands
         items={[
-          ...lifeOf(s, name, ''),
+          ...lifeOf(s, name),
           (box?.unavailable === 'unreachable' || (!!error && !box)) && {
             id: 'unreachable',
             title: t('The storage isn’t responding right now', 'Der Speicher antwortet gerade nicht'),
@@ -243,7 +243,7 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
     try {
       const config = { username, password: fresh || (await password()), port, domain: host, providerName: 'VaultScope' };
       await navigator.clipboard.writeText(JSON.stringify(config, null, 2));
-      success(t('Copied, with your password in it. Paste it only into FTHR.', 'Kopiert, mit Ihrem Passwort darin. Fügen Sie es nur in FTHR ein.'));
+      success(t('Copied, with your password in it. Paste it only into FTHR.', 'Kopiert, mit Ihrem Passwort darin. Fügen Sie das nur in FTHR ein.'));
     } catch (e) {
       failed(problem(e, t('The settings could not be copied.', 'Die Einstellungen konnten nicht kopiert werden.')));
     }

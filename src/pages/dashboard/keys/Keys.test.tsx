@@ -81,6 +81,22 @@ describe('API keys', () => {
     await waitFor(() => expect(post).toHaveBeenCalledWith(KEYS, { name: 'Ordering', scopes: ['services:read', 'ocd:read', 'orders:ocd', 'billing:read'], channels: ['mcp'] }));
   });
 
+  it('limits a key to one service and one group', async () => {
+    answers({ [KEYS]: [], '/storefront/services': [{ id: 's1', name: 'web-prod', status: 'running', price: '5', next_due: null }], '/storefront/ocd/groups': [{ id: 'g1', name: 'Dev stack' }] });
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ ...key({}), token: 'vs_live_x' });
+    show(<Keys />, '/dashboard/api?action=new_key');
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Dev' } });
+    fireEvent.click(button('Selected services'));
+    // What is about the whole account can't be chosen any more.
+    expect(screen.queryByRole('radio', { name: /^Order apps/ })).toBeNull();
+    fireEvent.click(button('Create key'));
+    expect(screen.getByText('Choose at least one service or group.')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'web-prod' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Dev stack' }));
+    fireEvent.click(button('Create key'));
+    await waitFor(() => expect(post).toHaveBeenCalledWith(KEYS, expect.objectContaining({ scopes: ['services:read', 'ocd:read'], only: { services: ['s1'], groups: ['g1'] } })));
+  });
+
   it('lets a link fill in the form, but makes no key without the customer', async () => {
     const post = vi.spyOn(api, 'post').mockResolvedValue({ ...key({}), token: 'vs_live_x' });
     show(<Keys />, '/dashboard/api?action=new_key&permissions=262&key_name=Vi&key_application_connected=true');

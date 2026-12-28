@@ -223,7 +223,7 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
         </div>
         <p className="s-note d-under">
           {game
-            ? t('Most changes take effect on the next server start. Stop the server before editing a world.', 'Die meisten Änderungen gelten ab dem nächsten Start. Stoppen Sie den Server, bevor Sie eine Welt ändern.')
+            ? t('Most changes take effect on the next server start. Stop the server before editing a world.', 'Die meisten Änderungen werden erst nach einem Neustart wirksam. Stoppen Sie den Server, bevor Sie eine Welt bearbeiten.')
             : t('Most changes take effect on the next app start.', 'Die meisten Änderungen gelten ab dem nächsten Start der App.')}
         </p>
       </Panel>
@@ -361,7 +361,7 @@ function Editor({ base, path, game, back }: { base: string; path: string; game: 
       put<{ text: string }>(from, (old) => ({ ...old, text }));
       // Whatever was typed while it was being saved stays a draft.
       if (drafts.get(from) === text) change();
-      success(game ? t(`“${name}” has been saved. Restart the server to apply the change.`, `„${name}“ ist gespeichert. Starten Sie den Server neu, damit die Änderung gilt.`) : t(`“${name}” has been saved. Restart the app to apply the change.`, `„${name}“ ist gespeichert. Starten Sie die App neu, damit die Änderung gilt.`));
+      success(game ? t(`“${name}” has been saved. Restart the server to apply the change.`, `„${name}“ ist gespeichert. Starten Sie den Server neu, damit die Änderung wirksam wird.`) : t(`“${name}” has been saved. Restart the app to apply the change.`, `„${name}“ ist gespeichert. Starten Sie die App neu, damit die Änderung wirksam wird.`));
     } catch (e) {
       failed(problem(e, t('The file could not be saved.', 'Die Datei konnte nicht gespeichert werden.')));
     } finally {

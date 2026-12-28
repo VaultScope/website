@@ -45,7 +45,7 @@ export function Account() {
               {moving && (
                 <Ask
                   title={t('Change your email address', 'E-Mail-Adresse ändern')}
-                  text={t('We send a link to the new address. Once you open it, the new address counts, and you sign in again on every device.', 'Wir senden einen Link an die neue Adresse. Sobald Sie ihn öffnen, gilt die neue Adresse, und Sie melden sich auf jedem Gerät neu an.')}
+                  text={t('We send a link to the new address. Once you open it, the new address takes effect and you have to sign in again on every device.', 'Wir senden einen Link an die neue Adresse. Sobald Sie ihn öffnen, gilt die neue Adresse, und Sie melden sich auf jedem Gerät neu an.')}
                   fields={[
                     { key: 'email', label: t('New email address', 'Neue E-Mail-Adresse'), type: 'email', max: 255, empty: t('Enter the new address.', 'Bitte geben Sie die neue Adresse ein.'), check: (v) => (/^\S+@\S+\.\S+$/.test(v.trim()) ? undefined : t('Enter a valid email address.', 'Bitte geben Sie eine gültige E-Mail-Adresse ein.')) },
                     passwordField(),
@@ -159,7 +159,7 @@ function Details({ profile }: { profile: Profile }) {
         setSaid({ text: saidSo });
       }
     } catch (err) {
-      setSaid({ text: problem(err, t('Your details could not be saved.', 'Ihre Kontodaten konnten nicht gespeichert werden.')), bad: true });
+      setSaid({ text: problem(err, t('Your details could not be saved.', 'Ihre Angaben konnten nicht gespeichert werden.')), bad: true });
     } finally {
       setBusy(false);
     }
@@ -248,7 +248,7 @@ function Display() {
         </div>
         <div className="s-field">
           <span>Design</span>
-          <Choice label="Design" value={mode} onChange={(to) => setTheme(to as Mode)} items={[['light', t('Light', 'Hell')], ['dark', t('Dark', 'Dunkel')], ['system', t('Like the device', 'Wie das Gerät')]]} />
+          <Choice label="Design" value={mode} onChange={(to) => setTheme(to as Mode)} items={[['light', t('Light', 'Hell')], ['dark', t('Dark', 'Dunkel')], ['system', t('Automatic', 'Automatisch')]]} />
         </div>
       </div>
     </Panel>

@@ -3,6 +3,7 @@ import { Bell, BookOpen, Globe, History, KeyRound, Languages, Layers, LifeBuoy, 
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import '../../dash.css';
 import { Menu, useDrop, Wait } from '../../components/dash';
+import { Approvals } from '../../components/dash/Approvals';
 import { Notices } from '../../components/dash/Notices';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { Logo } from '../../components/Logo';
@@ -199,6 +200,7 @@ export function DashboardLayout() {
             <button type="button" onClick={signOut}>{t('End session', 'Sitzung beenden')}</button>
           </div>
         )}
+        {!staff && <Approvals />}
         {page !== '/dashboard/notifications' && <Notices support={staff} />}
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<Page />}>

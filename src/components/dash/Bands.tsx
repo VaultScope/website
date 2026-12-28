@@ -3,11 +3,14 @@ import { t } from '../../i18n/pair';
 import { day } from '../../lib/format';
 import { isOver, type Service } from '../../lib/services';
 import { Btn } from '../site';
+import { Keep } from './Cancel';
 
 export interface Band {
   id: string;
   /** Something is wrong, or stops working soon. */
   warn?: boolean;
+  /** Nothing is wrong, but something will be lost. */
+  soon?: boolean;
   title: string;
   text?: ReactNode;
   act?: ReactNode;
@@ -20,7 +23,7 @@ export function Bands({ items }: { items: (Band | false | null | undefined)[] })
   return (
     <div className="d-grid mb-2.5" style={{ gap: 8 }}>
       {bands.map((b) => (
-        <div key={b.id} className="s-band" data-tone={b.warn ? 'warn' : undefined} role={b.warn ? 'alert' : undefined}>
+        <div key={b.id} className="s-band" data-tone={b.warn ? 'warn' : b.soon ? 'soon' : undefined} role={b.warn ? 'alert' : undefined}>
           <div>
             <h2>{b.title}</h2>
             {b.text && <p>{b.text}</p>}
@@ -32,8 +35,8 @@ export function Bands({ items }: { items: (Band | false | null | undefined)[] })
   );
 }
 
-/** What can happen to a service of any kind: it ended, is paused, or ends soon. `settings` says where a cancellation is taken back. */
-export function lifeOf(s: Service, name: string, settings = t(' in the settings', ' in den Einstellungen')): Band[] {
+/** What can happen to a service of any kind: it ended, is paused, or ends soon. */
+export function lifeOf(s: Service, name: string): Band[] {
   const bands: Band[] = [];
   if (isOver(s)) {
     bands.push({ id: 'over', title: t(`${name} has ended`, `${name} ist beendet`), text: t('Its data has been deleted.', 'Die Daten wurden gelöscht.'), act: <Btn small soft href="/dashboard">{t('All services', 'Alle Dienste')}</Btn> });
@@ -45,7 +48,7 @@ export function lifeOf(s: Service, name: string, settings = t(' in the settings'
     );
   }
   if (s.cancel_at_period_end && !isOver(s)) {
-    bands.push({ id: 'ends', title: s.next_due ? t(`Ends on ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : t('Ends with the current period', 'Endet mit dem laufenden Zeitraum'), text: t(`After that, everything on it is deleted. You can undo this cancellation${settings} until then.`, `Danach wird alles darauf gelöscht. Bis dahin können Sie die Kündigung${settings} zurücknehmen.`) });
+    bands.push({ id: 'ends', soon: true, title: s.next_due ? t(`Ends on ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : t('Ends with the current period', 'Endet mit dem laufenden Zeitraum'), text: t(`After that, everything on it is deleted. You can undo this until then.`, `Danach wird alles darauf gelöscht. Bis dahin können Sie das zurücknehmen.`), act: <Keep id={s.id} name={name} /> });
   }
   return bands;
 }

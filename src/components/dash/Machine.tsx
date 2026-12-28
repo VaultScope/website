@@ -67,7 +67,7 @@ export function Machine({ service: s, name, server, plan, busy, onCancelled }: P
   );
 }
 
-/** Asks the server's data center to do something, and shows right away what it does. */
+/** Asks the server's data centre to do something, and shows right away what it does. */
 function useDoing(id: string) {
   const { success, error: failed } = useToast();
   const [busy, setBusy] = useState('');
@@ -129,7 +129,7 @@ function System({ service: s, name, server, busy: working }: { service: Service;
     lines.push({
       id: 'rescue',
       title: t('Rescue system', 'Rescue-System'),
-      text: server.rescue ? t('It is running now. Restart the server to boot back into your own system.', 'Es läuft gerade. Ihr eigenes System startet mit einem Neustart wieder.') : t('A minimal Linux system that boots instead of yours, to repair a system that no longer starts.', 'Ein kleines Linux, das statt Ihres Systems startet, zum Beispiel wenn dieses nicht mehr bootet.'),
+      text: server.rescue ? t('It is running now. Restart the server to boot back into your own system.', 'Es läuft gerade. Starten Sie den Server neu, um wieder in Ihr eigenes System zu gelangen.') : t('A minimal Linux system that boots instead of yours, to repair a system that no longer starts.', 'Ein kleines Linux, das statt Ihres Systems startet, zum Beispiel wenn dieses nicht mehr bootet.'),
       act: server.rescue ? <Btn small soft disabled={blocked} onClick={() => setAsking('own')}>{t('Start my own system', 'Eigenes System starten')}</Btn> : <Btn small soft disabled={blocked} onClick={() => setAsking('rescue')}>{t('Start', 'Starten')}</Btn>,
     });
   }
@@ -169,7 +169,7 @@ function System({ service: s, name, server, busy: working }: { service: Service;
           ))}
         </ul>
       ) : (
-        <p className="s-dim">{t('The data center isn’t responding right now. Try again in a moment.', 'Das Rechenzentrum antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal.')}</p>
+        <p className="s-dim">{t('The data centre isn’t responding right now. Try again in a moment.', 'Das Rechenzentrum antwortet gerade nicht. Bitte versuchen Sie es gleich noch einmal.')}</p>
       )}
 
       {asking === 'password' && (
@@ -252,7 +252,7 @@ interface ChooseProps {
   onChoose: (one: Named) => void;
 }
 
-/** Asks for one of the systems or images that the data center has. */
+/** Asks for one of the systems or images that the data centre has. */
 function Choose({ path, what, title, label, text, now, retype, act, doing, danger, busy, onClose, onChoose }: ChooseProps) {
   const id = useId();
   const { data, error } = useData<Images>(`${path}/images`);
@@ -363,7 +363,7 @@ function Names({ id, server }: { id: string; server: Server }) {
         >
           {!asking.network && asking.name && (
             <p className="s-dim">
-              {t('Without a custom name, the data center’s default applies. ', 'Ohne eigenen Namen gilt der des Rechenzentrums. ')}
+              {t('Without a custom name, the data centre’s default applies. ', 'Ohne eigenen Namen gilt der des Rechenzentrums. ')}
               <button type="button" className="s-link" disabled={!!busy} onClick={() => void run('remove', () => api.put(path, { address: asking.address, name: null }), t('The name has been removed.', 'Der Name ist entfernt.')).then(() => setAsking(null))}>{t('Remove custom name', 'Eigenen Namen entfernen')}</button>
             </p>
           )}

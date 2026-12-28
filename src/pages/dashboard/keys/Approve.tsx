@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Choice, Fold, Switch } from '../../../components/dash';
-import { Ends, Single } from '../../../components/dash/Permissions';
+import { AskFirst, Ends, Reach, Single, toReach, type Only } from '../../../components/dash/Permissions';
 import { Btn } from '../../../components/site';
 import { AccountPage } from '../../../components/site/AccountPage';
 import { AuthPanel, FormError } from '../../../components/site/AuthPage';
@@ -9,7 +9,7 @@ import { DiscordLogo, Prompt, Slabs } from '../../../components/site/marks';
 import { PixelMark, type Picture } from '../../../components/site/PixelMark';
 import { t } from '../../../i18n/pair';
 import { api } from '../../../lib/api';
-import { areas, inWords, isRisky, KEYS, permissionsOf, PERMISSIONS, presetOf, presets, REQUEST, type Permission, type Question } from '../../../lib/apiKeys';
+import { areas, canAsk, fitting, inWords, isRisky, KEYS, permissionsOf, PERMISSIONS, partPresets, presetOf, presets, REQUEST, type Permission, type Question } from '../../../lib/apiKeys';
 import { errorStatus } from '../../../lib/httpError';
 import { changed, useData } from '../../../lib/live';
 import { PROFILE, type Profile } from '../../../lib/profile';
@@ -34,6 +34,8 @@ export function Approve() {
   const [step, setStep] = useState<Step>('checking');
   const [question, setQuestion] = useState<Question | null>(null);
   const [may, setMay] = useState<Permission[]>([]);
+  const [only, setOnly] = useState<Only>(null);
+  const [careful, setCareful] = useState(true);
   const [days, setDays] = useState(0);
   const [reason, setReason] = useState('');
   const [proof, setProof] = useState('');
@@ -73,7 +75,7 @@ export function Approve() {
     setBusy(what);
     setReason('');
     try {
-      const { go_to } = await api.post<{ go_to: string | null }>(`${REQUEST}/${what}`, { asked, ...(what === 'allow' && { permissions: may, ...(days && { expires_in_days: days }), ...(risky && { confirm: second ? { code: proof.trim() } : { password: proof } }) }) });
+      const { go_to } = await api.post<{ go_to: string | null }>(`${REQUEST}/${what}`, { asked, ...(what === 'allow' && { permissions: may, ...(days && { expires_in_days: days }), ...(only && { only: toReach(only) }), ...(careful && canAsk(may) && { ask_first: true }), ...(risky && { confirm: second ? { code: proof.trim() } : { password: proof } }) }) });
       changed(KEYS);
       const open = go_to && MAY_OPEN.test(go_to) ? go_to : '';
       setNext(open);
@@ -122,7 +124,9 @@ export function Approve() {
       >
         {step === 'checking' ? null : step === 'asking' && question ? (
           <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); void answer('allow'); }}>
-            {question.kind === 'bot' ? <Offered of={permissionsOf(question.permissions)} value={may} onChange={setMay} name={name} /> : <Free of={permissionsOf(question.permissions)} value={may} onChange={setMay} name={name} />}
+            {question.kind === 'bot' ? <Offered of={only ? fitting(permissionsOf(question.permissions)) : permissionsOf(question.permissions)} value={may} onChange={setMay} name={name} /> : <Free part={!!only} of={permissionsOf(question.permissions)} value={may} onChange={setMay} name={name} />}
+            <Reach value={only} onChange={(next) => { setOnly(next); if (next && !only) setMay(fitting(may)); }} />
+            {canAsk(may) && <AskFirst value={careful} onChange={setCareful} />}
             <Ends value={days} onChange={setDays} forever={t('Until I revoke access', 'Bis ich den Zugriff entziehe')} />
             {risky && (
               <div className="s-field">
@@ -135,13 +139,13 @@ export function Approve() {
                   {...(second ? { inputMode: 'numeric', autoComplete: 'one-time-code' } : { type: 'password', autoComplete: 'current-password' })}
                   aria-describedby="approve-proof-text"
                 />
-                <p id="approve-proof-text" className="d-help">{t('Needed because the app could delete something or cause costs.', 'Nötig, weil die App damit etwas löschen oder Kosten auslösen könnte.')}</p>
+                <p id="approve-proof-text" className="d-help">{t('Needed because the app could delete something or cost money.', 'Nötig, weil die App damit etwas löschen oder Kosten auslösen könnte.')}</p>
               </div>
             )}
             {reason && <FormError>{reason}</FormError>}
             <div className="grid grid-cols-2 gap-2.5">
               <Btn soft disabled={!!busy} onClick={() => void answer('refuse')}>{t('Don’t allow', 'Ablehnen')}</Btn>
-              <Btn type="submit" disabled={!!busy || !may.length || (risky && !proof.trim())}>{t('Allow', 'Zulassen')}</Btn>
+              <Btn type="submit" disabled={!!busy || !may.length || only?.length === 0 || (risky && !proof.trim())}>{t('Allow', 'Zulassen')}</Btn>
             </div>
             <p className="s-note">{t('The app cannot access your account, server or storage passwords. You can revoke access at any time under “API keys”.', 'An die Passwörter von Konto, Servern und Speicher kommt die App nicht heran. Den Zugriff können Sie jederzeit unter „API-Schlüssel“ entziehen.')}</p>
           </form>
@@ -191,6 +195,8 @@ interface MayProps {
   value: Permission[];
   onChange: (value: Permission[]) => void;
   name: string;
+  /** For single services only. */
+  part?: boolean;
 }
 
 /** Vi gets no more than it asked for. Each of it can be left out. */
@@ -210,8 +216,8 @@ function Offered({ of, value, onChange, name }: MayProps) {
 }
 
 /** An MCP client can do whatever the customer wants it to. What it asked for is chosen already. */
-function Free({ of, value, onChange, name }: MayProps) {
-  const all = [...(presetOf(of) ? [] : [{ id: 'asked', name: t('As requested', 'Wie angefragt'), text: inWords(of), may: of }]), ...presets()];
+function Free({ of, value, onChange, name, part }: MayProps) {
+  const all = part ? partPresets() : [...(presetOf(of) ? [] : [{ id: 'asked', name: t('As requested', 'Wie angefragt'), text: inWords(of), may: of }]), ...presets()];
   const chosen = all.find((p) => p.may.length === value.length && p.may.every((id) => value.includes(id)));
   const title = t(`What ${name} can do`, `Was ${name} darf`);
   return (
@@ -219,7 +225,7 @@ function Free({ of, value, onChange, name }: MayProps) {
       <span>{title}</span>
       <Choice label={title} value={chosen?.id ?? ''} onChange={(id) => onChange([...all.find((p) => p.id === id)!.may])} items={all.map((p) => [p.id, p.name] as const)} />
       {chosen && <p className="d-help">{chosen.text}</p>}
-      <Fold label={t('Individual permissions', 'Einzelne Berechtigungen')}><Single value={value} onChange={onChange} /></Fold>
+      <Fold label={t('Individual permissions', 'Einzelne Berechtigungen')}><Single value={value} onChange={onChange} part={part} /></Fold>
     </div>
   );
 }

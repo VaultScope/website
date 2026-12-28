@@ -2,43 +2,25 @@ import { useState, type ReactNode } from 'react';
 import { t } from '../../i18n/pair';
 import { day, daysUntil, euro } from '../../lib/format';
 import { useData } from '../../lib/live';
-import { problem } from '../../lib/problem';
 import { period, type Service } from '../../lib/services';
 import { grossOf, parseTaxPolicy } from '../../lib/taxPolicy';
-import { Btn } from '../site';
-import { useToast } from '../Toast';
-import { Cancel, keepService } from './Cancel';
+import { Cancel } from './Cancel';
 import { Def, Defs, Panel } from './index';
 
 /** What a service costs and when it is paid next, and the way to cancel it. */
 export function Plan({ service: s, name, plan, onCancelled }: { service: Service; name: string; plan: ReactNode; onCancelled: () => void }) {
-  const { success, error: failed } = useToast();
   const { data: config } = useData('/storefront/config');
   const [cancelling, setCancelling] = useState(false);
-  const [busy, setBusy] = useState(false);
   const trial = s.is_trial ? daysUntil(s.trial_ends_at) : null;
   const trying = trial !== null && trial >= 0;
   const free = !(Number(s.price) > 0);
-
-  const keep = async () => {
-    setBusy(true);
-    try {
-      await keepService(s.id);
-      success(t(`${name} will remain active.`, `${name} bleibt bestehen.`));
-    } catch (e) {
-      failed(problem(e, t('The cancellation could not be undone.', 'Die Kündigung konnte nicht zurückgenommen werden.')));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Panel
       title={t('Plan and price', 'Tarif und Preis')}
       side={
-        s.cancel_at_period_end ? (
-          <Btn small soft onClick={() => void keep()} disabled={busy}>{t('Undo cancellation', 'Kündigung zurücknehmen')}</Btn>
-        ) : (
+        // A cancellation is taken back at the top of the page.
+        !s.cancel_at_period_end && (
           <button type="button" className="vs-btn-secondary s-btn small" data-danger onClick={() => setCancelling(true)}>{t('Cancel service', 'Dienst kündigen')}</button>
         )
       }

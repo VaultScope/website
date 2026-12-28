@@ -3,7 +3,7 @@ import { t } from '../i18n/pair';
 import { useData } from './live';
 import type { Tone } from './services';
 
-/** The machine behind a VPS or a dedicated server, as its data center knows it. */
+/** The machine behind a VPS or a dedicated server, as its data centre knows it. */
 
 /** What can be done from here. That depends on where the server stands and what it is doing right now. */
 export type Can =
@@ -108,7 +108,7 @@ const SITE: Record<string, [city: string, country: string]> = {
 };
 const IN_GERMAN: Record<string, string> = { Nuremberg: 'Nürnberg', Singapore: 'Singapur' };
 
-/** "Falkenstein, Germany", from a data center's answer or from the catalogue ("Amsterdam, NL", "fsn1"). */
+/** "Falkenstein, Germany", from a data centre's answer or from the catalogue ("Amsterdam, NL", "fsn1"). */
 export function placeOf(s?: Server, stated?: string | null): string | null {
   const [city, code] = s?.city ? [s.city, s.country] : (SITE[stated ?? ''] ?? (stated ?? '').split(/\s*,\s*/));
   if (!city) return null;

@@ -1,9 +1,9 @@
 import type RFB from '@novnc/novnc';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Keyboard, Maximize } from 'lucide-react';
+import { Keyboard, Maximize, RotateCw } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { api } from '../../lib/api';
-import { keyOf, SHIFT } from '../../lib/keys';
+import { HELD, keysOf, type Layout } from '../../lib/keys';
 import { problem, Told } from '../../lib/problem';
 import { Btn } from '../site';
 import { useToast } from '../Toast';
@@ -16,6 +16,16 @@ function safeAddress(url?: string): string | null {
     return protocol === 'wss:' || (import.meta.env.DEV && protocol === 'ws:' && hostname === 'localhost') ? href : null;
   } catch {
     return null;
+  }
+}
+
+/** Types one character, whatever is held down meanwhile. */
+function press(to: RFB, char: string, layout: Layout) {
+  for (const key of keysOf(char, layout) ?? []) {
+    const held = key.held && HELD[key.held];
+    if (held) to.sendKey(held.sym, held.code, true);
+    to.sendKey(key.sym, key.code);
+    if (held) to.sendKey(held.sym, held.code, false);
   }
 }
 
@@ -38,6 +48,44 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
   const [why, setWhy] = useState('');
   const [typing, setTyping] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Every server has its own layout, which only the customer knows.
+  const kept = `vs-keys-${id}`;
+  const [layout, setLayout] = useState<Layout>(() => (localStorage.getItem(kept) === 'de' ? 'de' : 'us'));
+  const choose = (next: Layout) => {
+    setLayout(next);
+    localStorage.setItem(kept, next);
+    link.current?.focus({ preventScroll: true });
+  };
+
+  // The server is told which key would type this character there. So “z” stays “z”, whatever keyboard is in front of the browser.
+  useEffect(() => {
+    const at = screen.current;
+    if (!at) return;
+    const down = (e: KeyboardEvent) => {
+      const to = link.current;
+      const third = e.getModifierState('AltGraph');
+      if (!to || e.key.length !== 1 || e.key === ' ' || e.isComposing || (!third && (e.ctrlKey || e.altKey)) || e.metaKey || !keysOf(e.key, layout)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      // What is held for this keyboard may not be needed for the other one.
+      if (third) {
+        to.sendKey(HELD.altgr.sym, 'AltRight', false);
+        to.sendKey(0xffe3, 'ControlLeft', false);
+      }
+      if (e.shiftKey) for (const code of ['ShiftLeft', 'ShiftRight']) to.sendKey(HELD.shift.sym, code, false);
+      press(to, e.key, layout);
+      if (e.shiftKey) to.sendKey(HELD.shift.sym, HELD.shift.code, true);
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key === 'Shift') link.current?.sendKey(HELD.shift.sym, HELD.shift.code, false);
+    };
+    at.addEventListener('keydown', down, true);
+    at.addEventListener('keyup', up, true);
+    return () => {
+      at.removeEventListener('keydown', down, true);
+      at.removeEventListener('keyup', up, true);
+    };
+  }, [layout]);
 
   useEffect(() => {
     let gone = false;
@@ -91,15 +139,12 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
     const to = link.current;
     if (!to || !typing || busy) return;
     const text = typing.replace(/\r\n?/g, '\n');
-    const strange = [...text].find((char) => !keyOf(char));
-    if (strange) return failed(problem(new Told(t(`“${strange}” is not on a US keyboard, so it can’t be typed here.`, `„${strange}“ gibt es auf einer US-Tastatur nicht und lässt sich hier nicht eingeben.`))));
+    const strange = [...text].find((char) => !keysOf(char, layout));
+    if (strange) return failed(problem(new Told(t(`“${strange}” is not on this keyboard layout, so it can’t be typed here.`, `„${strange}“ gibt es auf diesem Tastaturlayout nicht und lässt sich hier nicht eingeben.`))));
     setBusy(true);
     for (const char of text) {
-      const key = keyOf(char)!;
       if (link.current !== to) break;
-      if (key.shift) to.sendKey(SHIFT.sym, SHIFT.code, true);
-      to.sendKey(key.sym, key.code);
-      if (key.shift) to.sendKey(SHIFT.sym, SHIFT.code, false);
+      press(to, char, layout);
       // A text screen loses keys that come faster than a machine would press them.
       await new Promise((next) => setTimeout(next, 12));
     }
@@ -120,8 +165,12 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
       side={
         phase === 'on' && (
           <>
+            <div className="d-switcher" role="group" aria-label={t('Keyboard layout of the server', 'Tastaturlayout des Servers')} title={t('Keyboard layout of the server', 'Tastaturlayout des Servers')}>
+              {(['us', 'de'] as const).map((one) => <button key={one} type="button" aria-pressed={one === layout} onClick={() => choose(one)}>{one.toUpperCase()}</button>)}
+            </div>
             <Btn small soft onClick={() => setTyping((now) => (now === null ? '' : null))}><Keyboard aria-hidden="true" />{t('Type text', 'Text eingeben')}</Btn>
             <Btn small soft onClick={() => link.current?.sendCtrlAltDel()}>{t('Ctrl+Alt+Del', 'Strg+Alt+Entf')}</Btn>
+            <button type="button" className="s-icon" onClick={() => setRound((n) => n + 1)} aria-label={t('Reconnect', 'Erneut verbinden')} title={t('Reconnect', 'Erneut verbinden')}><RotateCw aria-hidden="true" /></button>
             {!!document.documentElement.requestFullscreen && (
               <button type="button" className="s-icon" onClick={() => void box.current?.requestFullscreen().then(() => link.current?.focus(), () => {})} aria-label={t('Full screen', 'Vollbild')} title={t('Full screen', 'Vollbild')}><Maximize aria-hidden="true" /></button>
             )}
@@ -167,8 +216,9 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
         )}
       </div>
       <p className="s-note mt-2">
-        {t('The server treats your keyboard as a US layout until you set another layout in its system, such as with ', 'Der Server verwendet ein US-Tastaturlayout, bis Sie in seinem System ein anderes Layout einstellen, zum Beispiel mit ')}
-        <span className="d-code">loadkeys de</span>.
+        {t('New servers use a US keyboard layout. If you changed it there, for example with ', 'Neue Server verwenden ein US-Tastaturlayout. Wenn Sie es dort geändert haben, zum Beispiel mit ')}
+        <span className="d-code">loadkeys de</span>
+        {t(', choose DE above. Then every key types what is printed on it.', ', wählen Sie oben DE. Dann tippt jede Taste, was auf ihr steht.')}
       </p>
     </Panel>
   );

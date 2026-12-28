@@ -48,7 +48,7 @@ function Everything() {
     }
   };
 
-  const may = { name: t('Permissions', 'Berechtigungen'), width: 'minmax(150px, 1.7fr)', cell: (k: ApiKey) => <May scopes={k.scopes} /> };
+  const may = { name: t('Permissions', 'Berechtigungen'), width: 'minmax(150px, 1.7fr)', cell: (k: ApiKey) => <><May scopes={k.scopes} />{k.only && <Only of={k.only} />}{k.ask_first && <small className="block text-[14px]">{t('Asks you first', 'Fragt erst nach')}</small>}</> };
   const used = {
     name: t('Last used', 'Zuletzt genutzt'),
     width: 'minmax(max-content, 0.8fr)',
@@ -169,6 +169,17 @@ function May({ scopes }: { scopes: string[] }) {
   const all = namesOf(scopes);
   if (all.length < 4) return <span>{all.join(', ')}</span>;
   return <span title={inWords(scopes)}>{t(`${all[0]}, ${all[1]} and ${all.length - 2} more`, `${all[0]}, ${all[1]} und ${all.length - 2} weitere`)}</span>;
+}
+
+/** The services and groups that it counts for. */
+function Only({ of }: { of: NonNullable<ApiKey['only']> }) {
+  const names = of.map((one) => one.name);
+  const some = names.slice(0, 2).join(', ');
+  return (
+    <small className="block text-[14px]" title={names.join(', ')}>
+      {!names.length ? t('For no service any more', 'Für keinen Dienst mehr') : names.length < 3 ? t(`Only ${some}`, `Nur ${some}`) : t(`Only ${some} and ${names.length - 2} more`, `Nur ${some} und ${names.length - 2} weitere`)}
+    </small>
+  );
 }
 
 function Until({ at }: { at: string | null }) {

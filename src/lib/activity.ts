@@ -74,7 +74,7 @@ const WORDS: Record<string, Words> = {
   rescue_ended: w('Restarted {it} into its own system', '{it} wieder mit dem eigenen System gestartet', undefined, 'rescue restart Neustart'),
   root_password_changed: w('Set a new root password for {it}', 'Neues Root-Passwort für {it} gesetzt'),
   iso_inserted: w('Put the ISO image “{x}” into the drive of {it}', 'ISO-Image „{x}“ in {it} eingelegt', /^Put "(?<x>.*)" into the drive of "/),
-  iso_removed: w('Took the ISO image out of {it}', 'ISO-Image aus {it} entfernt'),
+  iso_removed: w('Unmounted the ISO image from {it}', 'ISO-Image aus {it} entfernt'),
   reverse_dns_changed: w('Set the name of {x}, an address of {it}[, to {y}]', 'Namen von {x}, einer Adresse von {it},[ auf {y}] geändert', /^(?<x>\S+) of "(?<name>.*)" (?:leads back to (?<y>\S+)|has no name)/, 'rDNS PTR'),
   remote_access_viewed: w('Viewed the remote access login of {it}', 'Zugangsdaten für den Fernzugriff auf {it} angesehen', undefined, 'IPMI KVM password Passwort'),
   snapshot_created: w('Made the snapshot “{x}” of {it}', 'Snapshot „{x}“ von {it} erstellt', /^Made the snapshot "(?<x>.*)" of "/, 'Sicherung'),
@@ -114,7 +114,7 @@ const WORDS: Record<string, Words> = {
   upcoming_payment_7d_notice: w('Sent a reminder: {it} renews on {x}', 'Erinnerung verschickt: {it} verlängert sich am {x}', /\(due (?<x>\d{4}-\d{2}-\d{2})\)/, 'payment Zahlung'),
   service_paused: w('Paused {it} because of an unpaid invoice', '{it} wegen einer offenen Rechnung pausiert', undefined, 'suspended gesperrt'),
   service_resumed: w('Started {it} again after the payment', '{it} nach der Zahlung wieder gestartet'),
-  domain_addon_booked: w('Booked the Domain Add-On', 'Domain-Add-on gebucht'),
+  domain_addon_booked: w('Added the Domain Add-On', 'Domain-Add-on gebucht'),
   domain_addon_cancelled: w('Cancelled the Domain Add-On at period end', 'Domain-Add-on zum Laufzeitende gekündigt', undefined, 'cancellation Kündigung'),
 
   /* Support, and the forum */
@@ -128,6 +128,7 @@ const WORDS: Record<string, Words> = {
   login: w('Signed in', 'Angemeldet', undefined, 'login sign-in Anmeldung eingeloggt'),
   login_passkey: w('Signed in with a passkey', 'Mit einem Passkey angemeldet', undefined, 'login sign-in Anmeldung eingeloggt'),
   '2fa_recovery_used': w('Signed in with a recovery code', 'Mit einem Wiederherstellungscode angemeldet', undefined, 'login sign-in 2FA Anmeldung'),
+  credentials_deleted: w('Deleted the stored password of {it}', 'Gespeichertes Passwort von {it} gelöscht', undefined, 'password Passwort'),
   credentials_viewed: w('Viewed the sign-in details of {it}', 'Zugangsdaten von {it} angesehen', undefined, 'password Passwort'),
   database_password_viewed: w('Viewed a database password of {it}', 'Datenbankpasswort von {it} angesehen'),
   session_ended: w('Signed out one device', 'Ein Gerät abgemeldet', undefined, 'session logout Sitzung Abmeldung'),
@@ -144,6 +145,8 @@ const WORDS: Record<string, Words> = {
   api_key_created: w('Created the API key “{x}”', 'API-Schlüssel „{x}“ erstellt', /^Created API key '(?<x>.*)' \(/),
   app_connected: w('Connected {x}[ for the Discord account {y}]', '{x} verbunden[, für das Discord-Konto {y}]', /^Connected (?<x>.+?)(?: for the Discord account (?<y>.+?))? \(permissions: /, 'app MCP Vi AI KI access Zugriff'),
   app_removed: w('Removed the access of {x}', '{x} den Zugriff entzogen', undefined, 'app MCP Vi AI KI revoked getrennt'),
+  approval_allowed: w('Allowed a request of {x}', 'Anfrage von {x} erlaubt', undefined, 'app MCP AI KI approval Freigabe'),
+  approval_refused: w('Refused a request of {x}', 'Anfrage von {x} abgelehnt', undefined, 'app MCP AI KI approval Freigabe'),
   app_left: w('{x} gave its access back', '{x} hat den Zugriff zurückgegeben', undefined, 'app MCP Vi AI KI disconnected getrennt'),
   app_blocked: w('Shut out {x}: an old sign-in was used a second time', '{x} ausgesperrt: eine alte Anmeldung wurde ein zweites Mal benutzt', undefined, 'app MCP AI KI blocked gesperrt'),
   api_key_revoked: w('Revoked the API key {x}…', 'API-Schlüssel {x}… widerrufen', /^Revoked API key (?<x>[^\s…]+)/, 'deleted gelöscht'),
@@ -157,8 +160,8 @@ const WORDS: Record<string, Words> = {
   discord_linked: w('Linked Discord', 'Discord verknüpft'),
   discord_unlinked: w('Unlinked Discord', 'Discord getrennt'),
   partner_flag_changed: w('Got the partner role', 'Partnerrolle erhalten'),
-  partner_role_removed: w('Lost the partner role', 'Partnerrolle entzogen'),
-  'account.data_export': w('Requested an export of the data', 'Datenexport angefordert'),
+  partner_role_removed: w('Lost the partner role', 'Partnerrolle verloren'),
+  'account.data_export': w('Requested a data export', 'Datenexport angefordert'),
   account_closed: w('Deleted the account', 'Konto gelöscht'),
 };
 

@@ -83,7 +83,7 @@ function line(s: Service, glance?: Glance): Line {
     name,
     type: app ?? SERVICE_KIND_LABEL[kind],
     plan: [plan, s.quota_gb && `${s.quota_gb} GB`].filter(Boolean).join(', '),
-    // Whether one of these runs is only known where the data center says so.
+    // Whether one of these runs is only known where the data centre says so.
     state: serviceState(s.status === 'running' && !glance && kind !== 'ocd' && kind !== 'game' ? { ...s, status: 'active' } : s, glance),
     wait: waitsForDetails(s) ? t('Details needed', 'Angaben fehlen') : isNew(s) ? s.order_state_note || (kind === 'dedicated' ? t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen') : t('Ready in a few minutes', 'In wenigen Minuten bereit')) : '',
     next: s.cancel_at_period_end ? t(`Ends ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : trial !== null && trial >= 0 ? t(`Free until ${day(s.trial_ends_at)}`, `Kostenlos bis ${day(s.trial_ends_at)}`) : day(s.next_due),

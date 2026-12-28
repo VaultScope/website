@@ -131,7 +131,7 @@ export function Domains({ service, game, port, srv, off }: Props) {
               ? srv
                 ? t('Players join with the name alone. DNS tells the game the port.', 'Zum Beitreten genügt der Name. Den Port erfährt das Spiel über DNS.')
                 : t('Players join with the name and the port.', 'Zum Beitreten braucht man den Namen und den Port.')
-              : t('With HTTPS. The certificate is issued and renewed automatically.', 'Mit HTTPS. Das Zertifikat wird automatisch erstellt und erneuert.')
+              : t('With HTTPS. The certificate is issued and renewed automatically.', 'Mit HTTPS. Das Zertifikat wird automatisch ausgestellt und erneuert.')
           }
         >
           {off && list.length > 0 && <p className="mb-2">{game ? t('The game server is off. Players can join once you start it.', 'Der Gameserver ist aus. Beitreten ist möglich, sobald Sie ihn starten.') : t('The app is off. Its addresses show an error until you start it.', 'Die App ist aus. Ihre Adressen zeigen einen Fehler, bis Sie die App starten.')}</p>}

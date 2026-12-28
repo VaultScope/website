@@ -5,6 +5,7 @@ import { day } from '../../lib/format';
 import { changed, load } from '../../lib/live';
 import { problem } from '../../lib/problem';
 import { Modal, Retype, retyped } from '../Modal';
+import { Btn } from '../site';
 import { useToast } from '../Toast';
 import { Pick } from './index';
 
@@ -81,7 +82,7 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
             checked={mode === 'end_of_period'}
             onChange={() => setMode('end_of_period')}
             title={t('At period end', 'Zum Laufzeitende')}
-            text={until ? t(`It runs until ${until}. No more payments.`, `Läuft bis zum ${until}. Keine weiteren Zahlungen.`) : t('It runs until the end of the period. No more payments.', 'Läuft bis zum Ende des Zeitraums. Keine weiteren Zahlungen.')}
+            text={until ? t(`It runs until ${until}. No more payments.`, `Läuft bis zum ${until}. Keine weiteren Zahlungen.`) : t('It runs until the end of the period. No more payments.', 'Läuft bis zum Ende der Laufzeit. Keine weiteren Zahlungen.')}
           />
           <Pick
             name="cancel"
@@ -122,9 +123,22 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
 }
 
 /** Takes a cancellation back, as long as the service still runs. */
-export async function keepService(id: string) {
-  await api.post(`/storefront/services/${encodeURIComponent(id)}/uncancel`, {});
-  await load(`/storefront/services/${id}`).catch(() => {});
-  changed('/storefront/services');
-  changed('/storefront/billing');
+export function Keep({ id, name }: { id: string; name: string }) {
+  const { success, error: failed } = useToast();
+  const [busy, setBusy] = useState(false);
+  const keep = async () => {
+    setBusy(true);
+    try {
+      await api.post(`/storefront/services/${encodeURIComponent(id)}/uncancel`, {});
+      await load(`/storefront/services/${id}`).catch(() => {});
+      changed('/storefront/services');
+      changed('/storefront/billing');
+      success(t(`${name} will remain active.`, `${name} bleibt bestehen.`));
+    } catch (e) {
+      failed(problem(e, t('The cancellation could not be undone.', 'Die Kündigung konnte nicht zurückgenommen werden.')));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <Btn small soft onClick={() => void keep()} disabled={busy}>{t('Undo cancellation', 'Kündigung zurücknehmen')}</Btn>;
 }

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { Copy, LifeBuoy, RotateCw, Square, Zap } from 'lucide-react';
+import { Copy, LifeBuoy, RotateCw, Square, Trash2, Zap } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Wait } from '../../components/dash';
 import { Bands, lifeOf } from '../../components/dash/Bands';
@@ -120,7 +120,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
 
   const shown = (active && serverState(server)) || serviceState(active ? { ...s, status: 'active' } : s);
   const address = isNew(s) ? '' : (mainAddress(server) ?? s.ip ?? '');
-  const { copy } = useCopy(address);
+  const { copy, done } = useCopy(address);
   const size = server?.cores ? [`${num(server.cores)} vCPU`, server.memory_bytes && `${bytes(server.memory_bytes)} RAM`, server.disk_bytes && t(`${bytes(server.disk_bytes)} storage`, `${bytes(server.disk_bytes)} Speicher`)].filter(Boolean).join(', ') : '';
   const planText = <>{plan || s.product_name || '–'}{size && <small>{size}</small>}</>;
   const off = state === 'off' && !working;
@@ -140,7 +140,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
       text={
         <span className="d-at">
           <Status tone={shown.tone}>{shown.text}</Status>
-          {address && <span>{address}</span>}
+          {address && <button type="button" onClick={copy} title={t('Copy address', 'Adresse kopieren')} aria-label={t(`Copy address ${address}`, `Adresse ${address} kopieren`)}>{done ? t('Copied', 'Kopiert') : address}</button>}
         </span>
       }
       side={
@@ -209,7 +209,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
                 <Console id={s.id} name={name} live={state === 'running' && !working} />
               ) : (
                 <None title={t('The console is not available right now', 'Die Konsole ist gerade nicht verfügbar')} act={<Btn soft href={support}>{t('Contact support', 'Support kontaktieren')}</Btn>}>
-                  {t('The data center isn’t responding. Your server is not affected.', 'Das Rechenzentrum antwortet nicht. Ihr Server ist davon nicht betroffen.')}
+                  {t('The data centre isn’t responding. Your server is not affected.', 'Das Rechenzentrum antwortet nicht. Ihr Server ist davon nicht betroffen.')}
                 </None>
               )
             ) : tab === 'snapshots' ? (
@@ -296,7 +296,7 @@ function Notes({ service: s, name, server, vps, working }: { service: Service; n
         },
         server?.unavailable === 'unreachable' && {
           id: 'unreachable',
-          title: t('The data center isn’t responding right now', 'Das Rechenzentrum antwortet gerade nicht'),
+          title: t('The data centre isn’t responding right now', 'Das Rechenzentrum antwortet gerade nicht'),
           text: t('Your server is not affected. As soon as it responds, you can manage everything here again.', 'Ihr Server ist davon nicht betroffen. Sobald es antwortet, können Sie hier wieder alles verwalten.'),
         },
         vps && server?.unavailable === 'not_connected' && {
@@ -357,6 +357,23 @@ function Connect({ service: s, server, vps }: { service: Service; server?: Serve
   const windows = /windows/i.test(systemOf(s, server));
   const user = windows ? 'Administrator' : 'root';
   const command = `ssh ${user}@${main}`;
+  const { success, error: failed } = useToast();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [gone, setGone] = useState(false);
+  const forget = async () => {
+    setBusy(true);
+    try {
+      await api.delete(`/storefront/services/${s.id}/credentials`);
+      setGone(true);
+      setAsking(false);
+      success(t('The stored password has been deleted.', 'Das gespeicherte Passwort ist gelöscht.'));
+    } catch (e) {
+      failed(problem(e, t('The password could not be deleted.', 'Das Passwort konnte nicht gelöscht werden.')));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Panel title={t('Connect', 'Verbinden')}>
       <Defs>
@@ -365,9 +382,10 @@ function Connect({ service: s, server, vps }: { service: Service; server?: Serve
         {v6.map((a) => <Def key={a} label={a.includes('/') ? t('IPv6 network', 'IPv6-Netz') : 'IPv6'} acts={<CopyIcon text={a} what={t('the address', 'Adresse')} />}>{a}</Def>)}
         {!main && !v6.length && <Def label={t('Address', 'Adresse')}>{server ? t('We’ll send it to you by email.', 'Sie erhalten sie per E-Mail.') : '…'}</Def>}
         <Def label={t('User', 'Benutzer')} acts={<CopyIcon text={user} what={t('the user', 'Benutzer')} />}>{user}</Def>
-        <SecretDef
-          label={t('Password', 'Passwort')}
+        {gone ? <Def label={t('Password', 'Passwort')}>{t('Not stored', 'Nicht gespeichert')}</Def> : <SecretDef
+          label={vps ? t('Password', 'Passwort') : t('Initial password', 'Erstes Passwort')}
           what={t('the password', 'Passwort')}
+          acts={<button type="button" className="s-icon" onClick={() => setAsking(true)} aria-label={t('Delete the stored password', 'Gespeichertes Passwort löschen')} title={t('Delete the stored password', 'Gespeichertes Passwort löschen')}><Trash2 aria-hidden="true" /></button>}
           load={async () => {
             const login = await api.get<{ password?: string | null }>(`/storefront/services/${s.id}/credentials`);
             if (login?.password) return login.password;
@@ -377,8 +395,21 @@ function Connect({ service: s, server, vps }: { service: Service; server?: Serve
                 : t('No password is stored for this server. It is in the email with your login details; if you can’t find it, contact support.', 'Für diesen Server ist kein Passwort gespeichert. Es steht in der E-Mail mit Ihren Zugangsdaten. Falls Sie sie nicht finden, schreiben Sie dem Support.'),
             );
           }}
-        />
+        />}
       </Defs>
+      {!vps && !gone && <p className="s-note mt-2">{t('It was set during installation. If you change it on the server, we don’t learn the new one.', 'Es wurde bei der Installation gesetzt. Ändern Sie es auf dem Server, erfahren wir das neue nicht.')}</p>}
+      <ConfirmModal
+        open={asking}
+        danger
+        busy={busy}
+        onClose={() => setAsking(false)}
+        onConfirm={() => void forget()}
+        title={t('Delete the stored password?', 'Gespeichertes Passwort löschen?')}
+        confirmLabel={t('Delete', 'Löschen')}
+        busyLabel={t('Deleting…', 'Wird gelöscht …')}
+      >
+        {t('It keeps working on the server, but nobody can look it up here any more, not even our team. First check that you can sign in with your SSH key or a password of your own.', 'Auf dem Server gilt es weiter, aber hier kann es niemand mehr nachsehen, auch unser Team nicht. Prüfen Sie vorher, ob Sie sich mit Ihrem SSH-Schlüssel oder einem eigenen Passwort anmelden können.')}
+      </ConfirmModal>
       {v6.length > 0 && v6[0].includes('/') && <p className="s-note mt-2">{t('Every address in the IPv6 network belongs to your server.', 'Alle Adressen im IPv6-Netz gehören zu Ihrem Server.')}</p>}
     </Panel>
   );

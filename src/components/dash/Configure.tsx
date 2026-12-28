@@ -84,7 +84,7 @@ function Form({ service, template, info, game, running, onRestart }: Props) {
   if (!fields.length) {
     return (
       <Panel title={t('Settings', 'Einstellungen')}>
-        <p className="s-dim">{game ? t(`${template.name} is configured inside the game or in its files.`, `${template.name} konfigurieren Sie im Spiel oder in den Dateien.`) : t(`${template.name} has no settings here. You configure it in the app itself.`, `${template.name} hat hier keine Einstellungen. Sie konfigurieren die App direkt dort.`)}</p>
+        <p className="s-dim">{game ? t(`${template.name} is configured inside the game or in its files.`, `${template.name} konfigurieren Sie im Spiel oder in den Dateien.`) : t(`${template.name} has no settings here. You configure it in the app itself.`, `${template.name} hat hier keine Einstellungen. Sie konfigurieren sie direkt in der App.`)}</p>
       </Panel>
     );
   }
@@ -299,7 +299,7 @@ function Databases({ id, limit }: { id: string; limit: number }) {
         >
           {asking.what === 'delete'
             ? t('The database and all data in it will be permanently lost.', 'Die Datenbank und alle Daten darin sind endgültig verloren.')
-            : t('The old password will stop working immediately. Enter the new one in your app and restart it.', 'Das alte Passwort gilt sofort nicht mehr. Tragen Sie das neue in Ihrer App ein und starten Sie sie neu.')}
+            : t('The old password will stop working immediately. Enter the new one in your app and restart it.', 'Das alte Passwort gilt ab sofort nicht mehr. Tragen Sie das neue in Ihrer App ein und starten Sie sie neu.')}
         </ConfirmModal>
       )}
     </Panel>
@@ -324,7 +324,7 @@ function Group({ service: s }: { service: Service }) {
       changed('/storefront/services');
       changed('/storefront/ocd/groups');
       const to = groups.find((g) => g.id === group);
-      success(to ? t(`This app is now in “${to.name}”.`, `Die App gehört jetzt zu „${to.name}“.`) : t('This app is no longer in a group.', 'Die App gehört jetzt zu keiner Gruppe.'));
+      success(to ? t(`This app is now in “${to.name}”.`, `Die App gehört jetzt zu „${to.name}“.`) : t('This app is no longer in a group.', 'Die App gehört keiner Gruppe mehr an.'));
     } catch (e) {
       failed(problem(e, t('The group could not be changed.', 'Die Gruppe konnte nicht geändert werden.')));
     } finally {

@@ -63,7 +63,7 @@ export function AccountSteps({ className }: { className?: string }) {
           id: 'secured',
           done: account.secured,
           title: t('Protect your account', 'Konto absichern'),
-          text: t('With a passkey you sign in by fingerprint, face or PIN. Or add a code from an app to your password.', 'Mit einem Passkey melden Sie sich per Fingerabdruck, Gesicht oder PIN an. Oder Sie ergänzen Ihr Passwort um einen Code aus einer App.'),
+          text: t('With a passkey you sign in by fingerprint, face or PIN. Or add a code from an app to your password.', 'Mit einem Passkey melden Sie sich per Fingerabdruck, Gesichtserkennung oder PIN an. Oder Sie ergänzen Ihr Passwort um einen Code aus einer App.'),
           act: <Btn small soft href="/dashboard/profile/mfa">{t('Set up', 'Einrichten')}</Btn>,
         },
         {

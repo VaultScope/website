@@ -1,13 +1,13 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CopyIcon, Page, Panel } from '../../../components/dash';
-import { Ends, Permissions } from '../../../components/dash/Permissions';
+import { AskFirst, Ends, Permissions, Reach, toReach, type Only } from '../../../components/dash/Permissions';
 import { Modal } from '../../../components/Modal';
 import { Btn, useCopy } from '../../../components/site';
 import { useLanguage } from '../../../i18n';
 import { t } from '../../../i18n/pair';
 import { api } from '../../../lib/api';
-import { clientName, fromNumber, isRisky, KEYS, MCP_URL, presets, toScopes, type ApiKey, type Channel } from '../../../lib/apiKeys';
+import { canAsk, clientName, fromNumber, fitting, isRisky, KEYS, MCP_URL, presets, toScopes, type ApiKey, type Channel } from '../../../lib/apiKeys';
 import { changed } from '../../../lib/live';
 import { problem } from '../../../lib/problem';
 
@@ -26,6 +26,8 @@ export function NewKey({ query }: { query: URLSearchParams }) {
   const [name, setName] = useState(() => clientName((query.get('key_name') ?? '').trim()).slice(0, 80));
   const [may, setMay] = useState(() => (asked.length ? asked : [...presets()[0].may]));
   const [where, setWhere] = useState<Channel | 'both'>('both');
+  const [only, setOnly] = useState<Only>(null);
+  const [ask, setAsk] = useState(false);
   const [days, setDays] = useState(90);
   const [wrong, setWrong] = useState<{ name?: string; may?: string; all?: string }>({});
   const [busy, setBusy] = useState(false);
@@ -39,13 +41,14 @@ export function NewKey({ query }: { query: URLSearchParams }) {
     const found = {
       ...(!name.trim() && { name: t('Give the key a name.', 'Bitte geben Sie dem Schlüssel einen Namen.') }),
       ...(!may.length && { may: t('Choose at least one permission.', 'Bitte wählen Sie mindestens eine Berechtigung.') }),
+      ...(only && !only.length && { may: t('Choose at least one service or group.', 'Bitte wählen Sie mindestens einen Dienst oder eine Gruppe.') }),
     };
     setWrong(found);
     if (found.name) return document.getElementById(id)?.focus();
     if (found.may) return;
     setBusy(true);
     try {
-      setMade(await api.post<Made>(KEYS, { name: name.trim(), scopes: toScopes(may), channels: where === 'both' ? ['api', 'mcp'] : [where], ...(days && { expires_in_days: days }) }));
+      setMade(await api.post<Made>(KEYS, { name: name.trim(), scopes: toScopes(may), channels: where === 'both' ? ['api', 'mcp'] : [where], ...(days && { expires_in_days: days }), ...(only && { only: toReach(only) }), ...(ask && canAsk(may) && { ask_first: true }) }));
       changed(KEYS);
     } catch (err) {
       setWrong({ all: problem(err, t('The key could not be created.', 'Der Schlüssel konnte nicht erstellt werden.')) });
@@ -66,7 +69,9 @@ export function NewKey({ query }: { query: URLSearchParams }) {
       )}
       <form className="d-order" onSubmit={make} noValidate>
         <Panel title={t('Permissions', 'Berechtigungen')}>
-          <Permissions value={may} onChange={(next) => { setMay(next); setWrong(({ may: _, ...rest }) => rest); }} />
+          <Reach value={only} onChange={(next) => { setOnly(next); if (next && !only) setMay(fitting(may)); setWrong({}); }} />
+          <Permissions part={!!only} value={may} onChange={(next) => { setMay(next); setWrong(({ may: _, ...rest }) => rest); }} />
+          {canAsk(may) && <AskFirst value={ask} onChange={setAsk} />}
           {wrong.may && <p role="alert" className="s-wrong">{wrong.may}</p>}
         </Panel>
         <Panel title={t('Key details', 'Schlüsseldetails')} className="d-side">
@@ -83,7 +88,7 @@ export function NewKey({ query }: { query: URLSearchParams }) {
                 {([['both', t('Both', 'Beides')], ['api', t('REST API', 'REST-API')], ['mcp', 'MCP']] as const).map(([to, name]) => <button key={to} type="button" aria-pressed={to === where} onClick={() => setWhere(to)}>{name}</button>)}
               </div>
             </div>
-            {isRisky(may) && <p className="d-help wide">{t('With these permissions, the key can delete something or cost money. Set an end date, and never put it in a repository.', 'Mit diesen Berechtigungen kann der Schlüssel etwas löschen oder Kosten auslösen. Geben Sie ihm ein Ablaufdatum, und legen Sie ihn nie in ein Repository.')}</p>}
+            {isRisky(may) && <p className="d-help wide">{t('With these permissions, the key can delete something or cost money. Set an end date, and never put it in a repository.', 'Mit diesen Berechtigungen kann der Schlüssel etwas löschen oder Kosten auslösen. Legen Sie ein Ablaufdatum fest, und speichern Sie ihn nie in einem Repository.')}</p>}
             {wrong.all && <p role="alert" className="s-wrong wide">{wrong.all}</p>}
             <div className="s-btns wide"><Btn type="submit" disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('Create key', 'Schlüssel erstellen')}</Btn></div>
           </div>

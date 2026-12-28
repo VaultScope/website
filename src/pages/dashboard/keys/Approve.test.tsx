@@ -47,7 +47,7 @@ describe('an app that asks for access', () => {
     expect(allow).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Your password'), { target: { value: 'secret-pw' } });
     fireEvent.click(allow);
-    await waitFor(() => expect(post).toHaveBeenCalledWith(`${REQUEST}/allow`, { asked: { request: 'abc' }, permissions: ['services:read', 'services:manage'], confirm: { password: 'secret-pw' } }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith(`${REQUEST}/allow`, { asked: { request: 'abc' }, permissions: ['services:read', 'services:manage'], ask_first: true, confirm: { password: 'secret-pw' } }));
     first.unmount();
 
     answers({ [`${REQUEST}?request=abc`]: { ...VI, permissions: ['services:read', 'services:manage'] }, '/storefront/profile': { id: 'c1', two_factor_enabled: true } });
@@ -83,7 +83,7 @@ describe('an app that asks for access', () => {
     fireEvent.click(await button('Allow'));
     await waitFor(() => expect(assign).toHaveBeenCalledWith(back));
     // `prompt` was no part of what the API knows, so it isn't passed on.
-    expect(post).toHaveBeenCalledWith(`${REQUEST}/allow`, { asked: MCP_ASKED, permissions: ['services:read', 'services:power', 'ocd:read', 'ocd:manage'], expires_in_days: 30 });
+    expect(post).toHaveBeenCalledWith(`${REQUEST}/allow`, { asked: MCP_ASKED, permissions: ['services:read', 'services:power', 'ocd:read', 'ocd:manage'], expires_in_days: 30, ask_first: true });
   });
 
   it('sums a mixed request up, and lets the customer choose something else', async () => {
