@@ -91,7 +91,11 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const { data: groups } = useData<Group[]>(type === 'odp' ? '/storefront/ocd/groups' : null);
   const server = useServer(configurable ? plan : null);
   // The prices of its choices are for one payment, so they depend on the billing period.
-  const { data: asked, error: formError } = useData<{ fields: SettingField[]; trial_days?: number }>(plan.service_form_id || plan.trial_days ? `/storefront/orders/form/${plan.id}${configurable ? `?billing_cycle=${server.cycle}` : ''}` : null);
+  const { data: asked, error: formError } = useData<{ fields: SettingField[] }>(plan.service_form_id ? `/storefront/orders/form/${plan.id}${configurable ? `?billing_cycle=${server.cycle}` : ''}` : null);
+  // Every account gets one trial. After it, the same plan costs its price.
+  const free = plans.find((p) => p.trial_days);
+  const { data: offer, error: trialError } = useData<{ trial_days?: number }>(free ? `/storefront/orders/form/${free.id}` : null);
+  const trialOf = (p: Product) => (offer?.trial_days === 0 ? 0 : Number(p.trial_days) || 0);
   const formKnown = !plan.service_form_id || !!asked;
 
   const [name, setName] = useState('');
@@ -132,8 +136,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
 
   /* ── What it costs ── */
 
-  // Every account gets one trial. After it, the same plan costs its price.
-  const trialDays = configurable ? 0 : Number(asked?.trial_days ?? plan.trial_days) || 0;
+  const trialDays = configurable ? 0 : trialOf(plan);
   const months = configurable ? monthsOf(server.cycle) : monthsOf(plan.billing_cycle);
   const tax = parseTaxPolicy(config);
   const extras = costsOf(planFields, values);
@@ -144,7 +147,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const now = trialDays ? 0 : coupon ? Number(coupon.total_gross) : grossOf(recurring + setup, tax);
   const vat = trialDays || tax.exempt ? 0 : now - (coupon ? Number(coupon.total_net) : recurring + setup);
   const often = `${euro(regular)} ${everyMonths(months)}${t(' until you cancel.', ', bis Sie kündigen.')}`;
-  const priceKnown = (!configurable || server.known) && formKnown && (!plan.trial_days || !!asked || !!formError);
+  const priceKnown = (!configurable || server.known) && formKnown && (!plan.trial_days || !!offer || !!trialError);
 
   const shortName = planName(plan.name) || plan.name;
   const wanted = name.trim();
@@ -310,7 +313,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
             <Panel title={t('Size', 'Größe')}>
               <div className="d-picks d-sizes" role="radiogroup" aria-label={t('Size', 'Größe')}>
                 {plans.map((p) => (
-                  <Pick key={p.id} name="plan" value={p.id} checked={p === plan} onChange={() => setPicked(p.id)} title={type === 'storage' ? `${p.quota_gb ?? p.specs?.storage_gb} GB` : `${planName(p.name)}${type === 'game' ? ' RAM' : ''}`} side={<span className="s-price">{euro(p.price)}</span>} text={type === 'storage' ? (Number(p.trial_days) ? t(`${p.trial_days} days free`, `${p.trial_days} Tage kostenlos`) : planName(p.name)) : specLine(p, app, type === 'game')} />
+                  <Pick key={p.id} name="plan" value={p.id} checked={p === plan} onChange={() => setPicked(p.id)} title={type === 'storage' ? `${p.quota_gb ?? p.specs?.storage_gb} GB` : `${planName(p.name)}${type === 'game' ? ' RAM' : ''}`} side={<span className="s-price">{euro(p.price)}</span>} text={type === 'storage' ? (trialOf(p) ? t(`${trialOf(p)} days free`, `${trialOf(p)} Tage kostenlos`) : planName(p.name)) : specLine(p, app, type === 'game')} />
                 ))}
               </div>
               {about && <p className="s-note mt-3">{about}</p>}
