@@ -140,7 +140,7 @@ export function Checkout() {
                 {settings.app_slug && <Def label="App">{settings.app_slug}</Def>}
                 {hostname && <Def label="Name">{hostname}</Def>}
                 {env.length > 0 && <Def label={t(`Environment variables (${env.length})`, `Umgebungsvariablen (${env.length})`)}><span className="d-code">{env.join(', ')}</span></Def>}
-                {typeof settings.ocd_target_node_id === 'string' && <Def label={t('Runs on your own server', 'Läuft auf Ihrem Server')}><span className="d-code">{settings.ocd_target_node_id}</span></Def>}
+                {typeof settings.ocd_target_node_id === 'string' && <Def label={t('Runs on your own server', 'Läuft auf Ihrem eigenen Server')}><span className="d-code">{settings.ocd_target_node_id}</span></Def>}
                 {promo_code && <Def label={t('Discount code', 'Rabattcode')}>{promo_code}</Def>}
                 <Def label={t('Link valid until', 'Link gültig bis')}>{time(data.expires_at)}</Def>
               </Defs>

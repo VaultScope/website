@@ -22,7 +22,7 @@ export function ForumList() {
       />
 
       <PageHero
-        breadcrumbs={[{ label: t('Resources', 'Ressourcen'), href: 'https://docs.vaultscope.de' }, { label: 'Forum' }]}
+        breadcrumbs={[{ label: t('Resources', 'Hilfreiche Links'), href: 'https://docs.vaultscope.de' }, { label: 'Forum' }]}
         title="Forum"
         description={t('Ask other customers and our team, and share how you run your servers and apps.', 'Fragen Sie andere Kunden und unser Team und zeigen Sie, wie Sie Ihre Server und Apps betreiben.')}
       />

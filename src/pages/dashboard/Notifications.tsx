@@ -18,7 +18,7 @@ export function Notifications() {
   const support = localStorage.getItem('vs_impersonating') === 'true';
 
   const when = (n: Notice) =>
-    !n.current ? t(`${day(n.starts_at)}, ended ${time(n.ends_at)}`, `${day(n.starts_at)}, beendet ${time(n.ends_at)}`)
+    !n.current ? t(`${day(n.starts_at)}, ended ${time(n.ends_at)}`, `${day(n.starts_at)}, beendet um ${time(n.ends_at)}`)
     : n.ends_at ? t(`${day(n.starts_at)}, until ${time(n.ends_at)}`, `${day(n.starts_at)}, bis ${time(n.ends_at)}`)
     : day(n.starts_at);
   const change = (n: Notice) => setHidden(n, !n.hidden).catch((e) => failed(problem(e, t('That could not be saved.', 'Das konnte nicht gespeichert werden.'))));

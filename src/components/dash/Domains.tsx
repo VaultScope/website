@@ -263,7 +263,7 @@ export function Domains({ service, game, port, srv, off }: Props) {
                               return t('The Domain Add-On will continue.', 'Das Domain-Add-on läuft weiter.');
                             }
                             await api.delete(ADDON);
-                            return t('The Domain Add-On ends with the current period.', 'Das Domain-Add-on endet mit dem laufenden Zeitraum.');
+                            return t('The Domain Add-On ends with the current period.', 'Das Domain-Add-on endet zum Laufzeitende.');
                           })
                         }
                       >

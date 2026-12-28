@@ -77,7 +77,7 @@ export function Reach({ value, onChange }: { value: Only; onChange: (value: Only
 export function AskFirst({ value, onChange }: { value: boolean; onChange: (value: boolean) => void }) {
   return (
     <div className="d-asked">
-      <Switch checked={value} onChange={onChange} label={t('Ask me first', 'Erst nachfragen')} text={t('Deleting, cancelling, reinstalling, ordering and paying then wait for your yes in the dashboard.', 'Löschen, Kündigen, Neuinstallieren, Bestellen und Bezahlen warten dann auf Ihr Ja im Dashboard.')} />
+      <Switch checked={value} onChange={onChange} label={t('Ask me first', 'Erst nachfragen')} text={t('Deleting, cancelling, reinstalling, ordering and paying then need your confirmation in the dashboard.', 'Löschen, Kündigen, Neuinstallieren, Bestellen und Bezahlen brauchen dann Ihre Bestätigung im Dashboard.')} />
     </div>
   );
 }
@@ -87,7 +87,7 @@ export function Ends({ value, onChange, forever }: { value: number; onChange: (d
   const id = useId();
   return (
     <div className="s-field">
-      <label htmlFor={id}>{t('Expiration', 'Gültig bis')}</label>
+      <label htmlFor={id}>{t('Expiry', 'Gültig bis')}</label>
       <select id={id} className="vs-input w-full" value={value} onChange={(e) => onChange(Number(e.target.value))}>
         {PERIODS.map((days) => (
           <option key={days} value={days}>

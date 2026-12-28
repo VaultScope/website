@@ -39,7 +39,7 @@ function words({ key_name: who, action, service_name: service, subject: what }: 
     case 'delete_domain': return t(`${who} wants to remove the domain ${what}`, `${who} möchte die Domain ${what} entfernen`);
     case 'delete_group': return t(`${who} wants to delete the group ${what}`, `${who} möchte die Gruppe ${what} löschen`);
     case 'order': return t(`${who} wants to order ${what || 'a product'}`, `${who} möchte ${what || 'ein Produkt'} bestellen`);
-    case 'order_domains': return t(`${who} wants to order the domain add-on`, `${who} möchte das Domain-Paket bestellen`);
+    case 'order_domains': return t(`${who} wants to order the Domain Add-On`, `${who} möchte das Domain-Add-on bestellen`);
     case 'pay': return t(`${who} wants to pay invoice ${what}`, `${who} möchte die Rechnung ${what} bezahlen`);
     case 'migrate': return t(`${who} wants to move apps`, `${who} möchte Apps umziehen`);
     default: return t(`${who} wants to delete something in your account`, `${who} möchte etwas in Ihrem Konto löschen`);
@@ -88,8 +88,8 @@ export function Approvals() {
         <section className="d-notice" data-color="gray">
           <CircleHelp aria-hidden="true" />
           <div>
-            <h2>{t('This request is no longer waiting', 'Diese Anfrage wartet nicht mehr')}</h2>
-            <p>{t('It was answered, or it is older than 15 minutes. The app can ask again.', 'Sie wurde beantwortet oder ist älter als 15 Minuten. Die App kann noch einmal fragen.')}</p>
+            <h2>{t('This request is no longer open', 'Diese Anfrage ist nicht mehr offen')}</h2>
+            <p>{t('It was answered, or it is older than 15 minutes. The app can ask again.', 'Sie wurde beantwortet oder ist älter als 15 Minuten. Die App kann erneut anfragen.')}</p>
           </div>
         </section>
       )}

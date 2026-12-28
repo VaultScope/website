@@ -87,7 +87,7 @@ function Form({ service, template, info, game, running, onRestart }: Props) {
   if (!fields.length) {
     return (
       <Panel title={t('Settings', 'Einstellungen')}>
-        <p className="s-dim">{game ? t(`${template.name} is configured inside the game or in its files.`, `${template.name} konfigurieren Sie im Spiel oder in den Dateien.`) : t(`${template.name} has no settings here. You configure it in the app itself.`, `${template.name} hat hier keine Einstellungen. Sie konfigurieren sie direkt in der App.`)}</p>
+        <p className="s-dim">{game ? t(`${template.name} is configured inside the game or in its files.`, `${template.name} konfigurieren Sie im Spiel oder in den Dateien.`) : t(`${template.name} has no settings here. You configure it in the app itself.`, `${template.name} hat hier keine Einstellungen. Alles Weitere stellen Sie direkt in der App ein.`)}</p>
       </Panel>
     );
   }
@@ -217,7 +217,7 @@ function Start({ id, running }: { id: string; running: boolean }) {
       const { restarting } = await api.put<{ restarting?: boolean }>(path, { image: to.image });
       put<Startup>(path, (s) => ({ ...s, image: to.image }));
       changed(`/storefront/ocd/instances/${id}/`);
-      success(restarting ? t(`Restarting with ${to.name}.`, `Startet mit ${to.name} neu.`) : t(`${to.name} is used from the next start.`, `${to.name} gilt ab dem nächsten Start.`));
+      success(restarting ? t(`Restarting with ${to.name}.`, `Startet mit ${to.name} neu.`) : t(`${to.name} is used from the next start.`, `${to.name} wird ab dem nächsten Start verwendet.`));
     } catch (e) {
       failed(problem(e, t('The version could not be changed.', 'Die Version konnte nicht geändert werden.')));
     } finally {

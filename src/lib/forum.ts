@@ -78,7 +78,7 @@ export interface Category {
 
 /** The categories in the reader's language. The slugs are part of the addresses, and the API knows them. */
 export const categories = (): Category[] => [
-  { slug: 'infrastructure', name: t('Infrastructure', 'Infrastruktur'), text: t('VPS, dedicated servers, virtualization and operating systems.', 'VPS, dedizierte Server, Virtualisierung und Betriebssysteme.') },
+  { slug: 'infrastructure', name: t('Infrastructure', 'Infrastruktur'), text: t('VPS, dedicated servers, virtualisation and operating systems.', 'VPS, dedizierte Server, Virtualisierung und Betriebssysteme.') },
   { slug: 'storage', name: t('Storage', 'Speicher'), text: t('SFTP, ZFS, and backups with Borg or Restic.', 'SFTP, ZFS und Backups mit Borg oder Restic.') },
   { slug: 'networking', name: t('Networking', 'Netzwerk'), text: t('IPv4, IPv6, WireGuard, DNS and firewalls.', 'IPv4, IPv6, WireGuard, DNS und Firewalls.') },
   { slug: 'operations', name: t('Operations', 'Betrieb'), text: t('Running apps and game servers: updates, monitoring and tuning.', 'Apps und Gameserver betreiben: Updates, Monitoring und Tuning.') },

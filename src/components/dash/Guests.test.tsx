@@ -39,7 +39,7 @@ it('changes permissions, and removes access only after asking', async () => {
   answers[`${base}/guests`] = [{ id: 'g1', email: 'friend@example.com', rights: ['console'], accepted_at: '2026-12-01T00:00:00Z' }, { id: 'g2', email: 'new@example.com', rights: ['files'], accepted_at: null }];
   show(<Guests id="s1" name="Notes" game={false} />);
   expect(await screen.findByText(/^Invited\. .*Files/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Edit permissions of friend@example.com' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Edit permissions for friend@example.com' }));
   const dialog = within(screen.getByRole('dialog'));
   fireEvent.click(dialog.getByLabelText('Console, start and stop'));
   expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
@@ -48,7 +48,7 @@ it('changes permissions, and removes access only after asking', async () => {
   await waitFor(() => expect(api.put).toHaveBeenCalledWith(`${base}/guests/g1`, { rights: ['databases'] }));
 
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  fireEvent.click(screen.getByRole('button', { name: 'Remove access of friend@example.com' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Remove access for friend@example.com' }));
   expect(api.delete).not.toHaveBeenCalled();
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove access' }));
   await waitFor(() => expect(api.delete).toHaveBeenCalledWith(`${base}/guests/g1`));

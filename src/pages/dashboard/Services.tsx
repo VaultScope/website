@@ -444,7 +444,7 @@ function Notices() {
       {bill?.has_unpaid_invoices && (
         <div className="s-band" data-tone={late ? 'warn' : undefined} role={late ? 'alert' : undefined}>
           <div>
-            <h2>{late ? `${count(bill.overdue_invoices_count || 1, ...invoices)} ${t('overdue', 'überfällig')}` : count(bill.open_invoices_count || 1, t('open invoice', 'offene Rechnung'), t('open invoices', 'offene Rechnungen'))}</h2>
+            <h2>{late ? `${count(bill.overdue_invoices_count || 1, ...invoices)} ${t('overdue', 'überfällig')}` : count(bill.open_invoices_count || 1, t('unpaid invoice', 'offene Rechnung'), t('unpaid invoices', 'offene Rechnungen'))}</h2>
             <p>
               {t(`${amount} to pay.`, `${amount} zu zahlen.`)}{late && t(' Please pay soon, so that your services are not paused.', ' Bitte zahlen Sie bald, damit Ihre Dienste nicht pausiert werden.')}
             </p>

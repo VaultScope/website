@@ -2,7 +2,8 @@ import { useId, useState, type ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { euro, num } from '../../lib/format';
-import { Choice, cx, Fold, Switch } from './index';
+import { Choice, Fold, Switch } from './index';
+import { KeyLines } from './Keys';
 
 /**
  * The settings of an app, a game or a plan. What is asked for comes from the forms that staff edit
@@ -182,7 +183,7 @@ export function Setting({ field: f, value, onChange, wrong, known }: SettingProp
   const [open, setOpen] = useState(false);
   const label = labelOf(f);
   // What happens when a secret stays empty differs from app to app, so its form has to say it.
-  const help = wrong ?? (f.secret && known ? t('Currently set. Enter a new value to change it.', 'Ist gesetzt. Zum Ändern einen neuen Wert eingeben.') : helpOf(f) || undefined);
+  const help = wrong ?? (f.secret && known ? t('Currently set. Enter a new value to change it.', 'Bereits gesetzt. Zum Ändern geben Sie einen neuen Wert ein.') : helpOf(f) || undefined);
   const about = help ? `${id}-help` : undefined;
   const note = help && <p id={about} className={wrong ? 's-wrong' : 'd-help'} role={wrong ? 'alert' : undefined}>{help}</p>;
 
@@ -220,10 +221,19 @@ export function Setting({ field: f, value, onChange, wrong, known }: SettingProp
     );
   }
 
+  if (f.type === 'ssh_key_selector') {
+    return (
+      <div className="wide">
+        <KeyLines id={id} label={name} value={value} onChange={onChange} invalid={!!wrong} required={f.required} describedBy={about} />
+        {note}
+      </div>
+    );
+  }
+
   const shared = { id, value, 'aria-invalid': wrong ? true : undefined, 'aria-describedby': about, required: f.required } as const;
   const list = f.type === 'timezone' ? timeZones() : f.options?.length ? f.options : null;
   return (
-    <div className={cx('s-field', f.type === 'ssh_key_selector' && 'wide')}>
+    <div className="s-field">
       <label htmlFor={id}>{name}</label>
       {list ? (
         <select {...shared} className="vs-input w-full" onChange={(e) => onChange(e.target.value)}>
@@ -231,8 +241,6 @@ export function Setting({ field: f, value, onChange, wrong, known }: SettingProp
           {(!value || (unset && !f.required)) && <option value="">{unset && !f.required ? t('None', 'Keine Auswahl') : t('Please select', 'Bitte wählen')}</option>}
           {list.map((o) => <option key={o} value={o}>{f.type === 'timezone' ? o.replace(/_/g, ' ') : f.choices ? nameOf(o) : o}</option>)}
         </select>
-      ) : f.type === 'ssh_key_selector' ? (
-        <textarea {...shared} rows={3} className="vs-input w-full d-code" spellCheck={false} placeholder="ssh-ed25519 AAAAC3NzaC…" onChange={(e) => onChange(e.target.value)} />
       ) : f.secret ? (
         <div className="d-inset">
           <input {...shared} type={open ? 'text' : 'password'} className="vs-input w-full" autoComplete="new-password" spellCheck={false} maxLength={400} onChange={(e) => onChange(e.target.value)} />

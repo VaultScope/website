@@ -80,7 +80,7 @@ function Everything() {
         <div className="d-panels">
           <Panel
             title={t('Connected apps', 'Verbundene Apps')}
-            text={t('AI assistants such as Claude Code or Codex, and Vi in Discord. You choose what each of them can do.', 'KI-Assistenten wie Claude Code oder Codex, und Vi in Discord. Sie bestimmen, was jede App darf.')}
+            text={t('AI assistants such as Claude Code or Codex, and Vi in Discord. You choose what each of them can do.', 'KI-Assistenten wie Claude Code oder Codex und Vi in Discord. Sie bestimmen, was jede App darf.')}
             side={<Btn small soft onClick={() => setConnecting(true)}>{t('Connect an app', 'App verbinden')}</Btn>}
           >
             {!apps.length && <p className="s-dim">{t('No app is connected.', 'Keine App ist verbunden.')}</p>}
@@ -177,7 +177,7 @@ function Only({ of }: { of: NonNullable<ApiKey['only']> }) {
   const some = names.slice(0, 2).join(', ');
   return (
     <small className="block text-[14px]" title={names.join(', ')}>
-      {!names.length ? t('For no service any more', 'Für keinen Dienst mehr') : names.length < 3 ? t(`Only ${some}`, `Nur ${some}`) : t(`Only ${some} and ${names.length - 2} more`, `Nur ${some} und ${names.length - 2} weitere`)}
+      {!names.length ? t('No longer for any service', 'Für keinen Dienst mehr') : names.length < 3 ? t(`Only ${some}`, `Nur ${some}`) : t(`Only ${some} and ${names.length - 2} more`, `Nur ${some} und ${names.length - 2} weitere`)}
     </small>
   );
 }

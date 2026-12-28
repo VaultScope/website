@@ -147,7 +147,7 @@ export function Logs({ id, name, short, side, console }: { id: string; name: str
         <>
           {!short && all.length > 0 && (
             <>
-              <Search label={t('Search the log', 'Log durchsuchen')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />
+              <Search label={t('Search the log', 'Log durchsuchen')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche leeren')} />
               <Btn small soft onClick={() => save(`${fileName(name)}.log`, lines.join('\n'))}><Download aria-hidden="true" />{t('Download', 'Herunterladen')}</Btn>
             </>
           )}

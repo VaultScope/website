@@ -60,7 +60,7 @@ export function DomainAddonBillingRow() {
         <small>
           {paid
             ? t('Your own domains and 5 more subdomains for all apps and game servers', 'Eigene Domains und 5 weitere Subdomains für alle Apps und Gameserver')
-            : t(`Free through a partner offer until ${day(grant?.expires_at)}. It ends automatically, no need to cancel.`, `Kostenlos aus einem Partnerangebot bis ${day(grant?.expires_at)}. Es endet von selbst, Sie müssen nichts kündigen.`)}
+            : t(`Free through a partner offer until ${day(grant?.expires_at)}. It ends automatically, no need to cancel.`, `Kostenlos über ein Partnerangebot bis ${day(grant?.expires_at)}. Es endet von selbst, Sie müssen nichts kündigen.`)}
         </small>
         {paid && (
           <Btn small soft onClick={toggle} disabled={busy} className="mt-2">{busy ? t('One moment…', 'Einen Moment …') : ending ? t('Keep Add-On', 'Add-on behalten') : t('Cancel Add-On', 'Add-on kündigen')}</Btn>

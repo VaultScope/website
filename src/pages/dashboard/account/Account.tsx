@@ -45,7 +45,7 @@ export function Account() {
               {moving && (
                 <Ask
                   title={t('Change your email address', 'E-Mail-Adresse ändern')}
-                  text={t('We send a link to the new address. Once you open it, the new address takes effect and you have to sign in again on every device.', 'Wir senden einen Link an die neue Adresse. Sobald Sie ihn öffnen, gilt die neue Adresse, und Sie melden sich auf jedem Gerät neu an.')}
+                  text={t('We send a link to the new address. Once you open it, the new address takes effect and you have to sign in again on every device.', 'Wir senden einen Link an die neue Adresse. Sobald Sie ihn öffnen, gilt die neue Adresse, und Sie müssen sich auf jedem Gerät neu anmelden.')}
                   fields={[
                     { key: 'email', label: t('New email address', 'Neue E-Mail-Adresse'), type: 'email', max: 255, empty: t('Enter the new address.', 'Bitte geben Sie die neue Adresse ein.'), check: (v) => (/^\S+@\S+\.\S+$/.test(v.trim()) ? undefined : t('Enter a valid email address.', 'Bitte geben Sie eine gültige E-Mail-Adresse ein.')) },
                     passwordField(),
@@ -57,7 +57,7 @@ export function Account() {
                   onSubmit={async ({ email, password }) => {
                     await api.post('/storefront/profile/email', { email: email.trim(), current_password: password });
                     setMoving(false);
-                    success(t(`We sent a link to ${email.trim()}. It is valid for 1 hour.`, `Ein Link ist unterwegs an ${email.trim()}. Er gilt 1 Stunde.`));
+                    success(t(`We sent a link to ${email.trim()}. It is valid for 1 hour.`, `Ein Link ist unterwegs an ${email.trim()}. Er ist 1 Stunde gültig.`));
                   }}
                 />
               )}
@@ -179,7 +179,7 @@ function Details({ profile }: { profile: Profile }) {
           {field('name', t('Full name', 'Vor- und Nachname'), { autoComplete: 'name', maxLength: 255 })}
           {field('phone', t('Phone', 'Telefon'), { type: 'tel', autoComplete: 'tel', maxLength: 50 })}
         </div>
-        <h3 className="d-sub">{t('Billing address', 'Rechnungsanschrift')}</h3>
+        <h3 className="d-sub">{t('Billing address', 'Rechnungsadresse')}</h3>
         <div className="d-form">
           {field('company', t('Company', 'Unternehmen'), { autoComplete: 'organization', maxLength: 255 })}
           {field(

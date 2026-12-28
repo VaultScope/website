@@ -19,6 +19,7 @@ export interface AskField {
   check?: (value: string, all: Record<string, string>) => string | undefined;
   /** What to say when it is empty. */
   empty: string;
+  optional?: boolean;
 }
 
 interface Props {
@@ -58,8 +59,10 @@ export function Ask({ title, text, fields, act, doing, danger, disabled, onSubmi
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    // React passes it on to a form around the dialog, which would be sent as well.
+    e.stopPropagation();
     if (busy || disabled) return;
-    const found = Object.fromEntries(fields.map((f) => [f.key, values[f.key].trim() ? f.check?.(values[f.key], values) : f.empty]).filter(([, why]) => why));
+    const found = Object.fromEntries(fields.map((f) => [f.key, values[f.key]?.trim() ? f.check?.(values[f.key], values) : !f.optional && f.empty]).filter(([, why]) => why));
     setWrong(found);
     setError('');
     const first = fields.find((f) => found[f.key]);
@@ -94,12 +97,12 @@ export function Ask({ title, text, fields, act, doing, danger, disabled, onSubmi
         {fields.some((f) => f.type === 'password') && <input type="text" autoComplete="username" value={getStoredClaims()?.email ?? ''} readOnly hidden />}
         {!disabled && fields.map((f, i) => (
           <div key={f.key} className="s-field">
-            <label htmlFor={`${id}-${f.key}`}>{f.label}</label>
+            <label htmlFor={`${id}-${f.key}`}>{f.label}{f.optional && <small> (optional)</small>}</label>
             <input
               id={`${id}-${f.key}`}
               className="vs-input w-full"
               type={!f.type || f.type === 'code' ? 'text' : f.type}
-              value={values[f.key]}
+              value={values[f.key] ?? ''}
               maxLength={f.max}
               autoComplete={f.type === 'code' ? 'one-time-code' : f.fill ?? 'off'}
               autoCapitalize="off"

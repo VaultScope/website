@@ -121,7 +121,7 @@ function ForApp({ id, slug, game, database, address, panel, go }: AppProps) {
         },
         game && {
           id: 'settings',
-          title: t('Customize your server', 'Server anpassen'),
+          title: t('Customise your server', 'Server anpassen'),
           text: t('Name, player count, password and more.', 'Name, Spielerzahl, Passwort und mehr.'),
           act: <Btn small soft onClick={() => go('settings')}>{t('Settings', 'Einstellungen')}</Btn>,
         },

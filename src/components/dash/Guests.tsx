@@ -43,7 +43,7 @@ export function Guests({ id, name, game }: { id: string; name: string; game: boo
     void run(async () => {
       if (form.guest) {
         await api.put(`${path}/${form.guest.id}`, { rights: form.rights });
-        return t(`Permissions of ${form.guest.email} saved.`, `Berechtigungen von ${form.guest.email} gespeichert.`);
+        return t(`Permissions for ${form.guest.email} saved.`, `Berechtigungen für ${form.guest.email} gespeichert.`);
       }
       const email = form.email.trim();
       await api.post(path, { email, rights: form.rights });
@@ -70,8 +70,8 @@ export function Guests({ id, name, game }: { id: string; name: string; game: boo
                 <small>{!g.accepted_at && t('Invited. ', 'Eingeladen. ')}{rightsText(g.rights)}</small>
               </div>
               <span className="d-acts">
-                <button type="button" className="s-icon" onClick={() => setForm({ guest: g, email: g.email, rights: g.rights })} aria-label={t(`Edit permissions of ${g.email}`, `Berechtigungen von ${g.email} bearbeiten`)} title={t('Edit permissions', 'Berechtigungen bearbeiten')}><Pencil aria-hidden="true" /></button>
-                <button type="button" className="s-icon" onClick={() => setEnding(g)} aria-label={t(`Remove access of ${g.email}`, `Zugriff von ${g.email} entziehen`)} title={t('Remove access', 'Zugriff entziehen')}><UserMinus aria-hidden="true" /></button>
+                <button type="button" className="s-icon" onClick={() => setForm({ guest: g, email: g.email, rights: g.rights })} aria-label={t(`Edit permissions for ${g.email}`, `Berechtigungen für ${g.email} bearbeiten`)} title={t('Edit permissions', 'Berechtigungen bearbeiten')}><Pencil aria-hidden="true" /></button>
+                <button type="button" className="s-icon" onClick={() => setEnding(g)} aria-label={t(`Remove access for ${g.email}`, `Zugriff von ${g.email} entziehen`)} title={t('Remove access', 'Zugriff entziehen')}><UserMinus aria-hidden="true" /></button>
               </span>
             </li>
           ))}
@@ -85,7 +85,7 @@ export function Guests({ id, name, game }: { id: string; name: string; game: boo
             {!form.guest && (
               <Field label={t('Email address', 'E-Mail-Adresse')}>
                 <input className="vs-input w-full" type="email" required maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} data-autofocus autoComplete="off" />
-                <small className="s-note mt-1.5 block">{t('The person accepts in the dashboard with a VaultScope account under this address. An account is free.', 'Die Person nimmt im Dashboard an, mit einem VaultScope-Konto unter dieser Adresse. Ein Konto ist kostenlos.')}</small>
+                <small className="s-note mt-1.5 block">{t('The person accepts the invitation in the dashboard with a VaultScope account under this address. An account is free.', 'Die Person nimmt die Einladung im Dashboard an, mit einem VaultScope-Konto unter dieser Adresse. Ein Konto ist kostenlos.')}</small>
               </Field>
             )}
             <Many label={t('Permissions', 'Berechtigungen')} value={form.rights} onChange={(next) => setForm({ ...form, rights: next as Right[] })} items={rights(game)} />
@@ -108,7 +108,7 @@ export function Guests({ id, name, game }: { id: string; name: string; game: boo
           busy={busy}
         >
           {ending.accepted_at
-            ? t(`${ending.email} is shut out immediately. Passwords this person has seen in files stay valid until you change them.`, `${ending.email} wird sofort ausgesperrt. Passwörter, die diese Person in Dateien gesehen hat, gelten weiter, bis Sie sie ändern.`)
+            ? t(`${ending.email} loses access immediately. Passwords this person has seen in files stay valid until you change them.`, `${ending.email} verliert sofort den Zugriff. Passwörter, die diese Person in Dateien gesehen hat, gelten weiter, bis Sie sie ändern.`)
             : t(`${ending.email} can no longer accept it.`, `${ending.email} kann sie dann nicht mehr annehmen.`)}
         </ConfirmModal>
       )}

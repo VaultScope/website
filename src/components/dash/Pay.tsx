@@ -65,7 +65,7 @@ function Form({ clientSecret, purchase, label, consents = [], onDone, children }
   const pay = async () => {
     if (!stripe || !elements || busy) return;
     if (!agreed) {
-      setError(t('Please confirm the Terms, Cancellation Policy, and immediate provisioning consent before completing your order.', 'Bitte bestätigen Sie zuerst die Geschäftsbedingungen, die Widerrufsbelehrung und den sofortigen Beginn der Einrichtung.'));
+      setError(t('Please confirm the Terms, Cancellation Policy and your consent to immediate provisioning before completing your order.', 'Bitte bestätigen Sie zuerst die Geschäftsbedingungen, die Widerrufsbelehrung und Ihr Einverständnis mit dem sofortigen Beginn der Einrichtung.'));
       return;
     }
     setBusy(true);

@@ -47,7 +47,7 @@ export function Paid() {
   const again = t('Try again', 'Erneut versuchen');
   if (!payment || result === 'failed') {
     return (
-      <Page title={t('The payment did not go through', 'Die Zahlung ist nicht durchgegangen')} text={t('Nothing was charged. You can try again or choose another way to pay.', 'Es wurde nichts abgebucht. Versuchen Sie es noch einmal, oder wählen Sie eine andere Zahlungsart.')}>
+      <Page title={t('The payment did not go through', 'Die Zahlung hat nicht geklappt')} text={t('Nothing was charged. You can try again or choose another way to pay.', 'Es wurde nichts abgebucht. Versuchen Sie es noch einmal, oder wählen Sie eine andere Zahlungsart.')}>
         <div className="s-btns"><Btn href={purchase?.back ?? '/dashboard/new'}>{again}</Btn></div>
       </Page>
     );

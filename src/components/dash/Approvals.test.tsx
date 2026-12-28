@@ -22,5 +22,5 @@ it('says who wants what, and lets it through once', async () => {
 it('says so when a link comes too late', async () => {
   answers({ [APPROVALS]: [] });
   show(<Approvals />, '/dashboard/api?approval=old');
-  expect(await screen.findByText('This request is no longer waiting')).toBeInTheDocument();
+  expect(await screen.findByText('This request is no longer open')).toBeInTheDocument();
 });

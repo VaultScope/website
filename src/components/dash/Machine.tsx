@@ -10,12 +10,14 @@ import { ConfirmModal, Modal, Retype, retyped } from '../Modal';
 import { Btn } from '../site';
 import { useToast } from '../Toast';
 import { Ask } from './Ask';
-import { CopyIcon, Def, Defs, Panel, Wait } from './index';
+import { CopyIcon, Def, Defs, Many, Panel, Wait } from './index';
+import { KEYS, type SshKey } from './Keys';
 import { Plan } from './Plan';
 
 interface Login {
   username: string;
-  password: string;
+  /** Missing where only the chosen SSH keys open it. */
+  password?: string | null;
 }
 interface Named {
   id: string;
@@ -95,6 +97,8 @@ function System({ service: s, name, server, busy: working }: { service: Service;
   const [asking, setAsking] = useState<'password' | 'rescue' | 'own' | 'iso' | 'reinstall' | null>(null);
   const [shown, setShown] = useState<{ title: string; text: string; login: Login } | null>(null);
   const path = serverPath(s.id);
+  const { data: saved } = useData<SshKey[]>(asking === 'rescue' ? KEYS : null);
+  const [keys, setKeys] = useState<string[]>([]);
   const close = () => setAsking(null);
   const blocked = working || !!busy;
   const cloud = can.has('usage');
@@ -106,12 +110,14 @@ function System({ service: s, name, server, busy: working }: { service: Service;
     setShown({ title: t('New root password', 'Neues Root-Passwort'), text: t('It works immediately. You can also find it in the overview under “Connect”.', 'Es gilt ab sofort. Sie finden es auch in der Übersicht unter „Verbinden“.'), login });
   };
   const rescue = async () => {
-    const login = await run('rescue', () => api.post<Login>(`${path}/rescue`, {}));
+    const login = await run('rescue', () => api.post<Login>(`${path}/rescue`, { ssh_key_ids: keys }));
     if (!login) return;
     close();
     setShown({
       title: t('The rescue system is starting', 'Das Rescue-System startet'),
-      text: t('In about a minute you can sign in via SSH at the same address. This password only works in the rescue system and will not be shown again.', 'In etwa einer Minute können Sie sich per SSH unter derselben Adresse anmelden. Dieses Passwort gilt nur im Rescue-System und wird nicht noch einmal angezeigt.'),
+      text: !login.password
+        ? t('In about a minute you can sign in via SSH at the same address, with the key you selected.', 'In etwa einer Minute können Sie sich per SSH unter derselben Adresse anmelden, mit dem gewählten Schlüssel.')
+        : t('In about a minute you can sign in via SSH at the same address. This password only works in the rescue system and will not be shown again.', 'In etwa einer Minute können Sie sich per SSH unter derselben Adresse anmelden. Dieses Passwort gilt nur im Rescue-System und wird nicht noch einmal angezeigt.'),
       login,
     });
   };
@@ -179,7 +185,13 @@ function System({ service: s, name, server, busy: working }: { service: Service;
       )}
       {asking === 'rescue' && (
         <ConfirmModal open danger onClose={close} onConfirm={() => void rescue()} title={t('Start the rescue system?', 'Rescue-System starten?')} confirmLabel={t('Restart now', 'Jetzt neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy === 'rescue'}>
-          {t(`${name} will restart immediately, and your own system will remain stopped until you start it again. Your files remain on the drive, which you can mount.`, `${name} startet sofort neu, und Ihr eigenes System bleibt gestoppt, bis Sie es wieder starten. Ihre Dateien bleiben auf dem Laufwerk, das Sie dort einbinden können.`)}
+          {t(`${name} will restart immediately, and your own system will remain stopped until you start it again. Your files remain on the drive, which you can mount.`, `${name} startet sofort neu, und Ihr eigenes System bleibt gestoppt, bis Sie es wieder starten. Ihre Dateien bleiben auf dem Laufwerk, das Sie dort einhängen können.`)}
+          {Array.isArray(saved) && saved.length > 0 && (
+            <div className="mt-4">
+              <Many label={t('Sign in with an SSH key', 'Mit SSH-Schlüssel anmelden')} value={keys} onChange={setKeys} items={saved.map((k) => [k.id, k.name] as const)} />
+              <p className="s-note mt-2">{cloud ? t('You also get a password.', 'Ein Passwort erhalten Sie außerdem.') : t('With a key selected, there is no password.', 'Mit einem gewählten Schlüssel gibt es kein Passwort.')}</p>
+            </div>
+          )}
         </ConfirmModal>
       )}
       {asking === 'own' && (
@@ -226,7 +238,7 @@ function System({ service: s, name, server, busy: working }: { service: Service;
         <Modal open size="sm" onClose={() => setShown(null)} title={shown.title} description={shown.text} footer={<Btn onClick={() => setShown(null)}>{t('Done', 'Fertig')}</Btn>}>
           <Defs>
             <Def label={t('User', 'Benutzer')} acts={<CopyIcon text={shown.login.username} what={t('the user', 'Benutzer')} />}>{shown.login.username}</Def>
-            <Def label={t('Password', 'Passwort')} acts={<CopyIcon text={shown.login.password} what={t('the password', 'Passwort')} />}><span className="d-code">{shown.login.password}</span></Def>
+            {shown.login.password && <Def label={t('Password', 'Passwort')} acts={<CopyIcon text={shown.login.password} what={t('the password', 'Passwort')} />}><span className="d-code">{shown.login.password}</span></Def>}
           </Defs>
         </Modal>
       )}

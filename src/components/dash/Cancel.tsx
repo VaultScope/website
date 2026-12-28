@@ -50,7 +50,7 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
           ? t(`${name} has ended. Its data is being deleted.`, `${name} ist beendet. Die Daten werden gelöscht.`)
           : until
             ? t(`${name} ends on ${until}.`, `${name} endet am ${until}.`)
-            : t(`${name} ends with the current period.`, `${name} endet mit dem laufenden Zeitraum.`),
+            : t(`${name} ends with the current period.`, `${name} endet zum Laufzeitende.`),
       );
       onDone(mode);
     } catch (e) {

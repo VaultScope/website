@@ -448,7 +448,7 @@ html.light .s-pop { box-shadow: 0 24px 60px rgb(30 10 80 / 0.18), 0 0 0 1px var(
 .s-a { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s var(--ease), visibility 0.4s; }
 .s-a[data-open] { grid-template-rows: 1fr; visibility: visible; }
 .s-a > div { overflow: hidden; }
-.s-a p { padding: 2px 24px 20px; color: var(--fg-secondary); font-size: 16px; }
+:not(.d-fold) > .s-a p { padding: 2px 24px 20px; color: var(--fg-secondary); font-size: 16px; }
 
 /* ── Header and footer ────────────────────────────────────────────────────── */
 

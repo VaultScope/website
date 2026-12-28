@@ -233,8 +233,8 @@ function SetUp({ setup, onClose }: { setup: Setup; onClose: () => void }) {
         size="sm"
         onClose={done}
         title={t('Save your recovery codes', 'Speichern Sie Ihre Wiederherstellungscodes')}
-        description={t('Without your phone, one of these codes gets you in. Each works once. They are only shown this once.', 'Ohne Ihr Handy melden Sie sich mit einem dieser Codes an. Jeder gilt einmal. Sie werden nur jetzt angezeigt.')}
-        footer={<><SaveCodes codes={codes} /><Btn onClick={done}>{t('I saved them', 'Ich habe sie gespeichert')}</Btn></>}
+        description={t('Without your phone, one of these codes gets you in. Each works once. They are only shown this once.', 'Ohne Ihr Handy melden Sie sich mit einem dieser Codes an. Jeder gilt einmal. Sie werden nur dieses eine Mal angezeigt.')}
+        footer={<><SaveCodes codes={codes} /><Btn onClick={done}>{t('I’ve saved them', 'Ich habe sie gespeichert')}</Btn></>}
       >
         <ul className="d-codes">{codes.map((c) => <li key={c} className="d-code">{c}</li>)}</ul>
       </Modal>
@@ -318,7 +318,7 @@ function Passkeys() {
   return (
     <Panel
       title="Passkeys"
-      text={t('Sign in with your fingerprint, face or device PIN, without a password or code.', 'Melden Sie sich mit Fingerabdruck, Gesicht oder der PIN Ihres Geräts an, ohne Passwort und Code.')}
+      text={t('Sign in with your fingerprint, face or device PIN, without a password or code.', 'Melden Sie sich mit Fingerabdruck, Gesichtserkennung oder der PIN Ihres Geräts an, ohne Passwort und Code.')}
       side={possible && <Btn small soft onClick={() => setAdding(true)}>{t('Add', 'Hinzufügen')}</Btn>}
     >
       {loading ? (

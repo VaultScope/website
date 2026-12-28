@@ -204,7 +204,7 @@ function Export({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
             checked={volumes}
             onChange={setVolumes}
             label={t('Data restore steps', 'Schritte zur Datenwiederherstellung')}
-            text={t('The files don’t contain your data. When enabled, restore.sh unpacks archives (.tar.zst) that you place in ./volumes.', 'Ihre Daten sind in den Dateien nicht enthalten. Ist das ausgewählt, entpackt restore.sh Archive (.tar.zst), die Sie in ./volumes ablegen.')}
+            text={t('The files don’t contain your data. When enabled, restore.sh unpacks archives (.tar.zst) that you place in ./volumes.', 'Ihre Daten sind in den Dateien nicht enthalten. Ist diese Option aktiviert, entpackt restore.sh Archive (.tar.zst), die Sie in ./volumes ablegen.')}
           />
         </div>
       )}

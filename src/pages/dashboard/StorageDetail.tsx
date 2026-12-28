@@ -6,6 +6,7 @@ import { Ask } from '../../components/dash/Ask';
 import { Bands, lifeOf } from '../../components/dash/Bands';
 import { Details, waitsForDetails } from '../../components/dash/Details';
 import { StorageSteps } from '../../components/dash/FirstSteps';
+import { KEYS, keyField, keyText, sameKey, type SshKey } from '../../components/dash/Keys';
 import { Plan } from '../../components/dash/Plan';
 import { Meter } from '../../components/dash/ServerUsage';
 import { useTab, Views } from '../../components/dash/Views';
@@ -255,7 +256,7 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
       t('The first command saves the connection. The second syncs the “backups” folder here with yours, and also deletes what you no longer have.', 'Der erste Befehl speichert die Verbindung. Der zweite gleicht den Ordner „backups“ hier an Ihren an und löscht dabei auch, was Sie nicht mehr haben.'),
     ],
     terminal: [`sftp -P ${port} ${at}`, t('For single files. Folders are easier with rclone.', 'Für einzelne Dateien. Mit ganzen Ordnern geht es mit rclone leichter.')],
-    sshfs: [`mkdir -p ~/vaultscope\nsshfs -p ${port} ${at}:/ ~/vaultscope`, t('The storage will then appear as a folder on your computer. This works on Linux and macOS.', 'Der Speicher erscheint dann wie ein Ordner auf Ihrem Rechner. Das geht unter Linux und macOS.')],
+    sshfs: [`mkdir -p ~/vaultscope\nsshfs -p ${port} ${at}:/ ~/vaultscope`, t('The storage will then appear as a folder on your computer. This works on Linux and macOS.', 'Der Speicher erscheint dann wie ein Ordner auf Ihrem Computer. Das geht unter Linux und macOS.')],
   };
   const command = commands[tool];
 
@@ -302,7 +303,7 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
       </div>
       {asking && (
         <ConfirmModal open onClose={() => setAsking(false)} onConfirm={() => void renew()} title={t('Reset password?', 'Passwort zurücksetzen?')} confirmLabel={t('Reset', 'Zurücksetzen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy}>
-          {t('The old one stops working immediately, and open connections will be closed. Enter the new one in all programs that use this storage.', 'Das alte gilt sofort nicht mehr, und offene Verbindungen werden beendet. Tragen Sie das neue in allen Programmen ein, die diesen Speicher nutzen.')}
+          {t('The old one stops working immediately, and open connections will be closed. Enter the new one in all programs that use this storage.', 'Das alte gilt ab sofort nicht mehr, und offene Verbindungen werden beendet. Tragen Sie das neue in allen Programmen ein, die diesen Speicher nutzen.')}
         </ConfirmModal>
       )}
     </Panel>
@@ -342,26 +343,12 @@ function Keys({ path, keys }: { path: string; keys: Key[] }) {
         <p className="s-dim">{t('None added yet.', 'Noch keine hinzugefügt.')}</p>
       )}
       {adding && (
-        <Ask
-          title={t('Add an SSH key', 'SSH-Schlüssel hinzufügen')}
-          text={<>{t('Paste the public key: the one line in the file that ends in ', 'Fügen Sie den öffentlichen Schlüssel ein: die eine Zeile aus der Datei, die auf ')}<span className="d-code">.pub</span>{t('.', ' endet.')}</>}
-          fields={[
-            {
-              key: 'key',
-              label: t('Public key', 'Öffentlicher Schlüssel'),
-              max: 4000,
-              help: t('It begins with ssh-ed25519 or ssh-rsa.', 'Er beginnt mit ssh-ed25519 oder ssh-rsa.'),
-              check: (v) => (/PRIVATE KEY/.test(v) ? t('That is a private key, which should never leave your computer. Paste the public one.', 'Das ist ein privater Schlüssel, der Ihren Rechner nie verlassen sollte. Fügen Sie den öffentlichen ein.') : undefined),
-              empty: t('Paste the key.', 'Bitte fügen Sie den Schlüssel ein.'),
-            },
-          ]}
-          act={t('Add', 'Hinzufügen')}
-          doing={t('Saving…', 'Wird gespeichert …')}
-          failed={t('The key could not be saved.', 'Der Schlüssel konnte nicht gespeichert werden.')}
+        <AddStorageKey
+          keys={keys}
           onClose={() => setAdding(false)}
-          onSubmit={async (v) => {
-            await save([...keys.map((k) => k.key), v.key.trim()]);
-            success(t('The key has been added.', 'Der Schlüssel ist hinzugefügt.'));
+          onAdd={async (key) => {
+            await save([...keys.map((k) => k.key), key]);
+            success(t('The key has been added.', 'Der Schlüssel wurde hinzugefügt.'));
             setAdding(false);
           }}
         />
@@ -374,7 +361,7 @@ function Keys({ path, keys }: { path: string; keys: Key[] }) {
           onConfirm={() => {
             setBusy(true);
             save(keys.filter((k) => k !== removing).map((k) => k.key))
-              .then(() => { success(t('The key has been removed.', 'Der Schlüssel ist entfernt.')); setRemoving(null); })
+              .then(() => { success(t('The key has been removed.', 'Der Schlüssel wurde entfernt.')); setRemoving(null); })
               .catch((e) => failed(problem(e, t('The key could not be removed.', 'Der Schlüssel konnte nicht entfernt werden.'))))
               .finally(() => setBusy(false));
           }}
@@ -387,5 +374,35 @@ function Keys({ path, keys }: { path: string; keys: Key[] }) {
         </ConfirmModal>
       )}
     </Panel>
+  );
+}
+
+/** One of the saved keys, or another that is pasted. */
+function AddStorageKey({ keys, onClose, onAdd }: { keys: Key[]; onClose: () => void; onAdd: (line: string) => Promise<void> }) {
+  const { data } = useData<SshKey[]>(KEYS);
+  const saved = (Array.isArray(data) ? data : []).filter((k) => !keys.some((have) => sameKey(have.key, k.public_key)));
+  const [choice, setChoice] = useState<string | null>(null);
+  const picked = choice === '' ? undefined : saved.find((k) => k.id === choice) ?? saved[0];
+  return (
+    <Ask
+      title={t('Add an SSH key', 'SSH-Schlüssel hinzufügen')}
+      text={picked ? undefined : keyText()}
+      fields={picked ? [] : [keyField()]}
+      act={t('Add', 'Hinzufügen')}
+      doing={t('Saving…', 'Wird gespeichert …')}
+      failed={t('The key could not be saved.', 'Der Schlüssel konnte nicht gespeichert werden.')}
+      onClose={onClose}
+      onSubmit={(v) => onAdd(picked ? picked.public_key : v.key.trim())}
+    >
+      {saved.length > 0 && (
+        <div className="s-field">
+          <label htmlFor="storage-key">{t('Key', 'Schlüssel')}</label>
+          <select id="storage-key" className="vs-input w-full" value={picked?.id ?? ''} onChange={(e) => setChoice(e.target.value)}>
+            {saved.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+            <option value="">{t('Another key', 'Ein anderer Schlüssel')}</option>
+          </select>
+        </div>
+      )}
+    </Ask>
   );
 }

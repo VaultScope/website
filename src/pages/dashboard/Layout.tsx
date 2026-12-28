@@ -20,7 +20,7 @@ import { KINDS, orderType } from '../../lib/order';
 import { PROFILE } from '../../lib/profile';
 import { getStoredUsername } from '../../lib/quickNav';
 import { isOver, kindOf, type Service } from '../../lib/services';
-import { useSupportSession } from '../../lib/supportSession';
+import { supportMode, useSupportSession } from '../../lib/supportSession';
 import type { Bill } from './Services';
 
 interface Section {
@@ -145,7 +145,8 @@ export function DashboardLayout() {
   const Panel = slim ? PanelLeftOpen : PanelLeftClose;
   const resizeName = slim ? t('Expand navigation', 'Navigation ausklappen') : t('Collapse navigation', 'Navigation einklappen');
 
-  const staff = localStorage.getItem('vs_impersonating') === 'true';
+  const mode = supportMode();
+  const staff = !!mode;
 
   const signOut = () => {
     localStorage.removeItem('vs_impersonating');
@@ -223,6 +224,7 @@ export function DashboardLayout() {
               ...KINDS.map((k) => ({ name: k.name, path: k.path, icon: Layers })),
               { name: t('Password and two-factor authentication', 'Passwort und Zwei-Faktor-Anmeldung'), path: '/dashboard/profile/security', icon: ShieldCheck },
               { name: t('Signed-in devices', 'Angemeldete Geräte'), path: '/dashboard/profile/sessions', icon: ShieldCheck },
+              { name: t('SSH keys and start scripts', 'SSH-Schlüssel und Startskripte'), path: '/dashboard/profile/keys', icon: ShieldCheck },
             ]}
           />
         </Suspense>
@@ -230,7 +232,7 @@ export function DashboardLayout() {
       <div id="page" className="d-main" tabIndex={-1}>
         {staff && (
           <div className="d-note" role="status">
-            <span>{t('Support session: you are viewing the account of', 'Support-Sitzung: Sie sehen das Konto von')} <b>{claims.email || username || t('a customer', 'einem Kunden')}</b>.</span>
+            <span>{t('Support session: you are viewing the account of', 'Support-Sitzung: Sie sehen das Konto von')} <b>{claims.email || username || t('a customer', 'einem Kunden')}</b>. {mode === 'look' ? t('View only, changes are not possible.', 'Nur Ansicht, Änderungen sind nicht möglich.') : t('Changes apply to the customer’s account.', 'Änderungen gelten für das Konto des Kunden.')}</span>
             <button type="button" onClick={signOut}>{t('End session', 'Sitzung beenden')}</button>
           </div>
         )}

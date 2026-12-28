@@ -34,7 +34,7 @@ export function usePictures() {
       const next = [...all.current];
       for (const file of files) {
         const picture = PICTURES.includes(file.type);
-        if (!picture && !FILES.test(file.name)) said.push(t(`“${file.name}” can’t be attached. Images (PNG, JPEG, WebP), text files and ZIP archives can.`, `„${file.name}“ lässt sich nicht anhängen. Möglich sind Bilder (PNG, JPEG, WebP), Textdateien und ZIP-Archive.`));
+        if (!picture && !FILES.test(file.name)) said.push(t(`“${file.name}” can’t be attached. Images (PNG, JPEG, WebP), text files and ZIP archives can be attached.`, `„${file.name}“ lässt sich nicht anhängen. Möglich sind Bilder (PNG, JPEG, WebP), Textdateien und ZIP-Archive.`));
         else if (file.size > MOST_BYTES) said.push(t(`“${file.name}” is larger than 10 MB.`, `„${file.name}“ ist größer als 10 MB.`));
         else if (next.length >= MOST) said.push(t(`You can attach up to ${MOST} files per message.`, `Eine Nachricht kann höchstens ${MOST} Dateien enthalten.`));
         else next.push({ file, url: picture ? URL.createObjectURL(file) : undefined });

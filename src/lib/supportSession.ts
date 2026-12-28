@@ -19,6 +19,30 @@ function takeCode(): string | null {
   }
 }
 
+/** Whether staff only look at this account. Null outside a support session. */
+export function supportMode(): 'look' | 'act' | null {
+  if (localStorage.getItem('vs_impersonating') !== 'true') return null;
+  try {
+    return String(JSON.parse(localStorage.getItem('vs_claims') ?? '{}').jti ?? '').endsWith(':view') ? 'look' : 'act';
+  } catch {
+    return 'look';
+  }
+}
+
+interface Opened {
+  claims: AuthClaims & { username?: string };
+  username?: string;
+  name?: string;
+}
+
+let pending: { code: string; answer: Promise<Opened> } | undefined;
+
+/** A code works once. React may start the exchange twice, so the second try waits for the first. */
+function exchangeOnce(code: string): Promise<Opened> {
+  if (pending?.code !== code) pending = { code, answer: api.post<Opened>('/auth/impersonate/exchange', { code }) };
+  return pending.answer;
+}
+
 /**
  * Staff open a customer's account from CAMOS with `#impersonate_code=…`. This exchanges the code
  * for a session. `opening` is true until that is through.
@@ -40,10 +64,7 @@ export function useSupportSession(): { opening: boolean; error: string | null } 
         ) {
           return;
         }
-        const res = await api.post<{ claims: AuthClaims & { username?: string }; username?: string; name?: string }>(
-          '/auth/impersonate/exchange',
-          { code },
-        );
+        const res = await exchangeOnce(code);
         if (gone) return;
         const claims = res?.claims;
         if (!claims || claims.audience !== 'storefront' || typeof claims.exp !== 'number' || claims.exp * 1000 <= Date.now()) {

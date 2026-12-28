@@ -202,7 +202,7 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
                   end: true,
                   cell: (f) => (
                     <Menu
-                      label={t(`More for ${f.name}`, `Mehr zu ${f.name}`)}
+                      label={t(`More for ${f.name}`, `Aktionen für ${f.name}`)}
                       items={[
                         f.folder && { label: t('Open', 'Öffnen'), icon: FolderOpen, onClick: () => enter(join(dir, f.name)) },
                         f.editable && { label: t('Edit', 'Bearbeiten'), icon: Pencil, onClick: () => open(join(dir, f.name)) },
@@ -223,7 +223,7 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
         </div>
         <p className="s-note d-under">
           {game
-            ? t('Most changes take effect on the next server start. Stop the server before editing a world.', 'Die meisten Änderungen werden erst nach einem Neustart wirksam. Stoppen Sie den Server, bevor Sie eine Welt bearbeiten.')
+            ? t('Most changes take effect on the next server start. Stop the server before editing a world.', 'Die meisten Änderungen werden erst beim nächsten Start wirksam. Stoppen Sie den Server, bevor Sie eine Welt bearbeiten.')
             : t('Most changes take effect on the next app start.', 'Die meisten Änderungen gelten ab dem nächsten Start der App.')}
         </p>
       </Panel>

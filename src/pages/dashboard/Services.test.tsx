@@ -87,7 +87,7 @@ describe('Services', () => {
   it('points to an unpaid invoice', async () => {
     answers['/storefront/billing'] = { has_unpaid_invoices: true, open_invoices_count: 1, amount_due: '29.99' };
     show();
-    expect(await screen.findByText('1 open invoice')).toBeInTheDocument();
+    expect(await screen.findByText('1 unpaid invoice')).toBeInTheDocument();
     expect(screen.getByText(/€29\.99 to pay/)).toBeInTheDocument();
     expect(hrefOf('View and pay')).toBe('/dashboard/billing');
   });

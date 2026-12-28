@@ -57,7 +57,7 @@ export function NewTicket() {
         try {
           await api.post(`${ticketPath(ticket.id)}/messages`, { content: '', attachments: await pictures.send(ticket.id) });
         } catch (err) {
-          failed(`${t('Your ticket has been opened, but without the images. Please add them there again.', 'Ihr Ticket ist eröffnet, aber ohne die Bilder. Bitte fügen Sie sie dort noch einmal hinzu.')} ${problem(err, '')}`.trim());
+          failed(`${t('Your ticket has been opened, but without the images. Please add them there again.', 'Ihr Ticket wurde eröffnet, aber ohne die Bilder. Bitte fügen Sie sie dort noch einmal hinzu.')} ${problem(err, '')}`.trim());
         }
       }
       refresh(TICKETS);

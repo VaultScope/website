@@ -140,7 +140,7 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
     if (!to || !typing || busy) return;
     const text = typing.replace(/\r\n?/g, '\n');
     const strange = [...text].find((char) => !keysOf(char, layout));
-    if (strange) return failed(problem(new Told(t(`“${strange}” is not on this keyboard layout, so it can’t be typed here.`, `„${strange}“ gibt es auf diesem Tastaturlayout nicht und lässt sich hier nicht eingeben.`))));
+    if (strange) return failed(problem(new Told(t(`“${strange}” is not on this keyboard layout, so it can’t be typed here.`, `„${strange}“ kommt auf diesem Tastaturlayout nicht vor und lässt sich hier nicht eingeben.`))));
     setBusy(true);
     for (const char of text) {
       if (link.current !== to) break;
@@ -195,7 +195,7 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void type(e);
             }}
             aria-label={t('Text to type into the console', 'Text, der in die Konsole eingegeben wird')}
-            placeholder={t('Command or password. A new line presses Enter.', 'Befehl oder Passwort. Eine neue Zeile drückt Enter.')}
+            placeholder={t('Command or password. A new line presses Enter.', 'Befehl oder Passwort. Ein Zeilenumbruch drückt Enter.')}
           />
           <Btn type="submit" disabled={!typing || busy}>{busy ? t('Typing…', 'Wird eingegeben …') : t('Type', 'Eingeben')}</Btn>
         </form>
@@ -218,7 +218,7 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
       <p className="s-note mt-2">
         {t('New servers use a US keyboard layout. If you changed it there, for example with ', 'Neue Server verwenden ein US-Tastaturlayout. Wenn Sie es dort geändert haben, zum Beispiel mit ')}
         <span className="d-code">loadkeys de</span>
-        {t(', choose DE above. Then every key types what is printed on it.', ', wählen Sie oben DE. Dann tippt jede Taste, was auf ihr steht.')}
+        {t(', choose DE above. Then every key types what is printed on it.', ', wählen Sie oben DE. Dann gibt jede Taste ein, was auf ihr steht.')}
       </p>
     </Panel>
   );

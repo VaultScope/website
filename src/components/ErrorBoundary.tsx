@@ -70,7 +70,7 @@ export class ErrorBoundary extends Component<Props, State> {
             {this.state.error?.message && <p className="s-note mt-3 break-words">{this.state.error.message}</p>}
             <div className="s-btns">
               <Btn onClick={this.handleReload}>{t('Reload the page', 'Seite neu laden')}</Btn>
-              <Btn soft onClick={this.handleGoHome}>{inDashboard() ? t('Go to your services', 'Zu Ihren Diensten') : t('Go to the home page', 'Zur Startseite')}</Btn>
+              <Btn soft onClick={this.handleGoHome}>{inDashboard() ? t('Go to your services', 'Zur Dienste-Übersicht') : t('Go to the home page', 'Zur Startseite')}</Btn>
             </div>
           </div>
         </section>

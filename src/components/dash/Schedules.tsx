@@ -99,7 +99,7 @@ export function Schedules({ id, name, game }: { id: string; name: string; game: 
                       label={<span className="sr-only">{t(`Turn on ${s.name}`, `${s.name} einschalten`)}</span>}
                     />
                     <button type="button" className="s-icon" onClick={() => setAsking({ what: 'run', it: s })} disabled={!!busy || !s.steps.length} aria-label={t(`Run ${s.name} now`, `${s.name} jetzt ausführen`)} title={t('Run now', 'Jetzt ausführen')}><Play aria-hidden="true" /></button>
-                    <button type="button" className="s-icon" onClick={() => setOpen(s)} disabled={!!busy || foreign(s)} aria-label={t(`Edit ${s.name}`, `${s.name} bearbeiten`)} title={foreign(s) ? t('Made in the panel and can only be edited there', 'Im Panel erstellt und nur dort bearbeitbar') : t('Edit', 'Bearbeiten')}><Pencil aria-hidden="true" /></button>
+                    <button type="button" className="s-icon" onClick={() => setOpen(s)} disabled={!!busy || foreign(s)} aria-label={t(`Edit ${s.name}`, `${s.name} bearbeiten`)} title={foreign(s) ? t('Created in the panel and can only be edited there', 'Im Panel erstellt und nur dort bearbeitbar') : t('Edit', 'Bearbeiten')}><Pencil aria-hidden="true" /></button>
                     <button type="button" className="s-icon" onClick={() => setAsking({ what: 'delete', it: s })} disabled={!!busy} aria-label={t(`Delete ${s.name}`, `${s.name} löschen`)} title={t('Delete', 'Löschen')}><Trash2 aria-hidden="true" /></button>
                   </span>
                 ),
@@ -158,7 +158,7 @@ function Editor({ it, backups, busy, onClose, onSave }: { it: Schedule | null; b
       (!name.trim() && t('Enter a name.', 'Bitte geben Sie einen Namen ein.')) ||
       (when.rhythm === 'weekly' && !when.days.length && t('Select at least one day.', 'Bitte wählen Sie mindestens einen Tag.')) ||
       (when.rhythm !== 'own' && !/^\d\d:\d\d$/.test(when.at) && t('Enter a time.', 'Bitte geben Sie eine Uhrzeit ein.')) ||
-      (steps.some((s) => s.action === 'command' && !s.command?.trim()) && t('Enter a command.', 'Bitte geben Sie den Befehl ein.'));
+      (steps.some((s) => s.action === 'command' && !s.command?.trim()) && t('Enter a command.', 'Bitte geben Sie einen Befehl ein.'));
     setWrong(bad || '');
     if (bad) return;
     void onSave(asked({ name: name.trim(), on: it?.on ?? true, only_when_online: online, times: timesOf(when), timezone: zone, steps: steps.map((s, i) => ({ action: s.action, command: s.action === 'command' ? s.command : null, wait_seconds: i ? s.wait_seconds : 0 })) }));
@@ -234,7 +234,7 @@ function Editor({ it, backups, busy, onClose, onSave }: { it: Schedule | null; b
                 </div>
               ))}
             </div>
-            <p className="d-help">{t('For example *, 1,15, 1-5 or */6. Every five minutes at most.', 'Zum Beispiel *, 1,15, 1-5 oder */6. Höchstens alle fünf Minuten.')} {t('Time zone', 'Zeitzone')}: {zone.replace(/_/g, ' ')}</p>
+            <p className="d-help">{t('For example *, 1,15, 1-5 or */6. At most once every five minutes.', 'Zum Beispiel *, 1,15, 1-5 oder */6. Höchstens alle fünf Minuten.')} {t('Time zone', 'Zeitzone')}: {zone.replace(/_/g, ' ')}</p>
           </div>
         )}
         <fieldset className="s-field wide">
@@ -251,7 +251,7 @@ function Editor({ it, backups, busy, onClose, onSave }: { it: Schedule | null; b
                 <select className="vs-input" value={s.action} onChange={(e) => step(i, { action: e.target.value as Action })} aria-label={t(`Step ${i + 1}`, `Schritt ${i + 1}`)}>
                   {actions.map((a) => <option key={a} value={a}>{actionName(a)}</option>)}
                 </select>
-                {s.action === 'command' && <input className="vs-input d-code" value={s.command ?? ''} maxLength={500} spellCheck={false} autoComplete="off" onChange={(e) => step(i, { command: e.target.value })} aria-label={t(`Command of step ${i + 1}`, `Befehl von Schritt ${i + 1}`)} placeholder="say Hello" />}
+                {s.action === 'command' && <input className="vs-input d-code" value={s.command ?? ''} maxLength={500} spellCheck={false} autoComplete="off" onChange={(e) => step(i, { command: e.target.value })} aria-label={t(`Command for step ${i + 1}`, `Befehl für Schritt ${i + 1}`)} placeholder="say Hello" />}
                 </span>
                 {steps.length > 1 && <button type="button" className="s-icon" onClick={() => setSteps((all) => all.filter((_, at) => at !== i))} aria-label={t(`Remove step ${i + 1}`, `Schritt ${i + 1} entfernen`)} title={t('Remove', 'Entfernen')}><Trash2 aria-hidden="true" /></button>}
               </li>
@@ -259,7 +259,7 @@ function Editor({ it, backups, busy, onClose, onSave }: { it: Schedule | null; b
           </ol>
           {steps.length < MOST_STEPS && <Btn small soft onClick={() => setSteps((all) => [...all, { action: 'restart', wait_seconds: 300 }])}><Plus aria-hidden="true" />{t('Add step', 'Schritt hinzufügen')}</Btn>}
         </fieldset>
-        <div className="wide"><Switch checked={online} onChange={setOnline} label={t('Skip while stopped', 'Auslassen, wenn gestoppt')} text={t('Otherwise the schedule runs even when the service is stopped.', 'Sonst läuft der Zeitplan auch, wenn der Dienst gestoppt ist.')} /></div>
+        <div className="wide"><Switch checked={online} onChange={setOnline} label={t('Skip while stopped', 'Überspringen, wenn gestoppt')} text={t('Otherwise the schedule runs even when the service is stopped.', 'Sonst läuft der Zeitplan auch, wenn der Dienst gestoppt ist.')} /></div>
         {wrong && <p role="alert" className="s-wrong wide">{wrong}</p>}
       </form>
     </Modal>

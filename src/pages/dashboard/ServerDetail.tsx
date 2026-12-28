@@ -253,7 +253,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
       )}
       {asking === 'restart' && (
         <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void run('restart')} title={t(`Restart ${name}?`, `${name} neu starten?`)} confirmLabel={t('Restart', 'Neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy}>
-          {t('This presses the server’s reset button, so its system is not shut down first. If you can still sign in, restart it from there instead.', 'Das drückt die Reset-Taste des Servers, das System wird also vorher nicht heruntergefahren. Wenn Sie sich noch anmelden können, starten Sie ihn besser von dort neu.')}
+          {t('This presses the server’s reset button, so its system is not shut down first. If you can still sign in, restart it from there instead.', 'Das wirkt wie ein Druck auf die Reset-Taste, das System wird also vorher nicht heruntergefahren. Wenn Sie sich noch anmelden können, starten Sie ihn besser von dort neu.')}
         </ConfirmModal>
       )}
       {asking === 'kill' && (
@@ -397,7 +397,7 @@ function Connect({ service: s, server, vps }: { service: Service; server?: Serve
           }}
         />}
       </Defs>
-      {!vps && !gone && <p className="s-note mt-2">{t('It was set during installation. If you change it on the server, we don’t learn the new one.', 'Es wurde bei der Installation gesetzt. Ändern Sie es auf dem Server, erfahren wir das neue nicht.')}</p>}
+      {!vps && !gone && <p className="s-note mt-2">{t('It was set during installation. If you change it on the server, we won’t know the new one.', 'Es wurde bei der Installation gesetzt. Ändern Sie es auf dem Server, erfahren wir das neue nicht.')}</p>}
       <ConfirmModal
         open={asking}
         danger

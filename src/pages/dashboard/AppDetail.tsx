@@ -225,7 +225,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
                 !!base && { label: t('Open in OCD panel', 'Im OCD-Panel öffnen'), icon: SquareTerminal, href: ocdPanelLoginUrl(info?.pelican_url || info?.panel_url) },
                 !game && { label: t('Export as Docker Compose', 'Als Docker Compose exportieren'), icon: Download, onClick: () => void take() },
                 powered && on && 'line',
-                powered && on && { label: t('Force stop', 'Stoppen erzwingen'), icon: OctagonX, danger: true, onClick: () => setAsking('kill') },
+                powered && on && { label: t('Force stop', 'Sofort beenden'), icon: OctagonX, danger: true, onClick: () => setAsking('kill') },
               ]}
             />
           </>
@@ -237,7 +237,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
       {waitsForDetails(s) ? (
         <MissingDetails service={s} />
       ) : isNew(s) ? (
-        <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a few minutes. It will appear here as soon as it’s ready.', 'Das dauert meist nur wenige Minuten. Sobald alles bereit ist, erscheint es hier von selbst.')}>
+        <Panel title={t('Being set up', 'Wird eingerichtet')} text={t('This usually takes a few minutes. It will appear here as soon as it’s ready.', 'Das dauert meist nur wenige Minuten. Diese Seite aktualisiert sich von selbst, sobald alles bereit ist.')}>
           {s.order_state_note && <p className="mb-2">{s.order_state_note}</p>}
           <Defs>
             <Def label={game ? t('Game', 'Spiel') : 'App'}>{app ?? name}</Def>
@@ -316,7 +316,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
       {asking === 'reinstall' && (
         <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void reinstall()} retype={name} title={t(`Reinstall ${name}?`, `${name} neu installieren?`)} confirmLabel={t('Reinstall', 'Neu installieren')} busyLabel={t('Starting…', 'Wird gestartet …')} busy={busy}>
           {t('The installation will run again. Files belonging to the installation may be overwritten, so create a backup first.', 'Die Installation läuft noch einmal durch. Dateien, die zur Installation gehören, können dabei überschrieben werden. Erstellen Sie vorher ein Backup.')}
-          {on && ` ${t('It will be unreachable in the meantime and will start again automatically.', 'Solange ist der Dienst nicht erreichbar, danach startet er von selbst.')}`}
+          {on && ` ${t('It will be unreachable in the meantime and will start again automatically.', 'Währenddessen ist der Dienst nicht erreichbar, danach startet er von selbst.')}`}
         </ConfirmModal>
       )}
       {bundle && (
@@ -408,7 +408,7 @@ function Details({ service: s, name, game, address, web, database, plan, uptime,
         {database && <Access service={s} />}
         <Def label={t('Plan', 'Tarif')}>{plan}</Def>
         <VersionDef id={s.id} name={name} running={running} onUpdated={() => void load(`/storefront/ocd/instances/${s.id}/pelican`).catch(() => {})} />
-        {!!uptime && <Def label={t('Uptime', 'Laufzeit')}>{span(uptime)}</Def>}
+        {!!uptime && <Def label={t('Uptime', 'Betriebszeit')}>{span(uptime)}</Def>}
         {group && <Def label={t('Group', 'Gruppe')}>{group}</Def>}
         <IdDef id={s.id} />
         {!game && template?.spdx_license && (

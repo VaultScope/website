@@ -33,7 +33,7 @@ it('makes a schedule: warn, wait, restart, on two days', async () => {
   fireEvent.click(form.getByRole('checkbox', { name: 'Sun' }));
   fireEvent.change(form.getByLabelText('Time'), { target: { value: '05:30' } });
   fireEvent.change(form.getByLabelText('Step 1'), { target: { value: 'command' } });
-  fireEvent.change(form.getByLabelText('Command of step 1'), { target: { value: 'say Restart soon' } });
+  fireEvent.change(form.getByLabelText('Command for step 1'), { target: { value: 'say Restart soon' } });
   fireEvent.click(form.getByRole('button', { name: 'Add step' }));
   fireEvent.click(form.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(api.post).toHaveBeenCalledWith(`/storefront/ocd/instances/s${count}/schedules`, {

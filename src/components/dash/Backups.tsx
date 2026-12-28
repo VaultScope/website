@@ -203,7 +203,7 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
           busyLabel={t('Deleting…', 'Wird gelöscht …')}
           busy={busy === 'delete'}
         >
-          {t(`The backup from ${time(asking.backup.created_at)} can’t be recovered. ${name} itself will not change.`, `Das Backup vom ${time(asking.backup.created_at)} lässt sich nicht wiederherstellen. An ${name} selbst ändert sich nichts.`)}
+          {t(`The backup from ${time(asking.backup.created_at)} can’t be recovered. ${name} itself will not change.`, `Das Backup vom ${time(asking.backup.created_at)} ist danach endgültig weg. An ${name} selbst ändert sich nichts.`)}
         </ConfirmModal>
       )}
       {asking?.what === 'restore' && (

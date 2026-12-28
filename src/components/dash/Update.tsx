@@ -119,7 +119,7 @@ function Update({ id, name, version, running, onClose, onDone }: { id: string; n
         <div>
           <h3 className="s-h3">{t('Potential risks', 'Mögliche Risiken')}</h3>
           <ul className="d-points">
-            <li>{t('The update may cause unexpected application behavior.', 'Die App kann sich nach der Aktualisierung unerwartet verhalten.')}</li>
+            <li>{t('The update may cause unexpected application behaviour.', 'Die App kann sich nach der Aktualisierung unerwartet verhalten.')}</li>
             <li>{t('Existing data may become corrupted, inaccessible, or lost.', 'Vorhandene Daten können beschädigt werden, nicht mehr zugänglich sein oder verloren gehen.')}</li>
             <li>{t('Database schemas or persistent storage formats may change.', 'Datenbankschemata oder Speicherformate können sich ändern.')}</li>
             <li>{t('The container may fail to start after the update.', 'Der Container startet nach der Aktualisierung möglicherweise nicht mehr.')}</li>

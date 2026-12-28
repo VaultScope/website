@@ -164,7 +164,7 @@ export function Billing() {
       })}
 
       <div className="d-two">
-        <Panel title={t('Invoices', 'Rechnungen')} text={t('You can pay each invoice here by card, Apple Pay, Google Pay, PayPal, Klarna or SEPA.', 'Jede Rechnung bezahlen Sie hier: mit Karte, Apple Pay, Google Pay, PayPal, Klarna oder SEPA.')}>
+        <Panel title={t('Invoices', 'Rechnungen')} text={t('You can pay each invoice here by card, Apple Pay, Google Pay, PayPal, Klarna or SEPA.', 'Hier bezahlen Sie jede Rechnung mit Karte, Apple Pay, Google Pay, PayPal, Klarna oder SEPA.')}>
           {loading ? (
             <Wait rows={4} height={54} what={t('Loading your invoices', 'Ihre Rechnungen werden geladen')} />
           ) : error && !data ? (

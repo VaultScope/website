@@ -365,7 +365,7 @@ export function Choice({ label, value, onChange, items, name }: { label: string;
 }
 
 /** Any number of short choices. */
-export function Many({ label, value, onChange, items }: { label: string; value: string[]; onChange: (value: string[]) => void; items: readonly (readonly [string, ReactNode])[] }) {
+export function Many({ label, value, onChange, items }: { label: ReactNode; value: string[]; onChange: (value: string[]) => void; items: readonly (readonly [string, ReactNode])[] }) {
   return (
     <fieldset className="s-field">
       <legend>{label}</legend>

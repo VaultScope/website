@@ -48,7 +48,7 @@ export function lifeOf(s: Service, name: string): Band[] {
     );
   }
   if (s.cancel_at_period_end && !isOver(s)) {
-    bands.push({ id: 'ends', soon: true, title: s.next_due ? t(`Ends on ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : t('Ends with the current period', 'Endet mit dem laufenden Zeitraum'), text: t(`After that, everything on it is deleted. You can undo this until then.`, `Danach wird alles darauf gelöscht. Bis dahin können Sie das zurücknehmen.`), act: <Keep id={s.id} name={name} /> });
+    bands.push({ id: 'ends', soon: true, title: s.next_due ? t(`Ends on ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : t('Ends with the current period', 'Endet zum Laufzeitende'), text: t(`After that, everything on it is deleted. You can undo this until then.`, `Danach wird alles darauf gelöscht. Bis dahin können Sie das zurücknehmen.`), act: <Keep id={s.id} name={name} /> });
   }
   return bands;
 }

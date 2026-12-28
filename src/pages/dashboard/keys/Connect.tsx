@@ -81,7 +81,7 @@ export function Connect({ open, onClose }: { open: boolean; onClose: () => void 
           </li>
         ))}
       </ol>
-      {app !== 'vi' && <p className="s-note mt-4">{t('More apps, and everything they can do, are in the ', 'Weitere Apps, und was damit alles geht, finden Sie in der ')}<To href={`${DOCS_URL}/mcp/setup`} className="s-link">{t('documentation', 'Dokumentation')}</To>{t('.', ' (auf Englisch).')}</p>}
+      {app !== 'vi' && <p className="s-note mt-4">{t('More apps, and everything they can do, are in the ', 'Weitere Apps und alles, was damit möglich ist, finden Sie in der ')}<To href={`${DOCS_URL}/mcp/setup`} className="s-link">{t('documentation', 'Dokumentation')}</To>{t('.', ' (auf Englisch).')}</p>}
     </Modal>
   );
 }

@@ -20,6 +20,7 @@ import { Btn, Field } from '../site';
 import { useToast } from '../Toast';
 import { Choice, cx, Fold, Page, Panel, Pick, Wait } from './index';
 import { Consents, freeConsents, orderConsents } from './legal';
+import { PickScript } from './Keys';
 import { costsOf, extraPrice, fromForm, labelOf, problemsOf, Settings, startValues, toSend, type SettingField, type Values } from './Settings';
 import type { Product } from './Start';
 
@@ -95,6 +96,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
   const [group, setGroup] = useState('');
+  const [script, setScript] = useState('');
   const [eula, setEula] = useState(false);
   const [typed, setTyped] = useState<Values>({});
   const [wrong, setWrong] = useState<Record<string, string>>({});
@@ -111,6 +113,8 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const nameField = type === 'game' ? appFields.find((f) => /^SERVER_(NAME|HOSTNAME)$/.test(f.key)) : undefined;
   const planForm = fromForm(asked?.fields);
   const planFields = planForm.filter((f) => !f.after);
+  // A server can always be opened with a key, whether or not its form in CAMOS asks for one.
+  if (type === 'vps' && formKnown && !planForm.some((f) => f.type === 'ssh_key_selector')) planFields.push(sshField());
   const later = planForm.filter((f) => f.after);
   const images = type === 'vps' && !planFields.some((f) => /^(os_)?image$/.test(f.key)) ? (options?.osImages ?? []) : [];
   const fields = [...appFields.filter((f) => f !== nameField), ...planFields];
@@ -194,6 +198,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
             billing_cycle: configurable ? server.cycle : plan.billing_cycle || 'monthly',
             hostname: type === 'storage' ? undefined : app ? addressStart || undefined : host || undefined,
             order_notes: notes.trim() || undefined,
+            script_id: script || undefined,
             attribution: getAttribution(),
           },
           service: KIND_OF[type],
@@ -269,7 +274,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
               {cost}
               <p className="d-sum"><span>{t('Today', 'Heute')}</span><b>{euro(payment.total)}</b></p>
               <p className="s-note">{afterwards} {taxNote}</p>
-              {type === 'ds' && <p className="s-note mt-2">{t('Dedicated server provisioning usually takes up to 7 business days after payment succeeds. You will receive an order confirmation and access details by email.', 'Die Einrichtung eines dedizierten Servers dauert nach Zahlungseingang in der Regel bis zu 7 Werktage. Bestellbestätigung und Zugangsdaten erhalten Sie per E-Mail.')}</p>}
+              {type === 'ds' && <p className="s-note mt-2">{t('Dedicated server provisioning usually takes up to 7 business days after payment. You will receive an order confirmation and access details by email.', 'Die Einrichtung eines dedizierten Servers dauert nach Zahlungseingang in der Regel bis zu 7 Werktage. Bestellbestätigung und Zugangsdaten erhalten Sie per E-Mail.')}</p>}
             </Panel>
           </aside>
         </div>
@@ -340,6 +345,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
                     <p className="d-help">{t('Apps in a group are started, stopped and exported together.', 'Apps einer Gruppe starten, stoppen und exportieren Sie gemeinsam.')}</p>
                   </div>
                 )) ||
+                (type === 'vps' && <PickScript value={script} onChange={setScript} />) ||
                 (configurable && (
                   <Field label={<>{t('Setup notes', 'Hinweise für die Einrichtung')} <small>(optional)</small></>} className="wide">
                     <textarea className="vs-input w-full" rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('How to partition the drives, for example', 'Zum Beispiel, wie die Laufwerke aufgeteilt werden sollen')} />
@@ -389,6 +395,13 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
     return <CouponField productId={plan.id} billingCycle={configurable ? server.cycle : plan.billing_cycle} configOptions={configurable ? server.chosen : undefined} config={plan.service_form_id ? toSend(planFields, values) : undefined} applied={coupon} onChange={setCoupon} />;
   }
 }
+
+const sshField = (): SettingField => ({
+  key: 'ssh_keys',
+  label: t('SSH keys', 'SSH-Schlüssel'),
+  type: 'ssh_key_selector',
+  help: t('If you select a key, no root password is created.', 'Wenn Sie einen Schlüssel wählen, wird kein Root-Passwort erstellt.'),
+});
 
 const canCost = (f: SettingField) => [f, ...(f.choices ?? [])].some((one) => Number(one.recurring) > 0 || Number(one.once) > 0);
 

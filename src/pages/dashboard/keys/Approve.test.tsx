@@ -79,7 +79,7 @@ describe('an app that asks for access', () => {
     open(MCP_LINK, MCP_ASKED, CLAUDE);
     expect(await screen.findByText(/calls itself “Claude Code”. The name isn’t verified/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'Control services' }));
-    fireEvent.change(screen.getByLabelText('Expiration'), { target: { value: '30' } });
+    fireEvent.change(screen.getByLabelText('Expiry'), { target: { value: '30' } });
     fireEvent.click(await button('Allow'));
     await waitFor(() => expect(assign).toHaveBeenCalledWith(back));
     // `prompt` was no part of what the API knows, so it isn't passed on.

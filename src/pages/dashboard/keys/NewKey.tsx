@@ -88,7 +88,7 @@ export function NewKey({ query }: { query: URLSearchParams }) {
                 {([['both', t('Both', 'Beides')], ['api', t('REST API', 'REST-API')], ['mcp', 'MCP']] as const).map(([to, name]) => <button key={to} type="button" aria-pressed={to === where} onClick={() => setWhere(to)}>{name}</button>)}
               </div>
             </div>
-            {isRisky(may) && <p className="d-help wide">{t('With these permissions, the key can delete something or cost money. Set an end date, and never put it in a repository.', 'Mit diesen Berechtigungen kann der Schlüssel etwas löschen oder Kosten auslösen. Legen Sie ein Ablaufdatum fest, und speichern Sie ihn nie in einem Repository.')}</p>}
+            {isRisky(may) && <p className="d-help wide">{t('With these permissions, the key can delete something or cost money. Set an expiry date, and never put it in a repository.', 'Mit diesen Berechtigungen kann der Schlüssel etwas löschen oder Kosten auslösen. Legen Sie ein Ablaufdatum fest, und speichern Sie ihn nie in einem Repository.')}</p>}
             {wrong.all && <p role="alert" className="s-wrong wide">{wrong.all}</p>}
             <div className="s-btns wide"><Btn type="submit" disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('Create key', 'Schlüssel erstellen')}</Btn></div>
           </div>
@@ -112,7 +112,7 @@ function Shown({ made, mcp, onClose }: { made: Made; mcp: boolean; onClose: () =
       description={t('Copy it now. It is only shown this once.', 'Kopieren Sie ihn jetzt. Er wird nur dieses eine Mal angezeigt.')}
       footer={
         <>
-          <Btn soft onClick={onClose}>{t('I saved it', 'Ich habe ihn gespeichert')}</Btn>
+          <Btn soft onClick={onClose}>{t('I’ve saved it', 'Ich habe ihn gespeichert')}</Btn>
           <Btn onClick={copy}>{done ? t('Copied', 'Kopiert') : t('Copy key', 'Schlüssel kopieren')}</Btn>
         </>
       }

@@ -63,7 +63,7 @@ describe('API keys', () => {
     // Neither Escape nor a click beside it takes the key away.
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.getByText(token)).toBeInTheDocument();
-    fireEvent.click(button('I saved it'));
+    fireEvent.click(button('I’ve saved it'));
     expect(screen.queryByText(token)).toBeNull();
     expect(where()).toBe('/dashboard/api');
   });
@@ -76,7 +76,7 @@ describe('API keys', () => {
     fireEvent.click(button('Individual permissions'));
     fireEvent.click(screen.getByRole('switch', { name: /^View invoices/ }));
     fireEvent.click(button('MCP'));
-    fireEvent.change(screen.getByLabelText('Expiration'), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText('Expiry'), { target: { value: '0' } });
     fireEvent.click(button('Create key'));
     await waitFor(() => expect(post).toHaveBeenCalledWith(KEYS, { name: 'Ordering', scopes: ['services:read', 'ocd:read', 'orders:ocd', 'billing:read'], channels: ['mcp'] }));
   });
