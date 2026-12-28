@@ -127,9 +127,10 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
     if (!doing) return tellRunning(s.id, live.state !== 'offline');
     if (live.measured_at === doing.measured) return;
     const off = doing.action === 'stop' || doing.action === 'kill';
-    // After a restart it runs again once its running time is shorter than before.
+    // After a restart it runs again once it was seen on the way, or once its running time is shorter than before.
     const done = off ? live.state === 'offline' : live.state === 'running' && (doing.action === 'start' || (live.uptime_seconds ?? 0) < doing.uptime);
     if (done) setDoing(null);
+    else if (doing.action === 'restart' && live.state !== 'running' && doing.uptime !== Infinity) setDoing({ ...doing, uptime: Infinity });
   }, [live, doing, s.id]);
 
   const [asking, setAsking] = useState<'stop' | 'kill' | 'reinstall' | null>(null);
@@ -179,7 +180,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
         ? { tone: 'busy', text: t('Backup is being restored', 'Backup wird eingespielt') }
         : setup && /failed/.test(setup)
           ? serviceState({ status: 'install_failed' })
-          : doing
+          : doing && !(live && live.measured_at !== doing.measured && (live.state === 'starting' || live.state === 'stopping'))
             ? serviceState({ status: DOING[doing.action] })
             : live
               ? serviceState({ status: live.state })

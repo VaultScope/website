@@ -17,6 +17,7 @@ import { getStoredClaims, logout, type AuthClaims } from '../../lib/auth';
 import { forget, prefetch, useData } from '../../lib/live';
 import { NOTICES, type Notice } from '../../lib/notices';
 import { KINDS, orderType } from '../../lib/order';
+import { useServiceEvents } from '../../lib/power';
 import { PROFILE } from '../../lib/profile';
 import { getStoredUsername } from '../../lib/quickNav';
 import { isOver, kindOf, type Service } from '../../lib/services';
@@ -65,6 +66,7 @@ export function DashboardLayout() {
   const claims = support.opening ? null : (getStoredClaims() as (AuthClaims & { name?: string }) | null);
   const signedIn = !!claims;
   const { data: all } = useData<Service[]>(signedIn ? '/storefront/services' : null);
+  useServiceEvents(signedIn);
   const { data: bill } = useData<Bill>(signedIn ? '/storefront/billing' : null);
   const { data: tickets } = useData<{ status: string }[]>(signedIn ? '/storefront/tickets' : null);
   const { data: notices } = useData<Notice[]>(signedIn ? NOTICES : null);

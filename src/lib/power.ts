@@ -1,7 +1,8 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { api } from './api';
-import { changed, useData } from './live';
+import { changed, refresh, useData } from './live';
 import type { Glance } from './services';
+import { useStream } from './stream';
 
 /** Starting and stopping services, and whether they run. */
 
@@ -34,5 +35,36 @@ export function useGlances(any: boolean): Map<string, Glance> {
       const mine = here[g.service_id];
       return [g.service_id, mine && mine.at > (g.measured_at ? Date.parse(g.measured_at) : 0) ? { ...g, running: mine.running } : g];
     }),
+  );
+}
+
+/** What the API reports when something about a service changed, or, with `state`, how its container does now. */
+interface ServiceEvent {
+  service: string;
+  state?: 'starting' | 'running' | 'stopping' | 'offline';
+}
+
+/** Keeps everything about services current, whoever changed it: the customer elsewhere, a job, billing or our team. */
+export function useServiceEvents(on: boolean) {
+  const waiting = useRef(new Set<string>());
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useStream<ServiceEvent>(
+    on ? '/storefront/services/events' : null,
+    ({ service, state }) => {
+      if (state) {
+        tellRunning(service, state === 'running' || state === 'starting');
+        return changed(`/storefront/ocd/instances/${service}/stats`);
+      }
+      // One order or job changes a service several times in a moment.
+      waiting.current.add(service);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => {
+        refresh('/storefront/services');
+        waiting.current.forEach((id) => ['/storefront/services', '/storefront/ocd/instances'].forEach((path) => changed(`${path}/${id}`)));
+        waiting.current.clear();
+      }, 300);
+    },
+    () => changed('/storefront/services'),
   );
 }

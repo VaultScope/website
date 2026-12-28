@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
 import { t } from '../i18n/pair';
 import { api, API_BASE } from './api';
 import type { Service, Tone } from './services';
+import { useStream } from './stream';
 
 export interface Ticket {
   id: string;
@@ -92,48 +92,5 @@ export function upload(ticket: string, file: File): Promise<Picture> {
  * connection was gone for a while and something may have been missed.
  */
 export function useNewMessages(ticket: string | null, onMessage: (message: Message) => void, onReturn: () => void) {
-  const tell = useRef({ onMessage, onReturn });
-  useEffect(() => {
-    tell.current = { onMessage, onReturn };
-  });
-  useEffect(() => {
-    if (!ticket || typeof EventSource === 'undefined') return;
-    let over = false;
-    let tries = 0;
-    let timer = 0;
-    let source: EventSource | undefined;
-    const later = () => {
-      source?.close();
-      if (!over) timer = window.setTimeout(listen, Math.min(60_000, 2_000 * 2 ** tries++));
-    };
-    // The pass for a connection works once and for half a minute, so each one needs its own.
-    const listen = async () => {
-      try {
-        const pass = await api.post<{ ticket: string }>('/auth/sse-ticket', {});
-        if (over) return;
-        source = new EventSource(`${API_BASE}${ticketPath(ticket)}/events?ticket=${encodeURIComponent(pass.ticket)}`);
-        source.onopen = () => {
-          if (tries) tell.current.onReturn();
-          tries = 0;
-        };
-        source.onmessage = (event) => {
-          try {
-            const message = JSON.parse(event.data) as Message;
-            if (message?.id) tell.current.onMessage(message);
-          } catch {
-            // Not a message.
-          }
-        };
-        source.onerror = later;
-      } catch {
-        later();
-      }
-    };
-    void listen();
-    return () => {
-      over = true;
-      window.clearTimeout(timer);
-      source?.close();
-    };
-  }, [ticket]);
+  useStream<Message>(ticket && `${ticketPath(ticket)}/events`, (message) => message.id && onMessage(message), onReturn);
 }
