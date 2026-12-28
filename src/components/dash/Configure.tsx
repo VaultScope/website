@@ -12,6 +12,7 @@ import { Btn } from '../site';
 import { useToast } from '../Toast';
 import { ImportEnv, saveEnv } from './Env';
 import { Def, Defs, Panel, SecretDef, Wait } from './index';
+import { Guests } from './Guests';
 import { Plan } from './Plan';
 import { problemsOf, Settings, startValues, toSend, type SettingField, type Values } from './Settings';
 
@@ -61,7 +62,9 @@ export function Configure(props: Props) {
     <div className="d-two">
       <div className="d-panels">
         <Form {...props} />
+        <Start id={props.service.id} running={props.running} />
         {!game && <Databases id={props.service.id} limit={info?.live_server?.feature_limits?.databases ?? 2} />}
+        <Guests id={props.service.id} name={props.name} game={game} />
       </div>
       <div className="d-panels">
         <Plan {...props} />
@@ -186,6 +189,59 @@ function Fields({ service, fields, info, running, onRestart }: { service: Servic
           )}
         </div>
       </form>
+    </Panel>
+  );
+}
+
+/* ── How it starts ─────────────────────────────────────────────────────────── */
+
+interface Startup {
+  command?: string | null;
+  image?: string | null;
+  /** What it can be switched to, newest first. */
+  choices: { name: string; image: string }[];
+}
+
+/** The version of Java or Node.js, for example, and the command. Shown only where there is something to see. */
+function Start({ id, running }: { id: string; running: boolean }) {
+  const { success, error: failed } = useToast();
+  const path = `/storefront/ocd/instances/${id}/startup`;
+  const { data } = useData<Startup>(path);
+  const [asking, setAsking] = useState<Startup['choices'][number] | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!data || (!data.command && !data.choices?.length)) return null;
+
+  const change = async (to: Startup['choices'][number]) => {
+    setBusy(true);
+    try {
+      const { restarting } = await api.put<{ restarting?: boolean }>(path, { image: to.image });
+      put<Startup>(path, (s) => ({ ...s, image: to.image }));
+      changed(`/storefront/ocd/instances/${id}/`);
+      success(restarting ? t(`Restarting with ${to.name}.`, `Startet mit ${to.name} neu.`) : t(`${to.name} is used from the next start.`, `${to.name} gilt ab dem nächsten Start.`));
+    } catch (e) {
+      failed(problem(e, t('The version could not be changed.', 'Die Version konnte nicht geändert werden.')));
+    } finally {
+      setBusy(false);
+      setAsking(null);
+    }
+  };
+  return (
+    <Panel title="Start">
+      <Defs>
+        {data.choices.length > 0 && (
+          <Def label="Version">
+            <select className="vs-input" value={data.image ?? ''} onChange={(e) => setAsking(data.choices.find((c) => c.image === e.target.value) ?? null)} disabled={busy} aria-label="Version">
+              {data.choices.map((c) => <option key={c.image} value={c.image}>{c.name}</option>)}
+            </select>
+          </Def>
+        )}
+        {data.command && <Def label={t('Command', 'Befehl')}><span className="d-code break-all">{data.command}</span></Def>}
+      </Defs>
+      {asking && (
+        <ConfirmModal open onClose={() => setAsking(null)} onConfirm={() => void change(asking)} title={t(`Switch to ${asking.name}?`, `Zu ${asking.name} wechseln?`)} confirmLabel={running ? t('Switch and restart', 'Wechseln und neu starten') : t('Switch', 'Wechseln')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy}>
+          {t('Not everything runs with every version. If it doesn’t start afterwards, switch back here.', 'Nicht alles läuft mit jeder Version. Falls es danach nicht startet, wechseln Sie hier zurück.')}
+        </ConfirmModal>
+      )}
     </Panel>
   );
 }

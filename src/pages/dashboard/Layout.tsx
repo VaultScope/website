@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Bell, BookOpen, Globe, History, KeyRound, Languages, Layers, LifeBuoy, LogOut, Moon, PanelLeftClose, PanelLeftOpen, ReceiptText, Sun, UserRound, type LucideIcon } from 'lucide-react';
+import { Bell, BookOpen, Globe, History, KeyRound, Languages, Layers, LifeBuoy, LogOut, Moon, PanelLeftClose, PanelLeftOpen, ReceiptText, Search, ShieldCheck, Sun, UserRound, type LucideIcon } from 'lucide-react';
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import '../../dash.css';
 import { Menu, useDrop, Wait } from '../../components/dash';
@@ -45,9 +45,11 @@ const SECTIONS: Section[] = [
   { id: 'notices', get name() { return t('Notifications', 'Mitteilungen'); }, icon: Bell, path: '/dashboard/notifications', pages: /^\/dashboard\/notifications(\/|$)/, load: () => import('./Notifications'), data: [NOTICES] },
   { id: 'account', get name() { return t('Account', 'Konto'); }, icon: UserRound, path: '/dashboard/profile', pages: /^\/dashboard\/(profile|discord)(\/|$)/, load: () => import('./account/Account'), data: [PROFILE] },
 ];
+const keys = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : t('Ctrl K', 'Strg K'));
 /** Whether the navigation is narrow. The old dashboard kept it under the same name. */
 const SLIM = 'vs_dashboard_sidebar_collapsed';
 
+const Quick = lazy(() => import('../../components/dash/Quick'));
 const Approve = lazy(() => import('./keys/Approve').then((m) => ({ default: m.Approve })));
 
 export function DashboardLayout() {
@@ -59,6 +61,7 @@ export function DashboardLayout() {
   const support = useSupportSession();
   const rail = useRef<HTMLElement>(null);
   const [slim, setSlim] = useState(() => localStorage.getItem(SLIM) === 'true');
+  const [quick, setQuick] = useState(false);
   const claims = support.opening ? null : (getStoredClaims() as (AuthClaims & { name?: string }) | null);
   const signedIn = !!claims;
   const { data: all } = useData<Service[]>(signedIn ? '/storefront/services' : null);
@@ -74,6 +77,19 @@ export function DashboardLayout() {
   const kind = KINDS.find((k) => k.id === ordered || page === k.path || page.startsWith(`${k.path}/`));
   const here = kind?.path ?? section?.path ?? '';
   useDrop(rail, `${here} ${signedIn} ${locale}`);
+
+  // Ctrl or Cmd and K. The console of a server and the editor get every key themselves.
+  useEffect(() => {
+    if (!signedIn) return;
+    const press = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return;
+      if ((e.target as Element | null)?.closest?.('.d-screen, .d-editor') || document.querySelector('.d-dialog:not(.d-quick)')) return;
+      e.preventDefault();
+      setQuick((on) => !on);
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, [signedIn]);
 
   // A new page starts at the top. Going back keeps the place, as the browser does it.
   useEffect(() => {
@@ -147,6 +163,11 @@ export function DashboardLayout() {
           <To href="/dashboard" className="d-logo" aria-label={t('Services', 'Dienste')}><Logo imgClassName="h-[34px]" /></To>
           <button type="button" className="s-icon" onClick={resize} aria-label={resizeName} aria-expanded={!slim} title={resizeName}><Panel aria-hidden="true" /></button>
         </div>
+        <button type="button" className="d-find" onClick={() => setQuick(true)} onPointerEnter={() => void import('../../components/dash/Quick')} aria-label={t('Quick search', 'Schnellsuche')} aria-keyshortcuts="Control+K Meta+K" title={slim ? `${t('Quick search', 'Schnellsuche')} (${keys()})` : undefined}>
+          <Search aria-hidden="true" />
+          <span>{t('Search', 'Suchen')}</span>
+          <small aria-hidden="true">{keys()}</small>
+        </button>
         <nav ref={rail} aria-label="Dashboard" className="d-nav" data-still="">
           <i className="s-on" aria-hidden="true" />
           {SECTIONS.flatMap((s) => [
@@ -193,6 +214,19 @@ export function DashboardLayout() {
           </button>
         </div>
       </aside>
+      {quick && (
+        <Suspense>
+          <Quick
+            onClose={() => setQuick(false)}
+            pages={[
+              ...SECTIONS.map((s) => ({ name: s.name, path: s.path, icon: s.icon })),
+              ...KINDS.map((k) => ({ name: k.name, path: k.path, icon: Layers })),
+              { name: t('Password and two-factor authentication', 'Passwort und Zwei-Faktor-Anmeldung'), path: '/dashboard/profile/security', icon: ShieldCheck },
+              { name: t('Signed-in devices', 'Angemeldete Geräte'), path: '/dashboard/profile/sessions', icon: ShieldCheck },
+            ]}
+          />
+        </Suspense>
+      )}
       <div id="page" className="d-main" tabIndex={-1}>
         {staff && (
           <div className="d-note" role="status">

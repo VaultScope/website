@@ -4,6 +4,7 @@ import { waitsForDetails } from '../../components/dash/Details';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { CopyIcon, Kind, Menu, None, Page, Panel, Spark, Status, Table, Tabs, Wait } from '../../components/dash';
 import { AccountSteps } from '../../components/dash/FirstSteps';
+import { Invitations, Shared } from '../../components/dash/Shared';
 import { StartChoices } from '../../components/dash/Start';
 import { LoadError } from '../../components/LoadError';
 import { ConfirmModal } from '../../components/Modal';
@@ -13,12 +14,13 @@ import { useLanguage } from '../../i18n';
 import { t } from '../../i18n/pair';
 import { bytes, count, day, daysUntil, euro, euroOf, percent } from '../../lib/format';
 import { joinAddress } from '../../lib/gameServers';
+import { GROUPS, powerGroup, type Group, type GroupPower } from '../../lib/groups';
 import { useData } from '../../lib/live';
 import { KINDS, orderAddress } from '../../lib/order';
 import { power, useGlances, type Power } from '../../lib/power';
 import { problem } from '../../lib/problem';
 import { managePath, SERVICE_KIND_LABEL, type ServiceKind } from '../../lib/serviceKind';
-import { isNew, isOver, kindOf, parts, serviceState, type Glance, type Service, type Tone } from '../../lib/services';
+import { isNew, isOver, kindOf, parts, period, serviceState, type Glance, type Service, type Tone } from '../../lib/services';
 import { grossOf, parseTaxPolicy } from '../../lib/taxPolicy';
 import { ticketState } from '../../lib/tickets';
 
@@ -40,11 +42,6 @@ interface Ticket {
   status: string;
   updated_at?: string;
 }
-interface Group {
-  id: string;
-  name: string;
-}
-
 /** Everything the customer has. `type` narrows it down to one kind; each has its own address. */
 export function Services({ type }: { type?: ServiceKind }) {
   const [query] = useSearchParams();
@@ -111,10 +108,14 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
   const { localePath } = useLanguage();
 
   const now = KINDS.find((k) => k.kind === type);
+  const [query, setQuery] = useSearchParams();
+  const { data: made } = useData<Group[]>(type === 'ocd' && mine.some((s) => s.ocd_group_id) ? GROUPS : null);
+  const groups = (Array.isArray(made) ? made : []).filter((g) => mine.some((s) => s.ocd_group_id === g.id));
+  const group = groups.find((g) => g.id === query.get('group'));
   const order = [...KINDS.map((k) => k.kind), 'unknown'];
   const all = mine
     .map((s) => line(s, glances.get(s.id)))
-    .filter((l) => !now || l.kind === now.kind)
+    .filter((l) => (!now || l.kind === now.kind) && (!group || l.s.ocd_group_id === group.id))
     .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.name.localeCompare(b.name));
   const wanted = words.trim().toLowerCase();
   const shown = all.filter((l) => !wanted || [l.name, l.type, l.plan, l.s.hostname, l.s.ip].join(' ').toLowerCase().includes(wanted));
@@ -133,7 +134,9 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
   if (!loading && !mine.length && !now) {
     return (
       <Page title={t('No services yet', 'Noch keine Dienste')} text={t('What do you want to run? Everything can be cancelled at the end of each period.', 'Was möchten Sie betreiben? Alles ist zum Ende jedes Zeitraums kündbar.')}>
+        <Invitations />
         <StartChoices />
+        <Shared />
         <AccountSteps className="mt-2.5" />
         {dialogs}
       </Page>
@@ -163,6 +166,7 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
         </>
       }
     >
+      {!now && <Invitations />}
       {!now && <Notices />}
       {!now && <AccountSteps className="mb-2.5" />}
       {!loading && (
@@ -180,6 +184,18 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
           />
         </div>
       )}
+      {groups.length > 0 && (
+        <Tabs
+          label={t('Group', 'Gruppe')}
+          value={group?.id ?? 'all'}
+          onChange={(id) => setQuery((q) => (id === 'all' ? q.delete('group') : q.set('group', id), q), { replace: true })}
+          items={[
+            { id: 'all', name: t('All apps', 'Alle Apps') },
+            ...groups.map((g) => ({ id: g.id, name: g.name, count: mine.filter((s) => s.ocd_group_id === g.id).length })),
+          ]}
+        />
+      )}
+      {group && <Together key={group.id} group={group} lines={all} />}
       {loading ? (
         <Wait rows={6} what={t('Loading your services', 'Ihre Dienste werden geladen')} />
       ) : !all.length && now ? (
@@ -191,14 +207,72 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
       ) : (
         <Lines lines={shown} label={title} />
       )}
+      {!now && !loading && <Shared />}
       {!now && !loading && <Next services={mine} />}
       {dialogs}
     </Page>
   );
 }
 
+/** A group as a whole: what it costs, what it uses, and the switches for all of it. */
+function Together({ group, lines }: { group: Group; lines: Line[] }) {
+  const { success, error: failed } = useToast();
+  const { data: config } = useData('/storefront/config');
+  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const tax = parseTaxPolicy(config);
+  const known = lines.map((l) => l.glance).filter((g) => !!g?.cpu_percent.length) as Glance[];
+  const monthly = lines.reduce((sum, { s }) => sum + (s.is_trial ? 0 : grossOf(Number(s.price) || 0, tax) / (period(s).months || 1)), 0);
+  const sum = (of: (g: Glance) => number | null | undefined) => known.reduce((all, g) => all + (of(g) ?? 0), 0);
+  // The same hour of every app, counted from the newest. The plans together are 100.
+  const hours = Math.max(0, ...known.map((g) => g.cpu_percent.length));
+  const limit = sum((g) => g.cpu_limit_percent ?? 100) || 100;
+  const values = Array.from({ length: hours }, (_, i) => {
+    const hour = known.map((g) => g.cpu_percent.at(i - hours)).filter((v): v is number => typeof v === 'number');
+    return hour.length ? (hour.reduce((a, b) => a + b, 0) / limit) * 100 : null;
+  });
+  const last = values.findLast((v) => v !== null);
+  const run = async (action: GroupPower) => {
+    setBusy(true);
+    try {
+      success(await powerGroup(group.id, action));
+    } catch (e) {
+      failed(problem(e));
+    } finally {
+      setBusy(false);
+      setAsking(false);
+    }
+  };
+  return (
+    <section className="d-panel d-together" aria-label={group.name}>
+      <dl>
+        <div><dt>{t('Per month', 'Pro Monat')}</dt><dd>{euro(monthly)}</dd></div>
+        {last !== undefined && <div><dt>CPU</dt><dd>{percent(last)}</dd></div>}
+        {known.length > 0 && <div><dt>RAM</dt><dd>{bytes(sum((g) => g.memory_bytes))}</dd></div>}
+        {known.length > 0 && <div><dt>{t('Traffic, 24 h', 'Traffic, 24 Std.')}</dt><dd>{bytes(sum((g) => g.traffic_bytes))}</dd></div>}
+      </dl>
+      {last !== undefined && <Spark values={values} max={25} wide />}
+      <div className="d-acts">
+        <Btn small soft disabled={busy} onClick={() => void run('restart')}><RotateCw aria-hidden="true" />{t('Restart all', 'Alle neu starten')}</Btn>
+        <Menu
+          label={t(`Actions for ${group.name}`, `Aktionen für ${group.name}`)}
+          items={[
+            { label: t('Start all', 'Alle starten'), icon: Play, onClick: () => void run('start') },
+            { label: t('Stop all', 'Alle stoppen'), icon: Square, onClick: () => setAsking(true) },
+          ]}
+        />
+      </div>
+      {asking && (
+        <ConfirmModal open onClose={() => setAsking(false)} onConfirm={() => void run('stop')} title={t(`Stop all apps in “${group.name}”?`, `Alle Apps in „${group.name}“ stoppen?`)} confirmLabel={t('Stop all', 'Alle stoppen')} busyLabel={t('Stopping…', 'Wird gestoppt …')} busy={busy}>
+          {t('They won’t be reachable until you start them again. Billing continues, and all data will be kept.', 'Die Apps sind erst wieder erreichbar, wenn Sie sie starten. Die Abrechnung läuft weiter, und alle Daten bleiben erhalten.')}
+        </ConfirmModal>
+      )}
+    </section>
+  );
+}
+
 function Lines({ lines, label }: { lines: Line[]; label: string }) {
-  const { data } = useData<Group[]>(lines.some((l) => l.s.ocd_group_id) ? '/storefront/ocd/groups' : null);
+  const { data } = useData<Group[]>(lines.some((l) => l.s.ocd_group_id) ? GROUPS : null);
   const group = new Map((Array.isArray(data) ? data : []).map((g) => [g.id, g.name]));
   return (
     <section className="d-panel" aria-label={label}>

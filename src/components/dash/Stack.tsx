@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Pencil, Play, RotateCw, Square, Trash2 } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { api } from '../../lib/api';
-import { count } from '../../lib/format';
+import { GROUPS, powerGroup, type Group, type GroupPower } from '../../lib/groups';
 import { changed, load, useData } from '../../lib/live';
-import { problem, Told } from '../../lib/problem';
+import { problem } from '../../lib/problem';
 import { describe, kindOf, type Service } from '../../lib/services';
 import { LoadError } from '../LoadError';
 import { Modal } from '../Modal';
@@ -12,12 +12,6 @@ import { Btn, Field } from '../site';
 import { useToast } from '../Toast';
 import { Files, type Bundle } from './Files';
 import { Many, Menu, None, Switch, Wait } from './index';
-
-interface Group {
-  id: string;
-  name: string;
-  service_ids?: string[];
-}
 
 /** Dialogs of the list of apps: groups, and taking apps along as Docker Compose files. */
 export default function Stack({ view, services, onClose }: { view: 'groups' | 'export'; services: Service[]; onClose: () => void }) {
@@ -27,15 +21,9 @@ export default function Stack({ view, services, onClose }: { view: 'groups' | 'e
 
 const choices = (apps: Service[]) => apps.map((a) => [a.id, describe(a).name] as const);
 
-const POWER = {
-  start: (apps: string) => t(`Starting ${apps}.`, `${apps} werden gestartet.`),
-  stop: (apps: string) => t(`Stopping ${apps}.`, `${apps} werden gestoppt.`),
-  restart: (apps: string) => t(`Restarting ${apps}.`, `${apps} werden neu gestartet.`),
-};
-
 function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
   const { success, error: failed } = useToast();
-  const { data, error, loading, reload } = useData<Group[]>('/storefront/ocd/groups');
+  const { data, error, loading, reload } = useData<Group[]>(GROUPS);
   const [form, setForm] = useState<{ id?: string; name: string; apps: string[] } | null>(null);
   const [ending, setEnding] = useState<Group | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,7 +35,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
     setBusy(true);
     try {
       const done = await work();
-      await Promise.all([load('/storefront/ocd/groups'), load('/storefront/services')]).catch(() => {});
+      await Promise.all([load(GROUPS), load('/storefront/services')]).catch(() => {});
       changed('/storefront/ocd/glances');
       success(done);
       setForm(null);
@@ -59,13 +47,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
     }
   };
 
-  const power = (g: Group, action: keyof typeof POWER) =>
-    run(async () => {
-      const res = await api.post<{ affected_instances?: number; total_instances?: number }>(`/storefront/ocd/groups/${g.id}/action`, { action });
-      const [done, all] = [Number(res?.affected_instances ?? 0), Number(res?.total_instances ?? 0)];
-      if (done < all) throw new Told(t(`That worked for ${done} of ${count(all, 'app')}. The others are paused or did not respond.`, `Das hat bei ${done} von ${all} Apps geklappt. Die anderen sind pausiert oder haben nicht geantwortet.`));
-      return all === 1 ? t('One moment, the app is processing that.', 'Einen Moment, die App verarbeitet das gerade.') : POWER[action](count(all, 'app', t('apps', 'Apps')));
-    });
+  const power = (g: Group, action: GroupPower) => run(() => powerGroup(g.id, action));
 
   const save = (e: FormEvent) => {
     e.preventDefault();
@@ -73,11 +55,11 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
     void run(async () => {
       const name = form.name.trim();
       if (!form.id) {
-        await api.post('/storefront/ocd/groups', { name, service_ids: form.apps });
+        await api.post(GROUPS, { name, service_ids: form.apps });
         return t(`Group “${name}” created.`, `Gruppe „${name}“ erstellt.`);
       }
       const before = groups.find((g) => g.id === form.id)!;
-      if (name !== before.name) await api.put(`/storefront/ocd/groups/${form.id}`, { name });
+      if (name !== before.name) await api.put(`${GROUPS}/${form.id}`, { name });
       const inside = members(before).map((a) => a.id);
       for (const id of form.apps.filter((a) => !inside.includes(a))) await api.post(`/storefront/ocd/instances/${id}/assign-group`, { group_id: form.id });
       for (const id of inside.filter((a) => !form.apps.includes(a))) await api.post(`/storefront/ocd/instances/${id}/assign-group`, { group_id: null });
@@ -96,7 +78,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
         footer={
           <>
             <button type="button" className="vs-btn-secondary s-btn" data-autofocus onClick={() => setEnding(null)} disabled={busy}>{t('Cancel', 'Abbrechen')}</button>
-            <button type="button" className="vs-btn-secondary s-btn" data-danger disabled={busy} onClick={() => run(async () => { await api.delete(`/storefront/ocd/groups/${ending.id}`); return t(`Group “${ending.name}” deleted.`, `Gruppe „${ending.name}“ gelöscht.`); })}>{t('Delete group', 'Gruppe löschen')}</button>
+            <button type="button" className="vs-btn-secondary s-btn" data-danger disabled={busy} onClick={() => run(async () => { await api.delete(`${GROUPS}/${ending.id}`); return t(`Group “${ending.name}” deleted.`, `Gruppe „${ending.name}“ gelöscht.`); })}>{t('Delete group', 'Gruppe löschen')}</button>
           </>
         }
       >

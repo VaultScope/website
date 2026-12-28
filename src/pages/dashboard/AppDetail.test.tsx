@@ -58,6 +58,18 @@ describe('AppDetail', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/services/a1/kill'));
   });
 
+  it('switches the version only after asking, and leaves it alone where there is no choice', async () => {
+    const path = '/storefront/ocd/instances/a1/startup';
+    answers[path] = { command: 'node index.js', image: 'y:24', choices: [{ name: 'Node.js 24', image: 'y:24' }, { name: 'Node.js 22', image: 'y:22' }] };
+    api.put.mockResolvedValue({ restarting: true });
+    show('/dashboard/odp/a1?tab=settings');
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Version' }), { target: { value: 'y:22' } });
+    expect(api.put).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Switch and restart' }));
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith(path, { image: 'y:22' }));
+    expect(await screen.findByText('Restarting with Node.js 22.')).toBeInTheDocument();
+  });
+
   it('offers only to start what is off', async () => {
     answers['/storefront/ocd/instances/a1/stats'] = live('offline');
     show();

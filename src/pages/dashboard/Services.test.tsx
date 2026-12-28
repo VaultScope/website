@@ -21,7 +21,7 @@ function Where() {
   const at = useLocation();
   return <div data-testid="where">{at.pathname + at.search}</div>;
 }
-const show = (at = '/dashboard', type?: 'vps' | 'game') =>
+const show = (at = '/dashboard', type?: 'vps' | 'game' | 'ocd') =>
   render(
     <ToastProvider>
       <MemoryRouter initialEntries={[at]}>
@@ -97,5 +97,31 @@ describe('Services', () => {
     expect(screen.getByTestId('where').textContent).toContain('/dashboard/new?');
     expect(screen.getByTestId('where').textContent).toContain('nodvard-deck');
     expect(api.get).not.toHaveBeenCalled();
+  });
+
+  it('shows one group with what it costs and uses, and restarts it as a whole', async () => {
+    const app = (id: string, name: string, price: string, group?: string, more = {}) => ({ id, name, status: 'running', product_category: 'odp', ocd_template_slug: id, price, ocd_group_id: group, ...more });
+    answers = {
+      '/storefront/services': [app('a', 'Shop', '6', 'g1'), app('b', 'Shop DB', '60', 'g1', { billing_cycle: 'yearly' }), app('c', 'Wiki', '9')],
+      '/storefront/ocd/groups': [{ id: 'g1', name: 'Webshop' }, { id: 'g2', name: 'Empty' }],
+      '/storefront/ocd/glances': [
+        { service_id: 'a', running: true, cpu_percent: [10, 20], cpu_limit_percent: 100, memory_bytes: 1024 ** 3, traffic_bytes: 0, port: null, srv: null },
+        { service_id: 'b', running: true, cpu_percent: [40], cpu_limit_percent: 100, memory_bytes: 1024 ** 3, traffic_bytes: 0, port: null, srv: null },
+      ],
+      '/storefront/config': { tax_rate_percent: '0', small_business_exempt: true },
+    };
+    api.post.mockResolvedValue({ affected_instances: 2, total_instances: 2 });
+    show('/dashboard', 'ocd');
+    expect(await screen.findByRole('link', { name: 'Wiki' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Empty/ })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: /^Webshop/ }));
+    expect(screen.queryByRole('link', { name: 'Wiki' })).toBeNull();
+    const whole = within(screen.getByRole('region', { name: 'Webshop' }));
+    expect(whole.getByText('€11.00')).toBeInTheDocument();
+    expect(whole.getByText('30%')).toBeInTheDocument();
+    expect(whole.getByText('2 GB')).toBeInTheDocument();
+    fireEvent.click(whole.getByRole('button', { name: 'Restart all' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/ocd/groups/g1/action', { action: 'restart' }));
+    expect(await screen.findByText('Restarting 2 apps.')).toBeInTheDocument();
   });
 });
