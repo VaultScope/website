@@ -2,12 +2,14 @@ import { useMemo } from 'react';
 import { useLanguage } from '../../i18n';
 import { t } from '../../i18n/pair';
 import { normalizeCatalogProduct } from '../../lib/catalog';
-import { optionName, partName } from '../../lib/serverParts';
+import { isNone, isStandard, optionName, partName } from '../../lib/serverParts';
 import type { Service } from '../../lib/services';
 import { specRows } from '../site/specs';
 import { Def, Defs, Panel, Wait } from './index';
 
 interface Chosen {
+  /** The server itself has none. */
+  group_id?: number | null;
   group_name?: string;
   group_name_de?: string;
   label?: string;
@@ -21,12 +23,15 @@ interface Answer {
   group?: number;
 }
 
+/** The parts of a dedicated server as ordered, without the server itself, what every server has, and "No GPU". */
+const partsOf = (s: Service): Chosen[] => (Array.isArray(s.config?.quote_line_items) ? (s.config.quote_line_items as Chosen[]) : []).filter((one) => one?.group_name && one.label && one.group_id !== null && !isNone(one.label) && !isStandard(one.label));
+
 /** What was chosen when the service was ordered: the options of a dedicated server, then the answers to the plan's form. */
 export const chosenOf = (s: Service): [name: string, value: string][] => {
-  const items: Chosen[] = Array.isArray(s.config?.quote_line_items) ? s.config.quote_line_items : [];
+  const items = partsOf(s);
   const answers: Answer[] = Array.isArray(s.config?.order_form?.answers) ? s.config.order_form.answers : [];
   return [
-    ...items.filter((one) => one?.group_name && one?.label).map((one): [string, string] => [one.group_name_de ? t(one.group_name!, one.group_name_de) : partName(one.group_name!), t(optionName(one.label), optionName(one.label_de || one.label))]),
+    ...items.map((one): [string, string] => [one.group_name_de ? t(one.group_name!, one.group_name_de) : partName(one.group_name!), t(optionName(one.label), optionName(one.label_de || one.label))]),
     ...answers.filter((one) => !one.group && one.shown).map((one): [string, string] => [t(one.label, one.label_de || one.label), t(one.shown, one.shown_de || one.shown)]),
   ];
 };
@@ -42,6 +47,9 @@ export function Hardware({ service: s, loading }: { service: Service; loading?: 
   const chosen = chosenOf(s);
   // What was chosen takes the place of what the plan comes with.
   const own = new Set(chosen.map(([name]) => name.toLowerCase()));
+  const labels = partsOf(s).map((one) => one.label!);
+  if (labels.some((one) => /^\d+ ?(gbps|gbit)/i.test(one))) own.add(words.hardware.uplink.toLowerCase());
+  if (labels.some((one) => /\bram$|\bram\b.*ddr|ddr\d.*\bram\b/i.test(one))) own.add(words.hardware.ram.toLowerCase());
   if (!rows.length && loading) return <Panel title="Hardware"><Wait rows={6} /></Panel>;
   if (!rows.length && !chosen.length) return null;
   return (

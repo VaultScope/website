@@ -118,7 +118,7 @@ export function Domains({ service, game, port, srv, off }: Props) {
       const res = await api.post<{ verified?: boolean; domain?: Domain }>(`/storefront/ocd/domains/${d.id}/verify`, { set_as_primary_hostname: false });
       if (!res?.verified) throw new Told(t(`The DNS records for ${d.domain} are not visible yet. After a change, this can take up to an hour.`, `Die DNS-Einträge von ${d.domain} sind noch nicht sichtbar. Nach einer Änderung kann das bis zu einer Stunde dauern.`));
       if (res.domain && !works(res.domain)) return t(`The DNS records for ${d.domain} are right. The certificate is being issued now.`, `Die DNS-Einträge von ${d.domain} stimmen. Das Zertifikat wird jetzt ausgestellt.`);
-      return t(`${d.domain} works.`, `${d.domain} funktioniert.`);
+      return t(`${d.domain} is active.`, `${d.domain} ist aktiv.`);
     });
 
   return (
@@ -160,7 +160,7 @@ export function Domains({ service, game, port, srv, off }: Props) {
                   width: 'minmax(max-content, 1fr)',
                   cell: (d) => (
                     <Status tone={works(d) ? 'ok' : d.dns_verified ? 'busy' : 'wait'}>
-                      {d.dns_verified && !works(d) ? t('Certificate is being issued', 'Zertifikat wird ausgestellt') : d.dns_verified ? (d.domain === service.hostname ? t('Main address', 'Hauptadresse') : t('Works', 'Funktioniert')) : d.domain_type === 'custom_domain' ? t('DNS records missing', 'Ihre DNS-Einträge fehlen') : t('DNS is not set up yet', 'DNS noch nicht eingerichtet')}
+                      {d.dns_verified && !works(d) ? t('Certificate is being issued', 'Zertifikat wird ausgestellt') : d.dns_verified ? (d.domain === service.hostname ? t('Main address', 'Hauptadresse') : t('Active', 'Aktiv')) : d.domain_type === 'custom_domain' ? t('DNS records missing', 'DNS-Einträge fehlen') : t('DNS is not set up yet', 'DNS noch nicht eingerichtet')}
                     </Status>
                   ),
                 },

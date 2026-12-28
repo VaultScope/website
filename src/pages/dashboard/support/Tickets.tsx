@@ -33,7 +33,7 @@ export function Tickets() {
       text={t('We reply here and by email.', 'Wir antworten hier und per E-Mail.')}
       side={
         <>
-          {all.length > 8 && <Search label={t('Subject or service', 'Betreff oder Dienst')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />}
+          {all.length > 8 && <Search label={t('Subject or service', 'Betreff oder Dienst')} value={words} onChange={setWords} clear={t('Clear search', 'Suche zurücksetzen')} />}
           {all.length > 0 && <Btn href="/dashboard/support/new">{t('New ticket', 'Neues Ticket')}</Btn>}
         </>
       }

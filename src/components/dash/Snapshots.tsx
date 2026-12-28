@@ -121,7 +121,7 @@ export function Snapshots({ id, name, running }: { id: string; name: string; run
           busyLabel={t('Deleting…', 'Wird gelöscht …')}
           busy={busy === 'delete'}
         >
-          {t(`The snapshot can’t be recovered. ${name} itself will not change.`, `Der Snapshot lässt sich nicht zurückholen. An ${name} selbst ändert sich nichts.`)}
+          {t(`The snapshot can’t be recovered. ${name} itself will not change.`, `Der Snapshot lässt sich nicht wiederherstellen. An ${name} selbst ändert sich nichts.`)}
         </ConfirmModal>
       )}
       {asking?.what === 'restore' && (

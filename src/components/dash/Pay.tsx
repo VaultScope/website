@@ -78,7 +78,7 @@ function Form({ clientSecret, purchase, label, consents = [], onDone, children }
           confirmParams: { return_url: `${window.location.origin}/dashboard/paid` },
           redirect: 'if_required',
         });
-        if (refused) throw new Told(refused.message || t('The payment did not go through.', 'Die Zahlung ist nicht durchgegangen.'));
+        if (refused) throw new Told(refused.message || t('The payment did not go through.', 'Die Zahlung ist fehlgeschlagen.'));
         setPaid(true);
       }
       onDone(await complete(payment, purchase));
@@ -146,7 +146,7 @@ function Form({ clientSecret, purchase, label, consents = [], onDone, children }
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         {children}
-        <Btn type="submit" disabled={!stripe || busy || !agreed}>{busy ? t('Processing…', 'Wird bezahlt …') : paid ? t('Try again', 'Erneut versuchen') : label}</Btn>
+        <Btn type="submit" disabled={!stripe || busy || !agreed}>{busy ? t('Processing…', 'Wird verarbeitet …') : paid ? t('Try again', 'Erneut versuchen') : label}</Btn>
       </div>
     </form>
   );

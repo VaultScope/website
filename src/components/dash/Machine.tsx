@@ -122,7 +122,7 @@ function System({ service: s, name, server, busy: working }: { service: Service;
       id: 'password',
       title: t('Root password', 'Root-Passwort'),
       text: can.has('root_password') ? t('Sets a new one without a restart. The old one stops working.', 'Setzt ohne Neustart ein neues. Das alte gilt dann nicht mehr.') : t('Can be set while the server is running.', 'Lässt sich setzen, während der Server läuft.'),
-      act: <Btn small soft disabled={blocked || !can.has('root_password')} onClick={() => setAsking('password')}>{t('New password', 'Neues Passwort')}</Btn>,
+      act: <Btn small soft disabled={blocked || !can.has('root_password')} onClick={() => setAsking('password')}>{t('Reset password', 'Passwort zurücksetzen')}</Btn>,
     });
   }
   if (can.has('rescue')) {
@@ -173,13 +173,13 @@ function System({ service: s, name, server, busy: working }: { service: Service;
       )}
 
       {asking === 'password' && (
-        <ConfirmModal open onClose={close} onConfirm={() => void password()} title={t('Set a new root password?', 'Neues Root-Passwort setzen?')} confirmLabel={t('Set', 'Setzen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy === 'password'}>
+        <ConfirmModal open onClose={close} onConfirm={() => void password()} title={t('Reset root password?', 'Root-Passwort zurücksetzen?')} confirmLabel={t('Reset', 'Zurücksetzen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy === 'password'}>
           {t('We’ll generate one and show it to you. SSH keys and open connections remain unchanged.', 'Wir erzeugen eines und zeigen es Ihnen an. SSH-Schlüssel und offene Verbindungen bleiben, wie sie sind.')}
         </ConfirmModal>
       )}
       {asking === 'rescue' && (
         <ConfirmModal open danger onClose={close} onConfirm={() => void rescue()} title={t('Start the rescue system?', 'Rescue-System starten?')} confirmLabel={t('Restart now', 'Jetzt neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy === 'rescue'}>
-          {t(`${name} will restart immediately, and your own system will remain stopped until you start it again. Your files remain on the drive, where you can mount them.`, `${name} startet sofort neu, und Ihr eigenes System bleibt gestoppt, bis Sie es wieder starten. Ihre Dateien bleiben auf dem Laufwerk und lassen sich dort einbinden.`)}
+          {t(`${name} will restart immediately, and your own system will remain stopped until you start it again. Your files remain on the drive, which you can mount.`, `${name} startet sofort neu, und Ihr eigenes System bleibt gestoppt, bis Sie es wieder starten. Ihre Dateien bleiben auf dem Laufwerk, das Sie dort einbinden können.`)}
         </ConfirmModal>
       )}
       {asking === 'own' && (
@@ -284,7 +284,7 @@ function Choose({ path, what, title, label, text, now, sure, act, doing, danger,
           <div className="s-field">
             <label htmlFor={id}>{label}</label>
             <select id={id} className="vs-input w-full" data-autofocus value={chosen?.id ?? ''} onChange={(e) => setPicked(e.target.value)} disabled={busy}>
-              {!chosen && <option value="">{t('Choose', 'Bitte wählen')}</option>}
+              {!chosen && <option value="">{t('Please select', 'Bitte wählen')}</option>}
               {list.map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}
             </select>
           </div>
@@ -313,7 +313,7 @@ function Names({ id, server }: { id: string; server: Server }) {
     key: 'name',
     label: t('Name', 'Name'),
     max: 253,
-    check: (v: string) => (HOST.test(v.trim().replace(/\.$/, '')) ? undefined : t('Enter a full hostname, such as mail.example.com.', 'Bitte geben Sie einen vollständigen Namen ein, zum Beispiel mail.example.com.')),
+    check: (v: string) => (HOST.test(v.trim().replace(/\.$/, '')) ? undefined : t('Enter a full hostname, such as mail.example.com.', 'Bitte geben Sie einen vollständigen Hostnamen ein, zum Beispiel mail.example.com.')),
     empty: t('Enter the name.', 'Bitte geben Sie den Namen ein.'),
   };
   const rows = server.addresses.flatMap((a) => {
@@ -322,7 +322,7 @@ function Names({ id, server }: { id: string; server: Server }) {
     return [...a.names.map((n) => ({ ...n, network: undefined as string | undefined, free: false })), { address: a.address, name: '', network: a.address, free: true }];
   });
   return (
-    <Panel title="Reverse DNS" text={t('The hostname an address resolves to. Mail servers need one, or others will reject their mail.', 'Der Name, zu dem eine Adresse zurückführt. Mailserver brauchen ihn, sonst weisen andere ihre Mails ab.')}>
+    <Panel title="Reverse DNS" text={t('The hostname an address resolves to. Mail servers need one, or others will reject their mail.', 'Der Hostname, auf den eine Adresse verweist. Mailserver brauchen ihn, sonst weisen andere ihre Mails ab.')}>
       <ul className="d-lines">
         {rows.map((row) => (
           <li key={row.address}>
@@ -363,7 +363,7 @@ function Names({ id, server }: { id: string; server: Server }) {
           {!asking.network && asking.name && (
             <p className="s-dim">
               {t('Without a custom name, the data center’s default applies. ', 'Ohne eigenen Namen gilt der des Rechenzentrums. ')}
-              <button type="button" className="s-link" disabled={!!busy} onClick={() => void run('remove', () => api.put(path, { address: asking.address, name: null }), t('The name has been removed.', 'Der Name ist entfernt.')).then(() => setAsking(null))}>{t('Remove custom name', 'Eigenen entfernen')}</button>
+              <button type="button" className="s-link" disabled={!!busy} onClick={() => void run('remove', () => api.put(path, { address: asking.address, name: null }), t('The name has been removed.', 'Der Name ist entfernt.')).then(() => setAsking(null))}>{t('Remove custom name', 'Eigenen Namen entfernen')}</button>
             </p>
           )}
         </Ask>

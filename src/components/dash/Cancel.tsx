@@ -99,7 +99,7 @@ export function Cancel({ service, name, onClose, onDone }: { service: { id: stri
           <div className="s-field">
             <label htmlFor="cancel-reason">{t('Reason', 'Grund')}<small> (optional)</small></label>
             <select id="cancel-reason" className="vs-input w-full" value={reason} onChange={(e) => setReason(e.target.value)}>
-              <option value="">{t('Choose', 'Bitte wählen')}</option>
+              <option value="">{t('Please select', 'Bitte wählen')}</option>
               {reasons().map(([id, text]) => <option key={id} value={id}>{text}</option>)}
             </select>
           </div>

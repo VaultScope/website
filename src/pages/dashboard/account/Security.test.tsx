@@ -120,11 +120,11 @@ describe('Security', () => {
   it('sets a new SFTP password with the account password and shows it once', async () => {
     api.post.mockRejectedValueOnce(new Error('Current password is incorrect')).mockResolvedValueOnce({ username: 'alex', password: 'Abc123NewSftp' });
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Set a new one' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reset password' }));
     type('Your VaultScope password', 'secret-pw');
-    fireEvent.click(dialog().getByRole('button', { name: 'Set a new one' }));
+    fireEvent.click(dialog().getByRole('button', { name: 'Reset password' }));
     expect(await dialog().findByRole('alert')).toBeInTheDocument();
-    fireEvent.click(dialog().getByRole('button', { name: 'Set a new one' }));
+    fireEvent.click(dialog().getByRole('button', { name: 'Reset password' }));
     expect(await screen.findByText('Abc123NewSftp')).toBeInTheDocument();
     expect(screen.getByText('alex.abc123')).toBeInTheDocument();
     expect(api.post).toHaveBeenCalledWith('/storefront/profile/sftp-password', { current_password: 'secret-pw' });

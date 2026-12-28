@@ -59,7 +59,7 @@ describe('Services', () => {
 
   it('shows only one kind where asked for, and how to order one when there is none', async () => {
     show('/dashboard', 'game');
-    expect((await screen.findByRole('link', { name: 'Order one' })).getAttribute('href')).toContain('/dashboard/new?category=');
+    expect((await screen.findByRole('link', { name: 'Order now' })).getAttribute('href')).toContain('/dashboard/new?category=');
     expect(screen.queryByText('Web Server')).toBeNull();
   });
 

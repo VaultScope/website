@@ -60,7 +60,7 @@ export function VersionDef({ id, name, running, onUpdated }: { id: string; name:
         {v.update_available ? (
           <small>{t(`${write(v.latest)} is available`, `${write(v.latest)} ist verfügbar`)}</small>
         ) : (
-          v.latest && v.latest === v.deployed && !note && <small>{t('Newest version', 'Neueste Version')}</small>
+          v.latest && v.latest === v.deployed && !note && <small>{t('Latest version', 'Neueste Version')}</small>
         )}
         {note && <small>{note}</small>}
       </Def>
@@ -114,10 +114,10 @@ function Update({ id, name, version, running, onClose, onDone }: { id: string; n
       }
     >
       <div className="grid gap-4">
-        {version.update_by === 'restart' && <p className="s-dim">{t('The newest version is loaded at every start. This update restarts the app.', 'Bei jedem Start wird die neueste Version geladen. Diese Aktualisierung startet die App neu.')}</p>}
+        {version.update_by === 'restart' && <p className="s-dim">{t('The latest version is loaded at every start. This update restarts the app.', 'Bei jedem Start wird die neueste Version geladen. Diese Aktualisierung startet die App neu.')}</p>}
         {running && <p className="s-dim">{t('Downtime: the app is stopped during the update and is unavailable until it has restarted.', 'Ausfallzeit: Während der Aktualisierung ist die App gestoppt und bis zum Neustart nicht erreichbar.')}</p>}
         <div>
-          <h3 className="s-h3">{t('What can go wrong', 'Was schiefgehen kann')}</h3>
+          <h3 className="s-h3">{t('Potential risks', 'Mögliche Risiken')}</h3>
           <ul className="d-points">
             <li>{t('The update may cause unexpected application behavior.', 'Die App kann sich nach der Aktualisierung unerwartet verhalten.')}</li>
             <li>{t('Existing data may become corrupted, inaccessible, or lost.', 'Vorhandene Daten können beschädigt werden, nicht mehr zugänglich sein oder verloren gehen.')}</li>
@@ -131,7 +131,7 @@ function Update({ id, name, version, running, onClose, onDone }: { id: string; n
             <small>{t('We strongly recommend creating a full backup before updating.', 'Wir empfehlen dringend, vorher ein vollständiges Backup zu erstellen.')}</small>
           </div>
           {!!list?.limit && !making && !full && <Btn small soft onClick={() => void backUp()}>{t('Back up now', 'Jetzt sichern')}</Btn>}
-          {full && <small>{t('All slots are used.', 'Alle Plätze sind belegt.')}</small>}
+          {full && <small>{t('All backup slots are used.', 'Alle Backup-Plätze sind belegt.')}</small>}
         </div>
         <label className="s-check">
           <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} disabled={busy} />

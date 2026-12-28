@@ -70,7 +70,7 @@ export function AccountSteps({ className }: { className?: string }) {
           id: 'app',
           done: account.app,
           title: t('Connect Claude Code or Vi (optional)', 'Claude Code oder Vi verbinden (optional)'),
-          text: t('Manage your services from your editor, or in Discord with our bot Vi. You decide what they can do.', 'Verwalten Sie Ihre Dienste aus dem Editor oder in Discord mit unserem Bot Vi. Was die Apps dürfen, legen Sie fest.'),
+          text: t('Manage your services from your editor, or in Discord with our bot Vi. You decide what they can do.', 'Verwalten Sie Ihre Dienste aus dem Editor oder in Discord mit unserem Bot Vi. Sie legen fest, was sie dürfen.'),
           act: <Btn small soft href="https://docs.vaultscope.de/mcp/setup/">{t('How it works', 'So geht’s')}</Btn>,
         },
         account.discord !== undefined && {
@@ -121,7 +121,7 @@ function ForApp({ id, slug, game, database, address, panel, go }: AppProps) {
         },
         game && {
           id: 'settings',
-          title: t('Make it yours', 'Server anpassen'),
+          title: t('Customize your server', 'Server anpassen'),
           text: t('Name, player count, password and more.', 'Name, Spielerzahl, Passwort und mehr.'),
           act: <Btn small soft onClick={() => go('settings')}>{t('Settings', 'Einstellungen')}</Btn>,
         },
@@ -216,7 +216,7 @@ export function StorageSteps({ id, used, keys }: { id: string; used: boolean; ke
       className="mb-2.5"
       items={[
         { id: 'connect', done: used, title: t('Sign in for the first time', 'Zum ersten Mal anmelden'), text: t('In the browser via “Open files”, or with a program. Your credentials are shown below.', 'Im Browser über „Dateien öffnen“ oder mit einem Programm. Die Zugangsdaten finden Sie weiter unten.') },
-        { id: 'key', done: keys, title: t('Add an SSH key (optional)', 'SSH-Schlüssel hinterlegen (optional)'), text: t('This lets programs access the storage without a password, for example for nightly backups.', 'Damit öffnen Programme den Speicher ohne Passwort, zum Beispiel für nächtliche Backups.') },
+        { id: 'key', done: keys, title: t('Add an SSH key (optional)', 'SSH-Schlüssel hinterlegen (optional)'), text: t('This lets programs access the storage without a password, for example for nightly backups.', 'Damit greifen Programme ohne Passwort auf den Speicher zu, zum Beispiel für nächtliche Backups.') },
       ]}
     />
   );

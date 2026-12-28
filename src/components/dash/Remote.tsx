@@ -29,7 +29,7 @@ export function Remote({ id }: { id: string }) {
     try {
       setAccess(await api.get<Access>(`${serverPath(id)}/access`));
     } catch (e) {
-      failed(problem(e, t('The login details could not be loaded.', 'Die Zugangsdaten konnten nicht geladen werden.')));
+      failed(problem(e, t('The credentials could not be loaded.', 'Die Zugangsdaten konnten nicht geladen werden.')));
     } finally {
       setBusy(false);
     }

@@ -37,7 +37,7 @@ export function Notifications() {
             <div className="d-notices">
               {current.map((n) => (
                 <NoticeBox key={n.id} notice={n} meta={when(n)}>
-                  {!support && <button type="button" className="d-never" onClick={() => change(n)}>{n.hidden ? t('Show at the top of every page', 'Über jeder Seite anzeigen') : t('Only show here', 'Nur hier anzeigen')}</button>}
+                  {!support && <button type="button" className="d-never" onClick={() => change(n)}>{n.hidden ? t('Show at the top of every page', 'Oben auf jeder Seite anzeigen') : t('Only show here', 'Nur hier anzeigen')}</button>}
                 </NoticeBox>
               ))}
             </div>

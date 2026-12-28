@@ -69,11 +69,11 @@ export function NewKey({ query }: { query: URLSearchParams }) {
           <Permissions value={may} onChange={(next) => { setMay(next); setWrong(({ may: _, ...rest }) => rest); }} />
           {wrong.may && <p role="alert" className="s-wrong">{wrong.may}</p>}
         </Panel>
-        <Panel title={t('The key', 'Der Schlüssel')} className="d-side">
+        <Panel title={t('Key details', 'Schlüsseldetails')} className="d-side">
           <div className="d-form">
             <div className="s-field wide">
               <label htmlFor={id}>Name</label>
-              <input id={id} className="vs-input w-full" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); setWrong(({ name: _, ...rest }) => rest); }} placeholder={t('What it is for', 'Wofür er ist')} aria-invalid={!!wrong.name || undefined} aria-describedby={wrong.name ? `${id}-wrong` : undefined} autoComplete="off" />
+              <input id={id} className="vs-input w-full" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); setWrong(({ name: _, ...rest }) => rest); }} placeholder={t('For example: CI pipeline', 'Zum Beispiel: CI-Pipeline')} aria-invalid={!!wrong.name || undefined} aria-describedby={wrong.name ? `${id}-wrong` : undefined} autoComplete="off" />
               {wrong.name && <p id={`${id}-wrong`} role="alert" className="s-wrong">{wrong.name}</p>}
             </div>
             <Ends value={days} onChange={setDays} forever={t('Until I delete it', 'Bis ich ihn lösche')} />
@@ -81,7 +81,7 @@ export function NewKey({ query }: { query: URLSearchParams }) {
               <label htmlFor={`${id}-where`}>{t('Works with', 'Gilt für')}</label>
               <select id={`${id}-where`} className="vs-input w-full" value={where} onChange={(e) => setWhere(e.target.value as Channel | 'both')}>
                 <option value="both">{t('REST API and MCP', 'REST-API und MCP')}</option>
-                <option value="api">{t('REST API only', 'Nur die REST-API')}</option>
+                <option value="api">{t('REST API only', 'Nur REST-API')}</option>
                 <option value="mcp">{t('MCP only', 'Nur MCP')}</option>
               </select>
             </div>

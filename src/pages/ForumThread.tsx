@@ -136,7 +136,7 @@ function PostView({ post, number, thread, linked }: { post: Post; number: number
 
   const open = !thread.locked;
   const acts: ReactNode[] = [];
-  if (open && thread.mine && !post.opening) acts.push(<Btn key="solve" small soft disabled={busy} onClick={solve}>{post.solution ? t('Not the solution', 'Doch nicht die Lösung') : t('This solved it', 'Das war die Lösung')}</Btn>);
+  if (open && thread.mine && !post.opening) acts.push(<Btn key="solve" small soft disabled={busy} onClick={solve}>{post.solution ? t('Unmark solution', 'Lösung aufheben') : t('Mark as solution', 'Als Lösung markieren')}</Btn>);
   if (open && post.mine) {
     acts.push(<Btn key="edit" small soft onClick={() => setMode('edit')}>{t('Edit', 'Bearbeiten')}</Btn>);
     acts.push(<Btn key="delete" small soft onClick={() => setMode('delete')}>{t('Delete', 'Löschen')}</Btn>);

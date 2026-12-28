@@ -80,11 +80,11 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
     );
   }
   if (data.unavailable === 'own_server') {
-    return <None title={t('Backups aren’t managed here', 'Keine Backups von hier aus')}>{t('This app runs on your own server. Back it up together with that server.', 'Diese App läuft auf Ihrem eigenen Server. Sichern Sie sie zusammen mit diesem Server.')}</None>;
+    return <None title={t('Backups aren’t managed here', 'Backups werden hier nicht verwaltet')}>{t('This app runs on your own server. Back it up together with that server.', 'Diese App läuft auf Ihrem eigenen Server. Sichern Sie sie zusammen mit diesem Server.')}</None>;
   }
   if (data.unavailable || !data.limit) {
     return (
-      <None title={t('Backups are not available for this service yet', 'Backups sind für diesen Dienst noch nicht verfügbar')} act={<Btn soft href="/dashboard/support/new">{t('Ask support', 'Support fragen')}</Btn>}>
+      <None title={t('Backups are not available for this service yet', 'Backups sind für diesen Dienst noch nicht verfügbar')} act={<Btn soft href="/dashboard/support/new">{t('Contact support', 'Support kontaktieren')}</Btn>}>
         {t('Write to us, and we’ll enable them for you.', 'Schreiben Sie uns, dann schalten wir sie für Sie frei.')}
       </None>
     );
@@ -181,7 +181,7 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
             label={t('Back up every night', 'Jede Nacht sichern')}
             text={
               <>
-                {t('Between 02:00 and 05:00, German time. Once all slots are used, it replaces the oldest unlocked backup.', 'Zwischen 2 und 5 Uhr. Sind alle Plätze belegt, ersetzt es das älteste Backup, das nicht gesperrt ist.')}
+                {t('Between 02:00 and 05:00, German time. Once all slots are used, it replaces the oldest unlocked backup.', 'Zwischen 2 und 5 Uhr. Sind alle Plätze belegt, wird das älteste nicht gesperrte Backup ersetzt.')}
                 {daily.on && daily.next_at && t(` Next one: ${time(daily.next_at)}.`, ` Nächstes: ${time(daily.next_at)}.`)}
               </>
             }
@@ -203,7 +203,7 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
           busyLabel={t('Deleting…', 'Wird gelöscht …')}
           busy={busy === 'delete'}
         >
-          {t(`The backup from ${time(asking.backup.created_at)} can’t be recovered. ${name} itself will not change.`, `Das Backup vom ${time(asking.backup.created_at)} lässt sich nicht zurückholen. An ${name} selbst ändert sich nichts.`)}
+          {t(`The backup from ${time(asking.backup.created_at)} can’t be recovered. ${name} itself will not change.`, `Das Backup vom ${time(asking.backup.created_at)} lässt sich nicht wiederherstellen. An ${name} selbst ändert sich nichts.`)}
         </ConfirmModal>
       )}
       {asking?.what === 'restore' && (

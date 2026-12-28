@@ -158,9 +158,9 @@ function From({ question: q }: { question: Question }) {
       {who ?? <>{t('The website ', 'Die Website ')}<b>{q.host}</b></>}
       {q.described_by
         ? q.described_by === q.host
-          ? t(' is requesting this.', ' fragt danach.')
-          : <>{t(' is requesting this. Its name comes from ', ' fragt danach. Der Name stammt von ')}<b>{q.described_by}</b>.</>
-        : t(` is requesting this and calls itself “${q.name}”. The name isn’t verified.`, ` fragt danach und nennt sich „${q.name}“. Der Name ist nicht geprüft.`)}
+          ? t(' is requesting access.', ' fordert Zugriff an.')
+          : <>{t(' is requesting access. Its name comes from ', ' fordert Zugriff an. Der Name stammt von ')}<b>{q.described_by}</b>.</>
+        : t(` is requesting access and calls itself “${q.name}”. The name isn’t verified.`, ` fordert Zugriff an und nennt sich „${q.name}“. Der Name ist nicht geprüft.`)}
       {t(' Only allow it if you just started this yourself.', ' Lassen Sie es nur zu, wenn Sie das gerade selbst gestartet haben.')}
     </>
   );

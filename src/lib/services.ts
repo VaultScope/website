@@ -82,7 +82,7 @@ const WORDS: Record<string, Words> = {
 const ORDER: Record<string, Words> = {
   payment_received: ['busy', 'Payment received', 'Zahlung eingegangen'],
   hardware_setup: ['busy', 'Installing the system', 'System wird installiert'],
-  action_required: ['warn', 'Needs your answer', 'Ihre Antwort fehlt'],
+  action_required: ['warn', 'Details needed', 'Angaben fehlen'],
   details_unpaid: ['warn', 'Waiting for payment', 'Wartet auf Zahlung'],
   cancelled: ['off', 'Cancelled', 'Storniert'],
 };

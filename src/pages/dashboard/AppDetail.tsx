@@ -276,7 +276,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
                 {!installing && <AppSteps id={s.id} slug={s.ocd_template_slug} game={game} database={database} address={address} panel={ocdPanelLoginUrl(info?.pelican_url || info?.panel_url)} go={go} />}
                 <Usage id={s.id} stats={stats} range={range} table={table} />
                 <div className="d-two mt-2.5">
-                  <Logs short id={s.id} name={name} side={<Btn small soft onClick={() => go('logs')}>{t('Full log', 'Ganzes Log')}</Btn>} />
+                  <Logs short id={s.id} name={name} side={<Btn small soft onClick={() => go('logs')}>{t('Full log', 'Vollständiges Log')}</Btn>} />
                   <Details service={s} name={name} game={game} address={address} web={web} database={database} plan={planText} uptime={live?.state === 'running' ? live.uptime_seconds : null} running={on} template={template} />
                 </div>
               </>
@@ -337,7 +337,7 @@ function Notes({ service: s, name, template, plan, live, game, setup }: { servic
         ...lifeOf(s, name),
         !!setup && /failed/.test(setup) && { id: 'setup', warn: true, title: t('The installation failed', 'Die Installation ist fehlgeschlagen'), text: t('Reinstall it in settings. If that doesn’t help, contact support.', 'Installieren Sie den Dienst in den Einstellungen neu. Falls das nicht hilft, schreiben Sie dem Support.') },
         !!s.ocd_target_node_id && { id: 'own', title: t('Runs on your own server', 'Läuft auf Ihrem eigenen Server'), text: t('Metrics, logs and backups are not available here.', 'Messwerte, Logs und Backups gibt es dafür hier nicht.') },
-        !!fit && !fit.compatible && !!fit.warning && { id: 'plan', warn: true, title: t('This plan is smaller than the app needs', 'Dieser Tarif ist kleiner, als die App braucht'), text: fit.warning },
+        !!fit && !fit.compatible && !!fit.warning && { id: 'plan', warn: true, title: t('This plan doesn’t meet the app’s requirements', 'Dieser Tarif reicht für diese App nicht aus'), text: fit.warning },
       ]}
     />
   );
@@ -398,7 +398,7 @@ function Details({ service: s, name, game, address, web, database, plan, uptime,
         {all.length > 1 && (
           <Def label={t('Other ports', 'Weitere Ports')}>
             {all.filter((p) => !p.is_primary).map((p) => `${ROLE[p.role]?.() ?? p.role} ${p.port}`).join(', ')}
-            <small>{t('Reserved for your server. Need another one? Ask support.', 'Für Ihren Server reserviert. Sie brauchen noch einen? Fragen Sie den Support.')}</small>
+            <small>{t('Reserved for your server. Need another one? Contact support.', 'Für Ihren Server reserviert. Sie brauchen noch einen? Fragen Sie den Support.')}</small>
           </Def>
         )}
         {database && <Access service={s} />}

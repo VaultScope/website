@@ -413,13 +413,13 @@ function Files() {
     <Panel
       title={t('SFTP password', 'SFTP-Passwort')}
       text={t('For uploading files to your apps and game servers, with FileZilla or WinSCP for example. It is not your VaultScope password.', 'Zum Hochladen von Dateien auf Ihre Apps und Gameserver, zum Beispiel mit FileZilla oder WinSCP. Es ist nicht Ihr VaultScope-Passwort.')}
-      side={<Btn small soft onClick={() => setAsking(true)}>{t('Set a new one', 'Neu festlegen')}</Btn>}
+      side={<Btn small soft onClick={() => setAsking(true)}>{t('Reset password', 'Passwort zurücksetzen')}</Btn>}
     >
       {asking && (
         <Ask
-          title={t('Set a new SFTP password', 'SFTP-Passwort neu festlegen')}
+          title={t('Reset SFTP password', 'SFTP-Passwort zurücksetzen')}
           text={t('It replaces the old one, for all your apps and game servers.', 'Es ersetzt das alte, für alle Ihre Apps und Gameserver.')}
-          act={t('Set a new one', 'Neu festlegen')}
+          act={t('Reset password', 'Passwort zurücksetzen')}
           doing={t('One moment…', 'Einen Moment …')}
           failed={t('The SFTP password could not be changed.', 'Das SFTP-Passwort konnte nicht geändert werden.')}
           fields={[passwordField(t('Your VaultScope password', 'Ihr VaultScope-Passwort'))]}

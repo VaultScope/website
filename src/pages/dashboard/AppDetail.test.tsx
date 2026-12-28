@@ -73,7 +73,7 @@ describe('AppDetail', () => {
       compose_template: { tier_verification: { verified_min_tier: 'standard', failed_tiers: ['starter'], warnings: { starter: 'Warning: MariaDB requires 20 GB Disk; Starter only offers 15 GB.' } } },
     };
     show();
-    expect((await screen.findByText('This plan is smaller than the app needs')).closest('[role="alert"]')?.textContent).toContain('20 GB');
+    expect((await screen.findByText('This plan doesn’t meet the app’s requirements')).closest('[role="alert"]')?.textContent).toContain('20 GB');
   });
 
   it('moves a game server to its own address, with the way back to game servers', async () => {

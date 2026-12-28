@@ -138,7 +138,7 @@ export function PostingAs({ username }: { username: string }) {
       {username ? (
         <>{t('Posting as', 'Sie schreiben als')} <b className="font-semibold text-[var(--fg)]">{username}</b></>
       ) : (
-        <>{t('Your account has no username yet.', 'Ihr Konto hat noch keinen Benutzernamen.')} <To href="/dashboard/profile" className="s-link">{t('Choose one', 'Benutzernamen wählen')}</To></>
+        <>{t('Your account has no username yet.', 'Ihr Konto hat noch keinen Benutzernamen.')} <To href="/dashboard/profile" className="s-link">{t('Choose a username', 'Benutzernamen wählen')}</To></>
       )}
     </p>
   );

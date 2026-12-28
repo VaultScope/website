@@ -100,13 +100,13 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
           </>
         }
       >
-        <p>{t('The apps will keep running. They are just no longer grouped together.', 'Die Apps laufen weiter. Sie gehören nur nicht mehr zusammen.')}</p>
+        <p>{t('The apps will keep running. They are just no longer grouped together.', 'Die Apps laufen weiter. Sie sind nur nicht mehr gruppiert.')}</p>
       </Modal>
     );
   }
   if (form) {
     return (
-      <Modal open onClose={() => setForm(null)} busy={busy} title={form.id ? t('Name and apps', 'Name und Apps') : t('New group', 'Neue Gruppe')}>
+      <Modal open onClose={() => setForm(null)} busy={busy} title={form.id ? t('Edit group', 'Gruppe bearbeiten') : t('New group', 'Neue Gruppe')}>
         <form onSubmit={save} className="grid gap-5">
           <Field label="Name">
             <input className="vs-input w-full" value={form.name} maxLength={80} required onChange={(e) => setForm({ ...form, name: e.target.value })} data-autofocus />
@@ -143,7 +143,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
               <li key={g.id}>
                 <div>
                   <h3 className="s-h3">{g.name}</h3>
-                  <small>{inside.length ? inside.map((a) => describe(a).name).join(', ') : t('No apps in this group yet', 'Noch keine Apps darin')}</small>
+                  <small>{inside.length ? inside.map((a) => describe(a).name).join(', ') : t('No apps in this group yet', 'Noch keine Apps in dieser Gruppe')}</small>
                 </div>
                 <Menu
                   label={t(`Actions for ${g.name}`, `Aktionen für ${g.name}`)}
@@ -152,7 +152,7 @@ function Groups({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
                     !!inside.length && { label: t('Restart all', 'Alle neu starten'), icon: RotateCw, onClick: () => power(g, 'restart') },
                     !!inside.length && { label: t('Stop all', 'Alle stoppen'), icon: Square, onClick: () => power(g, 'stop') },
                     !!inside.length && 'line',
-                    { label: t('Name and apps', 'Name und Apps'), icon: Pencil, onClick: () => setForm({ id: g.id, name: g.name, apps: inside.map((a) => a.id) }) },
+                    { label: t('Edit group', 'Gruppe bearbeiten'), icon: Pencil, onClick: () => setForm({ id: g.id, name: g.name, apps: inside.map((a) => a.id) }) },
                     { label: t('Delete group', 'Gruppe löschen'), icon: Trash2, danger: true, onClick: () => setEnding(g) },
                   ]}
                 />
@@ -222,7 +222,7 @@ function Export({ apps, onClose }: { apps: Service[]; onClose: () => void }) {
             checked={volumes}
             onChange={setVolumes}
             label={t('Data restore steps', 'Schritte zur Datenwiederherstellung')}
-            text={t('The files don’t contain your data. With this on, restore.sh unpacks archives (.tar.zst) that you put into ./volumes.', 'Ihre Daten sind in den Dateien nicht enthalten. Ist das hier eingeschaltet, entpackt restore.sh Archive (.tar.zst), die Sie in ./volumes ablegen.')}
+            text={t('The files don’t contain your data. When enabled, restore.sh unpacks archives (.tar.zst) that you place in ./volumes.', 'Ihre Daten sind in den Dateien nicht enthalten. Wenn aktiviert, entpackt restore.sh Archive (.tar.zst), die Sie in ./volumes ablegen.')}
           />
         </div>
       )}

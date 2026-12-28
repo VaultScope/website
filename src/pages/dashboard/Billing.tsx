@@ -49,7 +49,7 @@ const isOpen = (i: Invoice) => i.status === 'pending' || i.status === 'overdue';
 /** The start of a sentence about an invoice. */
 const invoiceNo = (i: Invoice) => `${t('Invoice', 'Rechnung')} ${number(i)}`;
 const notSaved = () => t('The invoice could not be downloaded. Try again.', 'Die Rechnung konnte nicht heruntergeladen werden. Bitte versuchen Sie es noch einmal.');
-const thanks = () => t('Invoice paid. Thank you!', 'Rechnung bezahlt. Vielen Dank!');
+const thanks = () => t('Invoice paid. Thank you.', 'Rechnung bezahlt. Vielen Dank.');
 
 export function Billing() {
   const { success, error: failed } = useToast();
@@ -139,7 +139,7 @@ export function Billing() {
       })}
 
       <div className="d-two">
-        <Panel title={t('Invoices', 'Rechnungen')} text={t('You pay each invoice here: by card, Apple Pay, Google Pay, PayPal, Klarna or SEPA.', 'Jede Rechnung bezahlen Sie hier: mit Karte, Apple Pay, Google Pay, PayPal, Klarna oder SEPA.')}>
+        <Panel title={t('Invoices', 'Rechnungen')} text={t('You can pay each invoice here by card, Apple Pay, Google Pay, PayPal, Klarna or SEPA.', 'Jede Rechnung bezahlen Sie hier: mit Karte, Apple Pay, Google Pay, PayPal, Klarna oder SEPA.')}>
           {loading ? (
             <Wait rows={4} height={54} what={t('Loading your invoices', 'Ihre Rechnungen werden geladen')} />
           ) : error && !data ? (
@@ -180,11 +180,11 @@ export function Billing() {
           )}
         </Panel>
 
-        <Panel className="long" title={t('What you pay for', 'Wofür Sie bezahlen')}>
+        <Panel className="long" title={t('Current costs', 'Laufende Kosten')}>
           {!all ? (
             <Wait rows={3} height={54} what={t('Loading your services', 'Ihre Dienste werden geladen')} />
           ) : !services.length ? (
-            <p className="s-dim">{t('Nothing at the moment.', 'Zurzeit für nichts.')}</p>
+            <p className="s-dim">{t('Nothing at the moment.', 'Zurzeit nichts.')}</p>
           ) : (
             <ul className="d-lines">
               {services.map((s) => {

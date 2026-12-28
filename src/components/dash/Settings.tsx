@@ -228,7 +228,7 @@ export function Setting({ field: f, value, onChange, wrong, known }: SettingProp
       {list ? (
         <select {...shared} className="vs-input w-full" onChange={(e) => onChange(e.target.value)}>
           {value && !list.includes(value) && <option value={value}>{value}</option>}
-          {(!value || (unset && !f.required)) && <option value="">{unset && !f.required ? t('None', 'Keine Auswahl') : t('Choose', 'Bitte wählen')}</option>}
+          {(!value || (unset && !f.required)) && <option value="">{unset && !f.required ? t('None', 'Keine Auswahl') : t('Please select', 'Bitte wählen')}</option>}
           {list.map((o) => <option key={o} value={o}>{f.type === 'timezone' ? o.replace(/_/g, ' ') : f.choices ? nameOf(o) : o}</option>)}
         </select>
       ) : f.type === 'ssh_key_selector' ? (

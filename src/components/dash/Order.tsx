@@ -13,7 +13,7 @@ import { problem, Told } from '../../lib/problem';
 import { complete, stripeKeyOf, type Purchase } from '../../lib/purchase';
 import { managePath } from '../../lib/serviceKind';
 import { planName } from '../../lib/services';
-import { optionName, partName } from '../../lib/serverParts';
+import { isNone, isSystem, optionName, partName } from '../../lib/serverParts';
 import { grossOf, parseTaxPolicy } from '../../lib/taxPolicy';
 import { CouponField } from '../CouponField';
 import { Btn, Field } from '../site';
@@ -199,7 +199,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
           service: KIND_OF[type],
           name: wanted || undefined,
           back: '/dashboard',
-          done: t(`${wanted || title} is being set up.`, `${wanted || title} wird eingerichtet.`),
+          done: later.length ? t('Ordered. We still need a few details from you.', 'Bestellt. Wir brauchen noch Angaben von Ihnen.') : t(`${wanted || title} is being set up.`, `${wanted || title} wird eingerichtet.`),
         },
       });
       navigate(`${pathname}${search}`, { state: { pay: true } });
@@ -249,11 +249,11 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
     : now !== regular
       ? `${coupon && coupon.duration !== 'once' ? t('After the discount', 'Nach dem Rabatt') : t('Then', 'Danach')} ${often}`
       : capital(`${eachPeriod(months)}${t(' until you cancel.', ', bis Sie kündigen.')}`);
-  const taxNote = tax.exempt ? t('No VAT is charged (§ 19 UStG).', 'Umsatzsteuer wird nicht berechnet (§ 19 UStG).') : t(`Includes ${percent(tax.ratePercent)} VAT.`, `Enthält ${percent(tax.ratePercent)} MwSt.`);
+  const taxNote = tax.exempt ? t('No VAT is charged (§\u00a019 UStG).', 'Umsatzsteuer wird nicht berechnet (§\u00a019 UStG).') : t(`Includes ${percent(tax.ratePercent)} VAT.`, `Enthält ${percent(tax.ratePercent)} MwSt.`);
 
   if (paying) {
     return (
-      <Page title={payment.secret ? t('Payment', 'Zahlung') : t('Confirm your order', 'Bestellung bestätigen')} back={[() => navigate(-1), t('Make changes', 'Etwas ändern')]}>
+      <Page title={payment.secret ? t('Payment', 'Zahlung') : t('Confirm your order', 'Bestellung bestätigen')} back={[() => navigate(-1), t('Make changes', 'Bestellung ändern')]}>
         <div className="d-order">
           <Panel>
             {payment.secret ? (
@@ -281,8 +281,8 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   const nameHelp = wrong.name ?? (
     app ? t(`Its address on vaultscope.dev starts with ${addressStart}. You can change it later.`, `Die Adresse auf vaultscope.dev beginnt mit ${addressStart}. Sie können sie später ändern.`)
     : type === 'storage' ? t('Only you see it.', 'Nur Sie sehen ihn.')
-    : host && host !== wanted ? t(`Its host name is ${host}.`, `Der Hostname lautet ${host}.`)
-    : t('It is the server’s host name, too.', 'Er ist auch der Hostname des Servers.')
+    : host && host !== wanted ? t(`Its hostname is ${host}.`, `Der Hostname lautet ${host}.`)
+    : t('It is the server’s hostname, too.', 'Er ist auch der Hostname des Servers.')
   );
 
   return (
@@ -349,7 +349,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
             />
             {later.length > 0 && (
               <p className="s-note mt-4">
-                {t(`After the payment we ask for: ${later.map(labelOf).join(', ')}.`, `Nach der Zahlung fragen wir noch nach: ${later.map(labelOf).join(', ')}.`)}{' '}
+                {t(`After payment, we’ll ask for: ${later.map(labelOf).join(', ')}.`, `Nach der Zahlung fragen wir noch nach: ${later.map(labelOf).join(', ')}.`)}{' '}
                 {later.some(canCost) ? t('Some of these choices cost extra. Setup starts once you have answered.', 'Einige dieser Optionen kosten extra. Die Einrichtung beginnt, sobald Sie geantwortet haben.') : t('Setup starts once you have answered.', 'Die Einrichtung beginnt, sobald Sie geantwortet haben.')}
               </p>
             )}
@@ -396,7 +396,7 @@ const capital = (text: string) => text.replace(/^./, (c) => c.toUpperCase());
 
 /** The payment could not begin, and why is not known. */
 export const notNow = () =>
-  t('The payment can’t be started right now. Nothing was charged. Please try again in a few minutes, or write to support.', 'Die Zahlung lässt sich gerade nicht starten. Es wurde nichts abgebucht. Bitte versuchen Sie es in ein paar Minuten noch einmal, oder schreiben Sie dem Support.');
+  t('The payment can’t be started right now. Nothing was charged. Please try again in a few minutes, or contact support.', 'Die Zahlung lässt sich gerade nicht starten. Es wurde nichts abgebucht. Bitte versuchen Sie es in ein paar Minuten noch einmal, oder schreiben Sie dem Support.');
 
 /** Nothing is due now. The button still says what the order means. */
 function Free({ purchase, later, onDone }: { purchase: Purchase; later: ReactNode; onDone: (answer: Record<string, any>) => void }) {
@@ -409,7 +409,7 @@ function Free({ purchase, later, onDone }: { purchase: Purchase; later: ReactNod
     try {
       onDone(await complete(undefined, purchase));
     } catch (e) {
-      setError(problem(e, t('The order could not be placed. Please try again.', 'Die Bestellung hat nicht geklappt. Bitte versuchen Sie es noch einmal.')));
+      setError(problem(e, t('The order could not be placed. Please try again.', 'Die Bestellung konnte nicht aufgegeben werden. Bitte versuchen Sie es noch einmal.')));
       setBusy(false);
     }
   };
@@ -536,7 +536,7 @@ function useServer(plan: Product | null) {
     error: failed || (error && !data ? t('The options for this server could not be loaded. Please reload the page.', 'Die Optionen für diesen Server konnten nicht geladen werden. Bitte laden Sie die Seite neu.') : ''),
     /** What differs from the server as it is listed. */
     picked: parts
-      .filter((part) => part.options.length > 1 && (/operating system/i.test(part.description) || chosen[part.group_id] !== data?.default_config_options?.[part.group_id]))
+      .filter((part) => part.options.length > 1 && (isSystem(part.description, part.options[0].addon_description) || chosen[part.group_id] !== data?.default_config_options?.[part.group_id]))
       .map((part) => [partTitle(part), optionTitle(optionOf(part))] as [string, ReactNode]),
   };
 }
@@ -547,7 +547,7 @@ const optionTitle = (option?: Record<string, any>) => t(optionName(option?.addon
 
 /** How long one payment lasts. Longer ones cost less a month. */
 function Periods({ server, tax }: { server: Server; tax: (net: number) => number }) {
-  const title = t('Billing period', 'Zahlungszeitraum');
+  const title = t('Billing period', 'Abrechnungszeitraum');
   if (server.loading) return <Panel title={title}><Wait rows={2} /></Panel>;
   if (server.cycles.length < 2) return null;
   const monthly = Number(server.cycles.find((c) => c.billing_cycle === 'monthly')?.recurring) || 0;
@@ -567,7 +567,7 @@ function Periods({ server, tax }: { server: Server; tax: (net: number) => number
               onChange={() => server.setCycle(c.billing_cycle)}
               title={capital(eachPeriod(months))}
               side={<span className="s-price">{euro(tax(Number(c.recurring)))}</span>}
-              text={months > 1 ? `${euro(tax(each))} ${everyMonths(1)}${less > 0 ? t(`, ${percent(less)} less`, `, ${percent(less)} günstiger`) : ''}` : t('Can be cancelled monthly', 'Monatlich kündbar')}
+              text={months > 1 ? `${euro(tax(each))} ${everyMonths(1)}${less > 0 ? t(`, ${percent(less)} off`, `, ${percent(less)} günstiger`) : ''}` : t('Can be cancelled monthly', 'Monatlich kündbar')}
             />
           );
         })}
@@ -587,7 +587,7 @@ function Parts({ server }: { server: Server }) {
     ...['operating system', 'memory', 'bandwidth', 'graphics'].flatMap((name) => open.filter((p) => p.advanced === undefined && p.description.toLowerCase().includes(name))),
   ];
   const rest = open.filter((p) => !main.includes(p));
-  const included = server.parts.filter((p) => p.options.length === 1).map((p) => optionTitle(p.options[0]));
+  const included = server.parts.filter((p) => p.options.length === 1 && !isNone(p.options[0].addon_description)).map((p) => optionTitle(p.options[0]));
   const one = (part: Part) => (
     <div key={part.group_id} className="s-field">
       <label htmlFor={`part-${part.group_id}`}>{partTitle(part)}</label>

@@ -22,6 +22,7 @@ import { changed, known, load, put, useData } from '../../lib/live';
 import { power, tellRunning, type Power } from '../../lib/power';
 import { problem, Told } from '../../lib/problem';
 import { mainAddress, placeOf, serverPath, serverState, useServer, type Server } from '../../lib/server';
+import { isSystem } from '../../lib/serverParts';
 import { managePath } from '../../lib/serviceKind';
 import { isNew, isOver, kindOf, parts, serviceState, type Service } from '../../lib/services';
 import { POWER_SAID, stopText } from './Services';
@@ -152,7 +153,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
               label={t('More', 'Mehr')}
               items={[
                 !!address && { label: t('Copy address', 'Adresse kopieren'), icon: Copy, onClick: copy },
-                { label: t('Ask support', 'Support fragen'), icon: LifeBuoy, href: support },
+                { label: t('Contact support', 'Support kontaktieren'), icon: LifeBuoy, href: support },
                 can.has('kill') && !still && 'line',
                 can.has('kill') && !still && { label: t('Force restart', 'Neustart erzwingen'), icon: Zap, danger: true, onClick: () => setAsking('kill') },
               ]}
@@ -207,7 +208,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
               ) : cloud ? (
                 <Console id={s.id} name={name} live={state === 'running' && !working} />
               ) : (
-                <None title={t('The console is not available right now', 'Die Konsole ist gerade nicht verfügbar')} act={<Btn soft href={support}>{t('Ask support', 'Support fragen')}</Btn>}>
+                <None title={t('The console is not available right now', 'Die Konsole ist gerade nicht verfügbar')} act={<Btn soft href={support}>{t('Contact support', 'Support kontaktieren')}</Btn>}>
                   {t('The data center isn’t responding. Your server is not affected.', 'Das Rechenzentrum antwortet nicht. Ihr Server ist davon nicht betroffen.')}
                 </None>
               )
@@ -289,14 +290,14 @@ function Notes({ service: s, name, server, vps, working }: { service: Service; n
         s.order_state === 'action_required' && !isOver(s) && !waitsForDetails(s) && {
           id: 'answer',
           warn: true,
-          title: t('We need a response from you', 'Wir brauchen eine Antwort von Ihnen'),
+          title: t('Waiting for your reply', 'Wir warten auf Ihre Antwort'),
           text: s.order_state_note || t('Please contact support so we can proceed with your server.', 'Bitte schreiben Sie dem Support, damit wir mit Ihrem Server weitermachen können.'),
           act: <Btn small href={support}>{t('Contact support', 'Support kontaktieren')}</Btn>,
         },
         server?.unavailable === 'unreachable' && {
           id: 'unreachable',
           title: t('The data center isn’t responding right now', 'Das Rechenzentrum antwortet gerade nicht'),
-          text: t('Your server is not affected. As soon as it responds, you can manage everything here again.', 'Ihr Server ist davon nicht betroffen. Sobald es antwortet, können Sie hier wieder alles bedienen.'),
+          text: t('Your server is not affected. As soon as it responds, you can manage everything here again.', 'Ihr Server ist davon nicht betroffen. Sobald es antwortet, können Sie hier wieder alles verwalten.'),
         },
         vps && server?.unavailable === 'not_connected' && {
           id: 'apart',
@@ -319,7 +320,7 @@ function Notes({ service: s, name, server, vps, working }: { service: Service; n
         !!server?.rescue && {
           id: 'rescue',
           title: t('The rescue system is running', 'Das Rescue-System läuft'),
-          text: t('Your own system is stopped. Its files are on the drive, which you can mount.', 'Ihr eigenes System steht still. Seine Dateien liegen auf dem Laufwerk, das Sie einbinden können.'),
+          text: t('Your own system is stopped. Its files are on the drive, which you can mount.', 'Ihr eigenes System ist gestoppt. Seine Dateien liegen auf dem Laufwerk, das Sie einbinden können.'),
           act: (
             <Btn small soft disabled={busy || working} onClick={() => void act(() => api.delete(`${serverPath(s.id)}/rescue`), t(`${name} is booting into its own system.`, `${name} startet in das eigene System.`))}>
               {t('Start my own system', 'Eigenes System starten')}
@@ -343,7 +344,7 @@ function Notes({ service: s, name, server, vps, working }: { service: Service; n
 
 /** What the server says it runs, or else what was ordered. */
 function systemOf(s: Service, server?: Server): string {
-  const chosen = Array.isArray(s.config?.quote_line_items) ? s.config.quote_line_items.find((one: { group_name?: string }) => /operating system/i.test(one?.group_name ?? ''))?.label : undefined;
+  const chosen = Array.isArray(s.config?.quote_line_items) ? s.config.quote_line_items.find((one: { group_name?: string; label?: string }) => isSystem(one?.group_name, one?.label))?.label : undefined;
   return String(server?.system ?? chosen ?? s.config?.os_template ?? '');
 }
 

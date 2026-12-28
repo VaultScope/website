@@ -40,7 +40,7 @@ export function DomainAddonBillingRow() {
         toast(t('The Domain Add-On will continue.', 'Das Domain-Add-on läuft weiter.'), 'success');
       } else {
         await api.delete('/storefront/ocd/domains/addon');
-        toast(t('The Domain Add-On ends with the current period. Your apps keep running.', 'Das Domain-Add-on endet mit dem laufenden Zeitraum. Ihre Apps laufen weiter.'), 'success');
+        toast(t('The Domain Add-On ends after the current period. Your apps keep running.', 'Das Domain-Add-on endet mit dem laufenden Zeitraum. Ihre Apps laufen weiter.'), 'success');
       }
       await load('/storefront/ocd/domains').catch(() => {});
     } catch (e) {

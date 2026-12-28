@@ -54,7 +54,7 @@ function Everything() {
     width: 'minmax(max-content, 0.8fr)',
     cell: (k: ApiKey) => (k.last_used_at ? <><Small>{t('Used', 'Genutzt')}</Small>{ago(k.last_used_at)}</> : t('Never used', 'Noch nie')),
   };
-  const until = { name: t('Ends', 'Endet'), width: 'minmax(max-content, 0.8fr)', cell: (k: ApiKey) => <Until at={k.expires_at} /> };
+  const until = { name: t('Expires', 'Läuft ab'), width: 'minmax(max-content, 0.8fr)', cell: (k: ApiKey) => <Until at={k.expires_at} /> };
   const remove = {
     name: t('Remove', 'Entfernen'),
     quiet: true,
@@ -69,7 +69,7 @@ function Everything() {
   return (
     <Page
       title={t('API keys', 'API-Schlüssel')}
-      text={t('What can access your account besides you. None of them can access your account, server or storage passwords.', 'Was außer Ihnen auf Ihr Konto zugreifen darf. An die Passwörter von Konto, Servern und Speicher kommt nichts davon heran.')}
+      text={t('Apps and keys with access to your account. None of them can access your account, server or storage passwords.', 'Apps und Schlüssel mit Zugriff auf Ihr Konto. An die Passwörter von Konto, Servern und Speicher kommt nichts davon heran.')}
       side={<Btn href={full ? undefined : '/dashboard/api?action=new_key'} disabled={full}>{t('New key', 'Neuer Schlüssel')}</Btn>}
     >
       {loading ? (
@@ -103,7 +103,7 @@ function Everything() {
             title={t('Your keys', 'Ihre Schlüssel')}
             text={<>{t('For your own scripts, and for apps that can’t sign in. How to use them is in the ', 'Für Ihre eigenen Skripte und für Apps, die sich nicht anmelden können. Wie man sie benutzt, steht in der ')}<To href={`${DOCS_URL}/api/keys`} className="s-link">{t('documentation', 'Dokumentation')}</To>{t('.', ' (auf Englisch).')}</>}
           >
-            {full && <p className="s-dim">{t(`You can have at most ${MOST_KEYS} keys. Delete one before creating a new one.`, `Mehr als ${MOST_KEYS} Schlüssel gehen nicht. Löschen Sie erst einen, bevor Sie einen neuen erstellen.`)}</p>}
+            {full && <p className="s-dim">{t(`You can have at most ${MOST_KEYS} keys. Delete one before creating a new one.`, `Sie können höchstens ${MOST_KEYS} Schlüssel haben. Löschen Sie erst einen, bevor Sie einen neuen erstellen.`)}</p>}
             {keys.length > 0 && (
               <Table
                 label={t('Your keys', 'Ihre Schlüssel')}

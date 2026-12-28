@@ -42,7 +42,8 @@ export function Details({ service: s }: { service: Service }) {
     );
   }
 
-  const fields = fromForm(open);
+  // Setup waits for every one of them, so none is folded away.
+  const fields = fromForm(open).map((f) => ({ ...f, advanced: false }));
   const values = { ...startValues(fields), ...typed };
   const costs = costsOf(fields, values);
   const recurring = costs.reduce((sum, one) => sum + one.recurring, 0);
@@ -68,7 +69,7 @@ export function Details({ service: s }: { service: Service }) {
   };
 
   return (
-    <Panel title={t('We need a few details', 'Wir brauchen noch Angaben')} text={t('Your order is paid. Setup starts once you have answered this. The time until then is not charged.', 'Ihre Bestellung ist bezahlt. Sobald Sie das hier beantwortet haben, beginnt die Einrichtung. Die Zeit bis dahin wird nicht berechnet.')}>
+    <Panel title={t('We need a few details', 'Wir brauchen noch Angaben')} text={t('Your order is paid. Setup starts once you submit these details. The time until then is not charged.', 'Ihre Bestellung ist bezahlt. Sobald Sie diese Angaben gemacht haben, beginnt die Einrichtung. Die Zeit bis dahin wird nicht berechnet.')}>
       <form onSubmit={send} noValidate>
         <Settings
           fields={fields}

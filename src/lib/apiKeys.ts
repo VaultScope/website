@@ -68,7 +68,7 @@ export const areas = (): Area[] => [
     name: t('Apps and game servers', 'Apps und Gameserver'),
     permissions: [
       { id: 'ocd:read', name: t('View logs and usage', 'Logs und Auslastung ansehen'), text: t('Also domains, backups, groups and the list of databases', 'Auch Domains, Backups, Gruppen und die Liste der Datenbanken') },
-      { id: 'ocd:manage', name: t('Change settings', 'Einstellungen ändern'), text: t('And view passwords stored in them. Also domains, backups, databases, groups and updates', 'Und Passwörter sehen, die darin stehen. Auch Domains, Backups, Datenbanken, Gruppen und Updates') },
+      { id: 'ocd:manage', name: t('Change settings', 'Einstellungen ändern'), text: t('Includes stored passwords, plus domains, backups, databases, groups and updates', 'Auch gespeicherte Passwörter sowie Domains, Backups, Datenbanken, Gruppen und Updates') },
     ],
   },
   {
@@ -112,9 +112,9 @@ const LOOK: Permission[] = ['account:read', 'services:read', 'ocd:read', 'billin
 /** The usual choices, so that nobody has to go through every permission. */
 export const presets = (): Preset[] => [
   { id: 'look', name: t('Read only', 'Nur lesen'), text: t('Services, logs, invoices and tickets', 'Dienste, Logs, Rechnungen und Tickets'), may: LOOK },
-  { id: 'run', name: t('Control services', 'Dienste steuern'), text: t('Start, stop, change settings and domains. Can view passwords in settings', 'Starten, stoppen, Einstellungen und Domains ändern. Sieht Passwörter in den Einstellungen'), may: ['services:read', 'services:power', 'ocd:read', 'ocd:manage'] },
-  { id: 'order', name: t('Order apps', 'Apps bestellen'), text: t('And game servers. Can also view your services and their logs', 'Und Gameserver. Auch Ihre Dienste und deren Logs ansehen'), may: ['services:read', 'ocd:read', 'orders:ocd'] },
-  { id: 'tickets', name: t('Handle tickets', 'Tickets bearbeiten'), text: t('And view the services they relate to', 'Und die Dienste ansehen, um die es geht'), may: ['services:read', 'tickets:read', 'tickets:write'] },
+  { id: 'run', name: t('Control services', 'Dienste steuern'), text: t('Start, stop, change settings and domains. Can view passwords in settings', 'Starten, stoppen, Einstellungen und Domains ändern. Kann Passwörter in den Einstellungen einsehen'), may: ['services:read', 'services:power', 'ocd:read', 'ocd:manage'] },
+  { id: 'order', name: t('Order apps', 'Apps bestellen'), text: t('And game servers. Can also view your services and their logs', 'Und Gameserver. Kann auch Ihre Dienste und deren Logs ansehen'), may: ['services:read', 'ocd:read', 'orders:ocd'] },
+  { id: 'tickets', name: t('Manage tickets', 'Tickets bearbeiten'), text: t('And view the services they relate to', 'Und die Dienste ansehen, um die es geht'), may: ['services:read', 'tickets:read', 'tickets:write'] },
   { id: 'all', name: t('Everything', 'Alles'), text: t('Except passwords for your account, servers and storage', 'Aber nicht die Passwörter von Konto, Servern und Speicher'), may: PERMISSIONS },
 ];
 

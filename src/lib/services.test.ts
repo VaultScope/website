@@ -17,7 +17,7 @@ describe('serviceState', () => {
 
 it('says whether an order waits for an answer or for the payment of that answer', () => {
   const s = { status: 'pending', order_state: 'action_required', config: { order_form: { open: [{ key: 'ips' }] } } } as never as Service;
-  expect(serviceState(s).text).toBe('Needs your answer');
+  expect(serviceState(s).text).toBe('Details needed');
   s.config!.order_form.invoice_id = 'i1';
   expect(serviceState(s).text).toBe('Waiting for payment');
   expect(serviceState({ ...s, status: 'terminated' }).text).not.toBe('Waiting for payment');

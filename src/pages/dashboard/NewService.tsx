@@ -95,8 +95,8 @@ function Gone({ type, some }: { type: OrderType; some: boolean }) {
   const { name } = KINDS.find((k) => k.id === type)!;
   return (
     <Page title={newService()} back={start()}>
-      <None title={some ? t('This plan is sold out', 'Dieser Tarif ist ausverkauft') : t(`${name} can’t be ordered right now`, `${name} ${type === 'odp' || type === 'game' || type === 'ds' ? 'sind' : 'ist'} zurzeit nicht bestellbar`)} act={some && <Btn href={orderAddress({ category: type })}>{t('See other options', 'Andere ansehen')}</Btn>}>
-        {some ? t('It can no longer be ordered, but other options are available.', 'Er kann nicht mehr bestellt werden. Es gibt aber andere.') : t('This is what you can run instead:', 'Das können Sie stattdessen betreiben:')}
+      <None title={some ? t('This plan is sold out', 'Dieser Tarif ist ausverkauft') : t(`${name} can’t be ordered right now`, `${name} ${type === 'odp' || type === 'game' || type === 'ds' ? 'sind' : 'ist'} zurzeit nicht bestellbar`)} act={some && <Btn href={orderAddress({ category: type })}>{t('See other options', 'Andere Optionen ansehen')}</Btn>}>
+        {some ? t('It can no longer be ordered, but other options are available.', 'Er kann nicht mehr bestellt werden, aber es gibt andere Optionen.') : t('This is what you can run instead:', 'Das können Sie stattdessen betreiben:')}
       </None>
       {!some && <div className="mt-2.5"><StartChoices /></div>}
     </Page>
@@ -108,9 +108,9 @@ function Gone({ type, some }: { type: OrderType; some: boolean }) {
 /** Categories in the order most people look for them. Others follow. */
 const CATEGORIES: [en: string, de: string][] = [
   ['Productivity & Content', 'Produktivität & Inhalte'],
-  ['Developer Runtimes', 'Laufzeitumgebungen'],
+  ['Developer runtimes', 'Laufzeitumgebungen'],
   ['Databases & Search', 'Datenbanken & Suche'],
-  ['Developer Tools', 'Entwicklerwerkzeuge'],
+  ['Developer tools', 'Entwicklerwerkzeuge'],
   ['Web & Networking', 'Web & Netzwerk'],
   ['Files & Media', 'Dateien & Medien'],
   ['Monitoring & Analytics', 'Monitoring & Analyse'],
@@ -129,7 +129,7 @@ const SHORT: Record<string, [en: string, de: string]> = {
   dart: ['Servers and workers written in Dart.', 'Server und Hintergrunddienste in Dart.'],
   elixir: ['Elixir services and Phoenix apps.', 'Dienste in Elixir und Phoenix-Apps.'],
   luvit: ['Lua scripts on LuaJIT.', 'Lua-Skripte auf LuaJIT.'],
-  mariadb: ['Relational database, works with MySQL clients.', 'Relationale Datenbank, passt zu MySQL-Clients.'],
+  mariadb: ['Relational database, works with MySQL clients.', 'Relationale Datenbank, kompatibel mit MySQL-Clients.'],
   postgres: ['Relational database.', 'Relationale Datenbank.'],
   redis: ['Cache and key-value store.', 'Cache und Key-Value-Speicher.'],
   forgejo: ['Git repositories, pull requests and CI.', 'Git-Repositorys, Pull Requests und CI.'],
@@ -156,13 +156,13 @@ function Apps({ product }: { product: string | null }) {
   const shown = all.filter((a) => !wanted || [a.name, a.category, categoryName(a.category), about(a), ...(SHORT[a.slug] ?? []), a.slug].join(' ').toLowerCase().includes(wanted));
   const categories = [...new Set(shown.map((a) => a.category))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   return (
-    <Page title={t('Which app?', 'Welche App?')} back={start()} side={all.length > 0 && <Search label={t('Search apps', 'Apps suchen')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />}>
+    <Page title={t('Which app?', 'Welche App?')} back={start()} side={all.length > 0 && <Search label={t('Search apps', 'Apps suchen')} value={words} onChange={setWords} clear={t('Clear search', 'Suche zurücksetzen')} />}>
       {error && !data ? (
         <LoadError what={t('the apps', 'die Apps')} onRetry={reload} />
       ) : !data ? (
         <Wait rows={5} height={74} />
       ) : !shown.length ? (
-        <None title={t('Nothing found', 'Nichts gefunden')} act={<Btn soft onClick={() => setWords('')}>{t('Clear the search', 'Suche löschen')}</Btn>}>
+        <None title={t('Nothing found', 'Nichts gefunden')} act={<Btn soft onClick={() => setWords('')}>{t('Clear search', 'Suche zurücksetzen')}</Btn>}>
           {t(`No app matches “${words.trim()}”. With a runtime such as Node.js or Python, or your own container, you can run your own code.`, `Keine App passt zu „${words.trim()}“. Mit einer Laufzeitumgebung wie Node.js oder Python oder mit Ihrem eigenen Container läuft auch Ihr eigener Code.`)}
         </None>
       ) : (

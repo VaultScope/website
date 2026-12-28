@@ -119,8 +119,8 @@ export function Activity() {
   return (
     <Page
       title={t('Activity', 'Aktivitäten')}
-      text={t('What you, your API keys and our support team have done in this account.', 'Was Sie, Ihre API-Schlüssel und unser Support mit diesem Konto gemacht haben.')}
-      side={<Search label={t('Search', 'Suchen')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />}
+      text={t('What you, your API keys and our support team have done in this account.', 'Was Sie, Ihre API-Schlüssel und unser Support in diesem Konto ausgeführt haben.')}
+      side={<Search label={t('Search', 'Suchen')} value={words} onChange={setWords} clear={t('Clear search', 'Suche zurücksetzen')} />}
     >
       <div className="d-tools">
         <Tabs

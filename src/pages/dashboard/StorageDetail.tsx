@@ -120,7 +120,7 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
               label={t('More', 'Mehr')}
               items={[
                 { label: t('Copy address', 'Adresse kopieren'), icon: Copy, onClick: copy },
-                { label: t('Ask support', 'Support fragen'), icon: LifeBuoy, href: support },
+                { label: t('Contact support', 'Support kontaktieren'), icon: LifeBuoy, href: support },
               ]}
             />
           </>
@@ -186,7 +186,7 @@ function Space({ box, quota }: { box: Storage; quota: number | null }) {
   const share = used !== null && quota ? (used / quota) * 100 : null;
   const left = used !== null && quota ? Math.max(0, quota - used) : null;
   return (
-    <Panel className="d-space" title={t('Space', 'Speicherplatz')}>
+    <Panel className="d-space" title={t('Storage', 'Speicherplatz')}>
       <p>
         <b>{bytes(used)}</b> {quota && <span>{t(`of ${bytes(quota)}`, `von ${bytes(quota)}`)}</span>}
       </p>
@@ -282,16 +282,16 @@ function Connect({ service: s, box }: { service: Service; box: Storage }) {
           <div className="d-inset-box mt-2">
             <div>
               <b>{t('Settings for FTHR', 'Einstellungen für FTHR')}</b>
-              <small>{t('FTHR uploads game clips automatically. The settings include your password.', 'FTHR lädt Spielclips von selbst hoch. Die Einstellungen enthalten Ihr Passwort.')}</small>
+              <small>{t('FTHR uploads game clips automatically. The settings include your password.', 'FTHR lädt Spielclips automatisch hoch. Die Einstellungen enthalten Ihr Passwort.')}</small>
             </div>
             <Btn small soft onClick={() => void fthr()}>{t('Copy', 'Kopieren')}</Btn>
           </div>
         ) : (
-          <p className="s-dim mt-2 px-1">{t('FileZilla, WinSCP and Cyberduck work with the values above. Choose SFTP as the protocol; plain FTP is not supported.', 'FileZilla, WinSCP und Cyberduck funktionieren mit den Werten oben. Wählen Sie als Protokoll SFTP. Einfaches FTP gibt es nicht.')}</p>
+          <p className="s-dim mt-2 px-1">{t('FileZilla, WinSCP and Cyberduck work with the values above. Choose SFTP as the protocol; plain FTP is not supported.', 'FileZilla, WinSCP und Cyberduck funktionieren mit den Werten oben. Wählen Sie als Protokoll SFTP; einfaches FTP wird nicht unterstützt.')}</p>
         )}
       </div>
       {asking && (
-        <ConfirmModal open onClose={() => setAsking(false)} onConfirm={() => void renew()} title={t('Create a new password?', 'Neues Passwort erstellen?')} confirmLabel={t('Create', 'Erstellen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy}>
+        <ConfirmModal open onClose={() => setAsking(false)} onConfirm={() => void renew()} title={t('Reset password?', 'Passwort zurücksetzen?')} confirmLabel={t('Reset', 'Zurücksetzen')} busyLabel={t('One moment…', 'Einen Moment …')} busy={busy}>
           {t('The old one stops working immediately, and open connections will be closed. Enter the new one in all programs that use this storage.', 'Das alte gilt sofort nicht mehr, und offene Verbindungen werden beendet. Tragen Sie das neue in allen Programmen ein, die diesen Speicher nutzen.')}
         </ConfirmModal>
       )}
@@ -329,7 +329,7 @@ function Keys({ path, keys }: { path: string; keys: Key[] }) {
           ))}
         </ul>
       ) : (
-        <p className="s-dim">{t('None added yet.', 'Es gibt noch keinen.')}</p>
+        <p className="s-dim">{t('None added yet.', 'Noch keine hinzugefügt.')}</p>
       )}
       {adding && (
         <Ask

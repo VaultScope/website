@@ -216,10 +216,10 @@ describe('A discussion', () => {
     vi.mocked(api.put).mockResolvedValue({ ok: true });
     open(HERE);
     const [first, second, third] = await screen.findAllByRole('article');
-    expect(within(first).queryByRole('button', { name: 'This solved it' })).not.toBeInTheDocument();
-    await userEvent.click(within(second).getByRole('button', { name: 'This solved it' }));
+    expect(within(first).queryByRole('button', { name: 'Mark as solution' })).not.toBeInTheDocument();
+    await userEvent.click(within(second).getByRole('button', { name: 'Mark as solution' }));
     expect(api.put).toHaveBeenLastCalledWith(`${T}/solution`, { post_id: 'two' });
-    await userEvent.click(within(third).getByRole('button', { name: 'Not the solution' }));
+    await userEvent.click(within(third).getByRole('button', { name: 'Unmark solution' }));
     expect(api.put).toHaveBeenLastCalledWith(`${T}/solution`, { post_id: null });
   });
 

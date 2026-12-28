@@ -188,7 +188,7 @@ function Details({ profile }: { profile: Profile }) {
           <Field id="account-country" label={t('Country', 'Land')} wrong={wrong.country}>
             {(aria) => (
               <select {...aria} name="country" className="vs-input w-full" autoComplete="country" value={values.country} onChange={(e) => change('country', e.target.value)}>
-                {!values.country && <option value="">{t('Choose', 'Bitte wählen')}</option>}
+                {!values.country && <option value="">{t('Select', 'Bitte wählen')}</option>}
                 {values.country && !lands.some((c) => c.code === values.country) && <option value={values.country}>{values.country}</option>}
                 {lands.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
               </select>
@@ -297,7 +297,7 @@ function YourData() {
         >
           {running > 0 ? (
             <p>
-              {t(`You still have ${count(running, 'service')}. Cancel ${running === 1 ? 'it' : 'them'} first. Once ${running === 1 ? 'it has' : 'they have'} ended, you can delete your account.`, `Sie haben noch ${count(running, 'Dienst', 'Dienste')}. Kündigen Sie ${running === 1 ? 'ihn' : 'sie'} zuerst. Danach können Sie Ihr Konto löschen.`)}{' '}
+              {t(`You still have ${count(running, 'service')}. Cancel ${running === 1 ? 'it' : 'them'} first. Once ${running === 1 ? 'it has' : 'they have'} ended, you can delete your account.`, `Sie haben noch ${count(running, 'Dienst', 'Dienste')}. Kündigen Sie ${running === 1 ? 'ihn' : 'sie'} zuerst. Nach dem Ende der Laufzeit können Sie Ihr Konto löschen.`)}{' '}
               <To href="/dashboard" className="s-link">{t('Go to your services', 'Zu Ihren Diensten')}</To>
             </p>
           ) : (

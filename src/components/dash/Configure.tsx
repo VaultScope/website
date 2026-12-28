@@ -83,7 +83,7 @@ function Form({ service, template, info, game, running, onRestart }: Props) {
   if (!fields.length) {
     return (
       <Panel title={t('Settings', 'Einstellungen')}>
-        <p className="s-dim">{game ? t(`${template.name} is configured inside the game or in its files.`, `${template.name} konfigurieren Sie im Spiel oder in den Dateien.`) : t(`${template.name} has no settings here. You configure it in the app itself.`, `${template.name} hat hier keine Einstellungen. Sie richten sie direkt in der App ein.`)}</p>
+        <p className="s-dim">{game ? t(`${template.name} is configured inside the game or in its files.`, `${template.name} konfigurieren Sie im Spiel oder in den Dateien.`) : t(`${template.name} has no settings here. You configure it in the app itself.`, `${template.name} hat hier keine Einstellungen. Sie konfigurieren die App direkt dort.`)}</p>
       </Panel>
     );
   }
@@ -222,7 +222,7 @@ function Databases({ id, limit }: { id: string; limit: number }) {
             <header>
               <h3 className="s-h3">{db.database}</h3>
               <span className="d-acts">
-                <button type="button" className="s-icon" onClick={() => setAsking({ what: 'reset', db })} aria-label={t(`New password for ${db.database}`, `Neues Passwort für ${db.database}`)} title={t('New password', 'Neues Passwort')}><KeyRound aria-hidden="true" /></button>
+                <button type="button" className="s-icon" onClick={() => setAsking({ what: 'reset', db })} aria-label={t(`Reset password for ${db.database}`, `Passwort für ${db.database} zurücksetzen`)} title={t('Reset password', 'Passwort zurücksetzen')}><KeyRound aria-hidden="true" /></button>
                 <button type="button" className="s-icon" onClick={() => setAsking({ what: 'delete', db })} aria-label={t(`Delete ${db.database}`, `${db.database} löschen`)} title={t('Delete', 'Löschen')}><Trash2 aria-hidden="true" /></button>
               </span>
             </header>
@@ -270,8 +270,8 @@ function Databases({ id, limit }: { id: string; limit: number }) {
               return t('The new password has been set. Show it and enter it in your app.', 'Das neue Passwort ist gesetzt. Lassen Sie es sich anzeigen und tragen Sie es in Ihrer App ein.');
             })
           }
-          title={asking.what === 'delete' ? t(`Delete ${asking.db.database}?`, `${asking.db.database} löschen?`) : t(`New password for ${asking.db.database}?`, `Neues Passwort für ${asking.db.database}?`)}
-          confirmLabel={asking.what === 'delete' ? t('Delete', 'Löschen') : t('Set a new password', 'Neues Passwort setzen')}
+          title={asking.what === 'delete' ? t(`Delete ${asking.db.database}?`, `${asking.db.database} löschen?`) : t(`Reset password for ${asking.db.database}?`, `Passwort für ${asking.db.database} zurücksetzen?`)}
+          confirmLabel={asking.what === 'delete' ? t('Delete', 'Löschen') : t('Reset password', 'Passwort zurücksetzen')}
           busyLabel={t('One moment…', 'Einen Moment …')}
           busy={busy}
         >

@@ -101,9 +101,9 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
   }
   if (data.unavailable) {
     return data.unavailable === 'own_server' ? (
-      <None title={t('Files aren’t managed here', 'Keine Dateien von hier aus')}>{t('This app runs on your own server. You’ll find its files there.', 'Diese App läuft auf Ihrem eigenen Server. Dort finden Sie auch die Dateien.')}</None>
+      <None title={t('Files aren’t managed here', 'Dateien werden hier nicht verwaltet')}>{t('This app runs on your own server. You’ll find its files there.', 'Diese App läuft auf Ihrem eigenen Server. Dort finden Sie auch die Dateien.')}</None>
     ) : (
-      <None title={t('Files are not available for this service yet', 'Dateien sind für diesen Dienst noch nicht verfügbar')} act={<Btn soft href="/dashboard/support/new">{t('Ask support', 'Support fragen')}</Btn>} />
+      <None title={t('Files are not available for this service yet', 'Dateien sind für diesen Dienst noch nicht verfügbar')} act={<Btn soft href="/dashboard/support/new">{t('Contact support', 'Support kontaktieren')}</Btn>} />
     );
   }
 
@@ -257,7 +257,7 @@ function Browse({ base, dir, game, enter, open }: { base: string; dir: string; g
           busyLabel={t('Extracting…', 'Wird entpackt …')}
           busy={busy === 'extract'}
         >
-          {t('The files will be extracted into this folder. Existing files with the same name will be replaced.', 'Der Inhalt landet in diesem Ordner. Dateien mit gleichem Namen werden ersetzt.')}
+          {t('The files will be extracted into this folder. Existing files with the same name will be replaced.', 'Die Dateien werden in diesen Ordner entpackt. Dateien mit gleichem Namen werden ersetzt.')}
         </ConfirmModal>
       )}
       {asking?.what === 'replace' && (

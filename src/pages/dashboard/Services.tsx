@@ -85,7 +85,7 @@ function line(s: Service, glance?: Glance): Line {
     plan: [plan, s.quota_gb && `${s.quota_gb} GB`].filter(Boolean).join(', '),
     // Whether one of these runs is only known where the data center says so.
     state: serviceState(s.status === 'running' && !glance && kind !== 'ocd' && kind !== 'game' ? { ...s, status: 'active' } : s, glance),
-    wait: waitsForDetails(s) ? t('Setup waits for you', 'Die Einrichtung wartet auf Sie') : isNew(s) ? s.order_state_note || (kind === 'dedicated' ? t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen') : t('Ready in a few minutes', 'In wenigen Minuten bereit')) : '',
+    wait: waitsForDetails(s) ? t('Details needed', 'Angaben fehlen') : isNew(s) ? s.order_state_note || (kind === 'dedicated' ? t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen') : t('Ready in a few minutes', 'In wenigen Minuten bereit')) : '',
     next: s.cancel_at_period_end ? t(`Ends ${day(s.next_due)}`, `Endet am ${day(s.next_due)}`) : trial !== null && trial >= 0 ? t(`Free until ${day(s.trial_ends_at)}`, `Kostenlos bis ${day(s.trial_ends_at)}`) : day(s.next_due),
     address: isNew(s) ? '' : kind === 'game' ? joinAddress(host, glance?.port, glance?.srv) : host,
     web: kind === 'ocd' && !s.ocd_target_node_id,
@@ -143,10 +143,10 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
   return (
     <Page
       title={title}
-      text={loading ? ' ' : !all.length ? t('Nothing here yet', 'Hier ist noch nichts') : !starting ? services : starting === all.length ? t(`${services}, being set up`, `${services} in Einrichtung`) : t(`${services}, ${starting} being set up`, `${services}, ${starting} in Einrichtung`)}
+      text={loading ? ' ' : !all.length ? t('No services yet', 'Noch keine Dienste') : !starting ? services : starting === all.length ? t(`${services}, being set up`, `${services} in Einrichtung`) : t(`${services}, ${starting} being set up`, `${services}, ${starting} in Einrichtung`)}
       side={
         <>
-          {all.length > 5 && <Search label={t('Name or address', 'Name oder Adresse')} value={words} onChange={setWords} clear={t('Clear the search', 'Suche löschen')} />}
+          {all.length > 5 && <Search label={t('Name or address', 'Name oder Adresse')} value={words} onChange={setWords} clear={t('Clear search', 'Suche zurücksetzen')} />}
           {all.length > 1 && (
             <div className="d-views" role="group" aria-label={t('View', 'Ansicht')}>
               <button type="button" className="s-icon" aria-pressed={view === 'list'} onClick={() => look('list')} aria-label={t('List', 'Liste')} title={t('List', 'Liste')}><Rows aria-hidden="true" /></button>
@@ -183,9 +183,9 @@ function List({ type, exporting }: { type?: ServiceKind; exporting: boolean }) {
       {loading ? (
         <Wait rows={6} what={t('Loading your services', 'Ihre Dienste werden geladen')} />
       ) : !all.length && now ? (
-        <None title={now.none} act={<Btn href={orderAddress({ category: now.id })}>{t('Order one', 'Jetzt bestellen')}</Btn>}>{now.text}</None>
+        <None title={now.none} act={<Btn href={orderAddress({ category: now.id })}>{t('Order now', 'Jetzt bestellen')}</Btn>}>{now.text}</None>
       ) : !shown.length ? (
-        <None title={t('Nothing found', 'Nichts gefunden')} act={<Btn soft onClick={() => setWords('')}>{t('Clear the search', 'Suche löschen')}</Btn>}>{t(`No service has “${words.trim()}” in its name or address.`, `Kein Dienst hat „${words.trim()}“ im Namen oder in der Adresse.`)}</None>
+        <None title={t('Nothing found', 'Nichts gefunden')} act={<Btn soft onClick={() => setWords('')}>{t('Clear search', 'Suche zurücksetzen')}</Btn>}>{t(`No service has “${words.trim()}” in its name or address.`, `Kein Dienst hat „${words.trim()}“ im Namen oder in der Adresse.`)}</None>
       ) : view === 'grid' ? (
         <Cards lines={shown} label={title} />
       ) : (
@@ -312,10 +312,10 @@ export const POWER_SAID: Record<Power, (name: string) => string> = {
 /** What stopping means, before it happens. */
 export const stopText = (kind: ServiceKind) =>
   kind === 'game'
-    ? t('Connected players will be disconnected. You’ll keep paying for it, and all data will be kept.', 'Wer gerade spielt, wird getrennt. Der Server kostet weiter, und alle Daten bleiben erhalten.')
+    ? t('Connected players will be disconnected. Billing continues, and all data will be kept.', 'Wer gerade spielt, wird getrennt. Die Abrechnung läuft weiter, und alle Daten bleiben erhalten.')
     : kind === 'vps' || kind === 'dedicated'
-      ? t('The system will shut down, and nothing on it will be reachable until you start it again. You’ll keep paying for it, and all data will be kept.', 'Das System fährt herunter, und bis zum nächsten Start ist nichts darauf erreichbar. Der Server kostet weiter, und alle Daten bleiben erhalten.')
-      : t('It won’t be reachable until you start it again. You’ll keep paying for it, and all data will be kept.', 'Die App ist erst wieder erreichbar, wenn Sie sie starten. Sie kostet weiter, und alle Daten bleiben erhalten.');
+      ? t('The system will shut down, and nothing on it will be reachable until you start it again. Billing continues, and all data will be kept.', 'Das System fährt herunter, und bis zum nächsten Start ist nichts darauf erreichbar. Die Abrechnung läuft weiter, und alle Daten bleiben erhalten.')
+      : t('It won’t be reachable until you start it again. Billing continues, and all data will be kept.', 'Die App ist erst wieder erreichbar, wenn Sie sie starten. Die Abrechnung läuft weiter, und alle Daten bleiben erhalten.');
 
 function Actions({ line: l }: { line: Line }) {
   const { success, error: failed } = useToast();

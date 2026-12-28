@@ -116,7 +116,7 @@ export function Checkout() {
     try {
       finish(await complete(undefined, purchase));
     } catch (e) {
-      setFailed(problem(e, t('The order could not be placed. Please try again.', 'Die Bestellung hat nicht geklappt. Bitte versuchen Sie es noch einmal.')));
+      setFailed(problem(e, t('The order could not be placed. Please try again.', 'Die Bestellung konnte nicht aufgegeben werden. Bitte versuchen Sie es noch einmal.')));
       setBusy(false);
     }
   };
@@ -134,7 +134,7 @@ export function Checkout() {
       ) : (
         <div className="d-order">
           <div className="d-panels">
-            <Panel title={t('What was ordered', 'Was bestellt wurde')}>
+            <Panel title={t('Order summary', 'Bestellübersicht')}>
               <Defs>
                 <Def label={t('Plan', 'Tarif')}>{data.product_name}</Def>
                 {settings.app_slug && <Def label="App">{settings.app_slug}</Def>}
@@ -145,7 +145,7 @@ export function Checkout() {
                 <Def label={t('Link valid until', 'Link gültig bis')}>{time(data.expires_at)}</Def>
               </Defs>
               {compose && (
-                <Fold label={t('Show the Docker Compose file that will be used', 'Docker-Compose-Datei anzeigen, die verwendet wird')}>
+                <Fold label={t('Show Docker Compose file', 'Docker-Compose-Datei anzeigen')}>
                   <div className="d-file"><pre tabIndex={0}>{compose}</pre></div>
                 </Fold>
               )}
@@ -170,7 +170,7 @@ export function Checkout() {
               <p className="d-sum"><span>{t('Today', 'Heute')}</span><b>{euro(free ? 0 : data.amount_gross)}</b></p>
               <p className="s-note">
                 {eachPeriod(monthsOf(billing_cycle)).replace(/^./, (c) => c.toUpperCase())}{t(' until you cancel.', ', bis Sie kündigen.')}{' '}
-                {vat > 0.004 ? t(`${euro(vat)} of it is VAT.`, `Davon sind ${euro(vat)} MwSt.`) : t('No VAT is charged (§ 19 UStG).', 'Umsatzsteuer wird nicht berechnet (§ 19 UStG).')}
+                {vat > 0.004 ? t(`${euro(vat)} of it is VAT.`, `Davon sind ${euro(vat)} MwSt.`) : t('No VAT is charged (§\u00a019 UStG).', 'Umsatzsteuer wird nicht berechnet (§\u00a019 UStG).')}
               </p>
               {failed && <p className="s-wrong !mx-0" role="alert">{failed}</p>}
               {!secret && !free && <Btn onClick={start} disabled={busy}>{busy ? t('One moment…', 'Einen Moment …') : t('Continue to payment', 'Weiter zur Zahlung')}</Btn>}

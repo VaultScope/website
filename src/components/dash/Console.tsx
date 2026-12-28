@@ -167,7 +167,7 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
         )}
       </div>
       <p className="s-note mt-2">
-        {t('The server treats your keyboard as a US layout until you set another layout in its system, such as with ', 'Der Server liest Ihre Tastatur als US-Tastatur, bis Sie in seinem System ein anderes Layout einstellen, zum Beispiel mit ')}
+        {t('The server treats your keyboard as a US layout until you set another layout in its system, such as with ', 'Der Server verwendet ein US-Tastaturlayout, bis Sie in seinem System ein anderes Layout einstellen, zum Beispiel mit ')}
         <span className="d-code">loadkeys de</span>.
       </p>
     </Panel>
