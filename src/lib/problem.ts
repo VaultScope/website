@@ -27,6 +27,12 @@ const NOT_AN_IMAGE = 'Nur Bilder im Format PNG, JPEG oder WebP sind möglich.';
 const NOT_CONFIGURED: Known = ['Online payment is not available right now. Please contact support.', 'Die Online-Zahlung ist gerade nicht verfügbar. Bitte schreiben Sie dem Support.'];
 
 const KNOWN: Record<string, Known> = {
+  /* Automatic updates */
+  "the server doesn't answer right now. try again in a minute": 'Der Server antwortet gerade nicht. Bitte versuchen Sie es in einer Minute noch einmal.',
+  "this time zone isn't known": 'Diese Zeitzone ist nicht bekannt.',
+  'choose at least one day, a time, and 1 to 12 hours': 'Bitte wählen Sie mindestens einen Tag, eine Uhrzeit und 1 bis 12 Stunden.',
+  "this app can't update itself": 'Diese App kann sich nicht selbst aktualisieren.',
+  'an automatic update is under way. wait until it is done': 'Gerade läuft ein automatisches Update. Bitte warten Sie, bis es fertig ist.',
   /* A password in front of an app */
   "passwords can't be set right now. try again later": 'Passwörter lassen sich gerade nicht setzen. Bitte versuchen Sie es später noch einmal.',
   'game servers have a password of their own': 'Gameserver haben ein eigenes Passwort.',
@@ -112,7 +118,6 @@ const KNOWN: Record<string, Known> = {
   'this backup doesn\'t exist any more': 'Dieses Backup gibt es nicht mehr.',
   'the server is being installed or restored right now. try again once that is done': 'Der Server wird gerade installiert oder wiederhergestellt. Bitte versuchen Sie es danach noch einmal.',
   'give the schedule a name of up to 100 characters in one line': 'Geben Sie dem Zeitplan einen Namen mit höchstens 100 Zeichen.',
-  'this time zone isn\'t known': 'Diese Zeitzone ist nicht bekannt.',
   'this isn\'t a valid time': 'Das ist keine gültige Zeitangabe.',
   'a schedule can run every five minutes at most': 'Ein Zeitplan kann höchstens alle fünf Minuten laufen.',
   'this day doesn\'t exist in the chosen month': 'Diesen Tag gibt es im gewählten Monat nicht.',

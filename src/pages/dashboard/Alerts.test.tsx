@@ -9,7 +9,7 @@ import { Alerts, type AlertChannel, type AlertList } from './Alerts';
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
 vi.mock('../../lib/api', () => ({ api }));
 
-const channel = (more: Partial<AlertChannel> = {}): AlertChannel => ({ id: 'a', kind: 'ntfy', hint: 'ntfy.sh/ale…', events: ['storage', 'crash', 'backup'], storage_percent: 90, enabled: true, ...more });
+const channel = (more: Partial<AlertChannel> = {}): AlertChannel => ({ id: 'a', kind: 'ntfy', hint: 'ntfy.sh/ale…', events: ['storage', 'crash', 'backup', 'update'], storage_percent: 90, enabled: true, ...more });
 const show = (list: Partial<AlertList>) => {
   api.get.mockResolvedValue({ channels: [], discord: null, discord_available: true, ...list });
   render(<MemoryRouter><LanguageProvider><ToastProvider><Alerts /></ToastProvider></LanguageProvider></MemoryRouter>);
@@ -32,7 +32,7 @@ describe('Alerts', () => {
     fireEvent.click(box.getByRole('checkbox', { name: 'Invoice due' }));
     fireEvent.click(box.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/storefront/alerts/a/test'));
-    expect(api.post.mock.calls[0]).toEqual(['/storefront/alerts', { kind: 'ntfy', url: 'https://ntfy.sh/alex', events: ['storage', 'crash', 'backup', 'invoice'], storage_percent: 90, language: 'en' }]);
+    expect(api.post.mock.calls[0]).toEqual(['/storefront/alerts', { kind: 'ntfy', url: 'https://ntfy.sh/alex', events: ['storage', 'crash', 'backup', 'update', 'invoice'], storage_percent: 90, language: 'en' }]);
     expect(await screen.findByText(/Full storage, crashes and failed backups/)).toBeTruthy();
   });
 

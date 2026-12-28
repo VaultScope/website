@@ -37,6 +37,7 @@ const EVENTS = (): [string, string, string][] => [
   ['storage', t('Storage almost full', 'Speicher fast voll'), t('full storage', 'voller Speicher')],
   ['crash', t('Crash or outage', 'Absturz oder Ausfall'), t('crashes', 'Abstürze')],
   ['backup', t('Backup failed', 'Backup fehlgeschlagen'), t('failed backups', 'fehlgeschlagene Backups')],
+  ['update', t('Automatic update', 'Automatisches Update'), t('automatic updates', 'automatische Updates')],
   ['invoice', t('Invoice due', 'Rechnung fällig'), t('due invoices', 'fällige Rechnungen')],
 ];
 
@@ -184,7 +185,7 @@ function Edit({ channel, list, onClose, onDone }: { channel?: AlertChannel; list
   const has = (kind: Kind) => list.channels.some((c) => c.kind === kind);
   const kinds = (['email', 'discord_dm', 'discord', 'ntfy', 'webhook'] as Kind[]).filter((k) => (k !== 'email' && k !== 'discord_dm') || (!has(k) && (k === 'email' || list.discord_available)));
   const [kind, setKind] = useState<Kind>(channel?.kind ?? kinds[0]);
-  const [events, setEvents] = useState(channel?.events ?? ['storage', 'crash', 'backup']);
+  const [events, setEvents] = useState(channel?.events ?? ['storage', 'crash', 'backup', 'update']);
   const [percent, setPercent] = useState(channel?.storage_percent ?? 90);
   const [enabled, setEnabled] = useState(channel?.enabled ?? true);
   const [url, setUrl] = useState('');

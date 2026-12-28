@@ -36,6 +36,7 @@ import { POWER_SAID, stopText } from './Services';
 const Schedules = lazy(() => import('../../components/dash/Schedules').then((m) => ({ default: m.Schedules })));
 const Backups = lazy(() => import('../../components/dash/Backups').then((m) => ({ default: m.Backups })));
 const Configure = lazy(() => import('../../components/dash/Configure').then((m) => ({ default: m.Configure })));
+const AutoUpdate = lazy(() => import('../../components/dash/AutoUpdate').then((m) => ({ default: m.AutoUpdate })));
 const Domains = lazy(() => import('../../components/dash/Domains').then((m) => ({ default: m.Domains })));
 const FileManager = lazy(() => import('../../components/dash/FileManager').then((m) => ({ default: m.FileManager })));
 const Files = lazy(() => import('../../components/dash/Files').then((m) => ({ default: m.Files })));
@@ -291,7 +292,10 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
                 {tab === 'backups' ? (
                   <Backups id={s.id} name={name} game={game} />
                 ) : tab === 'schedules' ? (
-                  <Schedules id={s.id} name={name} game={game} />
+                  <div className="grid gap-2.5">
+                    <Schedules id={s.id} name={name} game={game} />
+                    <AutoUpdate id={s.id} name={name} game={game} />
+                  </div>
                 ) : tab === 'files' ? (
                   <FileManager id={s.id} game={game} />
                 ) : tab === 'domains' ? (
