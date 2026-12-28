@@ -1,5 +1,5 @@
 import { t } from '../i18n/pair';
-import { Told } from './problem';
+import { Told } from './httpError';
 
 /**
  * The example account. It opens at `/dashboard?demo`, in this tab only, and ends when the dashboard

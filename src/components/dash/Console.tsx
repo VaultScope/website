@@ -201,7 +201,7 @@ export function Console({ id, name, live }: { id: string; name: string; live: bo
         </form>
       )}
       <div ref={box} className="d-screen" data-phase={phase}>
-        <div ref={screen} aria-label={t(`Screen of ${name}`, `Bildschirm von ${name}`)} />
+        <div ref={screen} role="application" aria-label={t(`Screen of ${name}`, `Bildschirm von ${name}`)} />
         {phase !== 'on' && (
           <div className="d-screen-note" role="status">
             {phase === 'connecting' ? (

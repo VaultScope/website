@@ -21,7 +21,11 @@ export default defineConfig(({ mode, isSsrBuild }) => {
         disable: !env.SENTRY_AUTH_TOKEN || isSsrBuild,
       }),
     ],
-    build: { copyPublicDir: !isSsrBuild },
+    build: {
+      copyPublicDir: !isSsrBuild,
+      // A font for letters nobody on the page uses must not be part of the styles everyone waits for.
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

@@ -35,7 +35,7 @@ export function StartChoices() {
         <article key={type.id} className="d-pick icon">
           <Kind kind={type.kind} big />
           <span>
-            <h3 className="s-h3"><To href={orderAddress({ category: type.id })} className="d-over">{type.one}</To></h3>
+            <h2 className="s-h3"><To href={orderAddress({ category: type.id })} className="d-over">{type.one}</To></h2>
             {type.plans?.[0] && <small className="whitespace-nowrap">{t('from', 'ab')} {euro(type.plans[0].price)}</small>}
           </span>
           <small>{type.text}</small>

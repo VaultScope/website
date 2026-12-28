@@ -63,7 +63,12 @@ export async function signInWithPasskey<T>(autofill = false): Promise<T | null> 
     throw err;
   });
   if (!start) return null;
-  const credential = await startAuthentication({ optionsJSON: start.options, useBrowserAutofill: autofill });
+  const credential = await startAuthentication({ optionsJSON: start.options, useBrowserAutofill: autofill }).catch((err) => {
+    // The same goes for a browser that refuses to wait for a choice.
+    if (autofill) return null;
+    throw err;
+  });
+  if (!credential) return null;
   return postJson<T>('/auth/passkey/login/finish', { challenge_id: start.challenge_id, credential });
 }
 

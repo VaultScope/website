@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Btn } from '../components/site';
-import { NotFoundBlackHoleScene } from '../components/NotFoundBlackHoleScene';
 import { useLanguage } from '../i18n';
 import { LocaleLink } from '../i18n/LocaleLink';
+
+// The scene comes with a large library for 3D, which no other page needs.
+const NotFoundBlackHoleScene = lazy((): Promise<{ default: ComponentType<{ isDe: boolean }> }> => import('../components/NotFoundBlackHoleScene').then((m) => ({ default: m.NotFoundBlackHoleScene })).catch(() => ({ default: () => null })));
 
 export const NotFound = () => {
   const { locale } = useLanguage();
@@ -25,7 +27,7 @@ export const NotFound = () => {
       className="relative flex-1 flex flex-col items-center justify-end min-h-[calc(100dvh-4rem)] overflow-hidden px-5 sm:px-6 pt-56 sm:pt-72 lg:pt-80 pb-12 sm:pb-14 bg-[var(--bg)] text-[var(--fg)] transition-colors duration-200"
     >
       {/* Full-bleed raymarched Schwarzschild Black Hole background (light & dark theme adaptive, zero cutting borders) */}
-      <NotFoundBlackHoleScene isDe={isDe} />
+      <Suspense><NotFoundBlackHoleScene isDe={isDe} /></Suspense>
 
       <div className="relative z-10 w-full max-w-2xl mx-auto flex flex-col items-center text-center mt-14 sm:mt-20">
         <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[var(--fg)] dark:drop-shadow-[0_2px_20px_rgba(0,0,0,0.9)]">

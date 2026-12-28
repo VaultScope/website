@@ -4,6 +4,9 @@ import { signInWithPasskey, isPasskeyCancel, suggestPasskeyName } from './passke
 vi.mock('@simplewebauthn/browser', async (original) => ({
   ...(await original<object>()),
   browserSupportsWebAuthnAutofill: async () => true,
+  startAuthentication: async () => {
+    throw new DOMException('The operation is insecure.', 'SecurityError');
+  },
 }));
 
 afterEach(() => vi.restoreAllMocks());
@@ -13,6 +16,12 @@ describe('signInWithPasskey', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 503, json: async () => ({ error: 'Unavailable' }) } as Response);
     await expect(signInWithPasskey(true)).resolves.toBeNull();
     await expect(signInWithPasskey()).rejects.toThrow('Unavailable');
+  });
+
+  it('stays quiet when the browser refuses to wait for a choice', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200, json: async () => ({ challenge_id: '1', options: {} }) } as Response);
+    await expect(signInWithPasskey(true)).resolves.toBeNull();
+    await expect(signInWithPasskey()).rejects.toThrow('insecure');
   });
 });
 

@@ -315,7 +315,7 @@ function Tile({ href, icon, title, side, text }: { href: string; icon: ReactNode
     <article className="d-pick icon">
       {icon}
       <span>
-        <h3 className="s-h3"><To href={href} className="d-over">{title}</To></h3>
+        <h2 className="s-h3"><To href={href} className="d-over">{title}</To></h2>
         {side && <small className="whitespace-nowrap">{side}</small>}
       </span>
       {text && <small>{text}</small>}

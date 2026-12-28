@@ -15,11 +15,8 @@ import { initAnalyticsConsent, trackPageView } from './lib/analytics';
 import { captureVisit } from './lib/attribution';
 import { CHUNK_RELOAD_TRIGGERED_KEY, tryChunkReload } from './lib/chunkReload';
 
-// ─── Eagerly loaded (homepage + primary routes) ───────────────────────────────
+// ─── Eagerly loaded (the start page, and what stands in for a missing one) ───────────────────────────────
 import { Home }       from './pages/Home';
-import { InfrastructureOverview } from './pages/InfrastructureOverview';
-import { Odp }        from './pages/Odp';
-import { Contact }    from './pages/Contact';
 import { NotFound }   from './pages/NotFound';
 
 // Resilient React.lazy wrapper that retries transient network blips and never resolves with an undefined default export
@@ -50,6 +47,9 @@ function lazyWithRetry<T extends ComponentType<any>>(
 }
 
 // ─── Lazily loaded ───────────────────────────────────────────────────────────
+const InfrastructureOverview = lazyWithRetry(() => import('./pages/InfrastructureOverview').then(m => ({ default: m.InfrastructureOverview })));
+const Odp          = lazyWithRetry(() => import('./pages/Odp').then(m => ({ default: m.Odp })));
+const Contact      = lazyWithRetry(() => import('./pages/Contact').then(m => ({ default: m.Contact })));
 const InfrastructureCloud     = lazyWithRetry(() => import('./pages/InfrastructureCloud').then(m => ({ default: m.InfrastructureCloud })));
 const InfrastructureDedicated = lazyWithRetry(() => import('./pages/InfrastructureDedicated').then(m => ({ default: m.InfrastructureDedicated })));
 const InfrastructureManaged   = lazyWithRetry(() => import('./pages/InfrastructureManaged').then(m => ({ default: m.InfrastructureManaged })));

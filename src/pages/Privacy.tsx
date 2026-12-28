@@ -388,8 +388,8 @@ export const Privacy = () => {
                 </h3>
                 <p>
                   {isDe
-                    ? 'Alle verwendeten Schriftarten (Inter, JetBrains Mono, Space Grotesk, Pixelify Sans, Silkscreen) werden lokal über unsere eigenen Server ausgeliefert. Beim Laden der Schriftarten findet keine Verbindung zu Servern von Google Fonts oder Drittanbietern statt.'
-                    : 'All web fonts (Inter, JetBrains Mono, Space Grotesk, Pixelify Sans, Silkscreen) are self-hosted directly from VaultScope servers. No connections to external Google Fonts servers are made.'}
+                    ? 'Alle verwendeten Schriftarten (Geist Sans, Geist Mono, Jersey) werden lokal über unsere eigenen Server ausgeliefert. Beim Laden der Schriftarten findet keine Verbindung zu Servern von Google Fonts oder Drittanbietern statt.'
+                    : 'All web fonts (Geist Sans, Geist Mono, Jersey) are self-hosted directly from VaultScope servers. No connections to external Google Fonts servers are made.'}
                 </p>
               </div>
 

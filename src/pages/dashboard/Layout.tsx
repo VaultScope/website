@@ -72,7 +72,13 @@ export function DashboardLayout() {
   useServiceEvents(signedIn);
   const { data: bill } = useData<Bill>(signedIn ? '/storefront/billing' : null);
   const { data: tickets } = useData<{ status: string }[]>(signedIn ? '/storefront/tickets' : null);
-  const { data: notices } = useData<Notice[]>(signedIn ? NOTICES : null);
+  const { data: notices, loading: asking } = useData<Notice[]>(signedIn ? NOTICES : null);
+  // Notices push the page down. So the page appears once they are known, or after a moment without them.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWaited(true), 600);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const page = pathname.replace(/^\/de(?=\/|$)/, '').replace(/\/$/, '');
   const section = SECTIONS.find((s) => s.pages.test(page));
@@ -178,7 +184,7 @@ export function DashboardLayout() {
           <To href="/dashboard" className="d-logo" aria-label={t('Services', 'Dienste')}><Logo imgClassName="h-[34px]" /></To>
           <button type="button" className="s-icon" onClick={resize} aria-label={resizeName} aria-expanded={!slim} title={resizeName}><Panel aria-hidden="true" /></button>
         </div>
-        <button type="button" className="d-find" onClick={() => setQuick(true)} onPointerEnter={() => void import('../../components/dash/Quick')} aria-label={t('Quick search', 'Schnellsuche')} aria-keyshortcuts="Control+K Meta+K" title={slim ? `${t('Quick search', 'Schnellsuche')} (${keys()})` : undefined}>
+        <button type="button" className="d-find" onClick={() => setQuick(true)} onPointerEnter={() => void import('../../components/dash/Quick')} aria-label={slim ? t('Search', 'Suchen') : undefined} aria-keyshortcuts="Control+K Meta+K" title={slim ? `${t('Quick search', 'Schnellsuche')} (${keys()})` : undefined}>
           <Search aria-hidden="true" />
           <span>{t('Search', 'Suchen')}</span>
           <small aria-hidden="true">{keys()}</small>
@@ -204,7 +210,7 @@ export function DashboardLayout() {
         </nav>
         <div className="d-user">
           <Menu
-            label={t('Account menu', 'Kontomenü')}
+            label={`${name}, ${t('account menu', 'Kontomenü')}`}
             head={
               <p>
                 <b>{name}</b>
@@ -261,11 +267,13 @@ export function DashboardLayout() {
         )}
         {!staff && <Approvals />}
         {page !== '/dashboard/notifications' && <Notices support={staff} service={/^\/dashboard\/(?:odp|games|vps|ds|sftp)\/([\w-]{36})/.exec(page)?.[1]} />}
-        <ErrorBoundary resetKey={pathname}>
-          <Suspense fallback={<Page />}>
-            <Outlet />
-          </Suspense>
-        </ErrorBoundary>
+        <div className="contents" style={asking && !waited ? { visibility: 'hidden' } : undefined}>
+          <ErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<Page />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
+        </div>
       </div>
     </div>
   );

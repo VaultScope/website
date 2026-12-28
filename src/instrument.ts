@@ -72,20 +72,6 @@ if (typeof window !== 'undefined' && dsn && !isTest) {
     Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] }),
   ];
 
-  if (!isSensitivePathname()) {
-    integrations.push(
-      Sentry.replayIntegration({
-        maskAllText: true,
-        blockAllMedia: true,
-        maskAllInputs: true,
-        beforeAddRecordingEvent(event) {
-          if (isSensitivePathname()) return null;
-          return event;
-        },
-      }),
-    );
-  }
-
   Sentry.init({
     dsn,
     environment,
@@ -140,4 +126,22 @@ if (typeof window !== 'undefined' && dsn && !isTest) {
       };
     },
   });
+
+  // Recording how an error came about is a large part of Sentry, and may wait until the page stands.
+  if (!isSensitivePathname()) {
+    const record = () =>
+      void import('./replay')
+        .then(({ replayIntegration }) => {
+          Sentry.addIntegration(
+            replayIntegration({
+              maskAllText: true,
+              blockAllMedia: true,
+              maskAllInputs: true,
+              beforeAddRecordingEvent: (event) => (isSensitivePathname() ? null : event),
+            }),
+          );
+        })
+        .catch(() => {});
+    window.addEventListener('load', () => window.setTimeout(record, 2000), { once: true });
+  }
 }

@@ -37,7 +37,7 @@ export function Account() {
           <div className="d-panels">
             <Panel title={t('Your account', 'Ihr Konto')}>
               <Defs>
-                <Def label={t('Email', 'E-Mail')} acts={<Btn small soft onClick={() => setMoving(true)}>{t('Change', 'Ändern')}</Btn>}>{data.email}</Def>
+                <Def label={t('Email', 'E-Mail')} acts={<Btn small soft onClick={() => setMoving(true)}>{t('Change', 'Ändern')}</Btn>}>{data.email.split('@')[0]}<wbr />@{data.email.split('@').slice(1).join('@')}</Def>
                 <Def label={t('Customer number', 'Kundennummer')} acts={<CopyIcon text={customerNumber(data.id)} what={t('customer number', 'Kundennummer')} />}><span className="d-code">{customerNumber(data.id)}</span></Def>
                 <Def label={t('Account ID', 'Konto-ID')} acts={<CopyIcon text={data.id} what={t('account ID', 'Konto-ID')} />}><span className="d-code d-cut block" title={data.id}>{data.id}</span></Def>
                 {data.created_at && <Def label={t('Customer since', 'Kunde seit')}>{day(data.created_at)}</Def>}

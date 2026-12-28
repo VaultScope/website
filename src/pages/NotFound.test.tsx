@@ -35,10 +35,10 @@ describe('NotFound', () => {
     expect(screen.getByText('Contact Us')).toBeDefined();
   });
 
-  it('renders animated purple-haloed black hole scene, attempted path, and quick links', () => {
+  it('renders animated purple-haloed black hole scene, attempted path, and quick links', async () => {
     renderComponent('/lost/container-path');
     expect(
-      screen.getByLabelText('Animated purple-haloed black hole scene for 404'),
+      await screen.findByLabelText('Animated purple-haloed black hole scene for 404'),
     ).toBeDefined();
     expect(screen.getAllByText('/lost/container-path').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('One-Click Deploy (OCD)')).toBeDefined();
@@ -46,12 +46,12 @@ describe('NotFound', () => {
     expect(screen.getByText('Documentation')).toBeDefined();
   });
 
-  it('renders German copy and German black hole scene on /de/* paths', () => {
+  it('renders German copy and German black hole scene on /de/* paths', async () => {
     renderComponent('/de/unknown-page');
     expect(screen.getByRole('heading', { name: '404 Seite nicht gefunden' })).toBeDefined();
     expect(screen.getByText('Ein Schwarzes Loch hat sie wohl verschluckt …')).toBeDefined();
     expect(
-      screen.getByLabelText('Animiertes Schwarzes Loch mit violettem Lichtring für Fehler 404'),
+      await screen.findByLabelText('Animiertes Schwarzes Loch mit violettem Lichtring für Fehler 404'),
     ).toBeDefined();
     expect(screen.getByText('Zur Startseite')).toBeDefined();
   });

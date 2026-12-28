@@ -85,7 +85,7 @@ describe('DashboardLayout auth & session hygiene', () => {
 
     expect(screen.getByText('Dashboard Content')).toBeDefined();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+    fireEvent.click(screen.getByRole('button', { name: /account menu/ }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
 
     expect(fetchSpy).toHaveBeenCalledWith(

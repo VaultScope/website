@@ -1,8 +1,7 @@
 import { language, t } from '../i18n/pair';
-import { errorStatus } from './httpError';
+import { errorStatus, Told } from './httpError';
 
-/** An error that already says in the reader's language what went wrong. */
-export class Told extends Error {}
+export { Told };
 
 /**
  * What went wrong, for the person at the screen and in their language.

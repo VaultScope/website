@@ -145,6 +145,7 @@ export function Billing() {
 
   return (
     <Page title={t('Billing', 'Abrechnung')} text={sum}>
+      {loading && bill?.has_unpaid_invoices && <div className="s-band mb-2" aria-hidden="true"><div><h2>{'\u00a0'}</h2><p>{'\u00a0'}</p></div></div>}
       {open.slice(0, 3).map((i) => {
         const late = i.status === 'overdue';
         const left = daysUntil(i.due_date);
