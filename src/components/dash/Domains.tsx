@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
-import { RefreshCw, Star, Trash2 } from 'lucide-react';
+import { RefreshCw, ShieldCheck, Star, Trash2 } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { api } from '../../lib/api';
 import { day, euro } from '../../lib/format';
@@ -11,6 +11,7 @@ import { LoadError } from '../LoadError';
 import { ConfirmModal, Modal } from '../Modal';
 import { Btn } from '../site';
 import { useToast } from '../Toast';
+import { Address, checkPath, Found, OldIpv6, WebLogin, type AddressCheck } from './Address';
 import { Choice, CopyIcon, Def, Defs, Menu, Panel, Status, Table, Wait } from './index';
 import { orderConsents } from './legal';
 
@@ -42,7 +43,7 @@ interface Answer {
 }
 
 interface Props {
-  service: { id: string; hostname?: string | null; ip?: string | null };
+  service: { id: string; name?: string | null; hostname?: string | null; ip?: string | null };
   game: boolean;
   /** Of a game server: its main port, and the DNS service that lets players leave it out. */
   port?: number | null;
@@ -64,6 +65,7 @@ export function Domains({ service, game, port, srv, off }: Props) {
   const waits = !!data?.domains?.some((d) => d.dns_verified && !works(d));
   if (issuing !== waits) setIssuing(waits);
   const [busy, setBusy] = useState('');
+  const [looking, setLooking] = useState<Domain | null>(null);
   const [removing, setRemoving] = useState<Domain | null>(null);
   const [own, setOwn] = useState(false);
   const [name, setName] = useState('');
@@ -174,7 +176,7 @@ export function Domains({ service, game, port, srv, off }: Props) {
                     <Menu
                       label={t(`Actions for ${d.domain}`, `Aktionen für ${d.domain}`)}
                       items={[
-                        { label: t('Check DNS', 'DNS prüfen'), icon: RefreshCw, onClick: () => void check(d), disabled: !!busy },
+                        d.dns_verified ? { label: game ? 'DNS' : t('DNS and certificate', 'DNS und Zertifikat'), icon: ShieldCheck, onClick: () => setLooking(d) } : { label: t('Check DNS', 'DNS prüfen'), icon: RefreshCw, onClick: () => void check(d), disabled: !!busy },
                         d.dns_verified && d.domain !== service.hostname && {
                           label: t('Set as main address', 'Zur Hauptadresse machen'),
                           icon: Star,
@@ -199,7 +201,7 @@ export function Domains({ service, game, port, srv, off }: Props) {
         </Panel>
 
         {list.filter((d) => d.domain_type === 'custom_domain' && !d.dns_verified).map((d) => (
-          <Records key={d.id} domain={d} game={game} base={base} port={d.target_port || port} srv={d.srv_service ?? srv} ip={(service.ip || d.routing_target).split(':')[0]} busy={busy === d.id} onCheck={() => void check(d)} />
+          <Records key={d.id} domain={d} game={game} base={base} port={d.target_port || port} srv={d.srv_service ?? srv} ip={(service.ip || d.routing_target).split(':')[0]} busy={busy === d.id} onCheck={() => void check(d).then(() => load(checkPath(d.id)).catch(() => {}))} />
         ))}
       </div>
 
@@ -239,6 +241,8 @@ export function Domains({ service, game, port, srv, off }: Props) {
             <div><Btn type="submit" disabled={locked || !name.trim() || !!busy}>{busy === 'add' ? t('Adding…', 'Wird hinzugefügt …') : t('Add', 'Hinzufügen')}</Btn></div>
           </form>
         </Panel>
+
+        {!game && <WebLogin service={service.id} name={service.name || t('the app', 'die App')} />}
 
         <Panel
           title={t('Domain Add-On', 'Domain-Add-on')}
@@ -287,6 +291,7 @@ export function Domains({ service, game, port, srv, off }: Props) {
         </Panel>
       </div>
 
+      {looking && <Address id={looking.id} domain={looking.domain} game={game} ours={looking.domain_type !== 'custom_domain'} busy={busy === looking.id} onRepair={() => check(looking)} onClose={() => setLooking(null)} />}
       {removing && (
         <ConfirmModal
           open
@@ -315,6 +320,8 @@ export function Domains({ service, game, port, srv, off }: Props) {
 
 /** What the customer has to enter where the domain is managed. */
 function Records({ domain: d, game, base, port, srv, ip, busy, onCheck }: { domain: Domain; game: boolean; base: string; port?: number | null; srv?: string | null; ip: string; busy: boolean; onCheck: () => void }) {
+  const { data } = useData<AddressCheck>(checkPath(d.id), { every: 60_000 });
+  const found = (type: string) => data?.records?.find((r) => r.type === type) ?? (type === 'CNAME' ? data?.records?.find((r) => r.type === 'A') : undefined);
   const records = [
     { type: 'TXT', name: d.verification_record_name, value: d.verification_record_value },
     ...(game
@@ -338,8 +345,10 @@ function Records({ domain: d, game, base, port, srv, ip, busy, onCheck }: { doma
           { name: t('Type', 'Typ'), width: '64px', cell: (r) => r.type },
           { name: 'Name', width: 'minmax(120px, 1fr)', cell: (r) => cell(r.name, t(`the name of the ${r.type} record`, `Name des ${r.type}-Eintrags`)) },
           { name: t('Value', 'Wert'), width: 'minmax(120px, 1fr)', cell: (r) => cell(r.value, t(`the value of the ${r.type} record`, `Wert des ${r.type}-Eintrags`)) },
+          { name: 'Status', width: '124px', cell: (r) => <Found record={found(r.type)} /> },
         ]}
       />
+      <OldIpv6 records={data?.records} />
     </Panel>
   );
 }

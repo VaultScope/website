@@ -27,6 +27,11 @@ const NOT_AN_IMAGE = 'Nur Bilder im Format PNG, JPEG oder WebP sind möglich.';
 const NOT_CONFIGURED: Known = ['Online payment is not available right now. Please contact support.', 'Die Online-Zahlung ist gerade nicht verfügbar. Bitte schreiben Sie dem Support.'];
 
 const KNOWN: Record<string, Known> = {
+  /* A password in front of an app */
+  "passwords can't be set right now. try again later": 'Passwörter lassen sich gerade nicht setzen. Bitte versuchen Sie es später noch einmal.',
+  'game servers have a password of their own': 'Gameserver haben ein eigenes Passwort.',
+  'the name can have letters, digits, dots, hyphens and underscores, up to 32 characters': 'Der Name darf aus Buchstaben ohne Umlaute, Ziffern, Punkten, Binde- und Unterstrichen bestehen und höchstens 32 Zeichen lang sein.',
+  'the password needs 8 to 72 characters': 'Das Passwort braucht 8 bis 72 Zeichen.',
   /* Firewalls */
   "this firewall doesn't exist any more": 'Diese Firewall gibt es nicht mehr.',
   'enter a port from 1 to 65535, or a range such as 8000-8100': 'Bitte geben Sie einen Port von 1 bis 65535 oder einen Bereich wie 8000-8100 ein.',

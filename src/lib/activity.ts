@@ -104,6 +104,8 @@ const WORDS: Record<string, Words> = {
   backup_storage_off: w('Stopped copying new backups of {it}', 'Kopieren neuer Backups von {it} beendet', undefined, 'Sicherung SFTP storage Speicher'),
   daily_backup_on: w('Turned on the nightly backup of {it}', 'Nächtliches Backup von {it} eingeschaltet', undefined, 'daily tägliches Sicherung'),
   daily_backup_off: w('Turned off the nightly backup of {it}', 'Nächtliches Backup von {it} ausgeschaltet', undefined, 'daily tägliches Sicherung'),
+  web_login_set: w('Protected {it} with a password', '{it} mit einem Passwort geschützt', /^Protected "/, 'login password Passwortschutz'),
+  web_login_removed: w('Removed the password in front of {it}', 'Passwortschutz von {it} entfernt', /^Removed the password in front of "/, 'login password Passwortschutz'),
   firewall_added: w('Created the firewall “{x}”', 'Firewall „{x}“ erstellt', /^Created the firewall "(?<x>.*)"$/, 'port rule Regel'),
   firewall_changed: w('Changed the firewall “{x}”', 'Firewall „{x}“ geändert', /^Changed the firewall "(?<x>.*)"$/, 'port rule Regel'),
   firewall_deleted: w('Deleted the firewall “{x}”', 'Firewall „{x}“ gelöscht', /^Deleted the firewall "(?<x>.*)"$/, 'port rule Regel'),
