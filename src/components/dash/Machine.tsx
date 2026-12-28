@@ -1,19 +1,16 @@
 import { useId, useState, type ReactNode } from 'react';
-import { Pencil, Plus } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { api } from '../../lib/api';
-import { load, useData } from '../../lib/live';
+import { useData } from '../../lib/live';
 import { problem } from '../../lib/problem';
-import { prefixOf, serverPath, type Server } from '../../lib/server';
+import { serverPath, type Server } from '../../lib/server';
 import type { Service } from '../../lib/services';
 import { ConfirmModal, Modal, Retype, retyped } from '../Modal';
 import { Btn } from '../site';
-import { useToast } from '../Toast';
-import { Ask } from './Ask';
-import { Firewall } from './Firewall';
 import { CopyIcon, Def, Defs, Many, Panel, Wait } from './index';
 import { KEYS, type SshKey } from './Keys';
 import { Plan } from './Plan';
+import { useDoing } from './useDoing';
 
 interface Login {
   username: string;
@@ -44,9 +41,7 @@ const askSupport = (s: Service) => `/dashboard/support/new?service=${encodeURICo
 
 /** What can be changed about a VPS or a dedicated server. */
 export function Machine({ service: s, name, server, plan, busy, onCancelled }: Props) {
-  const can = new Set(server?.can ?? []);
   const byHand = server?.unavailable === 'not_connected';
-  const names = can.has('reverse_dns') && !!server?.addresses.length;
   return (
     <div className="d-two">
       <div className="d-panels">
@@ -61,34 +56,12 @@ export function Machine({ service: s, name, server, plan, busy, onCancelled }: P
         ) : (
           <System service={s} name={name} server={server} busy={busy} />
         )}
-        {names && <Names id={s.id} server={server!} />}
-        {can.has('firewall') && <Firewall service={s} name={name} console={can.has('usage')} />}
       </div>
       <div className="d-panels">
         <Plan service={s} name={name} plan={plan} onCancelled={onCancelled} />
       </div>
     </div>
   );
-}
-
-/** Asks the server's data centre to do something, and shows right away what it does. */
-function useDoing(id: string) {
-  const { success, error: failed } = useToast();
-  const [busy, setBusy] = useState('');
-  const run = async <T,>(what: string, work: () => Promise<T>, said?: string): Promise<T | undefined> => {
-    setBusy(what);
-    try {
-      const answer = await work();
-      await load(serverPath(id)).catch(() => {});
-      if (said) success(said);
-      return answer;
-    } catch (e) {
-      failed(problem(e, t('That did not work. Try again in a moment.', 'Das hat nicht geklappt. Bitte versuchen Sie es gleich noch einmal.')));
-    } finally {
-      setBusy('');
-    }
-  };
-  return { busy, run };
 }
 
 /* ── The system on it ──────────────────────────────────────────────────────── */
@@ -312,77 +285,5 @@ function Choose({ path, what, title, label, text, now, retype, act, doing, dange
         </div>
       )}
     </Modal>
-  );
-}
-
-/* ── The names its addresses lead back to ──────────────────────────────────── */
-
-const HOST = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/i;
-
-function Names({ id, server }: { id: string; server: Server }) {
-  const { success } = useToast();
-  const { busy, run } = useDoing(id);
-  const [asking, setAsking] = useState<{ address: string; name: string; network?: string } | null>(null);
-  const path = `${serverPath(id)}/reverse-dns`;
-  const nameField = {
-    key: 'name',
-    label: t('Name', 'Name'),
-    max: 253,
-    check: (v: string) => (HOST.test(v.trim().replace(/\.$/, '')) ? undefined : t('Enter a full hostname, such as mail.example.com.', 'Bitte geben Sie einen vollständigen Hostnamen ein, zum Beispiel mail.example.com.')),
-    empty: t('Enter the name.', 'Bitte geben Sie den Namen ein.'),
-  };
-  const rows = server.addresses.flatMap((a) => {
-    const network = a.address.includes('/');
-    if (!network) return [{ address: a.address, name: a.names[0]?.name ?? '', network: undefined as string | undefined, free: false }];
-    return [...a.names.map((n) => ({ ...n, network: undefined as string | undefined, free: false })), { address: a.address, name: '', network: a.address, free: true }];
-  });
-  return (
-    <Panel title="Reverse DNS" text={t('The hostname an address resolves to. Mail servers need one, or others will reject their mail.', 'Der Hostname, auf den eine Adresse verweist. Mailserver brauchen ihn, sonst weisen andere ihre Mails ab.')}>
-      <ul className="d-lines">
-        {rows.map((row) => (
-          <li key={row.address}>
-            <div>
-              <b className="d-code">{row.address}</b>
-              <small className={row.free ? undefined : 'd-cut'}>{row.free ? t('Every address in this network can have a name', 'Jede Adresse in diesem Netz kann einen Namen haben') : row.name || t('No name', 'Kein Name')}</small>
-            </div>
-            <button type="button" className="s-icon" disabled={!!busy} onClick={() => setAsking({ address: row.address, name: row.name, network: row.network })} aria-label={row.free ? t('Add a name', 'Namen hinzufügen') : t(`Change the name of ${row.address}`, `Namen von ${row.address} ändern`)} title={row.free ? t('Add a name', 'Namen hinzufügen') : t('Change', 'Ändern')}>
-              {row.free ? <Plus aria-hidden="true" /> : <Pencil aria-hidden="true" />}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {asking && (
-        <Ask
-          title={asking.network ? t('Name for an IPv6 address', 'Name für eine IPv6-Adresse') : t(`Name of ${asking.address}`, `Name von ${asking.address}`)}
-          text={t('Also create a DNS record with this name that points to the address. It can take a few hours for the change to propagate.', 'Legen Sie zu diesem Namen auch einen DNS-Eintrag an, der auf die Adresse zeigt. Bis die Änderung überall ankommt, können einige Stunden vergehen.')}
-          fields={
-            asking.network
-              ? [
-                  { key: 'address', label: t('Address', 'Adresse'), start: `${prefixOf(asking.network)}1`, max: 45, check: (v) => (/^[0-9a-f:]+$/i.test(v.trim()) && v.includes(':') ? undefined : t(`Enter a single address from ${asking.network}.`, `Bitte geben Sie eine einzelne Adresse aus ${asking.network} ein.`)), empty: t('Enter the address.', 'Bitte geben Sie die Adresse ein.') },
-                  nameField,
-                ]
-              : [{ ...nameField, start: asking.name }]
-          }
-          act={t('Save', 'Speichern')}
-          doing={t('Saving…', 'Wird gespeichert …')}
-          failed={t('The name could not be saved.', 'Der Name konnte nicht gespeichert werden.')}
-          onClose={() => setAsking(null)}
-          onSubmit={async (v) => {
-            const name = v.name.trim().replace(/\.$/, '').toLowerCase();
-            await api.put(path, { address: (v.address ?? asking.address).trim(), name });
-            await load(serverPath(id)).catch(() => {});
-            success(t('The name has been saved.', 'Der Name ist gespeichert.'));
-            setAsking(null);
-          }}
-        >
-          {!asking.network && asking.name && (
-            <p className="s-dim">
-              {t('Without a custom name, the data centre’s default applies. ', 'Ohne eigenen Namen gilt der des Rechenzentrums. ')}
-              <button type="button" className="s-link" disabled={!!busy} onClick={() => void run('remove', () => api.put(path, { address: asking.address, name: null }), t('The name has been removed.', 'Der Name ist entfernt.')).then(() => setAsking(null))}>{t('Remove custom name', 'Eigenen Namen entfernen')}</button>
-            </p>
-          )}
-        </Ask>
-      )}
-    </Panel>
   );
 }

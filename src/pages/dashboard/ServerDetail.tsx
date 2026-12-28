@@ -33,9 +33,9 @@ const Machine = lazy(() => import('../../components/dash/Machine').then((m) => (
 const Remote = lazy(() => import('../../components/dash/Remote').then((m) => ({ default: m.Remote })));
 const Snapshots = lazy(() => import('../../components/dash/Snapshots').then((m) => ({ default: m.Snapshots })));
 const ServerBackup = lazy(() => import('../../components/dash/ServerBackup').then((m) => ({ default: m.ServerBackup })));
-const Traffic = lazy(() => import('../../components/dash/Traffic').then((m) => ({ default: m.Traffic })));
+const Network = lazy(() => import('../../components/dash/Network').then((m) => ({ default: m.Network })));
 
-type Tab = 'overview' | 'console' | 'backups' | 'settings';
+type Tab = 'overview' | 'console' | 'network' | 'backups' | 'settings';
 
 /** A VPS or a dedicated server. */
 export function ServerDetail() {
@@ -93,7 +93,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
   const can = new Set(server?.can ?? []);
   const cloud = can.has('usage');
   const robot = can.has('traffic');
-  const tabs: Tab[] = ['overview', ...(vps ? ['console' as const] : []), 'backups', 'settings'];
+  const tabs: Tab[] = ['overview', ...(vps ? ['console' as const] : []), ...(!server || can.has('firewall') ? ['network' as const] : []), 'backups', 'settings'];
   const [tab, go] = useTab(tabs);
   const [range, setRange] = useState<ServerRange>('day');
   const [table, setTable] = useState(false);
@@ -187,7 +187,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
         <Views<Tab>
           tab={tab}
           go={go}
-          items={tabs.map((id) => ({ id, name: { overview: t('Overview', 'Übersicht'), console: t('Console', 'Konsole'), backups: 'Backups', settings: t('Settings', 'Einstellungen') }[id] }))}
+          items={tabs.map((id) => ({ id, name: { overview: t('Overview', 'Übersicht'), console: t('Console', 'Konsole'), network: t('Network', 'Netzwerk'), backups: 'Backups', settings: t('Settings', 'Einstellungen') }[id] }))}
           side={
             tab === 'overview' && cloud && (
               <Period<ServerRange>
@@ -215,6 +215,8 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
                   {t('The data centre isn’t responding. Your server is not affected.', 'Das Rechenzentrum antwortet nicht. Ihr Server ist davon nicht betroffen.')}
                 </None>
               )
+            ) : tab === 'network' ? (
+              <Network service={s} name={name} server={server} />
             ) : tab === 'backups' ? (
               <div className="d-panels">
                 {can.has('snapshots') && <Snapshots id={s.id} name={name} running={state === 'running'} />}
@@ -228,7 +230,6 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
                 {vps && (cloud || !server) && <ServerUsage id={s.id} server={server} range={range} table={table} />}
                 <div className={vps ? 'd-two mt-2.5' : 'd-two'}>
                   <div className="d-panels">
-                    {robot && <Traffic id={s.id} />}
                     {sheet ? <Hardware service={s} loading={loading} /> : connect}
                   </div>
                   <div className="d-panels">
@@ -258,8 +259,10 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
         </ConfirmModal>
       )}
       {asking === 'restart' && (
-        <ConfirmModal open danger onClose={() => setAsking(null)} onConfirm={() => void run('restart')} title={t(`Restart ${name}?`, `${name} neu starten?`)} confirmLabel={t('Restart', 'Neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy}>
-          {t('This presses the server’s reset button, so its system is not shut down first. If you can still sign in, restart it from there instead.', 'Das wirkt wie ein Druck auf die Reset-Taste, das System wird also vorher nicht heruntergefahren. Wenn Sie sich noch anmelden können, starten Sie ihn besser von dort neu.')}
+        <ConfirmModal open danger={!can.has('kill')} onClose={() => setAsking(null)} onConfirm={() => void run('restart')} title={t(`Restart ${name}?`, `${name} neu starten?`)} confirmLabel={t('Restart', 'Neu starten')} busyLabel={t('Restarting…', 'Startet neu …')} busy={busy}>
+          {can.has('kill')
+            ? t('The server gets the key combination Ctrl+Alt+Del, on which most systems shut down properly and start again. If nothing happens, choose “Force restart” in the menu.', 'Der Server erhält die Tastenkombination Strg+Alt+Entf. Die meisten Systeme fahren damit ordentlich herunter und starten neu. Falls nichts passiert, wählen Sie im Menü „Neustart erzwingen“.')
+            : t('This presses the server’s reset button, so its system is not shut down first. If you can still sign in, restart it from there instead.', 'Das wirkt wie ein Druck auf die Reset-Taste, das System wird also vorher nicht heruntergefahren. Wenn Sie sich noch anmelden können, starten Sie ihn besser von dort neu.')}
         </ConfirmModal>
       )}
       {asking === 'kill' && (
