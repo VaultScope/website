@@ -249,6 +249,10 @@
 .d-tr > :first-child, .d-tr b { color: var(--fg); font-weight: 600; }
 .d-table .end { justify-self: end; text-align: right; font-variant-numeric: tabular-nums; }
 .d-table .d-acts { flex-wrap: nowrap; justify-content: flex-end; }
+.d-copied { display: block; overflow: hidden; text-overflow: ellipsis; font-weight: 400; color: var(--fg-secondary); }
+.d-copied a { text-decoration: underline; text-underline-offset: 3px; }
+.d-copyto { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; }
+.d-copyto label { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font-weight: 500; }
 .d-cut { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .d-tr .d-kind { width: 32px; height: 32px; }
 .d-tr .d-kind svg { width: 17px; height: 17px; }
@@ -778,6 +782,7 @@ button.d-chip:hover { background: var(--soft-hover); }
   .site .dash .vs-input, .site.dash .vs-input { font-size: 16px; }
   .dash .s-band { flex-flow: row wrap; align-items: center; justify-content: space-between; }
   .dash .s-band > div:first-child { flex: 1 1 150px; }
+  .dash .s-band > div:first-child:has(p) { flex-basis: 230px; }
   /* The main button stands beside the title, the others below, the search last. */
   .d-head { padding-left: 10px; }
   .d-head > div:not(.d-acts) { flex-basis: 140px; }
@@ -794,8 +799,8 @@ button.d-chip:hover { background: var(--soft-hover); }
   .d-acts > .s-search { order: 3; flex: 1 1 200px; width: auto; }
   .d-acts > .d-views { order: 4; }
   .d-panel { padding: 12px 16px 16px; }
-  .d-panel > header > .d-acts:has(> form) { flex: 1 0 100%; }
-  form.d-acts { flex: 1; flex-wrap: nowrap; }
+  .d-panel > header > .d-acts:has(> form) { flex: 1 1 100%; min-width: 0; }
+  form.d-acts { flex: 1; flex-wrap: nowrap; min-width: 0; }
   form.d-acts > * { order: 0; }
   form.d-acts > .vs-input { flex: 1 1 0; min-width: 0; }
   .d-metrics { grid-template-columns: minmax(0, 1fr); }

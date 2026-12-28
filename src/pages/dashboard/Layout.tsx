@@ -237,7 +237,7 @@ export function DashboardLayout() {
           </div>
         )}
         {!staff && <Approvals />}
-        {page !== '/dashboard/notifications' && <Notices support={staff} />}
+        {page !== '/dashboard/notifications' && <Notices support={staff} service={/^\/dashboard\/(?:odp|games|vps|ds|sftp)\/([\w-]{36})/.exec(page)?.[1]} />}
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<Page />}>
             <Outlet />

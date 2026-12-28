@@ -1,5 +1,6 @@
 /** The customer documentation lives on its own site. Old /docs addresses forward to it. */
 export const DOCS_URL = 'https://docs.vaultscope.de';
+export const STATUS_PAGE = 'https://status.vaultscope.de/status/vs';
 export const KB_URL = 'https://kb.vaultscope.de';
 
 // Old page below /docs -> page on the docs site. The Caddyfile mirrors this table.

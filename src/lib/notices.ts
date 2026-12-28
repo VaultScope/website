@@ -1,9 +1,9 @@
 import { Gift, Info, Megaphone, Server, ShieldCheck, Sparkles, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { t } from '../i18n/pair';
 import { api } from './api';
 import { getStoredClaims } from './auth';
-import { load, put } from './live';
+import { load, put, useData } from './live';
 
 /** What our team tells customers in the dashboard. It is written in CAMOS. */
 export interface Notice {
@@ -26,6 +26,23 @@ export interface Notice {
 }
 
 export const NOTICES = '/storefront/notices';
+
+interface Hit {
+  service_id: string;
+  notices: string[];
+  /** The machine that it runs on hasn't answered since then. */
+  down_since: string | null;
+}
+
+/** Maintenance and outages that concern this service right now. */
+export function useAffected(service: string | null | undefined): { notices: Notice[]; down: string | null } {
+  const { data: hits } = useData<Hit[]>(service ? `${NOTICES}/services` : null, { every: 60_000 });
+  const { data: all } = useData<Notice[]>(service ? NOTICES : null, { every: 5 * 60_000 });
+  return useMemo(() => {
+    const hit = Array.isArray(hits) ? hits.find((h) => h.service_id === service) : undefined;
+    return { notices: hit && Array.isArray(all) ? all.filter((n) => hit.notices.includes(n.id)) : [], down: hit?.down_since ?? null };
+  }, [hits, all, service]);
+}
 
 const ICONS: Record<string, LucideIcon> = { info: Info, megaphone: Megaphone, wrench: Wrench, alert: TriangleAlert, shield: ShieldCheck, server: Server, gift: Gift, sparkles: Sparkles };
 export const iconOf = (notice: Notice) => ICONS[notice.icon] ?? Info;

@@ -3,6 +3,7 @@ import { Copy, Download, ExternalLink, OctagonX, RotateCw, Square, SquareTermina
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Wait } from '../../components/dash';
 import { Bands, lifeOf } from '../../components/dash/Bands';
+import { Affected } from '../../components/dash/Notices';
 import { Details as MissingDetails, waitsForDetails } from '../../components/dash/Details';
 import type { PanelInfo, Template } from '../../components/dash/Configure';
 import type { Bundle } from '../../components/dash/Files';
@@ -232,6 +233,7 @@ function App({ service: s, game, back }: { service: Service; game: boolean; back
         )
       }
     >
+      <Affected service={s.id} />
       <Notes service={s} name={name} template={template} plan={s.product_name} live={live} game={game} setup={setup} />
 
       {waitsForDetails(s) ? (

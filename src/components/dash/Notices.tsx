@@ -1,11 +1,14 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { t } from '../../i18n/pair';
+import { STATUS_PAGE } from '../../lib/docsSite';
 import { useData } from '../../lib/live';
-import { iconOf, NOTICES, setHidden, useClosed, words, type Notice } from '../../lib/notices';
+import { time } from '../../lib/format';
+import { iconOf, NOTICES, setHidden, useAffected, useClosed, words, type Notice } from '../../lib/notices';
 import { problem } from '../../lib/problem';
 import { Btn, To } from '../site';
 import { useToast } from '../Toast';
+import { Bands } from './Bands';
 
 /** One notice in its colour, with what can be done about it at the end. */
 export function NoticeBox({ notice, meta, children }: { notice: Notice; meta?: ReactNode; children?: ReactNode }) {
@@ -29,12 +32,36 @@ export function NoticeBox({ notice, meta, children }: { notice: Notice; meta?: R
 
 const SHOWN = 2;
 
-/** Above every page: what applies now and was not closed. `support`: our team is looking, and must not hide anything for the customer. */
-export function Notices({ support }: { support: boolean }) {
+/** On the page of a service: maintenance and outages that concern it, even if they were closed above the pages. `rest`: without what stands there anyway. */
+export function Affected({ service, rest }: { service: string; rest?: boolean }) {
+  const { notices, down } = useAffected(service);
+  const [closed] = useClosed();
+  return (
+    <Bands
+      items={[
+        !!down && {
+          id: 'down',
+          warn: true,
+          title: t('Our server isn’t responding', 'Unser Server antwortet nicht'),
+          text: t(`The machine this service runs on has not responded since ${time(down)}. This page updates by itself.`, `Die Maschine, auf der dieser Dienst läuft, antwortet seit ${time(down)} nicht. Diese Seite aktualisiert sich von selbst.`),
+          act: <Btn small soft href={STATUS_PAGE}>{t('Service status', 'Service-Status')}</Btn>,
+        },
+        ...notices.filter((n) => !rest || n.hidden || closed.includes(n.id)).map((n) => {
+          const { title, text, link } = words(n);
+          return { id: n.id, warn: n.color === 'red', soon: n.color === 'amber', title, text, act: link ? <Btn small soft href={link.href}>{link.label}</Btn> : undefined };
+        }),
+      ]}
+    />
+  );
+}
+
+/** Above every page: what applies now and was not closed. `support`: our team is looking, and must not hide anything for the customer. `service`: its page is open, and shows its own notices itself. */
+export function Notices({ support, service }: { support: boolean; service?: string }) {
   const { error: failed } = useToast();
   const { data } = useData<Notice[]>(NOTICES, { every: 5 * 60_000 });
   const [closed, close] = useClosed();
-  const open = (Array.isArray(data) ? data : []).filter((n) => n.current && !n.hidden && !closed.includes(n.id));
+  const { notices: below } = useAffected(service);
+  const open = (Array.isArray(data) ? data : []).filter((n) => n.current && !n.hidden && !closed.includes(n.id) && !below.some((b) => b.id === n.id));
   if (!open.length) return null;
   const never = (notice: Notice) => setHidden(notice, true).catch((e) => failed(problem(e, t('The notification could not be hidden.', 'Die Mitteilung konnte nicht ausgeblendet werden.'))));
   const later = t('Close until you sign in again', 'Bis zur nächsten Anmeldung schließen');

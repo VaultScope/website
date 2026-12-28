@@ -1,20 +1,19 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Choice, Page, Panel } from '../../../components/dash';
+import { Affected } from '../../../components/dash/Notices';
 import { usePictures, Write } from '../../../components/dash/Write';
 import { Btn, To } from '../../../components/site';
 import { useToast } from '../../../components/Toast';
 import { useLanguage } from '../../../i18n';
 import { t } from '../../../i18n/pair';
 import { api } from '../../../lib/api';
-import { DOCS_URL, KB_URL } from '../../../lib/docsSite';
+import { DOCS_URL, KB_URL, STATUS_PAGE } from '../../../lib/docsSite';
 import { num } from '../../../lib/format';
 import { put, refresh, useData } from '../../../lib/live';
 import { problem } from '../../../lib/problem';
 import { describe, isOver, type Service } from '../../../lib/services';
 import { MOST_TEXT, sizeOf, ticketPath, TICKETS, URGENCY, type Ticket } from '../../../lib/tickets';
-
-const STATUS_PAGE = 'https://status.vaultscope.de/status/vs';
 
 /** /dashboard/support/new, with `?service=` when it is written from a service's page. */
 export function NewTicket() {
@@ -80,6 +79,7 @@ export function NewTicket() {
                   <option value="">{t('General / No specific service', 'Allgemein / kein bestimmter Dienst')}</option>
                   {services.map((s) => <option key={s.id} value={s.id}>{s.what ? `${s.name} (${s.what})` : s.name}</option>)}
                 </select>
+                {service && <div className="mt-2.5 empty:hidden"><Affected service={service} rest /></div>}
               </div>
             )}
             <div className="s-field">

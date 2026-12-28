@@ -3,6 +3,7 @@ import { Copy, LifeBuoy, RotateCw, Square, Trash2, Zap } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Wait } from '../../components/dash';
 import { Bands, lifeOf } from '../../components/dash/Bands';
+import { Affected } from '../../components/dash/Notices';
 import { Details, waitsForDetails } from '../../components/dash/Details';
 import { ServerSteps } from '../../components/dash/FirstSteps';
 import { chosenOf, Hardware } from '../../components/dash/Hardware';
@@ -162,6 +163,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
         )
       }
     >
+      <Affected service={s.id} />
       <Notes service={s} name={name} server={server} vps={vps} working={working} />
 
       {isNew(s) ? (

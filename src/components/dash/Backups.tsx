@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Download, History, Lock, Trash2 } from 'lucide-react';
+import { Download, FolderInput, History, Lock, Trash2 } from 'lucide-react';
 import { t } from '../../i18n/pair';
 import { api } from '../../lib/api';
 import { bytes, day, time } from '../../lib/format';
+import { classifyService } from '../../lib/serviceKind';
 import { load, useData } from '../../lib/live';
 import { problem } from '../../lib/problem';
 import { LoadError } from '../LoadError';
+import { LocaleLink } from '../../i18n/LocaleLink';
+import type { Service } from '../../lib/services';
 import { ConfirmModal } from '../Modal';
 import { Btn } from '../site';
 import { useToast } from '../Toast';
@@ -22,6 +25,8 @@ export interface Backup {
   automatic?: boolean;
   created_at: string;
   completed_at?: string | null;
+  /** Its copy in an SFTP storage. */
+  copy?: { storage_id: string; path: string; state: 'running' | 'done' | 'failed'; problem: 'full' | 'failed' | null } | null;
 }
 
 export interface BackupList {
@@ -29,6 +34,8 @@ export interface BackupList {
   limit: number;
   /** Older versions of the API don't know the nightly backup. */
   daily?: { on: boolean; next_at: string | null };
+  /** Where every new backup is copied to. Older versions of the API leave it out. */
+  storage?: { storage_id: string; keep: number } | null;
   unavailable?: 'own_server' | 'not_set_up' | 'unreachable' | null;
 }
 
@@ -39,7 +46,8 @@ export function useBackups(id: string) {
   const [quick, setQuick] = useState(false);
   const found = useData<BackupList>(backupPath(id), { every: quick ? 4000 : 60_000 });
   const making = !!found.data?.backups?.some((b) => b.state === 'running');
-  if (making !== quick) setQuick(making);
+  const moving = making || !!found.data?.backups?.some((b) => b.copy?.state === 'running');
+  if (moving !== quick) setQuick(moving);
   return { ...found, making };
 }
 
@@ -50,9 +58,14 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
   const { data, error, loading, reload, making } = useBackups(id);
   const [label, setLabel] = useState('');
   const [busy, setBusy] = useState('');
-  const [asking, setAsking] = useState<{ what: 'delete' | 'restore'; backup: Backup } | null>(null);
+  const [asking, setAsking] = useState<{ what: 'delete' | 'restore' | 'copy'; backup: Backup } | null>(null);
   const [clean, setClean] = useState(false);
   const path = backupPath(id);
+  const { data: services } = useData<Service[]>('/storefront/services');
+  const boxes = (Array.isArray(services) ? services : []).filter((s) => classifyService(s) === 'storage' && s.status === 'running');
+  const boxName = (box?: string) => boxes.find((b) => b.id === box)?.name || t('SFTP storage', 'SFTP-Speicher');
+  const [box, setBox] = useState('');
+  const into = boxes.find((b) => b.id === box)?.id ?? boxes[0]?.id ?? '';
 
   /** Runs a request. `what` is what is being done, so that only its button waits. */
   const run = async (what: string, work: () => Promise<string | void>) => {
@@ -105,6 +118,10 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
       return t('The backup is being created. You can leave this page.', 'Das Backup wird erstellt. Sie können diese Seite verlassen.');
     });
   };
+  const keepIn = async (storage: string | null, keep: number) => {
+    await api.put(`${path}/storage`, { storage_id: storage, keep });
+    return storage ? t('New backups are copied from now on.', 'Neue Backups werden ab jetzt kopiert.') : t('New backups are no longer copied. The copies stay.', 'Neue Backups werden nicht mehr kopiert. Die Kopien bleiben.');
+  };
   const fetchFile = (b: Backup) =>
     run(b.id, async () => {
       const { url } = await api.post<{ url: string }>(`${path}/${b.id}/download-link`, {});
@@ -130,7 +147,22 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
             rows={list}
             id={(b) => b.id}
             columns={[
-              { name: 'Name', width: 'minmax(140px, 2fr)', cell: (b) => <span className="d-cut" title={nameOf(b)}>{nameOf(b)}</span> },
+              { name: 'Name', width: 'minmax(140px, 2fr)', cell: (b) => (
+                <span className="d-cut" title={nameOf(b)}>
+                  {nameOf(b)}
+                  {b.copy && (
+                    <small className="d-copied">
+                      {b.copy.state === 'running' ? (
+                        t('Being copied to your storage…', 'Wird in Ihren Speicher kopiert …')
+                      ) : b.copy.state === 'failed' ? (
+                        b.copy.problem === 'full' ? t('Not copied: the storage is full', 'Nicht kopiert: Der Speicher ist voll') : t('Copying failed', 'Kopieren fehlgeschlagen')
+                      ) : (
+                        <LocaleLink to={`/dashboard/sftp/${b.copy.storage_id}?tab=files&dir=${encodeURIComponent(b.copy.path.slice(0, b.copy.path.lastIndexOf('/')))}`}>{t(`Copy in ${boxName(b.copy.storage_id)}`, `Kopie in ${boxName(b.copy.storage_id)}`)}</LocaleLink>
+                      )}
+                    </small>
+                  )}
+                </span>
+              ) },
               {
                 name: 'Status',
                 width: 'minmax(max-content, 1fr)',
@@ -140,7 +172,7 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
               { name: t('Created', 'Erstellt'), width: 'minmax(max-content, 1fr)', cell: (b) => <time dateTime={b.created_at} title={day(b.created_at)}>{time(b.created_at)}</time> },
               {
                 name: t('Actions', 'Aktionen'),
-                width: '116px',
+                width: boxes.length ? '152px' : '116px',
                 quiet: true,
                 end: true,
                 cell: (b) => (
@@ -149,6 +181,7 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
                       <>
                         <button type="button" className="s-icon" onClick={() => void fetchFile(b)} disabled={!!busy} aria-label={t(`Download ${nameOf(b)}`, `${nameOf(b)} herunterladen`)} title={t('Download', 'Herunterladen')}><Download aria-hidden="true" /></button>
                         <button type="button" className="s-icon" onClick={() => { setClean(false); setAsking({ what: 'restore', backup: b }); }} disabled={!!busy} aria-label={t(`Restore ${nameOf(b)}`, `${nameOf(b)} wiederherstellen`)} title={t('Restore', 'Wiederherstellen')}><History aria-hidden="true" /></button>
+                        {boxes.length > 0 && <button type="button" className="s-icon" onClick={() => setAsking({ what: 'copy', backup: b })} disabled={!!busy || b.copy?.state === 'running'} aria-label={t(`Copy ${nameOf(b)} to a storage`, `${nameOf(b)} in einen Speicher kopieren`)} title={t('Copy to SFTP storage', 'In SFTP-Speicher kopieren')}><FolderInput aria-hidden="true" /></button>}
                       </>
                     )}
                     {b.locked ? (
@@ -189,6 +222,67 @@ export function Backups({ id, name, game }: { id: string; name: string; game: bo
         </Panel>
       )}
 
+      {data.storage === null && services && !boxes.length && (
+        <Panel
+          title={t('Keep a second copy elsewhere', 'Eine zweite Kopie woanders aufbewahren')}
+          text={t('With an SFTP storage, every new backup can be copied there. It stays even if this service is deleted.', 'Mit einem SFTP-Speicher lässt sich jedes neue Backup dorthin kopieren. Es bleibt auch, wenn dieser Dienst gelöscht wird.')}
+          side={<Btn small soft href="/dashboard/sftp">{t('View storage', 'Speicher ansehen')}</Btn>}
+        />
+      )}
+      {(data.storage || (data.storage === null && boxes.length > 0)) && (
+        <Panel>
+          <Switch
+            checked={!!data.storage}
+            disabled={!!busy}
+            onChange={(on) => void run('storage', () => keepIn(on ? into : null, 14))}
+            label={t('Copy new backups to your SFTP storage', 'Neue Backups in Ihren SFTP-Speicher kopieren')}
+            text={t('They stay there even if this service is deleted. Only the newest automatic copies are kept.', 'Dort bleiben sie auch, wenn dieser Dienst gelöscht wird. Nur die neuesten automatischen Kopien werden behalten.')}
+          />
+          {data.storage && (
+            <div className="d-copyto">
+              {boxes.length > 1 && (
+                <label>
+                  {t('Storage', 'Speicher')}
+                  <select className="vs-input" value={data.storage.storage_id} disabled={!!busy} onChange={(e) => void run('storage', () => keepIn(e.target.value, data.storage!.keep))}>
+                    {boxes.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                </label>
+              )}
+              <label>
+                {t('Copies to keep', 'Kopien behalten')}
+                <select className="vs-input" value={data.storage.keep} disabled={!!busy} onChange={(e) => void run('storage', () => keepIn(data.storage!.storage_id, Number(e.target.value)))}>
+                  {[...new Set([3, 7, 14, 30, 90, data.storage.keep])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+            </div>
+          )}
+        </Panel>
+      )}
+
+      {asking?.what === 'copy' && (
+        <ConfirmModal
+          open
+          onClose={() => setAsking(null)}
+          onConfirm={() => void run('copy', async () => {
+            await api.post(`${path}/${asking.backup.id}/copy`, { storage_id: into });
+            return t('The backup is being copied. You can leave this page.', 'Das Backup wird kopiert. Sie können diese Seite verlassen.');
+          })}
+          title={t(`Copy “${nameOf(asking.backup)}”?`, `„${nameOf(asking.backup)}“ kopieren?`)}
+          confirmLabel={t('Copy', 'Kopieren')}
+          busyLabel={t('One moment…', 'Einen Moment …')}
+          busy={busy === 'copy'}
+        >
+          <p>{t(`It takes ${bytes(asking.backup.size_bytes)} in ${boxes.length > 1 ? 'the storage' : boxName(into)} and stays there until you delete it.`, `Es belegt ${bytes(asking.backup.size_bytes)} in ${boxes.length > 1 ? 'dem Speicher' : boxName(into)} und bleibt dort, bis Sie es löschen.`)}</p>
+          {boxes.length > 1 && (
+            <label className="s-field mt-3">
+              <span>{t('Storage', 'Speicher')}</span>
+              <select className="vs-input w-full" value={into} onChange={(e) => setBox(e.target.value)}>
+                {boxes.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
+            </label>
+          )}
+        </ConfirmModal>
+      )}
       {asking?.what === 'delete' && (
         <ConfirmModal
           open

@@ -3,11 +3,13 @@ import { Copy, LifeBuoy, Trash2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CopyIcon, Def, Defs, IdDef, Kind, Menu, None, Page, Panel, SecretDef, Status, Tabs, Wait } from '../../components/dash';
 import { Ask } from '../../components/dash/Ask';
+import { Affected } from '../../components/dash/Notices';
 import { Bands, lifeOf } from '../../components/dash/Bands';
 import { Details, waitsForDetails } from '../../components/dash/Details';
 import { StorageSteps } from '../../components/dash/FirstSteps';
 import { KEYS, keyField, keyText, sameKey, type SshKey } from '../../components/dash/Keys';
 import { Plan } from '../../components/dash/Plan';
+import { StorageFiles } from '../../components/dash/StorageFiles';
 import { Meter } from '../../components/dash/ServerUsage';
 import { useTab, Views } from '../../components/dash/Views';
 import { LoadError } from '../../components/LoadError';
@@ -47,7 +49,7 @@ interface Storage {
 }
 
 const MOST_KEYS = 10;
-const TABS = ['overview', 'settings'] as const;
+const TABS = ['overview', 'files', 'settings'] as const;
 type Tab = (typeof TABS)[number];
 const BACK: [string, () => string] = ['/dashboard/sftp', () => t('SFTP storage', 'SFTP-Speicher')];
 
@@ -132,6 +134,7 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
         )
       }
     >
+      <Affected service={s.id} />
       <Bands
         items={[
           ...lifeOf(s, name),
@@ -162,8 +165,10 @@ function Box({ service: s, back }: { service: Service; back: [string, string] })
       ) : (
         <>
         {!box.unavailable && <StorageSteps id={s.id} used={!!box.last_login_at} keys={box.keys.length > 0} />}
-        <Views<Tab> tab={tab} go={go} items={[{ id: 'overview', name: t('Overview', 'Übersicht') }, { id: 'settings', name: t('Settings', 'Einstellungen') }]}>
-        {tab === 'settings' ? (
+        <Views<Tab> tab={tab} go={go} items={[{ id: 'overview', name: t('Overview', 'Übersicht') }, ...(box.unavailable ? [] : [{ id: 'files' as const, name: t('Files', 'Dateien') }]), { id: 'settings', name: t('Settings', 'Einstellungen') }]}>
+        {tab === 'files' && !box.unavailable ? (
+          <StorageFiles path={path} />
+        ) : tab === 'settings' ? (
           <div className="d-grid even">
             {!box.unavailable && <Keys path={path} keys={box.keys} />}
             <Plan service={s} name={name} plan={planText} onCancelled={() => navigate(localePath(back[0]))} />

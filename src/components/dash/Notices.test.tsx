@@ -5,7 +5,7 @@ import { clearAuthStorage } from '../../lib/auth';
 import { forget } from '../../lib/live';
 import type { Notice } from '../../lib/notices';
 import { Notifications } from '../../pages/dashboard/Notifications';
-import { Notices } from './Notices';
+import { Affected, Notices } from './Notices';
 
 const { api, failed } = vi.hoisted(() => ({ api: { get: vi.fn(), put: vi.fn(), delete: vi.fn() }, failed: vi.fn() }));
 vi.mock('../../lib/api', () => ({ api }));
@@ -28,6 +28,24 @@ beforeEach(() => {
 });
 
 describe('Notices', () => {
+  it('stand on the page of the service that they are about, and only there', async () => {
+    api.get.mockImplementation(async (path: string) =>
+      path.endsWith('/services') ? [{ service_id: 's1', notices: ['a'], down_since: '2026-12-27T10:00:00Z' }] : [notice('a', { hidden: true }), notice('b')],
+    );
+    show(<><Notices support={false} service="s1" /><Affected service="s1" /></>);
+    expect(await screen.findByText('Title a')).toBeTruthy();
+    expect(screen.getAllByText('Title a')).toHaveLength(1);
+    expect(screen.getByText('Our server isn’t responding')).toBeTruthy();
+    expect(screen.getByText('Title b')).toBeTruthy();
+  });
+
+  it('say nothing on the page of a service that is fine', async () => {
+    api.get.mockImplementation(async (path: string) => (path.endsWith('/services') ? [{ service_id: 's1', notices: ['a'], down_since: null }] : [notice('a')]));
+    show(<Affected service="s2" />);
+    await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText('Title a')).toBeNull();
+  });
+
   it('shows what applies now, two at a time', async () => {
     api.get.mockResolvedValue([notice('a', { link: '/dashboard/billing', link_en: 'Open billing', link_de: 'x' }), notice('b'), notice('c'), notice('old', { current: false }), notice('no', { hidden: true })]);
     show();
