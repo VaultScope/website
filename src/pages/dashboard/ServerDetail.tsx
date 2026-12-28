@@ -32,9 +32,10 @@ const Console = lazy(() => import('../../components/dash/Console').then((m) => (
 const Machine = lazy(() => import('../../components/dash/Machine').then((m) => ({ default: m.Machine })));
 const Remote = lazy(() => import('../../components/dash/Remote').then((m) => ({ default: m.Remote })));
 const Snapshots = lazy(() => import('../../components/dash/Snapshots').then((m) => ({ default: m.Snapshots })));
+const ServerBackup = lazy(() => import('../../components/dash/ServerBackup').then((m) => ({ default: m.ServerBackup })));
 const Traffic = lazy(() => import('../../components/dash/Traffic').then((m) => ({ default: m.Traffic })));
 
-type Tab = 'overview' | 'console' | 'snapshots' | 'settings';
+type Tab = 'overview' | 'console' | 'backups' | 'settings';
 
 /** A VPS or a dedicated server. */
 export function ServerDetail() {
@@ -92,7 +93,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
   const can = new Set(server?.can ?? []);
   const cloud = can.has('usage');
   const robot = can.has('traffic');
-  const tabs: Tab[] = ['overview', ...(vps ? ['console' as const] : []), ...(can.has('snapshots') ? ['snapshots' as const] : []), 'settings'];
+  const tabs: Tab[] = ['overview', ...(vps ? ['console' as const] : []), 'backups', 'settings'];
   const [tab, go] = useTab(tabs);
   const [range, setRange] = useState<ServerRange>('day');
   const [table, setTable] = useState(false);
@@ -186,7 +187,7 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
         <Views<Tab>
           tab={tab}
           go={go}
-          items={tabs.map((id) => ({ id, name: { overview: t('Overview', 'Übersicht'), console: t('Console', 'Konsole'), snapshots: 'Snapshots', settings: t('Settings', 'Einstellungen') }[id] }))}
+          items={tabs.map((id) => ({ id, name: { overview: t('Overview', 'Übersicht'), console: t('Console', 'Konsole'), backups: 'Backups', settings: t('Settings', 'Einstellungen') }[id] }))}
           side={
             tab === 'overview' && cloud && (
               <Period<ServerRange>
@@ -214,13 +215,16 @@ function Machinery({ service: s, loading, vps, back }: { service: Service; loadi
                   {t('The data centre isn’t responding. Your server is not affected.', 'Das Rechenzentrum antwortet nicht. Ihr Server ist davon nicht betroffen.')}
                 </None>
               )
-            ) : tab === 'snapshots' ? (
-              <Snapshots id={s.id} name={name} running={state === 'running'} />
+            ) : tab === 'backups' ? (
+              <div className="d-panels">
+                {can.has('snapshots') && <Snapshots id={s.id} name={name} running={state === 'running'} />}
+                {/windows/i.test(systemOf(s, server)) ? !can.has('snapshots') && <None title={t('Backups are not managed here', 'Backups werden hier nicht verwaltet')}>{t('Set them up in Windows itself.', 'Richten Sie sie direkt in Windows ein.')}</None> : <ServerBackup id={s.id} name={name} />}
+              </div>
             ) : tab === 'settings' ? (
               <Machine service={s} name={name} server={server} plan={planText} busy={still} onCancelled={() => navigate(localePath(back[0]))} />
             ) : (
               <>
-                <ServerSteps id={s.id} address={address} windows={/windows/i.test(systemOf(s, server))} snapshots={can.has('snapshots')} onSnapshots={() => go('snapshots')} />
+                <ServerSteps id={s.id} address={address} windows={/windows/i.test(systemOf(s, server))} snapshots={can.has('snapshots')} onSnapshots={() => go('backups')} />
                 {vps && (cloud || !server) && <ServerUsage id={s.id} server={server} range={range} table={table} />}
                 <div className={vps ? 'd-two mt-2.5' : 'd-two'}>
                   <div className="d-panels">

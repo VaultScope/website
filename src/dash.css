@@ -251,6 +251,8 @@
 .d-table .d-acts { flex-wrap: nowrap; justify-content: flex-end; }
 .d-copied { display: block; overflow: hidden; text-overflow: ellipsis; font-weight: 400; color: var(--fg-secondary); }
 .d-copied a { text-decoration: underline; text-underline-offset: 3px; }
+.d-setup { display: grid; gap: 10px; margin-top: 4px; }
+.d-setup .d-file pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .d-copyto { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; }
 .d-copyto label { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font-weight: 500; }
 .d-cut { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -800,9 +802,10 @@ button.d-chip:hover { background: var(--soft-hover); }
   .d-acts > .d-views { order: 4; }
   .d-panel { padding: 12px 16px 16px; }
   .d-panel > header > .d-acts:has(> form) { flex: 1 1 100%; min-width: 0; }
-  form.d-acts { flex: 1; flex-wrap: nowrap; min-width: 0; }
+  form.d-acts { flex: 1; min-width: 0; }
   form.d-acts > * { order: 0; }
-  form.d-acts > .vs-input { flex: 1 1 0; min-width: 0; }
+  form.d-acts > .vs-input { flex: 1 1 150px; min-width: 0; }
+  form.d-acts > .s-btn { flex-grow: 1; }
   .d-metrics { grid-template-columns: minmax(0, 1fr); }
   .d-steps { grid-auto-flow: row; }
   /* The server's screen is wider than high, and so is this one, whatever stands above it. */
