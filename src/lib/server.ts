@@ -8,7 +8,7 @@ import type { Tone } from './services';
 /** What can be done from here. That depends on where the server stands and what it is doing right now. */
 export type Can =
   | 'start' | 'stop' | 'restart' | 'kill' | 'console' | 'reinstall' | 'rescue' | 'root_password' | 'reverse_dns'
-  | 'iso' | 'usage' | 'traffic' | 'snapshots' | 'remote_access';
+  | 'iso' | 'usage' | 'traffic' | 'snapshots' | 'remote_access' | 'firewall';
 
 export interface Task {
   what: 'start' | 'stop' | 'restart' | 'kill' | 'reinstall';

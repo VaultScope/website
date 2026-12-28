@@ -10,6 +10,7 @@ import { ConfirmModal, Modal, Retype, retyped } from '../Modal';
 import { Btn } from '../site';
 import { useToast } from '../Toast';
 import { Ask } from './Ask';
+import { Firewall } from './Firewall';
 import { CopyIcon, Def, Defs, Many, Panel, Wait } from './index';
 import { KEYS, type SshKey } from './Keys';
 import { Plan } from './Plan';
@@ -61,6 +62,7 @@ export function Machine({ service: s, name, server, plan, busy, onCancelled }: P
           <System service={s} name={name} server={server} busy={busy} />
         )}
         {names && <Names id={s.id} server={server!} />}
+        {can.has('firewall') && <Firewall service={s} name={name} console={can.has('usage')} />}
       </div>
       <div className="d-panels">
         <Plan service={s} name={name} plan={plan} onCancelled={onCancelled} />

@@ -27,6 +27,32 @@ const NOT_AN_IMAGE = 'Nur Bilder im Format PNG, JPEG oder WebP sind möglich.';
 const NOT_CONFIGURED: Known = ['Online payment is not available right now. Please contact support.', 'Die Online-Zahlung ist gerade nicht verfügbar. Bitte schreiben Sie dem Support.'];
 
 const KNOWN: Record<string, Known> = {
+  /* Firewalls */
+  "this firewall doesn't exist any more": 'Diese Firewall gibt es nicht mehr.',
+  'enter a port from 1 to 65535, or a range such as 8000-8100': 'Bitte geben Sie einen Port von 1 bis 65535 oder einen Bereich wie 8000-8100 ein.',
+  'take this firewall off your servers first': 'Bitte entfernen Sie diese Firewall zuerst von Ihren Servern.',
+  'on a dedicated server, a rule can only be limited to ipv4 addresses': 'Auf einem dedizierten Server lässt sich eine Regel nur auf IPv4-Adressen beschränken.',
+  /* Handing a service over */
+  'too many wrong passwords. try again in an hour': 'Zu viele falsche Passwörter. Bitte versuchen Sie es in einer Stunde noch einmal.',
+  'too many wrong codes. try again in an hour': 'Zu viele falsche Codes. Bitte versuchen Sie es in einer Stunde noch einmal.',
+  'something has to be settled before this service can be handed over. load the page again': 'Bevor Sie diesen Dienst übergeben können, muss noch etwas erledigt werden. Bitte laden Sie die Seite neu.',
+  "this code doesn't exist, or it is no longer valid": 'Diesen Code gibt es nicht, oder er gilt nicht mehr.',
+  'this service is already in your account. enter the code in the account that takes it over': 'Dieser Dienst ist schon in Ihrem Konto. Geben Sie den Code in dem Konto ein, das ihn übernimmt.',
+  'please agree to the terms first': 'Bitte stimmen Sie zuerst den Bedingungen zu.',
+  'complete the billing address in your account first': ['Add your name and address under Account first. The invoices need them.', 'Bitte tragen Sie zuerst unter „Konto“ Ihren Namen und Ihre Adresse ein. Die Rechnungen brauchen sie.'],
+  'the current owner still has to settle something before you can take this service over': 'Der bisherige Besitzer muss noch etwas erledigen, bevor Sie den Dienst übernehmen können.',
+  'the price has changed. enter the code again to see the new one': 'Der Preis hat sich geändert. Geben Sie den Code noch einmal ein, um den neuen zu sehen.',
+  /* Alerts */
+  "this alert doesn't exist any more": 'Diese Warnung gibt es nicht mehr.',
+  'choose what you want to be told about': 'Bitte wählen Sie, worüber wir Sie benachrichtigen sollen.',
+  'you already have this alert': 'Diese Warnung haben Sie schon eingerichtet.',
+  "messages on discord aren't available right now": 'Nachrichten auf Discord sind gerade nicht verfügbar.',
+  'link your discord account first': 'Bitte verknüpfen Sie zuerst Ihr Discord-Konto.',
+  "that isn't the address of a discord webhook. it begins with https://discord.com/api/webhooks/": 'Das ist nicht die Adresse eines Discord-Webhooks. Sie beginnt mit https://discord.com/api/webhooks/.',
+  "that isn't the address of an ntfy topic. it looks like https://ntfy.sh/my-topic": 'Das ist nicht die Adresse eines ntfy-Topics. Sie sieht so aus: https://ntfy.sh/mein-topic.',
+  "that isn't an access token of ntfy": 'Das ist kein Zugriffstoken von ntfy.',
+  "this address can't be used. it has to begin with https:// and be reachable from the internet": 'Diese Adresse geht nicht. Sie muss mit https:// beginnen und aus dem Internet erreichbar sein.',
+  'a test message was sent just now. wait ten seconds': 'Gerade wurde schon eine Testnachricht gesendet. Bitte warten Sie zehn Sekunden.',
   /* Files and commands */
   "files aren't available for this server yet": 'Dateien sind für diesen Dienst noch nicht verfügbar.',
   "files aren't available right now. please contact support": 'Die Dateien sind gerade nicht verfügbar. Bitte wenden Sie sich an den Support.',
@@ -377,6 +403,12 @@ const WITH: [RegExp, Known][] = [
   [/^Domain '(.+)' is already registered/, ['$1 is taken. Please choose another name.', '$1 ist bereits vergeben. Bitte wählen Sie einen anderen Namen.']],
   [/^Your Account-Level OCD Domain Add-On .+ is no longer active/, ['Your Domain Add-On has ended. Subscribe again to use your own domains.', 'Ihr Domain-Add-on ist beendet. Für eigene Domains müssen Sie es wieder buchen.']],
   [/^Domain '(.+)' is already verified on another account/, ['$1 already belongs to another account.', '$1 gehört bereits zu einem anderen Konto.']],
+  [/^A firewall has at most (\d+) rules/, 'Eine Firewall hat höchstens $1 Regeln.'],
+  [/^A rule has at most (\d+) addresses/, 'Eine Regel hat höchstens $1 Adressen.'],
+  [/^You can have up to (\d+) firewalls/, 'Mehr als $1 Firewalls sind nicht möglich. Bitte löschen Sie zuerst eine.'],
+  [/^"(.*)" isn't an address or a network/, '„$1“ ist keine Adresse und kein Netz.'],
+  [/^A dedicated server takes at most (\d+) rules, and this would be (\d+)/, 'Auf einem dedizierten Server sind höchstens $1 Regeln möglich, hier wären es $2. Ein Port, der für alle offen ist, zählt doppelt (IPv4 und IPv6), sonst zählt jede Adresse.'],
+  [/^You can have up to (\d+) alerts/, 'Mehr als $1 Warnungen sind nicht möglich. Bitte löschen Sie zuerst eine.'],
   [/^You can have up to (\d+) passkeys/, 'Mehr als $1 Passkeys sind nicht möglich. Bitte entfernen Sie zuerst einen.'],
   [/^expires_in_days must be between 1 and (\d+)/, ['A key can be valid for up to $1 days.', 'Ein Schlüssel kann höchstens $1 Tage gültig sein.']],
   [/^Maximum of (\d+) active API keys reached/, ['You can have up to $1 active keys. Revoke one you no longer use.', 'Mehr als $1 aktive Schlüssel sind nicht möglich. Bitte widerrufen Sie einen, den Sie nicht mehr brauchen.']],

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Choice, Kind, None, Page, Panel, Wait } from '../../components/dash';
 import { Order, specLine, type Runnable } from '../../components/dash/Order';
 import { plansFor, StartChoices, type Product } from '../../components/dash/Start';
+import { TakeOver } from '../../components/dash/Transfer';
 import { LoadError } from '../../components/LoadError';
 import { Btn, Search, To } from '../../components/site';
 import { useLanguage } from '../../i18n';
@@ -28,6 +29,20 @@ const list = <T,>(answer: unknown): T[] => (Array.isArray(answer) ? answer : [])
 const newService = () => t('New service', 'Neuer Dienst');
 const start = (): [string, string] => ['/dashboard/new', newService()];
 
+/** For whoever got a code from the owner of a service. */
+function TakeOverLine() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <p className="s-note mt-5">
+        {t('Is somebody handing a service over to you?', 'Übergibt Ihnen jemand einen Dienst?')}{' '}
+        <button type="button" className="s-link" onClick={() => setOpen(true)}>{t('Enter the code', 'Code eingeben')}</button>
+      </p>
+      {open && <TakeOver onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 /**
  * Ordering a service. Every step has its own address: what kind, which app, game or server, and
  * then everything about it on one page. The public pages link right into it.
@@ -44,6 +59,7 @@ export function NewService() {
     return (
       <Page title={newService()} heading={<h1 className="s-h1">{t('What do you want to run?', 'Was möchten Sie betreiben?')}</h1>}>
         <StartChoices />
+        <TakeOverLine />
       </Page>
     );
   }

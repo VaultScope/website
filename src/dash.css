@@ -180,6 +180,8 @@
 .d-lines > li:first-child { border-top: 0; }
 .d-lines > li > div:first-child { min-width: 0; }
 .d-lines > li > .s-btn { flex: none; }
+.d-lines > li > .d-acts { flex: none; flex-wrap: nowrap; }
+.d-lines .d-state { align-items: baseline; white-space: normal; }
 .d-lines small { display: block; font-size: 14px; line-height: 1.4; color: var(--fg-secondary); }
 .d-lines b { font-weight: 600; }
 .d-first > li { justify-content: flex-start; }
@@ -426,6 +428,8 @@ html.light .d-veil { background: rgb(20 8 50 / 0.4); }
 .d-mfa .s-dim { margin-top: 10px; }
 .d-mfa .s-field { margin-top: 14px; }
 .d-key { display: flex; align-items: center; gap: 4px; }
+.d-rule { display: grid; grid-template-columns: 96px 130px minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; }
+.d-rule.head { padding: 0; font-size: 14px; color: var(--fg-secondary); }
 .d-key > .d-code { min-width: 0; overflow-wrap: anywhere; }
 .d-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 20px; }
 .d-codes > li { padding: 7px 0; border-top: 1px solid var(--line); }
@@ -784,6 +788,9 @@ button.d-chip:hover { background: var(--soft-hover); }
   .d-total > .s-btn { justify-self: end; width: auto; }
 }
 @media (max-width: 640px) {
+  .d-rule { grid-template-columns: 96px minmax(0, 1fr) auto; padding: 8px 0; }
+  .d-rule > .from { grid-column: 1 / 3; grid-row: 2; }
+  .d-rule.head { display: none; }
   .d-shared > li { flex-wrap: wrap; } .d-shared > li > div:first-child { flex: 1 1 100%; } .d-shared small { white-space: normal; }
   /* Below 16px a phone zooms into a field that is typed into. */
   .site .dash .vs-input, .site.dash .vs-input { font-size: 16px; }
