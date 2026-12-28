@@ -48,6 +48,8 @@ const KNOWN: Record<string, Known> = {
   'on a dedicated server, a rule can only be limited to ipv4 addresses': 'Auf einem dedizierten Server lässt sich eine Regel nur auf IPv4-Adressen beschränken.',
   /* Handing a service over */
   'too many wrong passwords. try again in an hour': 'Zu viele falsche Passwörter. Bitte versuchen Sie es in einer Stunde noch einmal.',
+  'too many wrong attempts. please wait 15 minutes and try again': 'Zu viele falsche Versuche. Bitte warten Sie 15 Minuten und versuchen Sie es dann noch einmal.',
+  'you already have as many of this product as one account can have': 'Von diesem Produkt gibt es nicht mehr pro Konto, als Sie schon haben.',
   'too many wrong codes. try again in an hour': 'Zu viele falsche Codes. Bitte versuchen Sie es in einer Stunde noch einmal.',
   'something has to be settled before this service can be handed over. load the page again': 'Bevor Sie diesen Dienst übergeben können, muss noch etwas erledigt werden. Bitte laden Sie die Seite neu.',
   "this code doesn't exist, or it is no longer valid": 'Diesen Code gibt es nicht, oder er gilt nicht mehr.',

@@ -21,6 +21,7 @@ const IN_GERMAN: [part: string, german: string][] = [
   ['verify your email', 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.'],
   ['two-factor', 'Dieser Code ist nicht gültig.'],
   ['sign-in expired', 'Die Anmeldung ist abgelaufen. Bitte versuchen Sie es noch einmal.'],
+  ['Too many wrong attempts', 'Zu viele falsche Versuche. Bitte warten Sie 15 Minuten.'],
   ['Too many requests', 'Zu viele Versuche. Bitte warten Sie einen Moment.'],
 ];
 
