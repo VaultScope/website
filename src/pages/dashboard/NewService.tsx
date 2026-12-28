@@ -13,6 +13,7 @@ import { checkGameOnPlan, GAMES, gameFromSlug, groupGameTypes, type GameType } f
 import { useData } from '../../lib/live';
 import { checkAppOnPlan } from '../../lib/ocdTiers';
 import { KINDS, orderAddress, orderType, type OrderType } from '../../lib/order';
+import { placeOf } from '../../lib/server';
 
 const Servers = lazy(() => import('../../components/dash/Servers'));
 
@@ -99,7 +100,7 @@ export function NewService() {
       type={type}
       title={type === 'ds' && typeof specs.cpu === 'string' ? specs.cpu : product.name.trim()}
       icon={<Kind kind={type === 'ds' ? 'dedicated' : 'vps'} big />}
-      text={[specLine(product, undefined, type === 'ds'), specs.location].filter(Boolean).join(', ') + (type === 'ds' ? `. ${specs.preorder ? t('Pre-order: it will be set up once the hardware arrives', 'Vorbestellung: Er wird eingerichtet, sobald die Hardware da ist') : t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen')}.` : '.')}
+      text={(asks) => [specLine(product, undefined, type === 'ds'), !asks('location') && placeOf(undefined, typeof specs.location === 'string' ? specs.location : null)].filter(Boolean).join(', ') + (type === 'ds' ? `. ${specs.preorder ? t('Pre-order: it will be set up once the hardware arrives', 'Vorbestellung: Er wird eingerichtet, sobald die Hardware da ist') : t('Ready within 7 business days', 'Bereit innerhalb von 7 Werktagen')}.` : '.')}
       back={[orderAddress({ category: type }), type === 'ds' ? t('All dedicated servers', 'Alle dedizierten Server') : t('All plans', 'Alle Tarife')]}
       plans={[product]}
     />

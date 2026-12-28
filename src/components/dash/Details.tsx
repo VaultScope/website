@@ -87,7 +87,7 @@ export function Details({ service: s }: { service: Service }) {
           </p>
         )}
         {error && <p className="s-wrong !mx-0" role="alert">{error}</p>}
-        <div className="mt-5">
+        <div className="d-save mt-5">
           <Btn type="submit" disabled={busy}>
             {busy ? t('One moment…', 'Einen Moment …') : costs.length ? `${t('Order with obligation to pay', 'Zahlungspflichtig bestellen')} (${euro(due)})` : t('Start setup', 'Einrichtung starten')}
           </Btn>

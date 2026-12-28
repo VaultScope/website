@@ -39,7 +39,8 @@ interface Props {
   type: OrderType;
   /** What is being ordered, and what it is. */
   title: string;
-  text?: ReactNode;
+  /** `asks` tells whether the form lets the customer choose this, so that it isn't stated above as given. */
+  text?: ReactNode | ((asks: (key: string) => boolean) => ReactNode);
   icon?: ReactNode;
   back: [href: string, name: string];
   /** The sizes to choose from, cheapest first. */
@@ -291,7 +292,7 @@ export function Order({ type, title, text, icon, back, plans, first, about, app,
   );
 
   return (
-    <Page title={title} back={back} icon={icon} text={text}>
+    <Page title={title} back={back} icon={icon} text={typeof text === 'function' ? text((key) => planFields.some((f) => f.key === key)) : text}>
       <div className="d-order">
         <form
           ref={form}
